@@ -49,6 +49,9 @@ As decided in `docs/about-nenya-questions-scope.md`: each section becomes a page
 6. **The routes.**
 7. **The coach's answers**, re-checked.
 
+## Done already (2026-11-08)
+- The owner agreed with the recommendation: **the series note and the "wellness tool inspired by The Lord of the Rings" question are removed** from the public page (the page, its structured data, and the "who it's for" clause), replaced by one line saying Nenya is an independent project, not affiliated with or endorsed by the Tolkien Estate or any publisher or studio. A test keeps them out (`tests/palette-names.test.mjs`). The rest of the public page (title, tagline, the "why the name" section, the two-makers section) still carries the Tolkien framing and is rewritten in step 4.
+
 ## Decisions for the owner
 1. **The origin note's wording**, and whether it appears on the Name page only.
 2. **Whether to remove the series note and the fan question** from the public page (recommended).
