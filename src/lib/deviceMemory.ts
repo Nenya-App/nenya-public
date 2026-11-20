@@ -26,7 +26,8 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 //   nenya.coach.overrides   the owner's testing switches (distress sentences on/off, instruction wording), sent only with the owner's token.
 //   nenya.coach.reviewerCode  an invited reviewer's code (docs/coach-review-panel-scope.md), only in a build with VITE_COACH_REVIEW=on, only after the server said it is valid,
 //                      and only until the reviewer removes it (Forget me and Emergency Exit erase it too). Sent to the coach and the report function as a header.
-// Never kept: anything a visitor writes, draws, picks as a session color, or answers in a gateway.
+//   nenya.phrases     only if the visitor turned on "Remember this sentence and my marks on this device" inside the phrase workbench (VITE_PHRASE_WORKBENCH; src/lib/workbenchMemory.ts): their latest sentence, its marks and slider steps, no time or count. Its own switch, off by default; removed by its Forget button, Forget me and Emergency Exit (every key starting with nenya).
+// Never kept (except by that one switch): anything a visitor writes, draws, picks as a session color, or answers in a gateway.
 // Nothing here is sent to a server except the owner's token and a reviewer's code, each as a header; there are no random identifiers.
 
 export const REST_KEY = 'nenya.coach.rest';
