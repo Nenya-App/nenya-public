@@ -178,6 +178,8 @@ interface CoachDemoProps {
   report?: ReportInput;
   /** "Sign Our Guestbook" at the end, where the guestbook is on: in the app it opens the page in place; on /coach it links to /guestbook. */
   onGuestbook?: () => void;
+  /** Opens the phrase workbench (VITE_PHRASE_WORKBENCH); nothing from the conversation is passed to it. */
+  onPhrases?: () => void;
 }
 
 // The conversation lives in this component's memory and closing the tab ends it. The only thing
@@ -189,7 +191,7 @@ export default function CoachDemo(props: CoachDemoProps) {
   return <CoachConversation key={epoch} {...props} onRestart={() => setEpoch((n) => n + 1)} />;
 }
 
-function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartnerPractice, report, onGuestbook, onRestart }: CoachDemoProps & { onRestart: () => void }) {
+function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartnerPractice, report, onGuestbook, onPhrases, onRestart }: CoachDemoProps & { onRestart: () => void }) {
   const color1 = norm(colors.color1, '#7A9B9E');
   const color2 = norm(colors.color2, '#DAC682');
   // The provider picker (docs/provider-picker-scope.md): with it on, the visitor chooses the service before anything else, and the choice rides in the session every request
@@ -1138,6 +1140,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                   )}
                   {!(stretchAvailable && stance === 'narya') && (
                   <WordPanel
+                    onPhrases={onPhrases}
                     open={wordsOpen}
                     onToggle={rememberWordsOpen}
                     accent={color1}
