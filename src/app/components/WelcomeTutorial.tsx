@@ -5,6 +5,8 @@ import { X, ArrowRight, ArrowLeft } from 'lucide-react';
 import { Button } from './ui/button';
 
 import { L } from '../../lib/vocabulary';
+import { lensCountWord } from '../../lib/lensState';
+import { lensNamesLine } from '../../lib/gatewaySummaries';
 export type TutorialStepId = 'logo' | 'counter' | 'tools' | 'accessibility' | 'reflection';
 
 interface TutorialStep {
@@ -45,7 +47,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     id: 'reflection',
     targetIds: ['tutorial-cta'],
     title: 'The sensory reflection',
-    body: L('This button begins the reflection. You choose which of the six lenses to explore (Sight, Sound, Touch, Essence, Movement and Pattern), and at the end you can save a report made in your own browser.'),
+    body: L(`This button begins the reflection. You choose which of the ${lensCountWord()} lenses to explore (${lensNamesLine()}), and at the end you can save a report made in your own browser.`),
   },
 ];
 const STEPS = TUTORIAL_STEPS;
