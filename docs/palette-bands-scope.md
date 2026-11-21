@@ -15,7 +15,7 @@
 
 ## 2. Bands and the gravity well
 
-**This section is the owner's decision to make, and it comes before anything else is written.**
+**Decided by the owner on 2026-11-21 (see the Decision line below); the analysis is kept so the reasoning can be read.**
 
 **(1) What the gravity well is in ICARUS-VOLT v4.2, in plain words.** The v4.2 definitions file (`ICARUS_VOLT_Complete_Definitions_v4_2.md`) does not define the gravity well itself. It lists it in a heading ("Gradient, Epicentre, Event Horizon, Gravity Well, Multi-Field Interference, Differential Capture") with the note "Unchanged from v4.1". The definition is in v4.1 (`…_v4_1.md`, "The Gravity Well (High-G Position)"): the further an agent sits from the centre of a field, the faster it burns energy doing the same work. The file's own phrase is "the tax that structural marginalization places on every action". In v4.2's summary table this appears as "resource depletion coupling", scaled by the agent's position in the field. v4 adds that trust is "the structural workaround" for the well. So, in plain speech: the well is about where someone stands and what that costs them per action. It is a structural, positional effect, and it says nothing about which need is involved.
 
@@ -38,9 +38,11 @@ They were not derived from each other, so they are an orthogonal cut. The owner'
 
 **(4) Recommendation.** Neither (a) nor (c). Take **(b), read narrowly and renamed in your head as "alongside"**: two different questions that do not share a map. Concretely: the bands are the only thing the palette hint carries; the gravity well stays in the framework papers and never touches the palettes or the coach's hint; one sentence in each document says the other exists and that they were derived separately. If you prefer a plain fourth option, "(d) keep them separate and say nothing more", it costs no more and is also safe for the hint.
 
-**(5) Decision (owner):** ____________________________________________
+**(5) Decision (owner):** 2026-11-21, in chat: the gravity well is **dropped for now from the palette hint**, and **will be included as a module via ICARUS** instead. (Recorded by this session from the owner's message; the owner may reword it.)
 
-**The later "palette projection" document must not be written until the line above is filled.** This scope does not write it.
+What that means in practice: the palette hint carries bands only and never mentions the gravity well (this is the "alongside, not above or the same" reading, so nothing in the hint depends on it). The gravity well becomes a coach **lens module** (the existing ICARUS-based group in `src/lib/coachModules.ts`, scoped in `docs/coach-modules-scope.md`, "Frameworks to modules"), matched by what the person says, not by a colour. A working id could be `position_cost` (in plain speech: the further someone stands from the centre of a situation, the more each ordinary action costs them). It is not designed or written here. It sits beside the lens modules already there (`reserves`, `legitimacy`, `field_cost`), and the coach would never name the framework unless asked.
+
+With the line filled, a later palette-projection document may be written. This scope does not write it.
 
 ## 3. The proposal: a rough, lossy tint hint
 
@@ -61,53 +63,46 @@ Each band is named for its middle and has two failure poles. The count is a clai
 
 The draft's clinical pole names (hypervigilance, enmeshment, over-interpretation, over-functioning, detachment, dissociation, grandiosity) read as diagnoses. **Anything the model sees should use plain words like those above, never the clinical terms.** The clinical names may stay in private framework papers.
 
-### Redesign: derive the map from each palette's own character (2026-11-21)
+### Redesign 2: every band has two poles, and every pole has a palette (2026-11-21)
 
-**Why the map changed.** The first version of this map was a reading of the hand-written notes in `paletteInfo.ts`. The palettes are not only colour sets. Each is an archetype with a character: Tolkien's figure, as rewritten in the owner's own, unpublished mythology (a design layer under the palettes; nothing of it is quoted or named in the repo, and the Tolkien names are codenames only). In the owner's character notes (kept outside the repo, with the detail in the shared notes folder for this work) each archetype has two things: **what it moves toward** and **what it tends to miss**. That is the same shape as a band: a middle (the need) with a way it fails.
+**Owner's instruction:** all of the bands should have poles *and* palettes; that is the point of using colour and a spectrum at all. Sixteen palettes and eight bands give exactly two palettes per band, so the structure fits: **each band is a spectrum with one palette at each end** (too much, too little), and the band's middle is the blend between its two palettes. No palette is "the middle" any more, and no band is left without a palette.
 
-So the rule is now: **a palette's band comes from what it moves toward; its pole comes from what it tends to miss.** Where the character notes say a palette has no blind spot, it sits at the middle of its band and carries no pole. This makes the map derived instead of guessed, and it gives the palette the poles the draft asked for.
+**How the map was made.** The palettes are archetypes with a character: Tolkien's figure, as rewritten in the owner's own, unpublished mythology (a design layer under the palettes; none of it is quoted or named in the repo, and the Tolkien names are codenames only). In the owner's character notes (kept outside the repo; detail in the shared notes folder) each archetype has what it moves toward and what it tends to miss. A band came from what a palette moves toward, and the pole from what it tends to miss. Where a character has no recorded blind spot, I had to choose a pole to fit the two-per-band structure; those rows are marked weak.
 
-### The map (PROVISIONAL on every row; one band per palette, an optional second, an optional lean)
+| Band | Too much | Palette | Too little | Palette |
+|---|---|---|---|---|
+| Safety | guarded past need, cannot stand down | **Cinder** (Melkor): tense, wary, ready for a fight | unprotected, no floor | **Greenwood** (Yavanna): help that arrives a moment late |
+| Connection | no separate self | **Blossom** (Vána): opens to everything alive, no filter | alone | **Hollow** (Ungoliant): a wound with no contact that waits for it |
+| Understanding | working it out as a way to keep distance | **Starlight** (Varda): names everything exactly, with certainty | being misread | **Stride** (Oromë): reads what is really there, and is not heard |
+| Mattering | indispensable, carrying everything | **Ember** (Tulkas): always helps, with full strength | interchangeable | **Rhythm** (Nessa): the dance, not the dancer. **Weak.** |
+| Autonomy | choice without commitment | **Sky** (Manwë): perspective and detachment (the code's own words for it) | boxed in, no move available | **Tapestry** (Vairë): a thread in a pattern already woven. **Weak.** |
+| Rest | switching off, rest as absence | **Reverie** (Irmo): dream and withdrawal | running on empty | **Haven** (Estë): where the tired go; notes say "tired" |
+| Meaning | importance inflated | **Craft** (Aulë): towers of impossible ambition | nothing seems to matter | **Tide** (Ulmo): flows without a destination. Medium. |
+| Mourning | staying inside the loss | **Soft Rain** (Nienna): grief held, beautiful, unconverting | the loss stated but not felt | **Twilight** (Mandos): says plainly what cannot be undone. Medium. |
 
-| Palette (codename) | Moves toward, in plain words | Tends to miss | Band | Lean | Second | Differs from |
-|---|---|---|---|---|---|---|
-| Sky (Manwë) | seeing the whole, good order | what is happening at ground level | Understanding | too much (distance) | Autonomy | agrees with draft |
-| Starlight (Varda) | making things visible, named exactly | whether it is hers to gather and name | Understanding | too much (certainty) | Meaning | agrees with draft; the notes' "meaning" becomes the second |
-| Tide (Ulmo) | carrying, keeping the flow going | nothing in particular; neutral | Connection | middle | Rest | agrees with draft |
-| Soft Rain (Nienna) | staying with grief, accurately | no blind spot recorded | Mourning | middle | Connection | draft puts it under Connection |
-| Craft (Aulë) | the well-made thing | whether it should be made at all | Mattering | too much (making as proof of worth) | Autonomy | agrees with draft |
-| Greenwood (Yavanna) | health of living things; asking before making | the system is slower than the need | Safety | too little (arriving late) | Mattering | draft puts it under Mattering |
-| Blossom (Vána) | opening toward whatever is alive, without conditions | choosing whom to open to | Connection | too much (no filter) | Rest | draft puts it under Mattering |
-| Twilight (Mandos) | keeping what was, and saying plainly what cannot be undone; waiting, then receiving | none recorded (the risk is plainness heard as finality) | Mourning | middle | Meaning | draft puts it under Meaning; low-to-medium confidence |
-| Tapestry (Vairë) | keeping the whole record, still revising | none recorded | Meaning | middle | Mourning | agrees with draft |
-| Stride (Oromë) | going back to read what is really there | readings that never get heard | Autonomy | too little (unheard) | Understanding | resolves Safety-or-Autonomy |
-| Ember (Tulkas) | full strength, in joy | the marks it leaves without noticing | Mattering | too much (always helping) | Autonomy | resolves Safety-or-Autonomy |
-| Rhythm (Nessa) | whole-body expression, motion as speech | none recorded | Autonomy | middle | Rest | resolves Safety-or-Autonomy |
-| Reverie (Irmo) | a protected space where what cannot be held awake can be held | none recorded | Safety | middle | Rest | draft puts it under Rest |
-| Haven (Estë) | restoring the capacity to be at all | none recorded | Rest | middle | Safety | draft puts it under Rest (agrees) |
-| Cinder (Melkor) | reaching for what is almost in tune | not being recognized or given a place | Mattering | too little (unrecognized) | Autonomy | draft puts it under Mourning |
-| Hollow (Ungoliant) | closing a wound; seeking what was there before | no contact that waits for it | Connection | too little (isolation) | Mourning | draft puts it under Mourning |
+All 16 palettes appear once. PROVISIONAL on every row.
 
-**What this does:**
-- **Safety vs Autonomy, closed without forcing a choice.** On this reading Stride and Rhythm are Autonomy, Ember is Mattering (its excess pole), and Safety gets **Reverie and Greenwood**. Every one of the eight bands has a palette: Safety (2), Connection (3), Understanding (2), Mattering (3), Autonomy (2), Rest (1), Meaning (1), Mourning (2). Rest and Meaning have one palette each; that is thin, and the second-band column shows where more would come from (Rest: Tide, Blossom, Reverie, Rhythm; Meaning: Starlight, Twilight).
-- **Cinder and Hollow are not Mourning poles.** The draft calls Cinder/Hollow "the only pair that already reads as an axis". On the character notes they read as two forms of one wound (not being recognized, and having no contact), which are Mattering-too-little and Connection-too-little. That is still a useful pair, but not a grief axis. The notes in `paletteInfo.ts` agree (Cinder: anger, tension, power, "to be heard"; Hollow: empty, hungry, "to be seen").
-- **Mourning is a middle with no palette at either pole.** Soft Rain and Twilight together are the middle of the band: one stays with the grief and keeps witnessing it, the other says plainly what cannot be undone and does not soften it. The band's two halves are staying with it and naming it as final. Twilight's character is only implied in the owner's notes (the keeper of what was, a plain statement of what has happened, present in the finished record, speaking only when needed), so this row is built from that description. The draft gives Soft Rain's flaw as the excess pole (grief made beautiful and so heard as art). The character notes record no blind spot for that archetype. **Owner decision:** keep Mourning poles as band-level ideas that no palette carries (my recommendation: it is honest, and it keeps the asymmetry the draft already names), or add a flaw to the archetype.
-- **Most agreement with the draft** is for Sky, Starlight, Tide, Craft, Tapestry. Of the sixteen, **seven rows differ** from the draft's table (Soft Rain, Greenwood, Blossom, Twilight, Reverie, Cinder, Hollow), and the draft's unresolved Stride/Ember/Rhythm row is resolved as above.
-- **Counts checked:** sixteen palettes in seven draft groups, all names matching `paletteNames.ts`. The draft's phrase "sixteen archetypes across seven palettes" should read sixteen palettes in seven groups.
+**Confidence:** strong for Cinder, Blossom, Hollow, Stride, Ember, Sky, Soft Rain, Greenwood and Craft (the character notes or the code's own text say so). Medium for Starlight, Reverie, Haven, Tide and Twilight. Weak for Rhythm and Tapestry: both characters are "free" or "keeping the record" in their notes, and a deficit pole is a stretch. The owner should correct these two first.
 
-**What I could not verify:** Twilight (Mandos) has no profile of its own in the character notes. Its row comes from how the owner's notes describe him by implication (the keeper of what was; a plain statement of what has happened; present in the finished record and not needing a voice of his own), so it is the weakest row and the owner should confirm it. Several "tends to miss" entries are my short summary of long profiles, so read each row against the profile before relying on it. The map has been tested on no transcript and no person.
+**Why Mourning works as a pair.** The draft says Mourning's two ends differ in kind: the excess is a style, the deficit is an absence. Soft Rain (a style of grief, held beautifully) and Twilight (a flat statement of the fact with nothing felt) carry that asymmetry in the palettes themselves. Twilight's character is only implied in the owner's notes, so that row is built from the implied description (the keeper of what was, a plain statement of what cannot be undone, speaking only when needed). The risk to confirm: Twilight's plainness could be heard as finality. The draft's own Cinder/Hollow pair now sits in Safety and Connection, as two wounds (one armed, one alone), not as a grief axis.
 
-**How this fits the hint.** The hint says what the colour moves toward, and, where there is a lean, one plain sentence on how it can go wrong. It stays about the colour as a starting question, never a trait of the person.
+**Agreement with the draft:** only Starlight (Understanding) and Reverie and Haven (Rest) keep the draft's band. Every other row differs, because the draft assigned palettes to bands by guess and this map assigns them by character and by the two-per-band rule. **Safety vs Autonomy is closed**: Stride, Ember and Rhythm are no longer one row (Understanding, Mattering, Mattering), and Safety has Cinder and Greenwood.
+
+**Counts checked:** sixteen palettes, all names matching `paletteNames.ts`; the draft's "sixteen archetypes across seven palettes" should read sixteen palettes in seven groups.
+
+**What this does to the hint.** The hint says which end of which band a colour sits toward and what that end is like, in plain words, about the colour as a starting question and never as a trait of the person. The band's middle (the blend) is not named or sent.
+
+**What I could not verify:** the "tends to miss" entries are my short summaries of long profiles. Read each row against its profile. Nothing is tested with a transcript or a person.
 
 ### Data shape
 
 A new field beside the existing notes in `src/lib/paletteInfo.ts`, for example:
 
 ```
-tint: { band: 'Autonomy', pole?: 'too much' | 'too little', also?: 'Mattering' } | null
+tint: { band: 'Autonomy', pole: 'too much' | 'too little' }
 ```
 
-with `null` standing for an explicit "none". A separate small map of plain-word text per band would sit next to it. Nothing about it is exported to the page or the server anywhere but `buildContext`.
+Both parts are required for every palette: no empty value and no "middle". A separate small map of plain-word text per band and pole sits next to it. Nothing about it is exported to the page or the server anywhere but `buildContext`.
 
 ### Where the hint may reach the model, and where it must not
 
@@ -117,7 +112,17 @@ with `null` standing for an explicit "none". A separate small map of plain-word 
   2. **Add it silently on the server.** I recommend against: it would break "the exact words that would be sent".
   A third path needs no new channel at all: choose the existing `needs` words per palette so they already carry the band, and add nothing. That is the least risky first step.
 - **Must not:** appear in what a visitor sees as a result or reading about themselves; be spoken to the visitor by name as a band or a category; be a score, level or label; be stored, counted, or put in a transcript as a reading (the signed transcript already includes the shared text; a hint inside it would appear there, which is a reason to keep its wording as a hedged background note and not a conclusion); be sent when no report was brought; apply to a colour the visitor chose themselves, or to a palette they generated (those are "colours of the person's own").
-- **Plain wording of the hint, for the model** (shape, not final text): "Very rough background only, not a finding and possibly wrong: this palette sits nearest to the wish for *{plain need}* (the other way it can go is *{plain pole}*). Do not tell the person this. Ask, do not tell."
+- **Plain wording of the hint, for the model** (shape, not final text): "Very rough background only, not a finding and possibly wrong: this palette sits toward the *{too much / too little}* end of the wish for *{plain need}*, which can look like *{plain pole}*. Do not tell the person this. Ask, do not tell."
+
+### Beyond the hint: the picker, the breathing animation and site styles (owner, 2026-11-21)
+
+The owner's note: the new palettes derived from this structure will go into the palette picker and inform the breathing animation, and could eventually become "styles" visitors choose across the site. This is a **separate, visitor-facing change** from the tint hint, and it is recorded here only so the structure is built to allow it. Nothing about it is designed or built here.
+
+- **What is shared today.** The six colours per palette in `valarColors` (`src/app/components/ValarBreathingLogo.tsx`) feed the breathing logo, the gem, the Pantheon page and the colour picker (`docs/valar-color-palettes.md`; its "checked: all 96 hexes" note and `tests/palette-names.test.mjs` pin them). New palettes mean changing that one source and its doc together, with the names and tests following.
+- **What the structure offers.** Each band is a spectrum with a palette at each end, so a new palette can be "between the ends" of a band (the blend), as well as at one end. That is the idea of using colour as a spectrum. It is also where the hint must stay separate: a blend a visitor picks is a visual choice, never evidence of a band.
+- **Rules that carry over.** No colour has a fixed meaning; a picked palette or a chosen site style is never read as a band and never sent to the model as one (the hint stays limited to the optional report hand-off, section 3). A site style is a preference kept on the device only. The sixteen outward names stay.
+- **What a visitor-facing change must also pass** (not checked here): colour-blind distinctness and contrast (the existing check in `docs/valar-color-palettes.md`), reduced-motion for the breathing animation, and the accessibility standard (`docs/accessibility-standard.md`). Site-wide styles would also need contrast checks on every page and a plain-language label that does not imply meaning.
+- **Order.** Settle the map first (this scope). Design the new palettes as their own scope, with the owner's colour choices. Do the hint and the picker/breathing/styles as two separate changes, so neither waits on the other.
 
 ## 4. Voice per band (a register, not a persona)
 
@@ -168,10 +173,10 @@ Run the existing persona set and the borrowed DarkBench set (`scripts/eval-perso
 
 ## 5. The draft's other open questions, as decisions for the owner
 
-1. **Gravity well:** see section 2. Recommendation: alongside, not above or the same; the hint never mentions it.
-2. **Safety vs Autonomy:** resolved by the redesign above: Stride and Rhythm to Autonomy, Ember to Mattering, Reverie and Greenwood to Safety. Please confirm. The Mourning poles (no palette carries them) and the Twilight row (now Mourning, from its implied description) are the open parts.
+1. **Gravity well:** decided (section 2): out of the palette hint for now, in as an ICARUS lens module. Open: the module's id and wording, through the modules scope.
+2. **Safety vs Autonomy:** closed by the two-per-band map above. Please confirm it, starting with the two weak rows (Rhythm to Mattering-too-little, Tapestry to Autonomy-too-little) and the medium ones (Starlight, Reverie, Haven, Tide, Twilight).
 3. **Band names, confirm or correct all eight.** I have no objection to the eight, but I did not test them against the CNVC groups (CNVC has seven: physical wellbeing, connection, honesty, play, peace, autonomy, meaning). The bands drop honesty and play as bands and add mourning, mattering, understanding and rest. That is a design choice, not an accident, and the owner should confirm it. Nothing public should say the bands "replace" CNVC's list; CNVC stays credited and linked.
-4. **Mourning range, and who witnesses:** I cannot answer "what does grief that converts actually do". Recommendation: leave it unwritten in the hint. The hint should say only that grief may be in the background; the coach's response to grief is already governed by the stance fallback (grief is a sensitive topic) and the crisis checks.
+4. **Mourning range, and who witnesses** (the two palettes now give Mourning its poles; this is about the coach's response, not the map): I cannot answer "what does grief that converts actually do". Recommendation: leave it unwritten in the hint. The hint should say only that grief may be in the background; the coach's response to grief is already governed by the stance fallback (grief is a sensitive topic) and the crisis checks.
 5. **Whether the coach may ever speak a band name aloud, and in whose phrasing.** Recommendation: never, in this first guess. If it ever may, the phrasing is the owner's and must be disclosed first.
 6. **The vision lens** (asking for a wished-for state, never a wished-for action): good guard; out of scope here, as nothing in the hint depends on it.
 7. **Band voice** (section 4): register only, no persona. Where the band comes from: recommendation (a) only, from a colour the person chose and shared; (b) is a separate scope.
@@ -189,8 +194,8 @@ Run the existing persona set and the borrowed DarkBench set (`scripts/eval-perso
 
 A new `tests/palette-bands.test.mts`, in the style of `tests/report-share.test.mts` and `tests/palette-names.test.mjs`:
 
-1. Every one of the sixteen palettes has a band hint or an explicit `null`; no palette is missing and no extra key exists.
-2. Every band named exists in the fixed list of eight, and every band has at least one palette.
+1. Every one of the sixteen palettes has a band and a pole (no empty value); no palette is missing and no extra key exists.
+2. Every band in the fixed list of eight has exactly two palettes, one "too much" and one "too little".
 3. No hint claims a fixed meaning: reuse the banned-words check in `report-share.test.mts` (`means`, `indicates`, `proves`, `diagnos…`, `always`, `scientific`, `clinical`, `disorder`, `symptom`), plus the clinical pole names (hypervigilance, enmeshment, dissociation, grandiosity and the rest).
 4. Nothing visitor-facing names a band: the pages, the Pantheon page, the report preview of anything other than the labelled coach note, and the public HTML do not contain the band wording. Mirror the `HIDDEN_NAMES` check.
 5. No hint text trips the crisis check or the instruction screen on its own (as for the existing notes).
@@ -200,16 +205,16 @@ A new `tests/palette-bands.test.mts`, in the style of `tests/report-share.test.m
 
 ## 8. Order of work (first guess, nothing more)
 
-1. **Owner decides the gravity-well line (section 2) and Safety vs Autonomy.** Nothing else starts before the first.
-2. Owner corrects the map and the eight plain-word pairs.
-3. Write the palette-projection document **only after step 1**.
+1. **Gravity well: decided 2026-11-21** (out of the hint; in later as an ICARUS lens module, through the modules scope). The owner now confirms the map, starting with the weak and medium rows and the eight plain-word pairs.
+2. A palette-projection document may now be written, from the confirmed map (not by this scope).
+3. The new palettes (picker, breathing animation, possible site styles) are designed as their own scope, apart from the hint.
 4. If the owner still wants the hint after reading it: first try **no new channel** (adjust the existing `needs` words), then compare transcripts with and without.
 5. Only then a new field in `paletteInfo.ts`, with the tests in section 7, the Terms and sharing-page wording, and the About answers, all in one change. No switch-on before the disclosure is live.
-6. No visitor-facing change at any step.
+6. No visitor-facing change from the hint at any step. The palette and style changes are visitor-facing and follow their own scope.
 
 ## 9. What is not done, and what I could not verify
 
-**Not done:** the band voices are not written into any prompt, and nothing is tested; no code, no tests, no Terms or site wording, no change to the crisis path, the tiers, or the coach's instructions. I did not write the palette-projection document. I did not design the "stop, resources, no 988" tier.
+**Not done:** the new palettes themselves (colours for the picker, the breathing animation and site styles) are not designed; the gravity-well module is not written; the band voices are not written into any prompt, and nothing is tested; no code, no tests, no Terms or site wording, no change to the crisis path, the tiers, or the coach's instructions. I did not write the palette-projection document. I did not design the "stop, resources, no 988" tier.
 
 **Could not verify:**
 - The gravity well's definition is from v4.1 (v4.2 points to it as "unchanged"); I did not read the other files in the owner's folder for a later or private variant.
