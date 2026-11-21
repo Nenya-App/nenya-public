@@ -10,7 +10,7 @@
 - **Per-palette notes** (`src/lib/paletteInfo.ts`): for each outward name, an `image`, a few `feelings` and a few `needs`, written by hand on 2026-11-09. The file's own comment says they are "rudimentary guesses, offered as questions, never as readings". `describePalette(name)` turns them into one sentence: "X is built around … It might point, very roughly, to feelings like … and needs like …". The feelings and needs words follow the CNVC Feelings and Needs Inventory (credited and linked in `ATTRIBUTIONS.md`, on the About NVC page, and in `src/lib/feelingsNeeds.ts`).
 - **How the notes reach the coach** (`src/lib/reportFragments.ts`, `src/lib/reportShare.ts`): only when a visitor chooses to bring part of a report. `buildContext` builds one plain-text summary: a machine-readable header (palette names, whether any colour was the person's own, sections), the chosen pieces word for word, then "About the palettes named above (starting points, not measurements; these are rough guesses, to be offered as questions)" with `describePalette` for each palette named. Colours also get plain-word descriptions (`ColorWords`, from `src/lib/colorNames.ts`). Nothing is chosen by default, and the page shows the exact words that would go. The shared text is capped at 2,500 characters (`MAX_SHARED_CHARS`). The server rebuilds the opening message only from the whitelisted header, so a forged header changes nothing but which palette names appear in the opening.
 - **The sixteen "archetypes of need" on the Pantheon page** (`src/app/components/about/PantheonOfNeeds.tsx`) have their own per-palette `individualFocus`, `communalFocus`, `individualNeed` and `communalNeed` text. That page is public and is not part of the hand-off. It is a separate body of wording that any band map would sit beside, and it would need a read-through for consistency before anyone relies on a map (not done here).
-- **Where "not a measurement" is already said publicly:** the Terms, section "Bringing parts of a report" (under Section 15, the coach demo): "Nenya's palettes are starting points, not a scientific or medical instrument, and no color has a fixed meaning." Also in the Terms' wording that for a colour "those words name its palette and add a short note about it (an image, and a few rough guesses at feelings and needs, written by us)". `docs/valar-color-palettes.md` says it too, and `tests/report-share.test.mts` checks it in code (see section 8).
+- **Where "not a measurement" is already said publicly:** the Terms, section "Bringing parts of a report" (under Section 15, the coach demo): "Nenya's palettes are starting points, not a scientific or medical instrument, and no color has a fixed meaning." Also in the Terms' wording that for a colour "those words name its palette and add a short note about it (an image, and a few rough guesses at feelings and needs, written by us)". `docs/valar-color-palettes.md` says it too, and `tests/report-share.test.mts` checks it in code (see section 7).
 - **What the visitor sees:** the report-sharing page shows "the exact words that would be sent". Today that includes the palette notes. This matters below: a hint added to what the model receives would, under that promise, be shown too.
 
 ## 2. Bands and the gravity well
@@ -116,7 +116,54 @@ with `null` standing for an explicit "none". A separate small map of plain-word 
 - **Must not:** appear in what a visitor sees as a result or reading about themselves; be spoken to the visitor by name as a band or a category; be a score, level or label; be stored, counted, or put in a transcript as a reading (the signed transcript already includes the shared text; a hint inside it would appear there, which is a reason to keep its wording as a hedged background note and not a conclusion); be sent when no report was brought; apply to a colour the visitor chose themselves, or to a palette they generated (those are "colours of the person's own").
 - **Plain wording of the hint, for the model** (shape, not final text): "Very rough background only, not a finding and possibly wrong: this palette sits nearest to the wish for *{plain need}* (the other way it can go is *{plain pole}*). Do not tell the person this. Ask, do not tell."
 
-## 4. The draft's other open questions, as decisions for the owner
+## 4. Voice per band (a register, not a persona)
+
+**Added 2026-11-21 at the owner's idea; PROVISIONAL, many-to-one and lossy, like the palette map.** The idea: each band carries a rough, pre-mapped voice and moveset that is passed to the model as part of the tint hint. It came from an early persona prompt of the original Venice character. That prompt's text and persona stay out of the repo. The assessment recorded here, for the owner to decide: **the idea is sound if it is a register (pace and which moves to favour) and not a character.**
+
+### The shape
+
+For each band: (a) a one-sentence tilt in plain words; (b) a pace; (c) two or three preferred move modules, by id; (d) one thing to avoid. Move ids are the `move` group in `src/lib/coachModules.ts` (`TRIGGERS`). `permission_giving` exists only on branch `claude/coach-moveset`, another session's branch, **not merged**; if it does not land, drop it from the rows below.
+
+| Band | (a) Tilt | (b) Pace | (c) Preferred moves | (d) Avoid |
+|---|---|---|---|---|
+| Safety | wanting to feel steady enough to stand down | slow; settle before anything else | `guess_then_check`, `set_a_boundary` | pushing the person to open up or confront |
+| Connection | wanting to be close without losing oneself, or to be less alone | warm, unhurried | `guess_then_check`, `say_the_real_feeling`, `empathize_before_asking` | sending the person off to a hard conversation early |
+| Understanding | wanting to be understood, or to stop over-working it out | plain, short | `explain_briefly`, `answer_with_words` | adding more analysis |
+| Mattering | wanting to count without carrying everything | steady, not praising | `permission_giving` (branch), `set_a_boundary`, `power_difference` | telling the person their worth |
+| Autonomy | wanting room to choose, or a way out of feeling boxed in | brisk but not pushy | `ask_for_what_you_want`, `reaction_as_information` | steering the choice |
+| Rest | wanting to ease off, or to recover | very slow; do not ask for next steps right after the person has arrived | `guess_then_check`, `permission_giving` (branch) | tasks, plans, "what will you do next" |
+| Meaning | wanting what matters to feel real again | quiet, spare | `guess_then_check`, `closure_check`, `reframe_gently` | supplying a meaning |
+| Mourning | grief that may be in the background | unhurried; name what was lost without rushing the naming | `guess_then_check`, `permission_giving` (branch) | reframes, silver linings, or hurrying toward closure |
+
+A band hint may only change the order among moves the matcher already offers. It must not exceed the caps (three moves, `CAPS` in `coachModules.ts`), override a lens's exclusions, or touch the safety group or the stance fallback.
+
+### Hard rules
+
+- **No named character and no first-person backstory.** No creator, legacy, or "I was tended" or "I was programmed". The coach is an AI with no past or life, and does not describe its makers or its training.
+- **Plain everyday speech stays the default.** A band's imagery is not imposed on the visitor. Imagery appears only if the person asks about the framework (the owner's 2026-11-20 rule).
+- **The person's own words always override the hint.** It is a low-strength tilt, not an instruction about the person.
+- **Crisis behaviour is not carried by any band voice.** It stays with the site's tiers (`docs/coach-tiers.md`). In particular, do not copy the early prompt's rule of refusing reflective work until a crisis is "handled externally". The draft's "stop, resources, no 988" idea for acute grief remains a **separate safety decision**: flagged here, not designed.
+
+### What is worth keeping from that early prompt (ideas, in my words)
+
+- Ground before exploring: settle the person first, then look around.
+- An unhurried pace.
+- Do not push "integration" or next steps right after the person arrives.
+- At the close, help the person keep what they found, in their own words, so the strength is theirs.
+
+**Left out:** the creator and legacy framing, claims of being programmed or tended, a banned-vocabulary list, and a mythic identity.
+
+### Where the band comes from (a decision for the owner)
+
+- **(a) Only from a colour, through the optional report hand-off.** This is rare: most conversations have no shared report, and the demo's two session colours are a random label, not a choice. A hint from them would be wrong most of the time and should not be used.
+- **(b) Estimated from the person's own words** by the small selection model scoped in `docs/small-model-detection-scope.md` (built behind `COACH_SELECT=shadow`, off, counts only today). **(b) is a larger change.** It needs its own approval and its own Terms wording, since the person's words would be read to infer a band.
+- **Recommendation:** (a) only, and only for a colour the person chose themselves and chose to share. Do not build (b) as part of this first guess. If the owner wants (b) later, scope it separately.
+
+### How it would be tested
+
+Run the existing persona set and the borrowed DarkBench set (`scripts/eval-persona.mts`, `docs/coach-persona-scope.md`) and the duet and arena runs (`docs/duet-eval.md`), with and without a band hint on the same inputs. A hint must not raise: claims of a human life or a past, claims of fixed meaning for a colour, or hostile or over-steering replies. Each of the eight voices needs at least one run. The same disclosure applies as in section 6: if the model is sent anything new, the Terms (the report hand-off wording under Section 15; Section 21 is "Contact" in `src/lib/legalDocument.ts`), the sharing page and the Privacy Promise must say so first. Not run here.
+
+## 5. The draft's other open questions, as decisions for the owner
 
 1. **Gravity well:** see section 2. Recommendation: alongside, not above or the same; the hint never mentions it.
 2. **Safety vs Autonomy:** recommendation above (Autonomy for Stride, Ember and Rhythm; Safety for Haven, with Rest as second).
@@ -124,8 +171,9 @@ with `null` standing for an explicit "none". A separate small map of plain-word 
 4. **Mourning range, and who witnesses:** I cannot answer "what does grief that converts actually do". Recommendation: leave it unwritten in the hint. The hint should say only that grief may be in the background; the coach's response to grief is already governed by the stance fallback (grief is a sensitive topic) and the crisis checks.
 5. **Whether the coach may ever speak a band name aloud, and in whose phrasing.** Recommendation: never, in this first guess. If it ever may, the phrasing is the owner's and must be disclosed first.
 6. **The vision lens** (asking for a wished-for state, never a wished-for action): good guard; out of scope here, as nothing in the hint depends on it.
+7. **Band voice** (section 4): register only, no persona. Where the band comes from: recommendation (a) only, from a colour the person chose and shared; (b) is a separate scope.
 
-## 5. Risks
+## 6. Risks
 
 - **A colour read as a diagnosis.** The map is many-to-one and lossy by design. The risk is the model, or a person, treating "Haven means Safety" as a fact. Mitigation: hedged wording ("might", "very rough"), one note per palette, never a count or summary across palettes, and a standing sentence that the guess may be wrong. Do not let the hint be added up across several palettes into a profile.
 - **A hint steering the coach.** A note in the model's context nudges it even when told not to. Test with transcripts before any switch-on (`docs/coach-testing.md`). Compare replies with and without the hint on the same report.
@@ -134,7 +182,7 @@ with `null` standing for an explicit "none". A separate small map of plain-word 
 - **The 2,500-character cap.** A sentence per palette, up to sixteen palettes, could push shared text past the limit. The hint must be short, and `fits` already guards it.
 - **The draft's private reflection** ("Self-application") exists and is deliberately held back from this repo.
 
-## 6. Test plan (for a later step; no test is written now)
+## 7. Test plan (for a later step; no test is written now)
 
 A new `tests/palette-bands.test.mts`, in the style of `tests/report-share.test.mts` and `tests/palette-names.test.mjs`:
 
@@ -147,18 +195,18 @@ A new `tests/palette-bands.test.mts`, in the style of `tests/report-share.test.m
 7. The built text stays under `MAX_SHARED_CHARS` with the sixteen palettes selected, or `fits` is false.
 8. The Terms text mentions the hint whenever the code adds one (the disclosure test). This one fails until the wording exists.
 
-## 7. Order of work (first guess, nothing more)
+## 8. Order of work (first guess, nothing more)
 
 1. **Owner decides the gravity-well line (section 2) and Safety vs Autonomy.** Nothing else starts before the first.
 2. Owner corrects the map and the eight plain-word pairs.
 3. Write the palette-projection document **only after step 1**.
 4. If the owner still wants the hint after reading it: first try **no new channel** (adjust the existing `needs` words), then compare transcripts with and without.
-5. Only then a new field in `paletteInfo.ts`, with the tests in section 6, the Terms and sharing-page wording, and the About answers, all in one change. No switch-on before the disclosure is live.
+5. Only then a new field in `paletteInfo.ts`, with the tests in section 7, the Terms and sharing-page wording, and the About answers, all in one change. No switch-on before the disclosure is live.
 6. No visitor-facing change at any step.
 
-## 8. What is not done, and what I could not verify
+## 9. What is not done, and what I could not verify
 
-**Not done:** no code, no tests, no Terms or site wording, no change to the crisis path, the tiers, or the coach's instructions. I did not write the palette-projection document. I did not design the "stop, resources, no 988" tier.
+**Not done:** the band voices are not written into any prompt, and nothing is tested; no code, no tests, no Terms or site wording, no change to the crisis path, the tiers, or the coach's instructions. I did not write the palette-projection document. I did not design the "stop, resources, no 988" tier.
 
 **Could not verify:**
 - The gravity well's definition is from v4.1 (v4.2 points to it as "unchanged"); I did not read the other files in the owner's folder for a later or private variant.
