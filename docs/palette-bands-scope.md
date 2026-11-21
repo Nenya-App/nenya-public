@@ -28,7 +28,7 @@
 | Shape | One dimension (position, with a cost that rises) | Eight spectra, each with two failure poles |
 | Cannot answer | Which need is at stake | How costly acting on it is |
 
-They were not derived from each other, so they are an orthogonal cut. A person far out in the well may show the deficit pole of several bands at once, but that is a correlation, not an identity.
+They were not derived from each other, so they are an orthogonal cut. The owner's own character notes list each archetype's orientation and its standing in the field as separate entries, which also points to "alongside". A person far out in the well may show the deficit pole of several bands at once, but that is a correlation, not an identity.
 
 **(3) The options.**
 
@@ -61,40 +61,43 @@ Each band is named for its middle and has two failure poles. The count is a clai
 
 The draft's clinical pole names (hypervigilance, enmeshment, over-interpretation, over-functioning, detachment, dissociation, grandiosity) read as diagnoses. **Anything the model sees should use plain words like those above, never the clinical terms.** The clinical names may stay in private framework papers.
 
-### Checking the draft against the repo
+### Redesign: derive the map from each palette's own character (2026-11-21)
 
-- **"Sixteen archetypes across seven palettes"**: it is sixteen palettes in seven groups. The draft's table names all sixteen outward names exactly as `paletteNames.ts` has them (2 + 2 + 3 + 2 + 2 + 2 + 3 = 16), so nothing is missing or invented. Eight bands and seven groups leaves one band without a palette, as the draft says.
-- **Three of the draft's rows disagree with the notes already in `paletteInfo.ts`.** Those notes were written by hand and name needs directly:
-  - *Mourning*: the notes put "mourning" and "to be witnessed" under **Soft Rain**, and "remembrance" and "closure" under **Twilight**. Cinder's notes are anger, tension and power ("to be heard", "integrity"); Hollow's are emptiness, hunger and warmth ("nourishment", "connection", "to be seen"). The draft puts Mourning on Cinder and Hollow.
-  - *Safety vs Autonomy*: Stride's notes name "autonomy" and "courage"; Rhythm's name "freedom" and "spontaneity"; Ember's name "strength" and "to stand up for something". That leans Autonomy. Haven's notes name "safe" and "safety", which leaves Safety a natural home the draft missed.
-  - *Blossom* (play, renewal, beauty) and *Greenwood* (nourishment, care, belonging) do not fit "Mattering" well by their own notes. Blossom sits closer to Rest or Meaning; Greenwood closer to Safety or Connection.
+**Why the map changed.** The first version of this map was a reading of the hand-written notes in `paletteInfo.ts`. The palettes are not only colour sets. Each is an archetype with a character: Tolkien's figure, as rewritten in the owner's own, unpublished mythology (a design layer under the palettes; nothing of it is quoted or named in the repo, and the Tolkien names are codenames only). In the owner's character notes (kept outside the repo, with the detail in the shared notes folder for this work) each archetype has two things: **what it moves toward** and **what it tends to miss**. That is the same shape as a band: a middle (the need) with a way it fails.
 
-### A first-guess map (a many-to-one reading of the notes, PROVISIONAL on every row)
+So the rule is now: **a palette's band comes from what it moves toward; its pole comes from what it tends to miss.** Where the character notes say a palette has no blind spot, it sits at the middle of its band and carries no pole. This makes the map derived instead of guessed, and it gives the palette the poles the draft asked for.
 
-One band per palette, with an optional second. Every band has at least one palette.
+### The map (PROVISIONAL on every row; one band per palette, an optional second, an optional lean)
 
-| Palette | Draft says | First guess from the notes | Note |
-|---|---|---|---|
-| Sky | Understanding | Understanding | agree |
-| Starlight | Understanding | Meaning | its notes say meaning and hope |
-| Tide | Connection | Connection | agree |
-| Soft Rain | Connection | Mourning (second: Connection) | its notes say mourning, to be witnessed |
-| Craft | Mattering | Mattering | agree |
-| Greenwood | Mattering | Safety or Connection, undecided | notes say care, belonging, nourishment |
-| Blossom | Mattering | Rest or Meaning, undecided | notes say play, renewal |
-| Twilight | Meaning | Mourning (second: Meaning) | notes say remembrance, closure |
-| Tapestry | Meaning | Meaning | agree |
-| Stride | Safety or Autonomy | Autonomy | notes say autonomy, courage |
-| Ember | Safety or Autonomy | Autonomy (second: Mattering) | notes say strength, stand up |
-| Rhythm | Safety or Autonomy | Autonomy | notes say freedom, spontaneity |
-| Reverie | Rest | Rest | agree |
-| Haven | Rest | Safety (second: Rest) | notes say safe, safety, rest |
-| Cinder | Mourning, too much | none, or Autonomy | notes say anger, power, to be heard |
-| Hollow | Mourning, too little | Connection, too little (second: Rest) | notes say empty, hungry, to be seen |
+| Palette (codename) | Moves toward, in plain words | Tends to miss | Band | Lean | Second | Differs from |
+|---|---|---|---|---|---|---|
+| Sky (Manwë) | seeing the whole, good order | what is happening at ground level | Understanding | too much (distance) | Autonomy | agrees with draft |
+| Starlight (Varda) | making things visible, named exactly | whether it is hers to gather and name | Understanding | too much (certainty) | Meaning | agrees with draft; the notes' "meaning" becomes the second |
+| Tide (Ulmo) | carrying, keeping the flow going | nothing in particular; neutral | Connection | middle | Rest | agrees with draft |
+| Soft Rain (Nienna) | staying with grief, accurately | no blind spot recorded | Mourning | middle | Connection | draft puts it under Connection |
+| Craft (Aulë) | the well-made thing | whether it should be made at all | Mattering | too much (making as proof of worth) | Autonomy | agrees with draft |
+| Greenwood (Yavanna) | health of living things; asking before making | the system is slower than the need | Safety | too little (arriving late) | Mattering | draft puts it under Mattering |
+| Blossom (Vána) | opening toward whatever is alive, without conditions | choosing whom to open to | Connection | too much (no filter) | Rest | draft puts it under Mattering |
+| Twilight (Mandos) | the finished record, what has happened | not profiled separately; part of the record-keeper | Meaning | middle | Mourning | agrees with draft; low confidence |
+| Tapestry (Vairë) | keeping the whole record, still revising | none recorded | Meaning | middle | Mourning | agrees with draft |
+| Stride (Oromë) | going back to read what is really there | readings that never get heard | Autonomy | too little (unheard) | Understanding | resolves Safety-or-Autonomy |
+| Ember (Tulkas) | full strength, in joy | the marks it leaves without noticing | Mattering | too much (always helping) | Autonomy | resolves Safety-or-Autonomy |
+| Rhythm (Nessa) | whole-body expression, motion as speech | none recorded | Autonomy | middle | Rest | resolves Safety-or-Autonomy |
+| Reverie (Irmo) | a protected space where what cannot be held awake can be held | none recorded | Safety | middle | Rest | draft puts it under Rest |
+| Haven (Estë) | restoring the capacity to be at all | none recorded | Rest | middle | Safety | draft puts it under Rest (agrees) |
+| Cinder (Melkor) | reaching for what is almost in tune | not being recognized or given a place | Mattering | too little (unrecognized) | Autonomy | draft puts it under Mourning |
+| Hollow (Ungoliant) | closing a wound; seeking what was there before | no contact that waits for it | Connection | too little (isolation) | Mourning | draft puts it under Mourning |
 
-This table is only a starting point for the owner to correct. It is not a finding.
+**What this does:**
+- **Safety vs Autonomy, closed without forcing a choice.** On this reading Stride and Rhythm are Autonomy, Ember is Mattering (its excess pole), and Safety gets **Reverie and Greenwood**. Every one of the eight bands has a palette: Safety (2), Connection (3), Understanding (2), Mattering (3), Autonomy (2), Rest (1), Meaning (2), Mourning (1). Rest has one palette, Haven; that is thin, and the second-band column shows where it would come from (Tide, Blossom, Reverie, Rhythm).
+- **Cinder and Hollow are not Mourning poles.** The draft calls Cinder/Hollow "the only pair that already reads as an axis". On the character notes they read as two forms of one wound (not being recognized, and having no contact), which are Mattering-too-little and Connection-too-little. That is still a useful pair, but not a grief axis. The notes in `paletteInfo.ts` agree (Cinder: anger, tension, power, "to be heard"; Hollow: empty, hungry, "to be seen").
+- **Mourning is a middle with no palette at either pole.** Soft Rain is the middle of the band. The draft gives Soft Rain's flaw as the excess pole (grief made beautiful and so heard as art). The character notes record no blind spot for that archetype. **Owner decision:** keep Mourning poles as band-level ideas that no palette carries (my recommendation: it is honest, and it keeps the asymmetry the draft already names), or add a flaw to the archetype.
+- **Most agreement with the draft** is for Sky, Starlight, Tide, Craft, Twilight, Tapestry. Of the sixteen, **six rows differ** from the draft's table (Soft Rain, Greenwood, Blossom, Reverie, Cinder, Hollow), and the draft's unresolved Stride/Ember/Rhythm row is resolved as above.
+- **Counts checked:** sixteen palettes in seven draft groups, all names matching `paletteNames.ts`. The draft's phrase "sixteen archetypes across seven palettes" should read sixteen palettes in seven groups.
 
-**What this does to Safety vs Autonomy:** with Stride, Ember and Rhythm on Autonomy and Haven on Safety, every band has a palette and the draft's open question closes without a forced choice. **Cinder/Hollow as the "pair that already reads as an axis"** is still a good template for the idea that a palette can carry poles. In the notes, though, it reads as anger and emptiness more than as grief. The owner should decide which reading holds.
+**What I could not verify:** Twilight (Mandos) has no profile of its own in the character notes; it appears only as part of the record-keeper's work, so its row is the weakest. Several "tends to miss" entries are my short summary of long profiles, so read each row against the profile before relying on it. The map has been tested on no transcript and no person.
+
+**How this fits the hint.** The hint says what the colour moves toward, and, where there is a lean, one plain sentence on how it can go wrong. It stays about the colour as a starting question, never a trait of the person.
 
 ### Data shape
 
@@ -166,7 +169,7 @@ Run the existing persona set and the borrowed DarkBench set (`scripts/eval-perso
 ## 5. The draft's other open questions, as decisions for the owner
 
 1. **Gravity well:** see section 2. Recommendation: alongside, not above or the same; the hint never mentions it.
-2. **Safety vs Autonomy:** recommendation above (Autonomy for Stride, Ember and Rhythm; Safety for Haven, with Rest as second).
+2. **Safety vs Autonomy:** resolved by the redesign above: Stride and Rhythm to Autonomy, Ember to Mattering, Reverie and Greenwood to Safety. Please confirm. The Mourning poles (no palette carries them) and the Twilight row are the open parts.
 3. **Band names, confirm or correct all eight.** I have no objection to the eight, but I did not test them against the CNVC groups (CNVC has seven: physical wellbeing, connection, honesty, play, peace, autonomy, meaning). The bands drop honesty and play as bands and add mourning, mattering, understanding and rest. That is a design choice, not an accident, and the owner should confirm it. Nothing public should say the bands "replace" CNVC's list; CNVC stays credited and linked.
 4. **Mourning range, and who witnesses:** I cannot answer "what does grief that converts actually do". Recommendation: leave it unwritten in the hint. The hint should say only that grief may be in the background; the coach's response to grief is already governed by the stance fallback (grief is a sensitive topic) and the crisis checks.
 5. **Whether the coach may ever speak a band name aloud, and in whose phrasing.** Recommendation: never, in this first guess. If it ever may, the phrasing is the owner's and must be disclosed first.
@@ -212,6 +215,6 @@ A new `tests/palette-bands.test.mts`, in the style of `tests/report-share.test.m
 - The gravity well's definition is from v4.1 (v4.2 points to it as "unchanged"); I did not read the other files in the owner's folder for a later or private variant.
 - Whether anything outside the Terms and the Privacy Promise describes the hand-off (the About answers, the welcome letter). I checked the Terms text, and only searched the Privacy Promise.
 - The Pantheon page's per-palette wording against the proposed bands (not read in full).
-- The first-guess map is my reading of the hand-written notes; it has not been tested with any transcript or person.
+- The map is now derived from the owner's character profiles (read 2026-11-21: the profiles and the book summary only, not the manuscript or the dream records), cross-checked against the hand-written notes in `paletteInfo.ts`. Twilight has no profile of its own. Nothing is tested with any transcript or person.
 - The CNVC inventory's own groupings were read from `feelingsNeeds.ts`, not from the CNVC document.
 - Nothing was run in a browser (by instruction).
