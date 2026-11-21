@@ -74,15 +74,25 @@ The draft's clinical pole names (hypervigilance, enmeshment, over-interpretation
 | Safety | guarded past need, cannot stand down | **Cinder** (Melkor): tense, wary, ready for a fight | unprotected, no floor | **Greenwood** (Yavanna): help that arrives a moment late |
 | Connection | no separate self | **Blossom** (Vána): opens to everything alive, no filter | alone | **Hollow** (Ungoliant): a wound with no contact that waits for it |
 | Understanding | working it out as a way to keep distance | **Starlight** (Varda): names everything exactly, with certainty | being misread | **Stride** (Oromë): reads what is really there, and is not heard |
-| Mattering | indispensable, carrying everything | **Ember** (Tulkas): always helps, with full strength | interchangeable | **Rhythm** (Nessa): the dance, not the dancer. **Weak.** |
-| Autonomy | choice without commitment | **Sky** (Manwë): perspective and detachment (the code's own words for it) | boxed in, no move available | **Tapestry** (Vairë): a thread in a pattern already woven. **Weak.** |
+| Mattering | indispensable, carrying everything | **Ember** (Tulkas): always helps, with full strength | interchangeable | **Tapestry** (Vairë): the cost of holding the thread in tension is never asked about; nobody turns the cloth over |
+| Autonomy | choice without commitment | **Sky** (Manwë): perspective and detachment (the code's own words for it) | boxed in, no move available | **Tide** (Ulmo): when it meets cold it is held in place and used (arrested), without choosing it |
 | Rest | switching off, rest as absence | **Reverie** (Irmo): dream and withdrawal | running on empty | **Haven** (Estë): where the tired go; notes say "tired" |
-| Meaning | importance inflated | **Craft** (Aulë): towers of impossible ambition | nothing seems to matter | **Tide** (Ulmo): flows without a destination. Medium. |
+| Meaning | importance inflated | **Craft** (Aulë): towers of impossible ambition | nothing seems to matter | **Rhythm** (Nessa): moves for its own sake, aimed at nothing beyond itself |
 | Mourning | staying inside the loss | **Soft Rain** (Nienna): grief held, beautiful, unconverting | the loss stated but not felt | **Twilight** (Mandos): says plainly what cannot be undone. Medium. |
 
 All 16 palettes appear once. PROVISIONAL on every row.
 
-**Confidence:** strong for Cinder, Blossom, Hollow, Stride, Ember, Sky, Soft Rain, Greenwood and Craft (the character notes or the code's own text say so). Medium for Starlight, Reverie, Haven, Tide and Twilight. Weak for Rhythm and Tapestry: both characters are "free" or "keeping the record" in their notes, and a deficit pole is a stretch. The owner should correct these two first.
+**Confidence (revised after a deeper reading, below):** strong for Cinder, Blossom, Hollow, Ember, Sky, Soft Rain, Greenwood, Craft, Tapestry and Reverie. Medium for Starlight, Stride, Rhythm, Tide, Haven and Twilight. Nothing is weak any more, but two rows have a real alternative (see below). The owner should still correct any row first that does not feel right.
+
+### What a deeper reading of the failure modes found (2026-11-21)
+
+I read beyond the profiles (the owner's dream records and notes) for how each archetype is implied to fail. Plainly: **in the owner's mythology the failures of the tending figures are mostly about cost that goes unseen**, not about doing harm. That changed three rows and sharpened others.
+
+- **Moved:** Tapestry (Vairë) to Mattering-too-little (nobody has ever asked what it costs to hold the thread in tension; the work is invisible). Tide (Ulmo) to Autonomy-too-little (it is held in place by cold and used, without choosing; its steadiness goes unnoticed because it never varies). Rhythm (Nessa) to Meaning-too-little (motion "aimed at nothing beyond itself"). These replace the two weak rows.
+- **Confirmed with a mechanism:** Soft Rain (Nienna): the grief is heard as beauty, not as information, so nobody asks what it is telling them; and it comes before the event (grieving a loss that has not yet happened). That is the draft's "heard as art, not as warning", and it is the palette's own implied failure. Reverie (Irmo, with Haven): the stillness can become "stopped being there".
+- **Real alternatives, owner to choose:** *Stride (Oromë):* its readings go unheard (Understanding-too-little), but the reading is also joy for its own sake, with the pursuit only a reason to read (Understanding-too-much). *Ember (Tulkas):* always helps (Mattering-too-much), and the drone image is used up and then expelled (Mattering-too-little). Both fit the band; the question is only which pole.
+- **Two meanings of "pole".** A pole can mean what the character fails at, or what a person lacks when they reach for that palette (the vision-lens reading: a wished-for state). The map uses the character's failure. Haven is the one row that follows the second reading (the character has no recorded failure; its notes say "tired"). The owner should say which rule governs, since it decides how the hint is worded.
+- **What this means for the coach (a register note, not a rule):** where the failure is unseen cost, the coach's tilt is to notice the cost plainly and not to praise or reassure.
 
 **Why Mourning works as a pair.** The draft says Mourning's two ends differ in kind: the excess is a style, the deficit is an absence. Soft Rain (a style of grief, held beautifully) and Twilight (a flat statement of the fact with nothing felt) carry that asymmetry in the palettes themselves. Twilight's character is only implied in the owner's notes, so that row is built from the implied description (the keeper of what was, a plain statement of what cannot be undone, speaking only when needed). The risk to confirm: Twilight's plainness could be heard as finality. The draft's own Cinder/Hollow pair now sits in Safety and Connection, as two wounds (one armed, one alone), not as a grief axis.
 
@@ -174,8 +184,9 @@ Run the existing persona set and the borrowed DarkBench set (`scripts/eval-perso
 ## 5. The draft's other open questions, as decisions for the owner
 
 1. **Gravity well:** decided (section 2): out of the palette hint for now, in as an ICARUS lens module. Open: the module's id and wording, through the modules scope.
-2. **Safety vs Autonomy:** closed by the two-per-band map above. Please confirm it, starting with the two weak rows (Rhythm to Mattering-too-little, Tapestry to Autonomy-too-little) and the medium ones (Starlight, Reverie, Haven, Tide, Twilight).
-3. **Band names, confirm or correct all eight.** I have no objection to the eight, but I did not test them against the CNVC groups (CNVC has seven: physical wellbeing, connection, honesty, play, peace, autonomy, meaning). The bands drop honesty and play as bands and add mourning, mattering, understanding and rest. That is a design choice, not an accident, and the owner should confirm it. Nothing public should say the bands "replace" CNVC's list; CNVC stays credited and linked.
+2. **Safety vs Autonomy:** closed by the two-per-band map above. Please confirm it, starting with the medium rows (Starlight, Stride, Rhythm, Tide, Haven, Twilight).
+3. **Which rule governs a pole** (the character's failure, or what a person lacks when reaching for the palette), and the Stride and Ember poles (see the deeper reading in section 3).
+3a. **Band names, confirm or correct all eight.** I have no objection to the eight, but I did not test them against the CNVC groups (CNVC has seven: physical wellbeing, connection, honesty, play, peace, autonomy, meaning). The bands drop honesty and play as bands and add mourning, mattering, understanding and rest. That is a design choice, not an accident, and the owner should confirm it. Nothing public should say the bands "replace" CNVC's list; CNVC stays credited and linked.
 4. **Mourning range, and who witnesses** (the two palettes now give Mourning its poles; this is about the coach's response, not the map): I cannot answer "what does grief that converts actually do". Recommendation: leave it unwritten in the hint. The hint should say only that grief may be in the background; the coach's response to grief is already governed by the stance fallback (grief is a sensitive topic) and the crisis checks.
 5. **Whether the coach may ever speak a band name aloud, and in whose phrasing.** Recommendation: never, in this first guess. If it ever may, the phrasing is the owner's and must be disclosed first.
 6. **The vision lens** (asking for a wished-for state, never a wished-for action): good guard; out of scope here, as nothing in the hint depends on it.
@@ -205,7 +216,7 @@ A new `tests/palette-bands.test.mts`, in the style of `tests/report-share.test.m
 
 ## 8. Order of work (first guess, nothing more)
 
-1. **Gravity well: decided 2026-11-21** (out of the hint; in later as an ICARUS lens module, through the modules scope). The owner now confirms the map, starting with the weak and medium rows and the eight plain-word pairs.
+1. **Gravity well: decided 2026-11-21** (out of the hint; in later as an ICARUS lens module, through the modules scope). The owner now confirms the map, starting with the medium rows and the eight plain-word pairs.
 2. A palette-projection document may now be written, from the confirmed map (not by this scope).
 3. The new palettes (picker, breathing animation, possible site styles) are designed as their own scope, apart from the hint.
 4. If the owner still wants the hint after reading it: first try **no new channel** (adjust the existing `needs` words), then compare transcripts with and without.
