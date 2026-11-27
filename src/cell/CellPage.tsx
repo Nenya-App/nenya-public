@@ -12,7 +12,7 @@ import { termsAcceptedFor } from '../lib/deviceMemory';
 import { MinimalFooter } from '../app/components/MinimalFooter';
 import { LEGAL_EFFECTIVE_DATE } from '../lib/legalDocument';
 import { MODES } from '../lib/privacyModes';
-import { askForShare, giveShareAnswer } from './shareActions';
+import { askForShare, errorAfterPoll, giveShareAnswer } from './shareActions';
 
 // Partner practice ("Dyadic Cells"), for real: two people in an end-to-end encrypted cell (src/lib/cellClient.ts,
 // netlify/functions/cell.mts; docs/ghost-footprint-stack.md). The conversation lives only in this page's memory; the
@@ -123,7 +123,10 @@ export default function CellPage() {
         setPaused({ by: 'me', flag, text: m.text });
         void c.send({ kind: 'pause', text: '' }).catch(() => undefined);
       },
-      onShare: (st) => setShare(st),
+      onShare: (st) => {
+        setShare(st);
+        setError((e) => errorAfterPoll(e, st));
+      },
       onReported: () => setShared(true),
       onClosed: (why) => {
         setClosedWhy(why === 'me' ? 'You closed the cell.' : why === 'expired' ? 'The cell reached its three-hour limit and was deleted.' : 'The other person closed the cell.');
