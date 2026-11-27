@@ -60,6 +60,18 @@ for (const [name, text, expected] of files) {
 }
 rmSync(dir, { recursive: true, force: true });
 
+// ---- the private text is not sent straight to Venice or OpenRouter either
+for (const flag of ['--venice', '--openrouter']) {
+  // The folder does not exist, so nothing private can be read whatever the script does; the key is invented and the run ends before any request.
+  const r = spawnSync(process.execPath, ['scripts/bakeoff-workers-ai.mts', flag, '--model', 'invented-model', '--private', join(tmpdir(), 'nenya-no-such-folder')], {
+    encoding: 'utf8', env: { PATH: process.env.PATH, VENICE_API_KEY: 'invented', OPENROUTER_API_KEY: 'invented' },
+  });
+  ok(`the bake-off refuses --private with ${flag}, saying why`, r.status === 2 && /--private cannot be combined with --venice or --openrouter/.test(r.stderr) && /Nothing was sent/.test(r.stderr), `${r.status} ${r.stderr.slice(0, 200)}`);
+}
+const bakeSource = readFileSync('scripts/bakeoff-workers-ai.mts', 'utf8');
+const refusal = bakeSource.indexOf('--private cannot be combined');
+ok('that refusal comes before the private folder is read and before any request', refusal > 0 && refusal < bakeSource.indexOf('readFileSync(join(privateDir') && refusal < bakeSource.indexOf('await fetch('));
+
 const replay = readFileSync('scripts/replay-cost.mts', 'utf8');
 const checked = replay.indexOf('readCapture(readFileSync(captureFile');
 ok('the check comes before every request the replay can make (a fetch, or the Cloudflare CLI)', checked > 0 && checked < replay.indexOf('fetch(') && checked < replay.indexOf('spawnSync(CF'));
