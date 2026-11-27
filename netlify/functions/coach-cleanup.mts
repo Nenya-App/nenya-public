@@ -4,24 +4,21 @@ import { getStore } from '@netlify/blobs';
 import { storeNameFrom } from '../../src/lib/originHosts.ts';
 import { cleanupConnectionRecords } from '../../src/lib/connectionLimit.ts';
 import { cleanupReceiptRecords } from '../../src/lib/receiptLog.ts';
+import { runSteps } from '../../src/lib/deletionJobs.ts';
 
 let storeOverride: unknown = null;
 export const __useStoreForTests = (s: unknown): void => {
   storeOverride = s;
 };
 
-export default async (): Promise<Response> => {
-  try {
-    const store = (storeOverride ?? getStore(storeNameFrom(process.env.COACH_STORE_NAME))) as ReturnType<typeof getStore>;
-    const n = await cleanupConnectionRecords(store);
-    const r = await cleanupReceiptRecords(store);
-    console.log(`coach-cleanup: deleted ${n} old daily-code record(s) and ${r} old receipt record(s)`);
-    return new Response(null, { status: 204 });
-  } catch (e) {
-    console.error(`coach-cleanup: failed ${e instanceof Error ? e.name : 'error'}`);
-    return new Response(null, { status: 500 });
-  }
-};
+const store = () => (storeOverride ?? getStore(storeNameFrom(process.env.COACH_STORE_NAME))) as ReturnType<typeof getStore>;
+
+// Each step on its own: if the daily codes cannot be cleaned, old receipt records still are.
+export default (): Promise<Response> =>
+  runSteps('coach-cleanup', [
+    async () => `deleted ${await cleanupConnectionRecords(store())} old daily-code record(s)`,
+    async () => `deleted ${await cleanupReceiptRecords(store())} old receipt record(s)`,
+  ]);
 
 // Literal values on purpose: Netlify reads this block by static analysis. 08:00 UTC is after the Minnesota day has
 // turned over in both winter and summer time.
