@@ -58,7 +58,7 @@ const left = (m: Map<string, string>) => [...m.keys()].sort().join(' ');
   const down = await runJob(submissionJob);
   ok(
     'submission-expiry: with the store unreachable it answers 500, deletes nothing, and logs only the kind of error',
-    down.status === 500 && s.m.size === 6 && down.lines.length > 0 && down.lines.every((l) => l === 'submission-expiry: failed Error'),
+    down.status === 500 && s.m.size === 6 && down.lines.length === 2 && down.lines.every((l) => /^submission-expiry: failed (Error|SomeNotDeleted \(deleted 0, failures \d+, first Error\))$/.test(l)),
     JSON.stringify(down.lines),
   );
 }
@@ -89,7 +89,7 @@ const left = (m: Map<string, string>) => [...m.keys()].sort().join(' ');
   const down = await runJob(coachJob);
   ok(
     'coach-cleanup: with the store unreachable it answers 500, deletes nothing, and logs only the kind of error',
-    down.status === 500 && s.m.size === stays.length + others.length && down.lines.length > 0 && down.lines.every((l) => l === 'coach-cleanup: failed Error'),
+    down.status === 500 && s.m.size === stays.length + others.length && down.lines.length === 2 && down.lines.every((l) => /^coach-cleanup: failed (Error|SomeNotDeleted \(deleted 0, failures \d+, first Error\))$/.test(l)),
     JSON.stringify(down.lines),
   );
 }
