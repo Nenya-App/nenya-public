@@ -6,6 +6,11 @@ import { CELL_MAX_AGE_MS, closeCell } from './cell.mts';
 
 type Store = ReturnType<typeof getStore>;
 
+let storeOverride: Store | null = null;
+export const __useStoreForTests = (s: unknown): void => {
+  storeOverride = s as Store | null;
+};
+
 /** Deletes the cells whose time is up. Returns how many. */
 export async function cleanupCells(s: Store, now = Date.now()): Promise<number> {
   const { blobs } = await s.list({ prefix: 'cell/' });
@@ -24,7 +29,7 @@ export async function cleanupCells(s: Store, now = Date.now()): Promise<number> 
 
 export default async (): Promise<Response> => {
   try {
-    const n = await cleanupCells(getStore({ name: `${storeNameFrom(process.env.COACH_STORE_NAME)}-cells`, consistency: 'strong' }));
+    const n = await cleanupCells(storeOverride ?? getStore({ name: `${storeNameFrom(process.env.COACH_STORE_NAME)}-cells`, consistency: 'strong' }));
     console.log(`cell-cleanup: deleted ${n} cell(s)`);
     return new Response(null, { status: 204 });
   } catch (e) {

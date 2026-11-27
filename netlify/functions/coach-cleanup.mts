@@ -5,9 +5,14 @@ import { storeNameFrom } from '../../src/lib/originHosts.ts';
 import { cleanupConnectionRecords } from '../../src/lib/connectionLimit.ts';
 import { cleanupReceiptRecords } from '../../src/lib/receiptLog.ts';
 
+let storeOverride: unknown = null;
+export const __useStoreForTests = (s: unknown): void => {
+  storeOverride = s;
+};
+
 export default async (): Promise<Response> => {
   try {
-    const store = getStore(storeNameFrom(process.env.COACH_STORE_NAME));
+    const store = (storeOverride ?? getStore(storeNameFrom(process.env.COACH_STORE_NAME))) as ReturnType<typeof getStore>;
     const n = await cleanupConnectionRecords(store);
     const r = await cleanupReceiptRecords(store);
     console.log(`coach-cleanup: deleted ${n} old daily-code record(s) and ${r} old receipt record(s)`);
