@@ -83,6 +83,8 @@ try {
   ok('after a no, either person sees that nothing was sent, with the offer to ask again', [true, false].every((mine) => shows({ share: req('declined', mine) }, DECLINED) && decode(html({ share: req('declined', mine) })).includes(OFFER) && labels({ share: req('declined', mine) }) === asker));
   ok('a lapsed request is shown as run out, with the offer to ask again', [true, false].every((mine) => shows({ share: req('expired', mine) }, RAN_OUT) && labels({ share: req('expired', mine) }) === asker));
   ok('with no request there is the offer and no status line', shows({}, null) && decode(html({})).includes(OFFER) && renderedLabels(html({})) === asker);
+  // A report the mailbox could not confirm keeping: the card makes no claim either way, and offers to ask again. (No wording for this state has been approved.)
+  ok('a failed send shows no status line (neither shared nor not shared), with the offer to ask again', [true, false].every((mine) => shows({ share: req('failed', mine) }, null) && labels({ share: req('failed', mine) }) === asker));
   calls.length = 0;
   buttons({})[0].click();
   ok('"Ask to share the conversation" asks, and answers nothing', JSON.stringify(calls) === '[["ask"]]', JSON.stringify(calls));

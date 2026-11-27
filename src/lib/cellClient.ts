@@ -19,7 +19,8 @@ export interface ReportLine {
 export interface ShareState {
   req: string;
   mine: boolean;
-  state: 'pending' | 'agreed' | 'declined' | 'used' | 'expired';
+  /** 'used': the report is kept. 'failed': it was sent, and the mailbox could not confirm keeping it. */
+  state: 'pending' | 'agreed' | 'declined' | 'used' | 'expired' | 'failed';
 }
 export const POLL_FAST_MS = 1500;
 export const POLL_SLOW_MS = 15000;

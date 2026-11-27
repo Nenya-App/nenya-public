@@ -1,7 +1,7 @@
 // What happens around a request to share a partner-practice conversation when something goes wrong (src/cell/shareActions.ts, src/lib/cellClient.ts,
 // netlify/functions/cell.mts): the messages shown, a send that fails after both agreed, and requests that arrive together. Real clients and the real mailbox, with
 // in-memory stores standing in for Netlify Blobs and faults put in by hand. Invented text only; nothing leaves this process.
-import handler, { __useStoresForTests } from '../netlify/functions/cell.mts';
+import handler, { __useStoresForTests, SHARE_ASK_MS } from '../netlify/functions/cell.mts';
 import { CellClient, type ShareState } from '../src/lib/cellClient.ts';
 import { askForShare, giveShareAnswer } from '../src/cell/shareActions.ts';
 import { ok } from './helpers.mts';
@@ -154,4 +154,79 @@ for (const agree of [true, false]) {
   const counted = [...t.priv.m.entries()].filter(([k]) => k.endsWith('/cell.report.verified')).map(([, v]) => v);
   ok('only one report is kept, and it is counted once', t.reports().length === 1 && counted.join() === '1', counted.join());
   ok('the one kept is the accepted one', JSON.parse(t.priv.m.get(t.reports()[0])!).messages[0].text === (answers[0].status === 200 ? 'first copy' : 'second copy'));
+}
+
+// ── A send that fails after both agreed ──
+/** A asks, B says yes; A's next poll sees both agreed and sends. */
+async function agreed() {
+  const t = await pair();
+  const req = await t.A.askToShare();
+  await t.B.pollOnce();
+  await t.B.answerShare(req, true);
+  return { ...t, req };
+}
+const isReport = (k: string) => k.startsWith('cell-report/');
+
+// The mailbox cannot write the report (nothing kept), or writes it and is told it failed (kept, but the mailbox cannot know).
+for (const when of ['before', 'after'] as const) {
+  const t = await agreed();
+  const during: string[] = [];
+  const fail = async (k: string) => {
+    if (!isReport(k)) return;
+    // The other person's browser polls while the write is still under way.
+    await t.B.pollOnce();
+    during.push(last(t.seen.b)!);
+    throw new Error('store down');
+  };
+  if (when === 'before') t.priv.beforeWrite = fail;
+  else t.priv.afterWrite = fail;
+  await t.A.pollOnce();
+  t.priv.beforeWrite = t.priv.afterWrite = null;
+  await t.A.pollOnce();
+  await t.B.pollOnce();
+  const name = when === 'before' ? 'the report cannot be written' : 'the report is written but the write reports a failure';
+  ok(`${name}: the report was tried once and refused (503), with no confirmation of sending`, t.netA.count('report') === 1 && t.netA.statuses.some(([a, s]) => a === 'report' && s === 503) && t.refs.length === 0 && t.reports().length === (when === 'before' ? 0 : 1));
+  ok(`${name}: nobody is told it was shared while the write is under way or afterwards`, during.length === 1 && during[0] !== 'used' && !t.seen.a.concat(t.seen.b).some((s) => s.state === 'used'), `during=${during} a=${t.seen.a.map((s) => s.state)} b=${t.seen.b.map((s) => s.state)}`);
+  ok(`${name}: the request can no longer be sent, and a new one can be asked`, (await post({ action: 'report', box: t.A.session!.box, role: 'a', seat: t.netA.sent[0].seat, req: t.req, transcript: [{ by: 'a', text: 'x', at: 1 }] })).status === 403 && t.reports().length === (when === 'before' ? 0 : 1) && typeof (await t.B.askToShare()) === 'string');
+}
+
+// A second report while the first is still being written.
+{
+  const t = await agreed();
+  const seat = t.netA.sent[0].seat;
+  const second: { status: number; error?: string }[] = [];
+  t.priv.beforeWrite = async (k) => {
+    if (!isReport(k) || second.length) return;
+    second.push({ status: 0 });
+    const r = await post({ action: 'report', box: t.A.session!.box, role: 'a', seat, req: t.req, transcript: [{ by: 'a', text: 'x', at: 1 }] });
+    second[0] = { status: r.status, error: (await r.json()).error };
+  };
+  await t.A.pollOnce();
+  t.priv.beforeWrite = null;
+  await t.B.pollOnce();
+  ok('a second report sent while the first is being written is refused as "used", and one report is kept', second[0]?.status === 409 && second[0].error === 'used' && t.reports().length === 1 && t.refs.length === 1 && last(t.seen.b) === 'used', JSON.stringify(second));
+}
+
+// The cell is closed while the report is being written: nothing of the cell comes back.
+{
+  const t = await agreed();
+  t.priv.beforeWrite = async (k) => { if (isReport(k)) await t.B.close(); };
+  await t.A.pollOnce();
+  t.priv.beforeWrite = null;
+  ok('closing the cell while the report is being written leaves nothing of the cell behind', [...t.cells.m.keys()].length === 0, [...t.cells.m.keys()].join());
+}
+
+// The report is kept but the mailbox cannot then mark the request: still one report, and never "not shared".
+{
+  const t = await agreed();
+  let kept = false;
+  t.priv.afterWrite = (k) => { if (isReport(k)) kept = true; };
+  t.cells.beforeWrite = (k) => { if (kept && k === t.shareKey) throw new Error('store down'); };
+  await t.A.pollOnce();
+  await t.A.pollOnce();
+  await t.B.pollOnce();
+  ok('if only the mark fails after the report is kept, the sender is told it was shared, and neither is told it was not', t.refs.length === 1 && t.reports().length === 1 && !t.seen.a.concat(t.seen.b).some((s) => s.state === 'declined' || s.state === 'expired'));
+  t.cells.m.set(t.shareKey, JSON.stringify({ ...t.note(), at: Date.now() - SHARE_ASK_MS - 1000 }));
+  await t.B.pollOnce();
+  ok('and once the request is old, it is shown as neither shared nor run out with nothing sent', last(t.seen.b) === 'failed', String(last(t.seen.b)));
 }
