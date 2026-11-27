@@ -16,7 +16,7 @@ import { askForShare, errorAfterPoll, giveShareAnswer } from './shareActions';
 
 // Partner practice ("Dyadic Cells"), for real: two people in an end-to-end encrypted cell (src/lib/cellClient.ts,
 // netlify/functions/cell.mts; docs/ghost-footprint-stack.md). The conversation lives only in this page's memory; the
-// mailbox holds ciphertext and deletes everything within three hours, or at once when either person closes the cell.
+// mailbox holds ciphertext. It deletes a cell at once when either person closes it; after three hours the cell stops working and an hourly job removes it.
 //
 // Screens: start (make or join) → waiting for the other person → compare the safety colours → the conversation (with a
 // pause both people see when a message is flagged, a request, either person's, to share the whole conversation with Nenya if the other agrees, and closing).
@@ -254,7 +254,7 @@ export default function CellPage() {
                 <p className="text-sm text-muted-foreground">{MODES.cell.summary} {MODES.cell.encryption}</p>
                 <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
                   {MODES.cell.limits.map((l) => <li key={l}>{l}</li>)}
-                  <li>Nothing is kept: the cell is deleted when either of you closes it, and within three hours at most.</li>
+                  <li>The cell is deleted when either of you closes it. It stops working after three hours and is cleared soon after.</li>
                 </ul>
                 <p className="text-xs text-muted-foreground">This is a practice space, not therapy, and not for emergencies. In the US, call or text 988.</p>
               </section>
