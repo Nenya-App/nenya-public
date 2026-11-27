@@ -1,0 +1,157 @@
+// What happens around a request to share a partner-practice conversation when something goes wrong (src/cell/shareActions.ts, src/lib/cellClient.ts,
+// netlify/functions/cell.mts): the messages shown, a send that fails after both agreed, and requests that arrive together. Real clients and the real mailbox, with
+// in-memory stores standing in for Netlify Blobs and faults put in by hand. Invented text only; nothing leaves this process.
+import handler, { __useStoresForTests } from '../netlify/functions/cell.mts';
+import { CellClient, type ShareState } from '../src/lib/cellClient.ts';
+import { askForShare, giveShareAnswer } from '../src/cell/shareActions.ts';
+import { ok } from './helpers.mts';
+
+/** As Netlify Blobs: a write returns the new etag, and `onlyIfMatch` writes only over that etag (a deleted key matches nothing). */
+class MemStore {
+  m = new Map<string, string>();
+  /** Runs before a read answers, after the value has been taken: lets a test hold a request between its read and its write. */
+  afterRead: ((k: string) => Promise<void> | void) | null = null;
+  /** Runs before a write: may throw (nothing written). */
+  beforeWrite: ((k: string) => Promise<void> | void) | null = null;
+  /** Runs after a write: may throw (written, but the writer is told it failed). */
+  afterWrite: ((k: string) => Promise<void> | void) | null = null;
+  async get(k: string, o?: { type?: string }) { const v = this.m.get(k); await this.afterRead?.(k); return v === undefined ? null : o?.type === 'json' ? JSON.parse(v) : v; }
+  async getWithMetadata(k: string, o?: { type?: string }) { const v = this.m.get(k); await this.afterRead?.(k); return v === undefined ? null : { data: o?.type === 'json' ? JSON.parse(v) : v, etag: 'e' + v }; }
+  async set(k: string, v: string, o?: { onlyIfNew?: boolean; onlyIfMatch?: string }) {
+    await this.beforeWrite?.(k);
+    if (o?.onlyIfNew && this.m.has(k)) return { modified: false };
+    if (o?.onlyIfMatch && (!this.m.has(k) || 'e' + this.m.get(k) !== o.onlyIfMatch)) return { modified: false };
+    this.m.set(k, v);
+    await this.afterWrite?.(k);
+    return { modified: true, etag: 'e' + v };
+  }
+  async setJSON(k: string, v: unknown, o?: { onlyIfNew?: boolean }) { return this.set(k, JSON.stringify(v), o); }
+  async delete(k: string) { this.m.delete(k); }
+  async list(o: { prefix?: string } = {}) { return { blobs: [...this.m.keys()].filter((k) => k.startsWith(o.prefix ?? '')).map((key) => ({ key, etag: 'x' })) }; }
+}
+process.env.CELL_ENABLED = 'true';
+delete process.env.COACH_EXTRA_HOSTS;
+
+const post = (body: unknown) => handler(new Request('https://nenya.biz/api/cell', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://nenya.biz' }, body: JSON.stringify(body) }));
+
+type Fault = 'request-lost' | 'reply-lost';
+/** One browser's network: records what it posts, and can lose the next request of a kind on the way there, or the reply on the way back. */
+function network() {
+  const sent: Record<string, any>[] = [];
+  const statuses: [string, number][] = [];
+  const faults = new Map<string, Fault>();
+  const fetchImpl = (async (_url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    sent.push(body);
+    const fault = faults.get(body.action);
+    faults.delete(body.action);
+    if (fault === 'request-lost') throw new TypeError('network');
+    const res = await post(body);
+    statuses.push([body.action, res.status]);
+    if (fault === 'reply-lost') throw new TypeError('network');
+    return res;
+  }) as unknown as typeof fetch;
+  return { sent, statuses, faults, fetchImpl, count: (action: string) => sent.filter((b) => b.action === action).length };
+}
+
+/** A fresh store and two connected people who have each written one message. A made the cell and will ask; B will answer. Polls are run by hand. */
+async function pair() {
+  const cells = new MemStore();
+  const priv = new MemStore();
+  __useStoresForTests(cells, priv);
+  const netA = network();
+  const netB = network();
+  const opts = (n: ReturnType<typeof network>) => ({ fetchImpl: n.fetchImpl, schedule: () => undefined, hidden: () => false });
+  const A = await CellClient.create(opts(netA));
+  const B = await CellClient.join(A.code, opts(netB));
+  await A.connect();
+  await B.connect();
+  const seen = { a: [] as ShareState[], b: [] as ShareState[] };
+  const refs: string[] = [];
+  A.listen({ onShare: (s) => seen.a.push(s), onReported: (ref) => refs.push(ref) });
+  B.listen({ onShare: (s) => seen.b.push(s) });
+  await A.send({ kind: 'text', text: 'An invented first message.' });
+  await B.pollOnce();
+  await B.send({ kind: 'text', text: 'An invented reply.' });
+  await A.pollOnce();
+  /** What each page holds: the share state and the error banner, changed the way the page changes them. */
+  const page = () => {
+    const p = { share: null as ShareState | null, error: '', ui: { setShare: (s: ShareState) => { p.share = s; }, setError: (m: string) => { p.error = m; } } };
+    return p;
+  };
+  const reports = () => [...priv.m.keys()].filter((k) => k.startsWith('cell-report/'));
+  const box = A.session!.box;
+  const shareKey = `cell/${box}/share`;
+  const note = () => (cells.m.has(shareKey) ? JSON.parse(cells.m.get(shareKey)!) : null);
+  return { cells, priv, netA, netB, A, B, seen, refs, page, reports, shareKey, note };
+}
+const last = (list: ShareState[]) => list.at(-1)?.state;
+
+// ── Asking, and what is said when it fails ──
+{
+  const t = await pair();
+  const a = t.page();
+  await askForShare(t.A, a.ui);
+  ok('asking shows the asker a waiting request of their own, with no error', a.share?.mine === true && a.share.state === 'pending' && a.share.req === t.note().req && a.error === '');
+  const b = t.page();
+  await askForShare(t.B, b.ui);
+  ok('asking while a request is open says so, and changes nothing', b.error === 'A request is already open.' && b.share === null && t.note().by === 'a');
+}
+{
+  const t = await pair();
+  const a = t.page();
+  t.netA.faults.set('share-ask', 'request-lost');
+  await askForShare(t.A, a.ui);
+  ok('a request that never arrives: "could not be sent. Nothing was shared.", no request shown', a.error === 'The request could not be sent. Nothing was shared.' && a.share === null);
+  await t.B.pollOnce();
+  await t.A.pollOnce();
+  ok('and that is so: the other person sees no request, and nothing is kept', t.note() === null && t.seen.b.length === 0 && t.reports().length === 0 && t.netA.count('report') === 0);
+}
+
+// ── Answering, and what is said when it fails ──
+for (const agree of [true, false]) {
+  const t = await pair();
+  const req = await t.A.askToShare();
+  const b = t.page();
+  await giveShareAnswer(t.B, { req, mine: false, state: 'pending' }, agree, b.ui);
+  await t.A.pollOnce();
+  await t.B.pollOnce();
+  if (agree) ok('yes is sent as yes: the answerer is shown "agreed", the conversation is kept once, and both then see "used"', b.share?.state === 'agreed' && b.error === '' && t.netB.sent.some((m) => m.action === 'share-answer' && m.agree === true) && t.reports().length === 1 && t.refs.length === 1 && last(t.seen.b) === 'used');
+  else ok('no is sent as no: the answerer is shown "declined", nothing is kept, and no conversation leaves the asker\'s browser', b.share?.state === 'declined' && b.error === '' && t.netB.sent.some((m) => m.action === 'share-answer' && m.agree === false) && t.reports().length === 0 && t.netA.count('report') === 0 && last(t.seen.a) === 'declined');
+}
+for (const agree of [true, false]) {
+  const t = await pair();
+  const req = await t.A.askToShare();
+  const b = t.page();
+  b.share = { req, mine: false, state: 'pending' };
+  t.netB.faults.set('share-answer', 'request-lost');
+  await giveShareAnswer(t.B, b.share, agree, b.ui);
+  await t.A.pollOnce();
+  ok(`a ${agree ? 'yes' : 'no'} that never arrives: "could not be sent. Nothing was shared.", the question stays, and nothing is kept or sent`, b.error === 'Your answer could not be sent. Nothing was shared.' && b.share.state === 'pending' && last(t.seen.a) === 'pending' && t.reports().length === 0 && t.netA.count('report') === 0);
+}
+
+// ── Two reports for one agreed request, arriving together ──
+{
+  const t = await pair();
+  const req = await t.A.askToShare();
+  await t.B.answerShare(req, true);
+  const seat = t.netA.sent[0].seat;
+  const report = (text: string) => post({ action: 'report', box: t.A.session!.box, role: 'a', seat, req, transcript: [{ by: 'a', text, at: 1 }] });
+  // Hold both requests after each has read the note as agreed, so neither can see the other's "used".
+  let reads = 0;
+  let release!: () => void;
+  const both = new Promise<void>((r) => { release = r; });
+  t.cells.afterRead = async (k) => {
+    if (k !== t.shareKey) return;
+    if (++reads === 2) release();
+    await both;
+  };
+  const [x, y] = await Promise.all([report('first copy'), report('second copy')]);
+  t.cells.afterRead = null;
+  const answers = await Promise.all([x, y].map(async (r) => ({ status: r.status, body: await r.json() })));
+  ok('two reports that both read the request as agreed: both got as far as the write', reads === 2);
+  ok('one is accepted and the other is refused as "used" (409)', answers.map((a) => a.status).sort().join() === '200,409' && answers.find((a) => a.status === 409)!.body.error === 'used', JSON.stringify(answers));
+  const counted = [...t.priv.m.entries()].filter(([k]) => k.endsWith('/cell.report.verified')).map(([, v]) => v);
+  ok('only one report is kept, and it is counted once', t.reports().length === 1 && counted.join() === '1', counted.join());
+  ok('the one kept is the accepted one', JSON.parse(t.priv.m.get(t.reports()[0])!).messages[0].text === (answers[0].status === 200 ? 'first copy' : 'second copy'));
+}
