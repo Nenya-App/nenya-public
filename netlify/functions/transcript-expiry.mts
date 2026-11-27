@@ -7,19 +7,28 @@ import { getStore } from '@netlify/blobs';
 import { storeNameFrom } from '../../src/lib/originHosts.ts';
 import { addCount } from '../../src/lib/counters.ts';
 import { removeOverlap } from '../../src/lib/overlap.ts';
+import { SomeNotDeleted, eachOnItsOwn } from '../../src/lib/deletionJobs.ts';
 import { dueForDeletion, inboxKey, pendingKey, publicExpired, publicKey, type TranscriptRecord } from '../../src/lib/transcriptPolicy.ts';
 
 let storeOverride: ReturnType<typeof getStore> | null = null;
 export const __useStoreForTests = (s: unknown): void => { storeOverride = s as ReturnType<typeof getStore> | null; };
 const store = () => storeOverride ?? getStore(storeNameFrom(process.env.COACH_STORE_NAME));
 
-/** Deletes every copy of one transcript and leaves the marker. Returns true if every deletion went through. */
+/** Deletes every copy of one transcript and leaves the marker. Each copy is tried even if another cannot be deleted. Returns true if every deletion went through; the marker is written only then. */
 export async function deleteEverything(s: ReturnType<typeof getStore>, rec: TranscriptRecord, now: Date): Promise<boolean> {
   try {
-    await s.delete(inboxKey(rec.hash));
-    await s.delete(pendingKey(rec.hash));
-    await s.delete(publicKey(rec.hash));
-    await removeOverlap(s, rec.hash); // the codes that flag overlaps go with the submission
+    await eachOnItsOwn(
+      [
+        () => s.delete(inboxKey(rec.hash)),
+        () => s.delete(pendingKey(rec.hash)),
+        () => s.delete(publicKey(rec.hash)),
+        () => removeOverlap(s, rec.hash), // the codes that flag overlaps go with the submission
+      ],
+      async (remove) => {
+        await remove();
+        return 1;
+      },
+    );
     await s.setJSON(`transcript/${rec.hash}`, { hash: rec.hash, receivedAt: rec.receivedAt, uses: [], keep: rec.keep, keepUntil: rec.keepUntil, status: 'deleted', publication: 'none', updatedAt: now.toISOString() } satisfies TranscriptRecord);
     return true;
   } catch {
@@ -32,19 +41,28 @@ export async function expireDue(now: Date): Promise<{ deleted: number; manual: n
   const counter = s as unknown as Parameters<typeof addCount>[0];
   const { blobs } = await s.list({ prefix: 'transcript/' });
   let deleted = 0, manual = 0;
-  for (const { key } of blobs) {
-    const rec = (await s.get(key, { type: 'json' })) as TranscriptRecord | null;
-    if (!rec) continue;
-    // A public copy that has been up as long as its owner allowed comes down now, even though the transcript itself may still be kept.
-    if (publicExpired(rec, now) && !dueForDeletion(rec, now)) {
-      try { await s.delete(publicKey(rec.hash)); await s.setJSON(key, { ...rec, publication: 'withdrawn', updatedAt: now.toISOString() }); } catch { /* tried again tomorrow */ }
-      continue;
-    }
-    if (!dueForDeletion(rec, now)) continue;
-    if (await deleteEverything(s, rec, now)) deleted++;
-    else manual++;
+  // A record that cannot be read does not stop the ones after it; the run still ends in an error (counts only), after the totals are written.
+  let unfinished: SomeNotDeleted | null = null;
+  try {
+    await eachOnItsOwn(blobs, async ({ key }) => {
+      const rec = (await s.get(key, { type: 'json' })) as TranscriptRecord | null;
+      if (!rec) return 0;
+      // A public copy that has been up as long as its owner allowed comes down now, even though the transcript itself may still be kept.
+      if (publicExpired(rec, now) && !dueForDeletion(rec, now)) {
+        try { await s.delete(publicKey(rec.hash)); await s.setJSON(key, { ...rec, publication: 'withdrawn', updatedAt: now.toISOString() }); } catch { /* tried again tomorrow */ }
+        return 0;
+      }
+      if (!dueForDeletion(rec, now)) return 0;
+      if (!(await deleteEverything(s, rec, now))) { manual++; return 0; }
+      deleted++;
+      return 1;
+    });
+  } catch (e) {
+    if (!(e instanceof SomeNotDeleted)) throw e;
+    unfinished = e;
   }
   try { if (deleted) await addCount(counter, 'transcript.deleted'); if (manual) await addCount(counter, 'transcript.needs-manual-deletion'); } catch { /* counts are a convenience */ }
+  if (unfinished) throw unfinished;
   return { deleted, manual };
 }
 
