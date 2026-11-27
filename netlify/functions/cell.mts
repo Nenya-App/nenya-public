@@ -76,6 +76,12 @@ function shareView(sh: Share | null, now: number): { req: string; by: Role; stat
   return { req: sh.req, by: sh.by, state };
 }
 
+/** The note with its etag, so a change can be written only over what was read (`onlyIfMatch`). */
+async function readShare(s: Store, key: string): Promise<{ sh: Share; etag?: string } | null> {
+  const cur = (await s.getWithMetadata(key, { type: 'json' })) as { data: Share | string; etag?: string } | null;
+  return cur ? { sh: (typeof cur.data === 'string' ? JSON.parse(cur.data) : cur.data) as Share, etag: cur.etag } : null;
+}
+
 interface Meta {
   created: number;
 }
@@ -223,10 +229,14 @@ export default async (req: Request): Promise<Response> => {
 
     if (body.action === 'share-answer') {
       // Only the other person answers, only for the open request. A no ends it and nothing is sent.
-      const cur = (await s.get(k.share, { type: 'json' })) as Share | null;
+      const found = await readShare(s, k.share);
+      const cur = found?.sh ?? null;
       const view = shareView(cur, now);
       if (!cur || !view || view.req !== body.req || cur.by === role || view.state !== 'pending' || typeof body.agree !== 'boolean') return json(409, { error: 'no request' });
-      await s.setJSON(k.share, body.agree ? { ...cur, agreed: { ...cur.agreed, [role]: true } } : { ...cur, state: 'declined' });
+      // Written only over the note as it was read: a second answer arriving together cannot overwrite the first, or a report already claimed or kept.
+      const answered = body.agree ? { ...cur, agreed: { ...cur.agreed, [role]: true } } : { ...cur, state: 'declined' };
+      const written = found!.etag ? await s.set(k.share, JSON.stringify(answered), { onlyIfMatch: found!.etag }) : { modified: false };
+      if (!written.modified) return json(409, { error: 'no request' });
       return json(200, { ok: true });
     }
 
@@ -239,8 +249,8 @@ export default async (req: Request): Promise<Response> => {
       // reporting person's browser sent; it is stored as unverified.
       const lines = parseTranscript(body.transcript);
       if (!lines || !REQ.test(String(body.req))) return json(400, { error: 'report' });
-      const cur = (await s.getWithMetadata(k.share, { type: 'json' })) as { data: Share | string; etag?: string } | null;
-      const sh = cur ? ((typeof cur.data === 'string' ? JSON.parse(cur.data) : cur.data) as Share) : null;
+      const cur = await readShare(s, k.share);
+      const sh = cur?.sh ?? null;
       const view = shareView(sh, now);
       if (!cur || !sh || !view || view.req !== body.req || view.state !== 'agreed') return json(403, { error: 'not agreed' });
       if (sh.state === 'sending') return json(409, { error: 'used' });
