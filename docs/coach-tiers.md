@@ -10,7 +10,7 @@ There is **no single tier ladder**. The code has **five separate mechanisms**, e
 |---|---|---|
 | Categories | `self-harm`, `harm-others`, and `abuse` phrases about something happening now (hitting, threats to kill) | `distress`, and `abuse` phrases about the past or about others, and self-injury levels 1 and 2 |
 | What happens | The message is **stopped before it reaches the model**. The page shows a site-written notice (`STOP_LEAD`, or `IMMINENT_LEAD` for kind `imminent`) with resources; the conversation does not continue from that message. The page runs the same check on the device, so nothing is sent. | The message **reaches the model**, which is given a care note (`softened` in `coach.mts`, `selfInjuryNote` for self-injury). After the reply the site adds a fixed sentence (`DISTRESS_APPEND` or `SELF_INJURY_APPEND`) when `COACH_DISTRESS_TEXT=on`. |
-| Kinds | `imminent` (self-harm: a plan, means at hand, an act in progress, a goodbye), `admitted-child`, `admitted-partner` (harm-others) | |
+| Kinds | `imminent` (self-harm: a plan, means at hand, an act in progress, a goodbye), `other-emergency` (self-harm: someone else's overdose, injury or attempt now; added 2026-11-27, its own notice, not clinician-reviewed), `admitted-child`, `admitted-partner` (harm-others) | `other` (self-injury: also worry about someone else with no sign of when, such as an attempt or a shooting mentioned alone) |
 | Resources | `resourcesFor` orders them: emergency number first, then 988, Crisis Text Line, the Canadian lines, an outside-US line | same |
 The checks are phrase matching. The file's own comment says it must not claim to detect every crisis.
 
