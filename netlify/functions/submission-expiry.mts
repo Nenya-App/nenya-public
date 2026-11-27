@@ -3,6 +3,7 @@
 import { getStore } from '@netlify/blobs';
 import { storeNameFrom } from '../../src/lib/originHosts.ts';
 import { addCount } from '../../src/lib/counters.ts';
+import { runSteps } from '../../src/lib/deletionJobs.ts';
 import type { CounterStore } from '../../src/lib/dailyCap.ts';
 import { CELL_REPORT_PREFIX, DUP_PREFIX, PREFIX, cellReportDue, isDue } from '../../src/lib/submissions.ts';
 
@@ -71,17 +72,11 @@ export async function expireCellReports(now = new Date()): Promise<number> {
   return n;
 }
 
-export default async (): Promise<Response> => {
-  try {
-    const n = await expireSubmissions();
-    console.log(`submission-expiry: deleted ${n} submission(s) past 90 days`);
-    const c = await expireCellReports();
-    console.log(`submission-expiry: deleted ${c} partner-practice report(s) past 90 days`);
-    return new Response(null, { status: 204 });
-  } catch (e) {
-    console.error(`submission-expiry: failed ${e instanceof Error ? e.name : 'error'}`);
-    return new Response(null, { status: 500 });
-  }
-};
+// Each step on its own: if reports and messages cannot be expired, partner-practice reports still are.
+export default (): Promise<Response> =>
+  runSteps('submission-expiry', [
+    async () => `deleted ${await expireSubmissions()} submission(s) past 90 days`,
+    async () => `deleted ${await expireCellReports()} partner-practice report(s) past 90 days`,
+  ]);
 
 export const config = { schedule: '@daily' };
