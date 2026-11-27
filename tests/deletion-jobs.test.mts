@@ -69,17 +69,17 @@ const left = (m: Map<string, string>) => [...m.keys()].sort().join(' ');
   coachCleanup.__useStoreForTests(s);
   const code = 'f'.repeat(32);
   const hash = (c: string) => c.repeat(64);
-  const gone = [`c/${day(1)}/${code}`, `c/${day(1)}/g-${code}`, `p/${day(1)}/${code}`, `w/${day(3)}/${code}`, `r/${day(31)}/${hash('a')}`, `r/${day(200)}/${hash('b')}`];
-  const stays = [`c/${day(0)}/${code}`, `c/${day(0)}/g-${code}`, `p/${day(0)}/${code}`, `w/${day(0)}/${code}`, `r/${day(0)}/${hash('c')}`, `r/${day(29)}/${hash('d')}`, `r/${day(30)}/${hash('e')}`];
+  const gone = [`c/${day(1)}/${code}`, `c/${day(1)}/g-${code}`, `p/${day(1)}/${code}`, `w/${day(3)}/${code}`, `r/${day(29)}/${hash('d')}`, `r/${day(30)}/${hash('e')}`, `r/${day(200)}/${hash('b')}`];
+  const stays = [`c/${day(0)}/${code}`, `c/${day(0)}/g-${code}`, `p/${day(0)}/${code}`, `w/${day(0)}/${code}`, `r/${day(0)}/${hash('c')}`, `r/${day(28)}/${hash('a')}`];
   const others = [`m/${day(40)}/coach.turn.sent`, `p-total/${day(40)}`, `w-total/${day(40)}`, `guestbook/${day(40)}/x`, 'daily-count', 'transcript/x', 'submissions/x'];
   for (const k of [...gone, ...stays, ...others]) s.put(k);
 
   const r = await runJob(coachJob);
-  ok('coach-cleanup: the handler deletes earlier days’ one-way codes (c/, p/, w/) and receipt records older than 30 days', gone.every((k) => !s.has(k)), left(s.m));
-  ok('coach-cleanup: today’s codes, receipt records up to 30 days old, and everything else stay', sameKeys(s.m, [...stays, ...others]), left(s.m));
+  ok('coach-cleanup: the handler deletes earlier days’ one-way codes (c/, p/, w/) and receipt records from 29 days ago or earlier', gone.every((k) => !s.has(k)), left(s.m));
+  ok('coach-cleanup: today’s codes, receipt records up to 28 days old, and everything else stay', sameKeys(s.m, [...stays, ...others]), left(s.m));
   ok(
     'coach-cleanup: it answers 204 and logs counts, with no code and no fingerprint',
-    r.status === 204 && r.threw === undefined && /\b4 old daily-code record\(s\)/.test(r.lines.join('\n')) && /\b2 old receipt record\(s\)/.test(r.lines.join('\n')) && r.lines.every((l) => /^coach-cleanup: deleted [\w\s()-]+$/.test(l) && !l.includes(code) && !/[0-9a-f]{16}/.test(l)),
+    r.status === 204 && r.threw === undefined && /\b4 old daily-code record\(s\)/.test(r.lines.join('\n')) && /\b3 old receipt record\(s\)/.test(r.lines.join('\n')) && r.lines.every((l) => /^coach-cleanup: deleted [\w\s()-]+$/.test(l) && !l.includes(code) && !/[0-9a-f]{16}/.test(l)),
     JSON.stringify(r.lines),
   );
 

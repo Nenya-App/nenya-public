@@ -1,5 +1,5 @@
 // A small daily job: deletes the previous days' one-way daily-code records (the coach's, the palette button's and the word look-up's: c/, p/ and w/; see src/lib/connectionLimit.ts), so that
-// none outlives about a day and a half, and receipt records older than 30 days (src/lib/receiptLog.ts), as the Terms promise. It holds no secrets and reads no message text.
+// none outlives about a day and a half, and receipt records before they are 30 days old (src/lib/receiptLog.ts), as the Terms promise. It holds no secrets and reads no message text.
 import { getStore } from '@netlify/blobs';
 import { storeNameFrom } from '../../src/lib/originHosts.ts';
 import { cleanupConnectionRecords } from '../../src/lib/connectionLimit.ts';
