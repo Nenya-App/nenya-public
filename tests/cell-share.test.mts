@@ -230,3 +230,38 @@ for (const when of ['before', 'after'] as const) {
   await t.B.pollOnce();
   ok('and once the request is old, it is shown as neither shared nor run out with nothing sent', last(t.seen.b) === 'failed', String(last(t.seen.b)));
 }
+
+// ── Two answers to one request, arriving together ──
+// The second answer reads the request while it is still open, and is held there until the first has been accepted and the report sent.
+for (const second of [false, true]) {
+  const t = await pair();
+  const req = await t.A.askToShare();
+  const seatA = t.netA.sent[0].seat;
+  const seatB = t.netB.sent[0].seat;
+  const box = t.A.session!.box;
+  const answer = (agree: boolean) => post({ action: 'share-answer', box, role: 'b', seat: seatB, req, agree });
+  let release!: () => void;
+  const held = new Promise<void>((r) => { release = r; });
+  let reached!: () => void;
+  const waiting = new Promise<void>((r) => { reached = r; });
+  let first = true;
+  t.cells.afterRead = async (k) => {
+    if (k !== t.shareKey || !first) return;
+    first = false;
+    reached();
+    await held;
+  };
+  const late = answer(second);
+  await waiting;
+  const yes = await answer(true);
+  await t.A.pollOnce();
+  release();
+  const lateStatus = (await late).status;
+  t.cells.afterRead = null;
+  await t.B.pollOnce();
+  const again = await post({ action: 'report', box, role: 'a', seat: seatA, req, transcript: [{ by: 'a', text: 'x', at: 1 }] });
+  const name = second ? 'a second yes' : 'a no';
+  ok(`${name} that was read before the report but written after it is refused`, yes.status === 200 && lateStatus === 409, `first=${yes.status} late=${lateStatus}`);
+  ok(`after ${name} arriving late, the request still shows as shared`, last(t.seen.b) === 'used', String(last(t.seen.b)));
+  ok(`after ${name} arriving late, no second report can be kept for the request`, again.status === 403 && t.reports().length === 1, `again=${again.status} kept=${t.reports().length}`);
+}
