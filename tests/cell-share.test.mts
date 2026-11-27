@@ -309,3 +309,26 @@ for (const [name, break_] of [
   await t.A.pollOnce();
   ok('after a lost reply, the next poll shows the asker that it was shared, and it is not sent again', last(t.seen.a) === 'used' && t.netA.count('report') === 1 && t.reports().length === 1);
 }
+
+// ── The reply to "ask" is lost: the asker was told the request could not be sent and that nothing was shared ──
+{
+  const t = await pair();
+  const a = t.page();
+  t.netA.faults.set('share-ask', 'reply-lost');
+  await askForShare(t.A, a.ui);
+  ok('a request whose reply is lost: the asker is shown "could not be sent. Nothing was shared."', a.error === 'The request could not be sent. Nothing was shared.' && t.note()?.by === 'a');
+  await t.B.pollOnce();
+  const req = t.seen.b.at(-1)!.req;
+  await t.B.answerShare(req, true);
+  await t.A.pollOnce();
+  await t.A.pollOnce();
+  ok('and if the other person then says yes, the asker\'s browser does not send the conversation', t.netA.count('report') === 0 && t.reports().length === 0 && t.refs.length === 0, `sent=${t.netA.count('report')} kept=${t.reports().length}`);
+  ok('the asker\'s page is not told it is being sent', !t.seen.a.some((s) => s.state === 'agreed' || s.state === 'used'), t.seen.a.map((s) => s.state).join());
+  t.cells.m.set(t.shareKey, JSON.stringify({ ...t.note(), at: Date.now() - SHARE_ASK_MS - 1000 }));
+  await t.B.pollOnce();
+  ok('the other person sees the request run out with nothing sent', last(t.seen.b) === 'expired' && t.reports().length === 0);
+  const again = await t.A.askToShare();
+  await t.B.answerShare(again, true);
+  await t.A.pollOnce();
+  ok('a later request that does go through is sent as usual', again !== req && t.reports().length === 1 && t.refs.length === 1);
+}
