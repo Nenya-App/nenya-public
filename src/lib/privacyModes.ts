@@ -76,7 +76,7 @@ export const MODES: Record<ModeId, PrivacyMode> = {
     checks: 'Each device checks incoming messages for crisis language and can pause the cell.',
     canSign: false,
     encryption: 'End-to-end encrypted between the two devices, with a key exchange tied to the code you share, new keys for every message, and colours you can compare.',
-    footprint: 'Small: a few hundred short requests in a 20-minute session (fewer when quiet), deleted within three hours.',
+    footprint: 'Small: a few hundred short requests in a 20-minute session (fewer when quiet); a cell stops working after three hours and is cleared soon after.',
     limits: [
       'If either person uses AI help, their own words go to the AI as in Witnessed or Sealed mode.',
       'A report reveals the reported message to Nenya, and proves the other person sent it.',
