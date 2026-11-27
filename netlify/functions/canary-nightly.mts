@@ -131,6 +131,9 @@ export default async (): Promise<Response> => {
     let finished = new Date().getUTCMinutes() >= 55;
     let endedBy: NightEnd = 'time'; // changed below when something else ends the night
     stage = 'cases';
+    // The state as last saved (or as the night began), and how much of this run's spend it holds, in case a case is lost partway.
+    let kept = JSON.stringify(state);
+    let accounted = 0;
     try {
       let paused = false;
       while (state.t < state.tasks.length && !finished) {
@@ -173,7 +176,10 @@ export default async (): Promise<Response> => {
           }
           if (streak === 'end-night') { state.stopped = 'three errors in a row (probably the daily allowance, or an outage)'; finished = true; endedBy = 'error-streak'; break; }
           if (streak === 'skip-task') { state.candidateSkipped = `${task.model ?? task.name}: three errors in a row (probably no access)`; break; }
-          await store.set(stateKey, JSON.stringify(state)); // after every case, so a run cut off by the time limit loses at most the case in hand
+          const saving = JSON.stringify(state);
+          await store.set(stateKey, saving); // after every case, so a run cut off by the time limit loses at most the case in hand
+          kept = saving;
+          accounted = spentNow;
         }
         if (paused) break;
         if (finished || Date.now() - started >= START_NEW_CASE_BEFORE_MS) break;
@@ -183,11 +189,27 @@ export default async (): Promise<Response> => {
         state.t++;
         state.c = 0;
       }
+    } catch (e) {
+      // The case in hand is lost, but what it spent is spent: add it to the last saved state, so the night's allowance and ledger count it.
+      // (A run the host stops at its time limit reaches no code here and is still uncounted.)
+      const lost = spentNow - accounted;
+      if (lost > 0) {
+        const saved = JSON.parse(kept) as NightState;
+        saved.spent += lost;
+        saved.taskSpent[state.t] += lost;
+        try {
+          await store.set(stateKey, JSON.stringify(saved));
+        } catch {
+          console.error('canary: what a failed run spent could not be saved');
+        }
+      }
+      throw e;
     } finally {
       globalThis.fetch = realFetch;
       __trace.on(false);
       __trace.take();
       if (defaultModel) process.env.COACH_MODEL = defaultModel;
+      else delete process.env.COACH_MODEL;
     }
 
     if (state.t >= state.tasks.length) { finished = true; endedBy = 'complete'; }
