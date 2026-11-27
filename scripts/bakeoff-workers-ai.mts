@@ -21,8 +21,8 @@
 //
 // Needs the Cloudflare CLI signed in (`cf auth login`); calls go through `cf ai run`, so no token is handled here. The messages are
 // invented and contain nothing personal. Without --private no method notes or module set are sent. With --private they are part of every
-// request, wherever it goes, so do not combine it with --venice or --openrouter (the private framework text stays off new providers; the
-// script does not enforce this). Each result records the Neurons the call used, so the cost per turn is measured, not guessed.
+// request, so the script refuses to combine it with --venice or --openrouter (the private framework text stays off new providers). Each
+// result records the Neurons the call used, so the cost per turn is measured, not guessed.
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -75,6 +75,11 @@ if (!['core', 'guards', 'all'].includes(setName)) {
 }
 const privateDir = flag('--private');
 const stance = flag('--stance');
+// The private framework text stays off new providers: it goes to Cloudflare (above) or to a model on this computer, never straight to Venice or OpenRouter.
+if (privateDir && hosted) {
+  console.error('--private cannot be combined with --venice or --openrouter: the private text is not sent to them. Nothing was sent.');
+  process.exit(2);
+}
 if (privateDir && !existsSync(join(privateDir, 'modules.json'))) {
   console.error('--private needs a folder with modules.json (and optionally method-notes.txt and learn-icarus.txt).');
   process.exit(2);
