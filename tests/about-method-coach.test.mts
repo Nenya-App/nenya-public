@@ -66,7 +66,8 @@ ok('RegionGate: the rest of Nenya "works everywhere" without claiming it sends n
 
 const partner = flat(read('PartnerPractice'));
 ok('PartnerPractice: the "no one can join a cell" notice shows only while the test cell is off', /\{cellOpen \? \(.*Planned, and only partly built.*\) : \(.*Planned, not built for visitors.*No one can join a cell now/.test(partner));
-ok('PartnerPractice: says what is true about revoking access without accounts, and the 3-hour limit', /We have not worked out how to do this without accounts/.test(partner) && /up to 3 hours in the test version/.test(partner) && /nothing is kept longer than 3 hours/.test(partner));
+ok('PartnerPractice: says what is true about revoking access without accounts, and the 3-hour limit', /We have not worked out how to do this without accounts/.test(partner) && /In the test version a cell stops working after 3 hours and is cleared soon after\./.test(partner) && /The cell is deleted when either person closes it\. It stops working after 3 hours and is cleared soon after\./.test(partner) && !/up to 3 hours|longer than 3 hours/.test(partner));
+ok('the privacy mode for a cell says the same', /a cell stops working after three hours and is cleared soon after/.test(readFileSync('src/lib/privacyModes.ts', 'utf8')) && !/deleted within three hours/.test(readFileSync('src/lib/privacyModes.ts', 'utf8')));
 ok('PartnerPractice: no "Structured Integration", "research", "anonymity" or "no stored conversations"', !/Structured Integration|professionals and research|anonymity|no stored conversations/.test(partner));
 ok('PartnerPractice: no clinician has reviewed the idea, and the studies are called small', /No clinician has reviewed this idea/.test(partner) && /Two small studies/.test(partner));
 
