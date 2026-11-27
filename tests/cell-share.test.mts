@@ -3,7 +3,7 @@
 // in-memory stores standing in for Netlify Blobs and faults put in by hand. Invented text only; nothing leaves this process.
 import handler, { __useStoresForTests, SHARE_ASK_MS } from '../netlify/functions/cell.mts';
 import { CellClient, type ShareState } from '../src/lib/cellClient.ts';
-import { askForShare, giveShareAnswer } from '../src/cell/shareActions.ts';
+import { askForShare, errorAfterPoll, giveShareAnswer } from '../src/cell/shareActions.ts';
 import { ok } from './helpers.mts';
 
 /** As Netlify Blobs: a write returns the new etag, and `onlyIfMatch` writes only over that etag (a deleted key matches nothing). */
@@ -331,4 +331,28 @@ for (const [name, break_] of [
   await t.B.answerShare(again, true);
   await t.A.pollOnce();
   ok('a later request that does go through is sent as usual', again !== req && t.reports().length === 1 && t.refs.length === 1);
+}
+
+// ── The reply to a yes is lost: the answerer was told it could not be sent and that nothing was shared ──
+/** The answering page as CellPage wires it: each poll sets the share state, then passes the error banner through errorAfterPoll. */
+for (const sentFirst of [false, true]) {
+  const t = await pair();
+  const req = await t.A.askToShare();
+  const b = { share: { req, mine: false, state: 'pending' } as ShareState, error: '' };
+  const ui = { setShare: (s: ShareState) => { b.share = s; }, setError: (m: string) => { b.error = m; } };
+  t.B.listen({ onShare: (s) => { ui.setShare(s); ui.setError(errorAfterPoll(b.error, s)); } });
+  t.netB.faults.set('share-answer', 'reply-lost');
+  await giveShareAnswer(t.B, b.share, true, ui);
+  ok('a yes whose reply is lost is reported as not sent', b.error === 'Your answer could not be sent. Nothing was shared.');
+  if (sentFirst) await t.A.pollOnce();
+  await t.B.pollOnce();
+  const when = sentFirst ? 'shared' : 'agreed';
+  ok(`once a poll shows the yes arrived (${when}), "Nothing was shared" is taken down`, b.error === '' && b.share.state === (sentFirst ? 'used' : 'agreed'), `state=${b.share.state} error=${b.error}`);
+}
+{
+  const state = (s: ShareState['state'], mine = false): ShareState => ({ req: '0'.repeat(16), mine, state: s });
+  const said = 'Your answer could not be sent. Nothing was shared.';
+  ok('it is also taken down if the poll shows the send failed (the yes had arrived)', errorAfterPoll(said, state('failed')) === '');
+  ok('it stays while the request is still unanswered, declined or run out', (['pending', 'declined', 'expired'] as const).every((s) => errorAfterPoll(said, state(s)) === said));
+  ok('other messages, and a request this person asked, are left alone', errorAfterPoll('That message could not be sent. It is still in the box; try again.', state('used')) !== '' && errorAfterPoll(said, state('agreed', true)) === said && errorAfterPoll('', state('used')) === '');
 }
