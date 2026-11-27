@@ -90,10 +90,11 @@ const keys = (box: string) => ({
   share: `cell/${box}/share`,
 });
 
-/** Deletes every key of one cell. */
-export async function closeCell(s: Store, box: string): Promise<void> {
+/** Deletes every key of one cell, trying each even if another fails. Returns true if every deletion went through. */
+export async function closeCell(s: Store, box: string): Promise<boolean> {
   const k = keys(box);
-  await Promise.allSettled([k.meta, k.hello('a'), k.hello('b'), k.log('a'), k.log('b'), k.share].map((key) => s.delete(key)));
+  const tried = await Promise.allSettled([k.meta, k.hello('a'), k.hello('b'), k.log('a'), k.log('b'), k.share].map((key) => s.delete(key)));
+  return tried.every((t) => t.status === 'fulfilled');
 }
 
 /** The transcript in a report, checked line by line and rebuilt from the known fields only; null if it is not acceptable (too long, too large, wrong shape). */

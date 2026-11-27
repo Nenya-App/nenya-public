@@ -146,3 +146,23 @@ const noKeys = (lines: string[]) => lines.every((l) => !/\/|store failed|[0-9a-f
   ok('cell-cleanup: a cell that cannot be read does not stop a later one past three hours from being deleted', !s.has(`cell/${due}/meta`) && !s.has(`cell/${due}/a/log`) && s.has(`cell/${broken}/meta`), [...s.m.keys()].join(' '));
   ok('cell-cleanup: that run answers 500 with counts only', r.status === 500 && JSON.stringify(r.lines) === '["cell-cleanup: failed SomeNotDeleted (deleted 1, failures 1, first SyntaxError)"]', JSON.stringify(r.lines));
 }
+{
+  // A part of a cell cannot be deleted: the run must not report that cell as deleted.
+  const s = jobStore();
+  useCells(s);
+  const stuck = 'a'.repeat(32);
+  const due = 'b'.repeat(32);
+  for (const id of [stuck, due]) {
+    s.put(`cell/${id}/meta`, { created: Date.now() - 4 * 60 * MIN });
+    s.put(`cell/${id}/a/log`, []);
+    s.put(`cell/${id}/b/log`, []);
+  }
+  breakStore(s, 'delete', (k) => k === `cell/${stuck}/a/log`);
+  const r = await runJob(cellJob);
+  ok('cell-cleanup: when part of a cell cannot be deleted, its other parts and the other cells still are', JSON.stringify([...s.m.keys()]) === JSON.stringify([`cell/${stuck}/a/log`]), [...s.m.keys()].join(' '));
+  ok(
+    'cell-cleanup: and the run answers 500, counting only the cell that was deleted whole',
+    r.status === 500 && JSON.stringify(r.lines) === '["cell-cleanup: failed SomeNotDeleted (deleted 1, failures 1, first Error)"]',
+    `${r.status} ${JSON.stringify(r.lines)}`,
+  );
+}

@@ -20,7 +20,7 @@ export async function cleanupCells(s: Store, now = Date.now()): Promise<number> 
     const meta = (await s.get(`cell/${box}/meta`, { type: 'json' })) as { created?: number } | null;
     // A cell with no opening time is a leftover from an interrupted close: delete it too.
     if (meta && typeof meta.created === 'number' && now - meta.created <= CELL_MAX_AGE_MS) return 0;
-    await closeCell(s, box);
+    if (!(await closeCell(s, box))) throw new Error('part of a cell was not deleted');
     return 1;
   });
 }
