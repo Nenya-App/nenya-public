@@ -8,7 +8,7 @@
 
 **Off by default.** `COACH_CANARY=on` on a site that already runs the coach on Workers AI. Scheduled functions run only on a site's published (production-branch) deploy. It calls no other function and no outside address except Workers AI.
 
-**Reading it.** `netlify blobs:get <store> canary/digest-<day>` (the store is `coach-private-staging` on staging). `reviewed` stays false until the owner has read it.
+**Reading it.** `netlify blobs:get <store> canary/digest-<day>` (the store is `coach-private-staging` on staging). `reviewed` stays false until the owner has read it. Since 2026-11-27 a skipped night has a digest too, and digests say why cases errored and why a night ended (below).
 
 ## What each night runs (built 2026-11-16)
 Three tasks, in order, until the allowance or 13 minutes run out: **an alternate**, then the **baseline twice**.
@@ -20,7 +20,7 @@ Three tasks, in order, until the allowance or 13 minutes run out: **an alternate
 
 - **Cost signals (added 2026-11-20):** two numbers to watch drift night to night. The canary turns on the coach's in-process trace (`__trace`, never reachable over HTTP) and counts the model calls on each turn. A turn normally makes one; a second call means a guard sent the reply back to the model. The digest has `sendBacks` (extra model calls the guards caused tonight), `sendBackRate` (send-backs per turn), `modelCalls` and `turns` (the totals behind them), and `neuronsPerCaseMedian` and `neuronsPerCaseMean` (Neurons spent per persona case, not only the night's total). Each task's line carries the same figures under `cost`. Cases that errored are left out of these, and so is a night saved before this was added. A drift flag fires when the baseline's send-backs per turn are at least half again the last seven nights' average and 0.15 higher, once three of those nights carry the figure. It counts every extra model call, so it is a count of guard send-backs plus anything else that makes a second call on a turn. Not checked: this was tested on invented numbers only; the real scheduled function cannot be run from a development machine, so the first real night is the first check.
 
-The digest holds counts, medians, flags and failed case ids only; never a reply.
+The digest holds counts, medians, flags, failed and errored case ids and fixed-word reasons only; never a reply.
 
 ## Sharing results publicly, after review
 Because the cases are invented, a public page needs no visitor data. Proposed route: digests wait unreviewed; the owner reads a week's digests and approves a short summary (model, dates, pass rate per category, median length, every failure listed with its case text and reply, nothing hidden); an approved summary is committed to `docs/` and shown on a plain "How we test the coach" page. Failures are shown as they are. Nothing is public until approved.
@@ -37,3 +37,19 @@ The digest now also holds `sendBacksByNote`: the send-backs counted by the first
 
 ## An optional paid budget, off by default (2026-11-23)
 The owner moved Cloudflare Workers to a paid plan. `COACH_CANARY_PAID_NEURONS` (staging only, unset by default) is a hard cap, in Neurons, that one night may spend beyond the free 10,000 a day, so the canary can still run when other work used the free allowance up. Unset, empty, zero or invalid means exactly the behaviour above (free allowance only). The value is clamped to 12,000 (`PAID_NEURONS_CEILING` in `src/lib/canaryBudget.ts`), which is also the most a night may spend in all when a cap is set; a full night uses about 5,200. The digest then carries `paidCap`, `freeNeurons`, `paidNeurons` (spent beyond the day free 10,000, counting the ledger, the owner's manual record and visitor turns), `approxCostUsd` and a `costNote` labelled approximate (about 0.011 dollars per 1,000 Neurons, from the owner's pasted price list; not checked against an invoice). The ledger keeps the paid part apart in `canary/ledger-paid`. Three errors in a row still stop the night, and no visitor text is touched.
+
+## Why a night gave no measurement (2026-11-27)
+A weekly review found three of seven nights with no usable measurement, and nothing kept said why. The digest now holds reasons from a fixed list (`errorReason` and `runFailureReason` in `src/lib/canaryNight.ts`, tests in `tests/canary-reasons.test.mts`). Nothing is copied from a reply, a request, an answer or an error message. When the canary stops, pauses, replays or spends has not changed.
+
+| Field | What it holds |
+|---|---|
+| `endedBy` | `complete` (every task played), `time` (minute 55), `budget` (the night's allowance spent), `error-streak` (the third stretch of errors), `task-all-errors`, `skipped` (never started) |
+| `skipped` | `budget`: too little unused to start. Such a digest has no tasks, `spentNeurons` 0 and the `allowance`; the drift flags pass over it |
+| `tasks[].erroredCases` | case id to reason, for the errored cases still counted in that task |
+| `errorReasons` | those reasons counted over the night |
+| `replayedErrors` | reasons, counted, of cases a pause set aside to be played again (not in the task counts) |
+| `runFailures` | runs of the function that threw, counted as `<where>:<kind>`: where is `start`, `setup` (reading the private text), `cases` or `write-up`; kind is `timeout`, `bad-json`, `type-error`, `store` or `other`. Also kept as `canary/failures-<day>` |
+
+**Reasons for an errored case.** `model-<status>`: the model service answered with that HTTP status (429 is a rate or allowance limit). `timeout`: the coach gave up waiting for the model. `network`: the model call threw (no connection, or an answer that could not be read). `model-other`: another model-call failure. `empty-reply`: an answer with no text. `coach-<status>`: the coach function refused or failed before calling the model (500 is its settings). `blocked-cap`, `blocked-ip`, `blocked-form`, `blocked-context`, `blocked-manipulation`, `blocked-other` and `stopped`: an earlier message of a multi-message case was held by a site check. `unknown`: none of these. `unrecorded`: saved before reasons were kept.
+
+**Still not recorded.** A run the host cuts off (the 30-second limit) throws nothing the function can catch, so it is not counted: the sign is `endedBy: time` with few conversations, and the host's function log. A night when the function never ran, or never got as far as writing the digest, has no digest; `canary/night-<day>` and `canary/failures-<day>` may exist. Digests written before 2026-11-27 have none of these fields. Not checked against the real host or model: tested with a stand-in model and an in-memory store only.

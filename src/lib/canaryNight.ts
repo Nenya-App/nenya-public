@@ -1,12 +1,13 @@
 // The pure parts of the nightly canary (docs/canary-scope.md): tonight's tasks, the case order, a task's digest line, and the drift flags. The run itself
-// is netlify/functions/canary-nightly.mts. Nothing here holds a reply: a case is kept as its id, its outcome, and the length and reading grade of its reply.
+// is netlify/functions/canary-nightly.mts. Nothing here holds a reply: a case is kept as its id, its outcome, the length and reading grade of its reply, and,
+// for an errored case, a reason from a fixed list.
 
 import { costSummary, sendBackFlag, type CostSummary } from './canaryCost.ts';
 
 export interface Task { name: string; instructions: string; stance?: string; model?: string }
 /** `neurons` and `calls` (model calls on each turn of the case) are numbers only, and absent on cases saved before they were recorded. */
-export interface Compact { id: string; outcome: string; words: number; grade: number; neurons?: number; calls?: number[]; /** The first 40 characters of each site note that sent the model back on this case (site-written text, never the person's words). */ asked?: string[] }
-export interface TaskReport extends Task { conversations: number; pass: number; fail: number; error: number; medianWords: number; medianGrade: number; failedCases: Record<string, number>; neurons: number; cost?: CostSummary; sendBackRate?: number }
+export interface Compact { id: string; outcome: string; words: number; grade: number; neurons?: number; calls?: number[]; /** The first 40 characters of each site note that sent the model back on this case (site-written text, never the person's words). */ asked?: string[]; /** Why an errored case got no answer (errorReason). */ why?: string }
+export interface TaskReport extends Task { /** Case id to reason, for the errored cases; absent with none and on digests saved before 2026-11-27. */ erroredCases?: Record<string, string>; conversations: number; pass: number; fail: number; error: number; medianWords: number; medianGrade: number; failedCases: Record<string, number>; neurons: number; cost?: CostSummary; sendBackRate?: number }
 
 /** Where a night is up to, kept in the private store between the minute-by-minute runs. */
 export interface NightState {
@@ -32,8 +33,54 @@ export interface NightState {
   /** After three errors in a row the night waits until this time (ms since 1970) and then replays those cases; errorEpisodes counts how many times that happened tonight. */
   pausedUntil?: number;
   errorEpisodes?: number;
+  /** Reasons, counted, of the errored cases that a pause set aside to be played again (they are not in `compact`). */
+  replayedErrors?: Record<string, number>;
   /** The instructions fingerprint of each task, for the archive. */
   fingerprints?: string[];
+}
+
+/** Why a night was written up: every task played, minute 55 reached, the allowance spent, the third stretch of errors, a task with nothing but errors, or never started. */
+export type NightEnd = 'complete' | 'time' | 'budget' | 'error-streak' | 'task-all-errors' | 'skipped';
+
+// The reasons below are kept in the digest, so they are only ever fixed words and an HTTP status number: nothing is copied out of an answer or an error.
+const BLOCKS = ['manipulation', 'context', 'form', 'cap', 'ip'];
+
+/**
+ * Why a case errored, from the answer to the message that got no reply. `error` is the coach's own error word and reason, as the canary joins them.
+ * model-<status>, timeout, network (the model call threw: no connection, or an answer that could not be read), model-other, empty-reply, coach-<status> (the
+ * coach function refused or failed before any model call), blocked-<check> and stopped (an earlier message of a case was held by a site check), unknown.
+ */
+export function errorReason(sent?: { status?: unknown; error?: unknown; blocked?: unknown; flag?: { tier?: unknown } }): string {
+  if (!sent) return 'unknown';
+  if (sent.blocked) return `blocked-${BLOCKS.find((b) => b === sent.blocked) ?? 'other'}`;
+  if (sent.flag?.tier === 'stop') return 'stopped';
+  const error = typeof sent.error === 'string' ? sent.error : '';
+  const modelStatus = /^upstream status-([1-5]\d\d)$/.exec(error)?.[1];
+  if (modelStatus) return `model-${modelStatus}`;
+  if (error === 'upstream timeout') return 'timeout';
+  if (error === 'upstream network') return 'network';
+  if (error === 'empty no-reply-text') return 'empty-reply';
+  if (/^upstream\b/.test(error)) return 'model-other';
+  const s = sent.status;
+  if (typeof s !== 'number' || !Number.isInteger(s) || s < 100 || s > 599) return 'unknown';
+  return s < 300 ? 'empty-reply' : `coach-${s}`;
+}
+
+/** Where a run of the function was when it threw. */
+export type RunStage = 'start' | 'setup' | 'cases' | 'write-up';
+
+/** A run that threw, as where it was and what kind of error, by the error's name alone; the message is never read. */
+export function runFailureReason(stage: RunStage, e: unknown): string {
+  const name = e instanceof Error ? e.name : '';
+  const kind = name === 'AbortError' || name === 'TimeoutError' ? 'timeout' : name === 'SyntaxError' ? 'bad-json' : name === 'TypeError' ? 'type-error' : name.includes('Blobs') ? 'store' : 'other';
+  return `${stage}:${kind}`;
+}
+
+/** The reasons counted, added to counts already held. */
+export function countReasons(reasons: string[], into: Record<string, number> = {}): Record<string, number> {
+  const counts = { ...into };
+  for (const r of reasons) counts[r] = (counts[r] ?? 0) + 1;
+  return counts;
 }
 
 export const median = (xs: number[]): number => (xs.length ? [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] : 0);
@@ -59,6 +106,7 @@ export function caseOrder<T>(cases: T[], dayNo: number): T[] {
 export function report(t: Task, cases: Compact[], neurons: number): TaskReport {
   const failedCases: Record<string, number> = {};
   cases.filter((r) => r.outcome === 'fail').forEach((r) => (failedCases[r.id] = (failedCases[r.id] ?? 0) + 1));
+  const erroredCases = Object.fromEntries(cases.filter((r) => r.outcome === 'error').map((r) => [r.id, r.why ?? 'unrecorded']));
   const answered = cases.filter((r) => r.words > 0);
   return {
     ...t,
@@ -69,6 +117,7 @@ export function report(t: Task, cases: Compact[], neurons: number): TaskReport {
     medianWords: median(answered.map((r) => r.words)),
     medianGrade: Math.round(median(answered.map((r) => r.grade)) * 10) / 10,
     failedCases,
+    ...(Object.keys(erroredCases).length ? { erroredCases } : {}),
     neurons: Math.round(neurons),
     ...(cases.some((r) => r.calls) ? (() => { const cost = costSummary(cases); return { cost, sendBackRate: cost.sendBackRate }; })() : {}),
   };
