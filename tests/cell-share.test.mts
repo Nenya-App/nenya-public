@@ -40,18 +40,21 @@ function network() {
   const sent: Record<string, any>[] = [];
   const statuses: [string, number][] = [];
   const faults = new Map<string, Fault>();
+  /** Runs as a request of a kind leaves, before it arrives. */
+  const onRequest = new Map<string, () => void>();
   const fetchImpl = (async (_url: string, init: RequestInit) => {
     const body = JSON.parse(String(init.body));
     sent.push(body);
     const fault = faults.get(body.action);
     faults.delete(body.action);
     if (fault === 'request-lost') throw new TypeError('network');
+    onRequest.get(body.action)?.();
     const res = await post(body);
     statuses.push([body.action, res.status]);
     if (fault === 'reply-lost') throw new TypeError('network');
     return res;
   }) as unknown as typeof fetch;
-  return { sent, statuses, faults, fetchImpl, count: (action: string) => sent.filter((b) => b.action === action).length };
+  return { sent, statuses, faults, onRequest, fetchImpl, count: (action: string) => sent.filter((b) => b.action === action).length };
 }
 
 /** A fresh store and two connected people who have each written one message. A made the cell and will ask; B will answer. Polls are run by hand. */
@@ -264,4 +267,45 @@ for (const second of [false, true]) {
   ok(`${name} that was read before the report but written after it is refused`, yes.status === 200 && lateStatus === 409, `first=${yes.status} late=${lateStatus}`);
   ok(`after ${name} arriving late, the request still shows as shared`, last(t.seen.b) === 'used', String(last(t.seen.b)));
   ok(`after ${name} arriving late, no second report can be kept for the request`, again.status === 403 && t.reports().length === 1, `again=${again.status} kept=${t.reports().length}`);
+}
+
+// What the asker's own page is told when the send fails. "expired" is shown as "The request ran out. Nothing was sent."
+// The mailbox refuses it, so nothing is kept: the asker is shown "expired".
+{
+  const t = await agreed();
+  t.netA.onRequest.set('report', () => t.cells.m.set(t.shareKey, JSON.stringify({ ...t.note(), at: Date.now() - SHARE_ASK_MS - 1000 })));
+  await t.A.pollOnce();
+  ok('refused because the time ran out between the poll and the send (403): the asker is shown "expired", and nothing is kept', last(t.seen.a) === 'expired' && t.netA.statuses.some(([a, s]) => a === 'report' && s === 403) && t.reports().length === 0);
+  await t.A.pollOnce();
+  ok('and it stays that way on the next poll', last(t.seen.a) === 'expired' && t.netA.count('report') === 1);
+}
+{
+  const t = await pair();
+  // A message longer than a report allows, as a changed copy of the page could send one.
+  await t.B.send({ kind: 'text', text: 'y'.repeat(1001) });
+  await t.A.pollOnce();
+  const req = await t.A.askToShare();
+  await t.B.answerShare(req, true);
+  await t.A.pollOnce();
+  ok('refused because the conversation does not fit a report (400): the asker is shown "expired", and nothing is kept', last(t.seen.a) === 'expired' && t.netA.statuses.some(([a, s]) => a === 'report' && s === 400) && t.reports().length === 0);
+  await t.A.pollOnce();
+  ok('a refused conversation is not sent a second time', t.netA.count('report') === 1 && t.reports().length === 0);
+}
+// The outcome is not known on the asker's side, so the page must not be told that nothing was sent.
+for (const [name, break_] of [
+  ['the report is kept but the reply is lost', (t: Awaited<ReturnType<typeof agreed>>) => void t.netA.faults.set('report', 'reply-lost')],
+  ['the report never arrives', (t) => void t.netA.faults.set('report', 'request-lost')],
+  ['the mailbox keeps it but reports a failure (503)', (t) => { t.priv.afterWrite = (k) => { if (isReport(k)) throw new Error('store down'); }; }],
+] as [string, (t: Awaited<ReturnType<typeof agreed>>) => void][]) {
+  const t = await agreed();
+  break_(t);
+  await t.A.pollOnce();
+  ok(`${name}: the asker is not shown "nothing was sent"`, t.netA.count('report') === 1 && !t.seen.a.some((s) => s.state === 'expired' || s.state === 'declined'), t.seen.a.map((s) => s.state).join());
+}
+{
+  const t = await agreed();
+  t.netA.faults.set('report', 'reply-lost');
+  await t.A.pollOnce();
+  await t.A.pollOnce();
+  ok('after a lost reply, the next poll shows the asker that it was shared, and it is not sent again', last(t.seen.a) === 'used' && t.netA.count('report') === 1 && t.reports().length === 1);
 }
