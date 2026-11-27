@@ -81,6 +81,21 @@ const noKeys = (lines: string[]) => lines.every((l) => !/\/|store failed|[0-9a-f
   ok('submission-expiry: when one marker cannot be checked, the later markers are still deleted, and the run answers 500', !s.has('submission-dup/b') && s.has('submission-dup/a') && r.status === 500 && noKeys(r.lines), JSON.stringify(r.lines));
 }
 {
+  // A read that fails says nothing about the record: it is kept, and the next run tries again. (A record that reads but is damaged is still deleted: tests/deletion-jobs.test.mts.)
+  const s = jobStore();
+  useSubmissions(s);
+  const live = ['submissions/live', 'cell-report/live', 'submission-dup/live'];
+  s.put(live[0], { keepUntil: iso(DAY), dup: live[2] });
+  s.put(live[1], { keepUntil: iso(DAY) });
+  s.put(live[2], { keepUntil: iso(DAY), sub: live[0] });
+  s.put('submissions/past', { keepUntil: iso(-MIN) });
+  breakStore(s, 'get', (k) => live.includes(k));
+  const r = await runJob(submissionJob);
+  ok('submission-expiry: a report, a partner-practice report and a marker that cannot be read for a moment are kept', live.every((k) => s.has(k)), [...s.m.keys()].join(' '));
+  ok('submission-expiry: and the others past their time are still deleted', !s.has('submissions/past'));
+  ok('submission-expiry: that run answers 500, with counts only', r.status === 500 && r.lines.every((l) => /^submission-expiry: failed SomeNotDeleted \(deleted \d+, failures \d+, first Error\)$/.test(l)) && noKeys(r.lines), JSON.stringify(r.lines));
+}
+{
   const s = jobStore();
   useCoach(s);
   const keys = ['c', 'p', 'w'].flatMap((p) => [`${p}/${day(2)}/a`, `${p}/${day(2)}/b`]);

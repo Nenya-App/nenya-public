@@ -1,5 +1,5 @@
 // Runs once a day: deletes every report and message (and every partner-practice report) whose 90 days have passed (src/lib/submissions.ts), as the Terms promise. It reads only each record's
-// keeping date. If the store cannot be reached, nothing is lost: the same records are due tomorrow.
+// keeping date. A read that fails deletes nothing: that record is kept and looked at again at the next run.
 import { getStore } from '@netlify/blobs';
 import { storeNameFrom } from '../../src/lib/originHosts.ts';
 import { addCount } from '../../src/lib/counters.ts';
@@ -13,19 +13,28 @@ export const __useStoreForTests = (s: unknown): void => {
 };
 const store = () => (storeOverride ?? getStore(storeNameFrom(process.env.COACH_STORE_NAME))) as ReturnType<typeof getStore>;
 
+/**
+ * A stored record as it is now. A read that fails throws, so the record is kept: a failed read says nothing about what is in it. Undefined: it is gone.
+ * Null: it was read and is not a record, so it has no keeping date it can prove.
+ */
+async function readRecord<T>(st: ReturnType<typeof store>, key: string): Promise<T | null | undefined> {
+  const raw = (await st.get(key, { type: 'text' })) as string | null;
+  if (raw === null) return undefined;
+  try {
+    return JSON.parse(raw) as T | null;
+  } catch {
+    return null;
+  }
+}
+
 export async function expireSubmissions(now = new Date()): Promise<number> {
   const st = store();
   const submissions = async (): Promise<number> => {
     const { blobs } = await st.list({ prefix: PREFIX });
     return eachOnItsOwn(blobs, async (b) => {
-      // An unreadable record has no keeping date it can prove, so it is deleted like an expired one.
-      let rec: { keepUntil?: unknown; dup?: unknown } | null = null;
-      try {
-        rec = (await st.get(b.key, { type: 'json' })) as { keepUntil?: unknown; dup?: unknown } | null;
-      } catch {
-        rec = null;
-      }
-      if (!isDue(rec, now)) return 0;
+      // A damaged record has no keeping date it can prove, so it is deleted like an expired one.
+      const rec = await readRecord<{ keepUntil?: unknown; dup?: unknown }>(st, b.key);
+      if (rec === undefined || !isDue(rec, now)) return 0;
       await st.delete(b.key);
       if (rec && typeof rec.dup === 'string' && rec.dup.startsWith(DUP_PREFIX)) await st.delete(rec.dup);
       try {
@@ -41,12 +50,8 @@ export async function expireSubmissions(now = new Date()): Promise<number> {
   const markers = async (): Promise<number> => {
     const { blobs } = await st.list({ prefix: DUP_PREFIX });
     await eachOnItsOwn(blobs, async (m) => {
-      let mark: { keepUntil?: unknown; sub?: unknown } | null = null;
-      try {
-        mark = (await st.get(m.key, { type: 'json' })) as { keepUntil?: unknown; sub?: unknown } | null;
-      } catch {
-        mark = null;
-      }
+      const mark = await readRecord<{ keepUntil?: unknown; sub?: unknown }>(st, m.key);
+      if (mark === undefined) return 0;
       const orphan = !mark || typeof mark.sub !== 'string' || (await st.get(mark.sub)) === null;
       if (orphan || isDue(mark, now)) await st.delete(m.key);
       return 0;
@@ -61,13 +66,8 @@ export async function expireCellReports(now = new Date()): Promise<number> {
   const st = store();
   const { blobs } = await st.list({ prefix: CELL_REPORT_PREFIX });
   return eachOnItsOwn(blobs, async (b) => {
-    let rec: { keepUntil?: unknown; receivedAt?: unknown } | null = null;
-    try {
-      rec = (await st.get(b.key, { type: 'json' })) as { keepUntil?: unknown; receivedAt?: unknown } | null;
-    } catch {
-      rec = null;
-    }
-    if (!cellReportDue(rec, now)) return 0;
+    const rec = await readRecord<{ keepUntil?: unknown; receivedAt?: unknown }>(st, b.key);
+    if (rec === undefined || !cellReportDue(rec, now)) return 0;
     await st.delete(b.key);
     return 1;
   });
