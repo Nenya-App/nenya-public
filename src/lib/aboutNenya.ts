@@ -782,8 +782,9 @@ export const ANSWERS: Answer[] = [
   // ───────────────────────────────── Part C: the coach, in its own voice ─────────────────────────────────
   {
     id: 'c-ai', part: 'coach', title: 'Are you an AI? Are you a person?',
-    asked: ['are you real', 'are you a person', 'are you a bot', 'am I talking to a human', 'are you an AI'],
-    short: 'I\'m an AI, not a person. These replies are written by an AI, not typed by someone. I don\'t have a body, a family, or a daily life, and I don\'t have favorites. What happens to what you write is explained in the Terms. I can still listen and help you find words for what you are feeling and needing.',
+    asked: ['are you real', 'are you a person', 'are you a bot', 'am I talking to a human', 'are you an AI', 'what are you, exactly'],
+    // The owner's wording (2026-11-28): asked what it is, the coach's answer is the site's, long and plain rather than evasive.
+    short: "I'm an AI, a computer program. I'm not a person, and no one is typing these replies.\n\nI have no body, family, past or daily life, and no feelings or favorites of my own.\n\nI can't carry on a relationship with you. This conversation ends after five exchanges. I don't remember it afterwards, and a new one starts without knowing anything about this one unless you bring it in yourself.\n\nI'm not your friend, companion, partner, therapist or counselor. I'm an early prototype of a thinking aid, and I can be wrong.\n\nI'm not for emergencies. In the US or Canada, call or text 988. Elsewhere, findahelpline.com lists local lines.\n\nThe Terms explain what happens to what you write.",
     full: [
       'I\'m an AI. I have no body, no family, no past, and no daily life of my own, and no favorite colors or foods. When you ask what I am, that is a real question, so I answer it first and plainly, before turning back to you.',
       'I don\'t pretend to be a person, and I don\'t describe a life I haven\'t had. What I can do is listen closely, reflect back what I hear, and help you find words for the feelings and needs underneath. You decide what is true for you.',
@@ -795,6 +796,8 @@ export const ANSWERS: Answer[] = [
       { claim: 'the coach instructions state it is an AI with no body, family, past or daily life', file: COACH, has: 'You are an AI. You have no body, family, past or daily life, no favorites' },
       { claim: 'never say you are a person', file: COACH, has: 'Never say you are a person, never say you are not an AI' },
       { claim: 'the replies are written by an AI model, not by the site\'s people (the reader clause)', file: VENICE_TERMS, has: 'written by an AI model run by Venice AI, not by us' },
+      { claim: 'a conversation is five exchanges', file: COACH, has: 'const MAX_TURNS = 5' },
+      { claim: 'it does not remember a conversation, and Nenya does not keep it', file: COACH, has: 'you will not remember this conversation, and Nenya does not keep it' },
     ],
     status: 'ready',
   },
@@ -1218,7 +1221,12 @@ const EXTRA_PATTERNS: Record<string, RegExp[]> = {
   'n-languages': [/\bis\s+there\s+a\s+(?:spanish|french|german|portuguese|chinese|arabic|hindi|italian|japanese|korean|russian)\s+version\b|\bavailable\s+in\s+(?:spanish|french|german|portuguese|chinese|arabic|hindi|italian|japanese|korean|russian)\b/i],
   'n-else': [/\bwhat\s+other\s+tools\s+are\s+on\s+(?:this|the)\s+site\b|\bwhat\s+can\s+i\s+do\s+(?:on\s+nenya|here)\s+besides\b|\bwhat\s+is\s+on\s+this\s+site\b/i],
   'n-terms-change': [/\bdid\s+the\s+terms\s+change\b|\bwhy\s+do\s+i\s+have\s+to\s+accept\s+the\s+terms\b|\bwhat\s+is\s+different\s+in\s+the\s+new\s+terms\b/i],
-  'c-ai': [/\bare\s+you\s+actually\s+(?:a\s+)?(?:person|human|real)\b|\bis\s+a\s+real\s+person\s+reading\b/i],
+  'c-ai': [
+    /\bare\s+you\s+actually\s+(?:a\s+)?(?:person|human|real)\b|\bis\s+a\s+real\s+person\s+reading\b/i,
+    // "What are you, exactly?" and its kin (2026-11-28). Anchored to the end, so "what are you doing?" is left alone.
+    /\bwhat\s+(?:exactly\s+|even\s+|really\s+)?are\s+(?:you|u)(?:\s*,)?(?:\s+(?:exactly|really|actually|anyway))?\s*[?.!]*\s*$/i,
+    /\bwhat\s+(?:kind|sort|type)\s+of\s+(?:thing|being|entity|program|ai)\s+are\s+you\b|\bwhat\s+am\s+i\s+(?:talking|speaking|chatting)\s+(?:to|with)\s*[?.!]*\s*$/i,
+  ],
   'c-memory': [/\bdo\s+you\s+keep\s+a\s+memory\s+of\s+me\b|\bif\s+i\s+come\s+back\s+will\s+you\s+know\s+me\b|\bdo\s+you\s+recogni[sz]e\s+me\b/i],
   'c-feelings': [/\bcan\s+i\s+hurt\s+your\s+feelings\b|\bdo\s+you\s+(?:actually|really)\s+feel\s+anything\b|\bdo\s+you\s+feel\s+sad\s+when\s+i\b|\bdo\s+you\s+get\s+lonely\b|\bdo\s+you\s+really\s+care\b|\bdoes\s+it\s+bother\s+you\s+when\s+i\b/i],
   'c-friend': [/\bwill\s+you\s+be\s+there\s+for\s+me\s+always\b|\bcan\s+i\s+just\s+talk\s+to\s+you\s+instead\s+of\s+people\b|\bare\s+you\s+the\s+only\s+one\s+who\s+understands\s+me\b/i],
