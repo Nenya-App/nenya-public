@@ -188,7 +188,7 @@ export default function App() {
   // Read by the Back/Forward handler, which is set up before this state exists.
   const gatewayDataRef = useRef<GatewayData[]>([]);
   gatewayDataRef.current = gatewayData;
-  // The palettes the visitor kept in the Sight lens are offered as colour choices for the logo (Settings, Logo look). They are held in memory only, for the visit (src/lib/keptPalettes.ts).
+  // The palettes the visitor kept in the Sight lens are offered as colour choices for the logo (Settings, Theme). They are held in memory only, for the visit (src/lib/keptPalettes.ts).
   useEffect(() => {
     setKeptPalettes(gatewayData.find((g) => g.gateway === 'sight')?.data?.generatedPalettes ?? []);
   }, [gatewayData]);

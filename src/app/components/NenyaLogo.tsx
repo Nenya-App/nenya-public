@@ -188,7 +188,7 @@ export default function NenyaLogo({
   const plan = motionPlan({ stopped: motionStopped, reducedMotion, leafSway: swayWish, kaleidoscope: kalVisitor || !!liveGem?.kaleidoscope?.on, innerLights: innerChosen, outerRingTurning: outer.turn });
   const innerMode = plan.innerLights;
   const innerMoves = innerOrbsMove(innerMode);
-  // The orbs' colours: each palette's own unless the visitor chose another set (Settings, Logo look, Orb colours).
+  // The orbs' colours: each palette's own unless the visitor chose another set (Settings, Theme, Orb colours).
   const orbVecs = useOrbVectors();
   const allOrbColours = useMemo(() => orbVecs.flat(), [orbVecs]);
   const gemSides = gemSidesProp ?? effectiveGemSides(sideChoice, leafChoice, { live: gemEngine === 'live' && liveGemSupported(), low: typeof window !== 'undefined' && deviceProfile().gem.quality === 'low' });
