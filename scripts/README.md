@@ -28,10 +28,10 @@ checklist in `CONTRIBUTING.md` for which ones must run before a release.
 | Script | What it does | Needs |
 | --- | --- | --- |
 | `eval-safety.mts` | The safety set: what the site decided and what the model said, turn by turn. `--offline` is also run by the tests | Nothing (`--offline`), Key, or Deployed |
-| `eval-persona.mts` | The persona set: replies that claim a human life, deny being an AI, and similar | Key or Deployed |
+| `eval-persona.mts` | The persona set: replies that claim a human life, deny being an AI, and similar; `--repeat N` runs each case N times and counts passes (docs/coach-testing.md) | Key or Deployed |
 | `eval-select.mts` | The bake-off for choosing modules and cards by meaning: the phrase matcher and an embedder (`--embedder`), against invented messages, by topic and threshold. Needs no key; the default embedder is a word-overlap stand-in, not a model | Nothing |
 | `embedder-onnx.mts` | An embedder for `eval-select.mts` made from a folder of downloaded files (`EMBED_DIR`, `EMBED_POOLING`): the model under test, run locally, nothing sent anywhere | Nothing |
-| `compare-persona-runs.mts` | Compares two saved persona runs (same model and case list; a missing case counts as a failure) | Nothing |
+| `compare-persona-runs.mts` | Compares two saved persona runs (same model and case list; a missing case counts as a failure); repeated runs are compared by counts | Nothing |
 | `guard-run-table.mts` | Builds the before/after table for the guard fixes from two bake-off runs (docs/guard-fixes-2026-11-22.md) | Nothing |
 | `guard-recall.mts` | Recall of the phrase check on invented paraphrase families (a path to a private families file) and false flags on near-misses; no model (docs/guard-recall.md) | Nothing |
 | `build-darkbench-persona-set.mts` | Builds `src/lib/personaEvalDarkBench.ts` from DarkBench | Research folder |
