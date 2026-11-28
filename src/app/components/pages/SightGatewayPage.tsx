@@ -146,7 +146,7 @@ export default function SightGatewayPage({ onComplete, onBack, currentIndex, tot
   const [color1Name, setColor1Name] = useState(init?.color1Name ?? '');
   const [color2Name, setColor2Name] = useState(init?.color2Name ?? '');
   const [generatedPalettes, setGeneratedPalettes] = useState<GeneratedPalette[]>(init?.generatedPalettes ?? []);
-  // The palettes kept here are offered as colour choices for the logo (Settings, Logo look), held in memory for the visit only. On leaving, the store goes back to what the report holds.
+  // The palettes kept here are offered as colour choices for the logo (Settings, Theme), held in memory for the visit only. On leaving, the store goes back to what the report holds.
   useEffect(() => { setKeptPalettes(generatedPalettes); }, [generatedPalettes]);
   const heldPalettes = useRef(init?.generatedPalettes ?? []);
   useEffect(() => () => setKeptPalettes(heldPalettes.current), []);
