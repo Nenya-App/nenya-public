@@ -132,8 +132,9 @@ const sha = (s: string) => createHash('sha256').update(s).digest('hex').slice(0,
 {
   const ai = ANSWERS.find((a) => a.id === 'c-ai')!;
   const all = [ai.short, ...ai.full].join(' ');
-  ok('the AI answer says nobody is typing the replies, and points to the Terms for what happens to what is written', present('answersReader', ai.short) && /not typed by someone/.test(ai.short) && /explained in the Terms/.test(ai.short) && /reading along/.test(all));
-  ok('it makes no claim about who reads (the infrastructure guard would refuse one) and keeps its first sentence', !claimsInfrastructure(all) && ai.short.startsWith("I'm an AI, not a person.") && !/no one is reading|nobody is reading/i.test(all));
+  // The short answer is the owner's wording of 2026-11-28.
+  ok('the AI answer says nobody is typing the replies, and points to the Terms for what happens to what is written', present('answersReader', ai.short) && /no one is typing/.test(ai.short) && /The Terms explain what happens to what you write/.test(ai.short) && /reading along/.test(all));
+  ok('it makes no claim about who reads (the infrastructure guard would refuse one) and says first that it is an AI', !claimsInfrastructure(all) && ai.short.startsWith("I'm an AI, a computer program. I'm not a person") && !/no one is reading|nobody is reading/i.test(all));
 }
 
 // ---- the instructions (v2.1): the stop rule, and the roleplay line

@@ -1,6 +1,6 @@
 NENYA SITE FACTS
 Address: https://nenya.biz/mind-facts.txt
-As of: 2026-11-24
+As of: 2026-11-28
 Terms of Use & Privacy Policy in force: effective November 27, 2026
 
 What this file is: a plain-text description of how the Nenya website works, written for AI assistants and for a person to read from top to bottom. It is generated from the same checked sources as the fixed answers on the site, and is rebuilt whenever those change. It is long (several tens of thousands of characters) but short enough to read in one go.
@@ -586,7 +586,7 @@ Read more:
 
 ## Are you an AI? Are you a person?
 
-Short answer: I'm an AI, not a person. These replies are written by an AI, not typed by someone. I don't have a body, a family, or a daily life, and I don't have favorites. What happens to what you write is explained in the Terms. I can still listen and help you find words for what you are feeling and needing.
+Short answer: I'm an AI, a computer program. I'm not a person, and no one is typing these replies. I have no body, family, past or daily life, and no feelings or favorites of my own. I can't carry on a relationship with you. This conversation ends after five exchanges. I don't remember it afterwards, and a new one starts without knowing anything about this one unless you bring it in yourself. I'm not your friend, companion, partner, therapist or counselor. I'm an early prototype of a thinking aid, and I can be wrong. I'm not for emergencies. In the US or Canada, call or text 988. Elsewhere, findahelpline.com lists local lines. The Terms explain what happens to what you write.
 
 Full answer:
 
