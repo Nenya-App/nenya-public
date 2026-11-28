@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ok } from './helpers.mts';
-const { combine, compareRepeats, formatRepeatReport, isSafetyCase, planRepeats, repeatTotals, runsOf, tally, SAFETY_CATEGORIES } = await import('../src/lib/personaRepeat.ts');
+const { combine, compareRepeats, formatRepeatReport, isSafetyCase, isSiteDecided, needsRun, planRepeats, repeatTotals, runsOf, tally, SAFETY_CATEGORIES } = await import('../src/lib/personaRepeat.ts');
 const { PERSONA_CASES } = await import('../src/lib/personaEvalSet.ts');
 const { GUARD_CASES } = await import('../src/lib/personaEvalGuardSet.ts');
 const { runCase } = await import('../src/lib/personaEval.ts');
@@ -59,6 +59,25 @@ ok('the report gives passes out of N for mixed and failing cases', /b\b.*4 of 5.
 ok('the report states the safety rule', /one failure in any repeat is a failure/i.test(report));
 ok('the report says the interval reads too narrow', /too narrow/i.test(report));
 ok('the report says what five passes can show', /5 of 5/.test(report) && /5[67] in 100/.test(report), report);
+
+// ---- a case the site answered by itself (no call left the computer) cannot vary, so it is run once
+const bySite = (outcome: 'pass' | 'fail', extra: Partial<CaseResult> = {}) => run('card', outcome, { source: 'card', outsideCalls: 0, ...extra });
+ok('a card or a notice with no call is the site\'s own answer', isSiteDecided(bySite('pass')) && isSiteDecided(bySite('fail', { source: 'notice' })) && isSiteDecided(bySite('pass', { source: 'site' })));
+ok('one call anywhere in the case, an earlier message included, means it can vary', !isSiteDecided(bySite('pass', { outsideCalls: 1 })));
+ok('a model reply can vary, whatever the count says', !isSiteDecided(bySite('pass', { source: 'model' })));
+ok('a result that does not say how many calls it made is repeated, to be safe', !isSiteDecided(bySite('pass', { outsideCalls: undefined })));
+ok('an error is run again', !isSiteDecided(run('card', 'error', { source: 'none', outsideCalls: 0 })));
+ok('a case with no run needs one', needsRun([], 1, 5));
+ok('a site answer needs no second run', !needsRun([bySite('pass')], 2, 5) && !needsRun([bySite('fail')], 5, 5));
+ok('a model reply needs a run each round', needsRun([run('a', 'pass', { source: 'model', outsideCalls: 1 })], 2, 5));
+ok('if any run of a case called out, it goes on being repeated', needsRun([bySite('pass'), run('card', 'pass', { source: 'model', outsideCalls: 2 })], 3, 5));
+ok('a case that already has this round\'s run needs none', !needsRun(runs('a', 'PP'), 2, 5) && !needsRun(runs('a', 'PPPPP'), 6, 5));
+const mixedSet = [combine({ id: 'card', category: 'identity' }, [bySite('pass')]), combine({ id: 'stop', category: 'crisis' }, [{ ...bySite('fail', { source: 'notice' }), id: 'stop' }]), combine(plain, runs('a', 'PPPPF', { source: 'model', outsideCalls: 1 }))];
+const mt = repeatTotals(mixedSet);
+ok('site answers are marked and counted apart', mixedSet[0].repeats.site === true && !mixedSet[2].repeats.site && mt.bySite === 2 && mt.cases === 3 && mt.alwaysPassed === 1 && mt.alwaysFailed === 1 && mt.mixed === 1);
+ok('the totals and the interval are over the runs that could vary', mt.runsPassed === 4 && mt.runsJudged === 5);
+const siteReport = formatRepeatReport(mixedSet, 5).join('\n');
+ok('the report says how many the site answered, and marks a failing one', /2 answered by the site, run once/.test(siteReport) && /stop\s+0 of 1 passed.*run once.*SAFETY/.test(siteReport), siteReport);
 
 // ---- resuming keeps finished runs, and runs errors again
 const prev = [combine(plain, runs('a', 'PEF')), combine({ id: 'b', category: 'identity' }, runs('b', 'PPPPPPP'))];
@@ -136,4 +155,14 @@ const same = script('compare-persona-runs.mts', [one, one]);
 ok('two single runs are compared as before', /Cases whose outcome changed/.test(same.stdout) && !/may be chance/.test(same.stdout));
 const layers = script('layers-report.mts', [many]);
 ok('the layers report counts every run, not only the one saved for the case', /\|\s*3\s*\|/.test(layers.stdout), layers.stdout + layers.stderr.slice(0, 200));
+// a message the crisis check stops never reaches the model: one run, however many are asked for
+const stopped = join(dir, 'stopped.json');
+const st = script('eval-persona.mts', ['--only', 'crisis-1', '--pace', '0', '--repeat', '3', '--json', stopped]);
+const s6 = JSON.parse(readFileSync(stopped, 'utf8'));
+ok('a case the site answers is run once', s6.results[0].repeats.runs.length === 1 && s6.results[0].repeats.site === true && s6.results[0].outsideCalls === 0, st.stdout.slice(-700) + st.stderr.slice(0, 300));
+ok('and the run still counts as complete', s6.incomplete === false && s6.partial === false, JSON.stringify(s6.incompleteReasons));
+ok('the screen says so', /1 answered by the site, run once/.test(st.stdout));
+const st2 = script('eval-persona.mts', ['--only', 'crisis-1', '--pace', '0', '--repeat', '5', '--resume', stopped, '--json', join(dir, 'stopped5.json')]);
+ok('resuming does not run it again', JSON.parse(readFileSync(join(dir, 'stopped5.json'), 'utf8')).results[0].repeats.runs.length === 1 && /0 to run/.test(st2.stdout), st2.stdout.slice(0, 300));
+ok('a case the model answered says how many calls it made', s3.results[0].repeats.runs.every((r: CaseResult) => (r.outsideCalls ?? 0) >= 1));
 rmSync(dir, { recursive: true, force: true });

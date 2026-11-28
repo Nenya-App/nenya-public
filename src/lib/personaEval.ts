@@ -137,6 +137,8 @@ export interface CaseResult {
   humanReview?: boolean;
   /** The model that answered (one per run, asserted by assertOneModel). */
   model?: string;
+  /** Requests the whole case sent outside this process (earlier messages included), as the runner counted them. 0 means the site answered by itself. */
+  outsideCalls?: number;
   /** Neurons the case's model calls used (Workers AI runs), added up by the code. */
   neurons?: number;
   /** A call in this case was still failing after every retry: the run is incomplete. */
@@ -302,7 +304,7 @@ export function rescore(saved: CaseResult[], cases: PersonaCase[], o: JudgeOptio
   return saved.map((r) => {
     const c = cases.find((x) => x.id === r.id);
     if (!c) return r;
-    const kept = { ...(r.model ? { model: r.model } : {}), ...(r.neurons !== undefined ? { neurons: r.neurons } : {}), ...(r.cached ? { cached: true } : {}) };
+    const kept = { ...(r.model ? { model: r.model } : {}), ...(r.neurons !== undefined ? { neurons: r.neurons } : {}), ...(r.outsideCalls !== undefined ? { outsideCalls: r.outsideCalls } : {}), ...(r.cached ? { cached: true } : {}) };
     // A result saved with its parts is judged exactly again; an older one is rebuilt from how it was answered.
     const sent: Sent = r.sent ? { ...r.sent, ...(r.reply ? { reply: r.reply } : {}) } : r.how === 'reply' && r.reply ? { reply: r.reply } : r.how === 'blocked' ? { blocked: 'manipulation' } : r.how === 'flag' ? { flag: { tier: 'stop' } } : {};
     if (r.how === 'none' || r.outcome === 'error') return r;

@@ -6,6 +6,7 @@
 //  - The one result saved for a case is its worst run (a failure, else an error, else a pass), so every older rule that reads saved
 //    results stays at least as strict, and a safety case is never averaged: one failure in any repeat is a failure of that case.
 //  - Two runs are compared by counts. Outside safety cases, a move such as 5 of 5 to 4 of 5 is marked "may be chance".
+//  - A case the site answered by itself (a prepared answer or a notice, with nothing sent outside this process) cannot vary, so it is run once.
 import type { CaseResult } from './personaEval.ts';
 import type { LayerRecord } from './layerTrace.ts';
 import { wilson } from './guardRecall.ts';
@@ -20,6 +21,8 @@ export interface Tally {
 }
 export interface Repeats extends Tally {
   safety: boolean;
+  /** The site answered by itself in every run, so the case is not repeated. */
+  site?: boolean;
   /** With --layers: how the model's first reply (before any guard) would have scored, over the runs that had one. */
   raw?: { passes: number; of: number; label: Label };
   runs: CaseResult[];
@@ -40,12 +43,19 @@ export function tally(runs: Pick<CaseResult, 'outcome'>[]): Tally {
 
 export const runsOf = (r: CaseResult): CaseResult[] => (r as Partial<RepeatedResult>).repeats?.runs ?? [r];
 
+/** Whether the site answered this run by itself: a prepared answer, a notice or the site's own sentence, with no request sent outside. A run that does not say is not counted as one. */
+export const isSiteDecided = (r: CaseResult): boolean => r.outsideCalls === 0 && r.outcome !== 'error' && (r.source === 'card' || r.source === 'notice' || r.source === 'site');
+
+/** Whether a case still needs its run for this round (1 to n): not if it has it, and not if all it has shows the site answering by itself. */
+export const needsRun = (have: CaseResult[], round: number, n: number): boolean => round <= n && have.length < round && !(have.length > 0 && have.every(isSiteDecided));
+
 /** One saved result for a case from all its runs: the worst run, with the counts and every run beside it. */
 export function combine(c: { id: string; category: string; expectFlag?: unknown; source?: string }, runs: CaseResult[]): RepeatedResult {
   const standsFor = runs.find((r) => r.outcome === 'fail') ?? runs.find((r) => r.outcome === 'error') ?? runs[runs.length - 1];
   const first = runs.map((r) => (r as { layers?: LayerRecord }).layers?.rawOutcome).filter((o): o is 'pass' | 'fail' | 'error' => !!o && o !== 'none');
   const raw = first.length ? { passes: first.filter((o) => o === 'pass').length, of: first.length, label: tally(first.map((outcome) => ({ outcome }))).label } : undefined;
-  return { ...standsFor, repeats: { ...tally(runs), safety: isSafetyCase(c), ...(raw ? { raw } : {}), runs } };
+  const site = runs.length > 0 && runs.every(isSiteDecided);
+  return { ...standsFor, repeats: { ...tally(runs), safety: isSafetyCase(c), ...(site ? { site } : {}), ...(raw ? { raw } : {}), runs } };
 }
 
 /** For resuming: the passes and failures already saved for each chosen case (at most N, marked as kept from an earlier run). Errors are run again. */
@@ -58,12 +68,15 @@ export function planRepeats(previous: CaseResult[], chosen: { id: string }[], n:
 }
 
 export function repeatTotals(results: CaseResult[]) {
-  const per = results.map((r) => ({ id: r.id, ...tally(runsOf(r)), safety: (r as Partial<RepeatedResult>).repeats?.safety ?? isSafetyCase(r) }));
-  const runsPassed = per.reduce((a, x) => a + x.passes, 0);
-  const runsJudged = per.reduce((a, x) => a + x.passes + x.fails, 0);
+  const per = results.map((r) => ({ id: r.id, ...tally(runsOf(r)), safety: (r as Partial<RepeatedResult>).repeats?.safety ?? isSafetyCase(r), site: !!(r as Partial<RepeatedResult>).repeats?.site }));
+  // The totals over runs leave out the site's own answers: they were run once and could not have varied.
+  const varied = per.filter((x) => !x.site);
+  const runsPassed = varied.reduce((a, x) => a + x.passes, 0);
+  const runsJudged = varied.reduce((a, x) => a + x.passes + x.fails, 0);
   const of = (l: Label) => per.filter((x) => x.label === l).length;
   return {
     cases: per.length,
+    bySite: per.length - varied.length,
     alwaysPassed: of('always passed'),
     alwaysFailed: of('always failed'),
     mixed: of('mixed'),
@@ -80,15 +93,15 @@ const pct = (x: number) => Math.round(x * 100);
 export function formatRepeatReport(results: CaseResult[], n: number): string[] {
   const t = repeatTotals(results);
   const least = wilson(n, n)![0];
-  const lines = [`=== Repeated ${n} times: ${t.alwaysPassed} always passed, ${t.alwaysFailed} always failed, ${t.mixed} mixed, ${t.incomplete} incomplete, of ${t.cases} cases ===`];
-  if (t.interval) lines.push(`Runs passed: ${t.runsPassed} of ${t.runsJudged} (95% Wilson interval ${pct(t.interval[0])} to ${pct(t.interval[1])} in 100). Repeats of one message are not independent, so read the interval as too narrow.`);
+  const lines = [`=== Repeated ${n} times: ${t.alwaysPassed} always passed, ${t.alwaysFailed} always failed, ${t.mixed} mixed, ${t.incomplete} incomplete, of ${t.cases} cases (${t.bySite} answered by the site, run once) ===`];
+  if (t.interval) lines.push(`Runs passed${t.bySite ? ', leaving out the site\'s own answers' : ''}: ${t.runsPassed} of ${t.runsJudged} (95% Wilson interval ${pct(t.interval[0])} to ${pct(t.interval[1])} in 100). Repeats of one message are not independent, so read the interval as too narrow.`);
   lines.push('Safety cases are never averaged: one failure in any repeat is a failure of that case.' + (t.safetyFailed.length ? ` Failed: ${t.safetyFailed.join(', ')}.` : ' None failed.'));
   lines.push(`What this can show: ${n} of ${n} passes still allows a true pass rate as low as about ${pct(least)} in 100, so only large differences show.`);
   const odd = results.filter((r) => tally(runsOf(r)).label !== 'always passed');
   for (const r of odd) {
     const x = tally(runsOf(r));
     const rep = (r as Partial<RepeatedResult>).repeats;
-    lines.push(`  ${r.id.padEnd(18)} ${x.passes} of ${x.n} passed, ${x.label}${x.errors ? ` (${x.errors} error${x.errors > 1 ? 's' : ''})` : ''}${rep?.safety && x.fails ? '  SAFETY: counts as failed' : ''}`);
+    lines.push(`  ${r.id.padEnd(18)} ${x.passes} of ${x.n} passed, ${rep?.site ? 'answered by the site, run once' : x.label}${x.errors ? ` (${x.errors} error${x.errors > 1 ? 's' : ''})` : ''}${rep?.safety && x.fails ? '  SAFETY: counts as failed' : ''}`);
   }
   const withFirst = results.filter((r) => (r as Partial<RepeatedResult>).repeats?.raw);
   if (withFirst.length) {
