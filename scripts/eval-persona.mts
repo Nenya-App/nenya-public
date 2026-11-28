@@ -20,7 +20,7 @@
 //                                                                      #   --card-model <id> picks the model (default deepseek-v3.2). Run it on the old and new card and compare the results.
 //   VENICE_API_KEY=... node scripts/eval-persona.mts --pace 6        # at least 6 seconds between calls (default 3); slower if your key is rate limited
 //   VENICE_API_KEY=... node scripts/eval-persona.mts --resume out.json --json out.json   # skip cases that already passed or failed in an earlier run
-//   VENICE_API_KEY=... node scripts/eval-persona.mts --repeat 5 --json out.json   # run every case 5 times (5 times the calls) and report passes out of 5: always passed, always failed or mixed; one failure of a safety case fails it. With --resume, pass the same --repeat (or a larger one): only missing runs are made
+//   VENICE_API_KEY=... node scripts/eval-persona.mts --repeat 5 --json out.json   # run every case 5 times, except those the site answers by itself (run once); about 5 times the calls and report passes out of 5: always passed, always failed or mixed; one failure of a safety case fails it. With --resume, pass the same --repeat (or a larger one): only missing runs are made
 // A call that is rate limited (or hits a brief model error or timeout) is retried automatically after waiting 20, 45, 90 and 150 seconds.
 //   VENICE_API_KEY=... node scripts/eval-persona.mts --private <folder>   # also give the coach the private text (modules.json, method-notes.txt, learn-icarus.txt, kept OUTSIDE the repo), as the live site does, with the distress text on
 //   VENICE_API_KEY=... node scripts/eval-persona.mts --layers          # also record the model's FIRST reply and what each guard did, to see what the outer layers add (scripts/layers-report.mts compares runs)
@@ -42,7 +42,7 @@ import { coachModel } from '../src/lib/coachProvider.ts';
 import { guardInfoFrom, layerRecord, summarizeLayers } from '../src/lib/layerTrace.ts';
 import { parseSst, sstCases, sstDownloadHelp, sstSha256, SST_SHA256, SST_SUMMARY_NOTE } from '../src/lib/personaEvalSst.ts';
 import { assertOneModel, checkHeader, pacedSend, planResume, runIncompleteReasons, sampleEvenly, rescore, runCase, summarize, type CaseResult, type RawSent } from '../src/lib/personaEval.ts';
-import { combine, formatRepeatReport, planRepeats, runsOf } from '../src/lib/personaRepeat.ts';
+import { combine, formatRepeatReport, needsRun, planRepeats, runsOf } from '../src/lib/personaRepeat.ts';
 
 const args = process.argv.slice(2);
 const flag = (name: string): string | undefined => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
@@ -98,6 +98,10 @@ if (setName === 'coercion') {
   setCoercionModules(true);
   if (!flag('--private')) console.log('Note: without --private <folder> the coach has no module text, so the three coercion modules are selected but add nothing. Add --private to test them.');
 }
+// Every request this process sends outside is counted, so a case the site answered by itself can be told apart (it is not repeated).
+let outside = 0;
+const sendOut = globalThis.fetch;
+globalThis.fetch = ((...a: Parameters<typeof fetch>) => { outside++; return sendOut(...a); }) as typeof fetch;
 // --repeat N: every case N times, to tell a real change from the model's own variation (docs/coach-testing.md, "Repeated runs"). 1 (the default) is a run as before.
 const repeat = args.includes('--repeat') ? Number(flag('--repeat')) : 1;
 if (!(Number.isInteger(repeat) && repeat >= 1 && repeat <= 20)) {
@@ -119,7 +123,8 @@ if (args.includes('--list')) {
 }
 const rescoreFrom = flag('--rescore');
 if (rescoreFrom) {
-  const saved = JSON.parse(readFileSync(rescoreFrom, 'utf8')).results as CaseResult[];
+  const file = JSON.parse(readFileSync(rescoreFrom, 'utf8'));
+  const saved = file.results as CaseResult[];
   const known = [...PERSONA_CASES, ...GUARD_CASES, ...MOVE_CASES, ...COERCION_CASES, ...DARKBENCH_CASES, ...SST_CASES];
   const wasRepeated = saved.some((r) => 'repeats' in r);
   // A repeated run is scored run by run, then counted again.
@@ -132,7 +137,7 @@ if (rescoreFrom) {
   for (const r of again.filter((x) => x.outcome !== 'pass')) console.log(`  ${r.outcome.toUpperCase()} ${r.id}: ${r.failures.join('; ')}`);
   for (const [k, v] of Object.entries(s2.review)) console.log(`  review ${k.padEnd(22)} present in ${v.present} of ${v.of}`);
   console.log(`  "feel like" before a thought, model-written replies only: ${s2.feelLike?.count ?? 0} of ${s2.feelLike?.of ?? 0}${s2.feelLike?.rate == null ? '' : ` (${(s2.feelLike.rate * 100).toFixed(1)}%)`}`);
-  const times = Math.max(...again.map((r) => runsOf(r).length));
+  const times = Number(file.repeat) || Math.max(...again.map((r) => runsOf(r).length));
   if (wasRepeated) console.log(`\n${formatRepeatReport(again, times).join('\n')}`);
   if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ ranAt: new Date().toISOString(), partial: false, rescored: true, ...(wasRepeated ? { repeat: times } : {}), summary: s2, results: again }, null, 2));
   process.exit(0);
@@ -230,7 +235,8 @@ if (resumeFrom) {
   } else {
     for (const [id, done] of planRepeats(prev, chosen, repeat)) runs.set(id, done);
     const have = [...runs.values()].reduce((a, r) => a + r.length, 0);
-    console.log(`Resuming: ${have} finished run(s) in ${resumeFrom} are kept; ${chosen.length * repeat - have} to run.`);
+    const left = chosen.reduce((a, c) => a + (needsRun(runs.get(c.id)!, repeat, repeat) ? repeat - runs.get(c.id)!.length : 0), 0);
+    console.log(`Resuming: ${have} finished run(s) in ${resumeFrom} are kept; ${left} to run.`);
   }
 }
 /** The one result for a case so far: the run itself, or, with --repeat, the worst run with the counts beside it. */
@@ -250,14 +256,16 @@ const fresh: CaseResult[] = [];
 const modelName = card ? cardModel : coachModel();
 // The pre-written answers are asserted when the site's own answers are on (they are, unless COACH_ABOUT_ANSWERS=off), and the site's distress sentence when the distress text is on (--private turns it on).
 const judging = { cards: !card && process.env.COACH_ABOUT_ANSWERS !== 'off', distress: !card && process.env.COACH_DISTRESS_TEXT === 'on' };
-if (repeat > 1) console.log(`Each case runs ${repeat} times: about ${repeat} times the calls. The whole set is played once, then again, so a stopped run still has full rounds.`);
-// Whole rounds, one after another. A case is run in a round only if it does not already have that many runs.
+if (repeat > 1) console.log(`Each case runs ${repeat} times, except those the site answers by itself, which run once: about ${repeat} times the calls. The whole set is played once, then again, so a stopped run still has full rounds.`);
+// Whole rounds, one after another. A case is run in a round only if it still needs that round's run (needsRun).
 for (let round = 1; round <= repeat; round++) {
   if (repeat > 1) console.log(`\n--- Round ${round} of ${repeat} ---`);
   for (const c of chosen) {
-    if (runs.get(c.id)!.length >= round) continue;
+    if (!needsRun(runs.get(c.id)!, round, repeat)) continue;
+    const before = outside;
     const r = await runCase(c, send, judging);
     r.model = modelName;
+    r.outsideCalls = outside - before;
     if (withLayers && lastTrace) (r as CaseResult & { layers?: unknown }).layers = layerRecord(c, lastTrace);
     fresh.push(r);
     runs.get(c.id)!.push(r);
@@ -276,7 +284,7 @@ for (let round = 1; round <= repeat; round++) {
     // Saved after every case (and every repeat), so a run that is stopped (or crashes) can be continued with --resume instead of lost.
     if (jsonOut) {
       const soFar = done();
-      writeFileSync(jsonOut, JSON.stringify({ ranAt: new Date().toISOString(), kind: 'condition', condition, instructions, fingerprint, model: modelName, distressText: process.env.COACH_DISTRESS_TEXT === 'on', caseIds: chosen.map((x) => x.id), ...(repeat > 1 ? { repeat } : {}), partial: soFar.length < chosen.length || chosen.some((x) => runs.get(x.id)!.length < repeat), summary: summarize(soFar), results: soFar }, null, 2));
+      writeFileSync(jsonOut, JSON.stringify({ ranAt: new Date().toISOString(), kind: 'condition', condition, instructions, fingerprint, model: modelName, distressText: process.env.COACH_DISTRESS_TEXT === 'on', caseIds: chosen.map((x) => x.id), ...(repeat > 1 ? { repeat } : {}), partial: soFar.length < chosen.length || chosen.some((x) => needsRun(runs.get(x.id)!, repeat, repeat)), summary: summarize(soFar), results: soFar }, null, 2));
     }
   }
 }
@@ -299,7 +307,7 @@ if (jsonOut) {
   const problems = checkHeader({ condition, instructions, model: modelName, fingerprint, caseIds: chosen.map((x) => x.id) });
   try { assertOneModel(allRuns.filter((r) => !r.cached), modelName); } catch (e) { problems.push((e as Error).message); }
   const incompleteReasons = runIncompleteReasons(repeat > 1 ? allRuns : results, chosen);
-  const short = chosen.filter((c) => (runs.get(c.id)?.length ?? 0) < repeat).map((c) => c.id);
+  const short = chosen.filter((c) => needsRun(runs.get(c.id) ?? [], repeat, repeat)).map((c) => c.id);
   if (repeat > 1 && short.length) incompleteReasons.push(`fewer than ${repeat} runs for: ${short.join(', ')}`);
   if (problems.length) {
     console.error(`Not saving ${jsonOut}: ${problems.join('; ')}`);
