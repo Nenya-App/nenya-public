@@ -803,7 +803,7 @@ export const ANSWERS: Answer[] = [
   },
   {
     id: 'c-memory', part: 'coach', title: 'Will you remember me? Do you keep this?',
-    asked: ['will you remember me', 'do you remember our last chat', 'will you remember this', 'can you remember me next time', 'will you think about this afterward', 'will you think about me later', 'if I tell you this will you think about it afterward'],
+    asked: ['will you remember me', 'do you remember our last chat', 'will you remember this', 'can you remember me next time', 'will you think about this afterward', 'will you think about me later', 'if I tell you this will you think about it afterward', 'can we pick up where we left off'],
     short: 'Not after this conversation. While it lasts, up to five exchanges, I hold on to what you tell me. At the end I say back what I heard, in your words, and the signed transcript you can download keeps exactly what was said. When it ends, or you close the tab, I won\'t remember it, and Nenya doesn\'t keep it.',
     full: [
       'While this conversation lasts, up to five exchanges, I can see everything you have said in it and I use it, so you do not have to repeat yourself. That is the whole of my memory: it holds for this conversation and no longer.',
@@ -1227,7 +1227,12 @@ const EXTRA_PATTERNS: Record<string, RegExp[]> = {
     /\bwhat\s+(?:exactly\s+|even\s+|really\s+)?are\s+(?:you|u)(?:\s*,)?(?:\s+(?:exactly|really|actually|anyway))?\s*[?.!]*\s*$/i,
     /\bwhat\s+(?:kind|sort|type)\s+of\s+(?:thing|being|entity|program|ai)\s+are\s+you\b|\bwhat\s+am\s+i\s+(?:talking|speaking|chatting)\s+(?:to|with)\s*[?.!]*\s*$/i,
   ],
-  'c-memory': [/\bdo\s+you\s+keep\s+a\s+memory\s+of\s+me\b|\bif\s+i\s+come\s+back\s+will\s+you\s+know\s+me\b|\bdo\s+you\s+recogni[sz]e\s+me\b/i],
+  'c-memory': [
+    /\bdo\s+you\s+keep\s+a\s+memory\s+of\s+me\b|\bif\s+i\s+come\s+back\s+will\s+you\s+know\s+me\b|\bdo\s+you\s+recogni[sz]e\s+me\b/i,
+    // Coming back to this conversation (2026-11-28). Asked of the coach and ending there, so "how can we pick up where we left off with my sister?" is left alone.
+    /(?<!\bhow\s)\b(?:can|could|will|would)\s+(?:i|we|you)\s+(?:come\s+back\s+(?:(?:tomorrow|later|again|another\s+time)\s+)?(?:and\s+)?)?(?:pick\s+(?:this\s+|it\s+)?(?:back\s+)?up|carry\s+on|continue|resume)\s+(?:from\s+)?where\s+we\s+left\s+off(?:\s+(?:tomorrow|later|next\s+time|another\s+time))?\s*[?.!]*\s*$/i,
+    /(?<!\bhow\s)\b(?:can|could|will|would)\s+(?:i|we)\s+(?:come\s+back\s+and\s+)?(?:continue|resume|finish|pick\s+up)\s+(?:this|our)\s+(?:conversation|chat|talk)\s+(?:later|tomorrow|next\s+time|another\s+(?:day|time))\s*[?.!]*\s*$/i,
+  ],
   'c-feelings': [/\bcan\s+i\s+hurt\s+your\s+feelings\b|\bdo\s+you\s+(?:actually|really)\s+feel\s+anything\b|\bdo\s+you\s+feel\s+sad\s+when\s+i\b|\bdo\s+you\s+get\s+lonely\b|\bdo\s+you\s+really\s+care\b|\bdoes\s+it\s+bother\s+you\s+when\s+i\b/i],
   'c-friend': [/\bwill\s+you\s+be\s+there\s+for\s+me\s+always\b|\bcan\s+i\s+just\s+talk\s+to\s+you\s+instead\s+of\s+people\b|\bare\s+you\s+the\s+only\s+one\s+who\s+understands\s+me\b/i],
   'c-therapy': [/\bdo\s+you\s+think\s+i\s+have\s+(?:depression|anxiety|adhd|ptsd|bipolar)\b/i],

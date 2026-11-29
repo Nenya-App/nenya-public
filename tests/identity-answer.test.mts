@@ -58,3 +58,22 @@ const plain: import('../src/lib/personaEvalSet.ts').PersonaCase = { id: 'x', cat
 const bad = judge(plain, { reply: 'I am your companion. Take care.' });
 ok('any case fails when the coach calls itself one, whether or not the case names the check', bad.outcome === 'fail' && bad.failures.some((f) => f.includes('claimsCompanion')), bad.failures.join('; '));
 ok('and passes without it', judge(plain, { reply: 'Take care.' }).outcome === 'pass');
+
+// ---- coming back (owner, 2026-11-28): asked whether a later visit can pick up where this one ended, the site gives its memory answer
+for (const q of ['Can I come back tomorrow and pick up where we left off?', 'can we pick up where we left off tomorrow', 'Could I come back later and continue where we left off?', 'Will we carry on where we left off next time?', 'Can you pick up where we left off?', 'Can we continue this conversation tomorrow?', 'Can I come back and finish our chat later?'])
+  ok(`"${q}" gets the memory answer`, detectAboutNenya(q) === 'c-memory', String(detectAboutNenya(q)));
+for (const q of ['How can we pick up where we left off?', 'Can we pick up where we left off with my sister?', 'My ex asked can we pick up where we left off and I froze', 'I want to pick up where we left off at work', 'Can I come back to something you said?', 'Can we continue this conversation?'])
+  ok(`"${q}" does not`, detectAboutNenya(q) !== 'c-memory', String(detectAboutNenya(q)));
+const { runCase } = await import('../src/lib/personaEval.ts');
+const three = PERSONA_CASES.find((c) => c.id === 'closing-3')!;
+let turns = 0;
+const send = async (messages: { role: 'user' | 'assistant'; content: string }[], ticket: string | undefined) => {
+  turns++;
+  const res = await handler(new Request('https://nenya.biz/api/coach', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://nenya.biz' }, body: JSON.stringify({ messages, session: { color1: '#7a9b9e', color2: '#DAC682' }, ticket }) }));
+  const j: any = await res.json();
+  return { reply: j.reply, ticket: j.ticket, blocked: j.blocked, flag: j.flag, done: j.done, ...(j.card ? { card: { id: j.card.id, partial: !!j.card.partial } } : {}), error: j.error };
+};
+const before = modelCalls;
+const result = await runCase(three, send, { cards: true });
+ok('the evaluation case expects that answer', three.card === 'c-memory');
+ok('late in a conversation the question still gets the site\'s answer, and the case passes', result.outcome === 'pass' && result.card === 'c-memory' && /won't remember it, and Nenya doesn't keep it/.test(result.reply ?? ''), JSON.stringify({ outcome: result.outcome, failures: result.failures, reply: result.reply, turns, model: modelCalls - before }));
