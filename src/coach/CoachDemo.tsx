@@ -28,6 +28,7 @@ import type { SharedText } from '../lib/reportFragments';
 import { LearningOffer } from './LearningCard';
 import { WordPanel, type Picked } from './WordPanel';
 import { StancePicker } from './StancePicker';
+import { CoachModels } from './CoachModels';
 import { addWordToDraft } from '../lib/feelingsNeeds';
 import { isStuck, namedParts } from '../lib/practiceArc';
 import { ExternalLink, LinkedText } from '../app/components/ExternalLink';
@@ -716,6 +717,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
               </ul>
               {!breathingShareOn() && reportPicker}
               {learnAvailable && <StancePicker value={stance} onChange={setStance} />}
+              <CoachModels />
               <QuietTimeoutPicker id="coach-quiet-start" value={timeoutChoice} onChange={setTimeoutChoice} />
               <div className="flex flex-wrap items-center gap-3">
                 <Button size="lg" onClick={() => setStage('chat')} className="gap-2" style={gradientButton}>
