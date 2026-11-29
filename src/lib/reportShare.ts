@@ -7,7 +7,7 @@
 // opening of the visitor's own signed transcript, and nothing else.
 import { PALETTE_DISPLAY_NAMES } from './paletteNames.ts';
 
-export const REPORT_SECTIONS = ['Sight', 'Sound', 'Touch', 'Essence', 'Movement', 'Insight', 'Pattern', 'Body map'] as const; // Insight (until the lens copy is on) and Pattern (after); both are read
+export const REPORT_SECTIONS = ['Sight', 'Sound', 'Touch', 'Essence', 'Movement', 'Insight', 'Pattern', 'Body map', 'Breathing'] as const; // Insight (until the lens copy is on) and Pattern (after); both are read
 export const PALETTE_NAMES: string[] = [...new Set(Object.values(PALETTE_DISPLAY_NAMES))];
 
 export interface ReportMeta {
@@ -18,6 +18,9 @@ export interface ReportMeta {
   /** Report sections, from the fixed list. */
   sections: string[];
 }
+
+/** The section name for breathing and look choices in the shared text's header. */
+export const CHOICES_SECTION = 'Breathing';
 
 export const MAX_SHARED_CHARS = 2500; // the coach function's limit for shared text
 
@@ -41,8 +44,11 @@ const list = (xs: string[]): string => (xs.length <= 1 ? xs.join('') : xs.length
  * names, so it states only what can be read exactly from what was shared.
  */
 export function openingText(m: ReportMeta): string {
+  const invite = "or to talk about something else, such as how you're feeling or a challenge you're facing. Where would you like to begin?";
+  // Breathing and look choices on their own (docs/breathing-choices-share-scope.md): there is no report to speak of.
+  if (m.sections.length === 1 && m.sections[0] === CHOICES_SECTION) return `I see you shared some of your breathing and look choices from nenya.biz. You're welcome to say more about them, ${invite}`;
   const parts = ['I see you shared information from a report you made at nenya.biz.'];
-  if (m.sections.length) parts.push(`I'm noticing that it covers ${list(m.sections.map((s) => s.toLowerCase() === 'body map' ? 'the body map' : s))}.`);
+  if (m.sections.length) parts.push(`I'm noticing that it covers ${list(m.sections.map((s) => (s === CHOICES_SECTION ? 'your breathing and look choices' : s.toLowerCase() === 'body map' ? 'the body map' : s)))}.`);
   if (m.palettes.length && m.custom) parts.push(`It appears you chose colors from the ${list(m.palettes)} ${m.palettes.length === 1 ? 'palette' : 'palettes'}, and at least one color of your own.`);
   else if (m.palettes.length) parts.push(`It appears you chose colors from the ${list(m.palettes)} ${m.palettes.length === 1 ? 'palette' : 'palettes'}.`);
   else if (m.custom) parts.push('It appears you chose a color of your own.');

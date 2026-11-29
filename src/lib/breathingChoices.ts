@@ -62,11 +62,14 @@ const LINES: { [K in ChoiceKey]: (v: ChoiceValues[K]) => string } = {
 
 const same = (key: ChoiceKey, a: unknown, b: unknown) => (key === 'pace' ? sameTechnique(a as BreathingTechnique, b as BreathingTechnique) : a === b);
 
-export function choiceLines(values: ChoiceValues, picked: ReadonlySet<ChoiceKey>): string[] {
+export interface BreathingChoice { key: ChoiceKey; line: string }
+
+export function selectedChoices(values: ChoiceValues, picked: ReadonlySet<ChoiceKey>): BreathingChoice[] {
   return (Object.keys(LINES) as ChoiceKey[])
     .filter((k) => picked.has(k) || !same(k, values[k], DEFAULT_CHOICES[k]))
-    .map((k) => (LINES[k] as (v: unknown) => string)(values[k]));
+    .map((k) => ({ key: k, line: (LINES[k] as (v: unknown) => string)(values[k]) }));
 }
+export const choiceLines = (values: ChoiceValues, picked: ReadonlySet<ChoiceKey>): string[] => selectedChoices(values, picked).map((c) => c.line);
 
 const currentValues = (): ChoiceValues => ({
   pace: liveChoices().pace ?? DEFAULT_CHOICES.pace,
@@ -81,10 +84,12 @@ const currentValues = (): ChoiceValues => ({
   leaves: getLogoLeaves(),
 });
 
-export const currentBreathingChoiceLines = (): string[] => choiceLines(currentValues(), chosenThisVisit());
+export const currentBreathingChoices = (): BreathingChoice[] => selectedChoices(currentValues(), chosenThisVisit());
+export const currentBreathingChoiceLines = (): string[] => currentBreathingChoices().map((c) => c.line);
 
 /** The same, re-read whenever a control is used. */
-export function useBreathingChoiceLines(): string[] {
+export function useBreathingChoices(): BreathingChoice[] {
   useSyncExternalStore(subscribeChosen, chosenVersion, chosenVersion);
-  return currentBreathingChoiceLines();
+  return currentBreathingChoices();
 }
+export const useBreathingChoiceLines = (): string[] => useBreathingChoices().map((c) => c.line);

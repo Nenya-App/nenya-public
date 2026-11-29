@@ -10,8 +10,10 @@ import { scrubPII, describeScrub } from '../lib/piiScrub';
 import { describePlainly, loadColorNames, suggestName, type NamedColor } from '../lib/colorNames';
 import { valarColors } from '../app/components/ValarBreathingLogo';
 import { displayNameFor } from '../lib/paletteNames';
-import { buildContext, buildFragments, fragmentsFromText, type Fragment, type SharedText } from '../lib/reportFragments';
-import { MAX_SHARED_CHARS } from '../lib/reportShare';
+import { buildContext, buildFragments, choiceFragments, fragmentsFromText, type Fragment, type SharedText } from '../lib/reportFragments';
+import { CHOICES_SECTION, MAX_SHARED_CHARS } from '../lib/reportShare';
+import { breathingShareOn } from '../lib/breathingShare';
+import { useBreathingChoices } from '../lib/breathingChoices';
 import type { ReportInput } from '../lib/reportDownload';
 
 export type { ReportInput };
@@ -41,36 +43,32 @@ export function ReportShare({ report, shared, onChange, locked = false }: Report
     return v ? `Its colours, in words: ${v.vector.map((h) => `${h.toUpperCase()} ${words(h)}`).join('; ')}.` : null;
   }, [words]);
   const own = useMemo(() => (report && (report.gatewayData.length > 0 || report.bodyMap) ? buildFragments(report.gatewayData, report.bodyMap, paletteOfHex, words) : []), [report, words]);
-  const fragments = pastedFragments ?? own;
+  const reflection = pastedFragments ?? own;
+  // With the switch on, the person's breathing and look choices are pieces too, each with its own box.
+  const choiceOn = breathingShareOn();
+  const used = useBreathingChoices();
+  const choices = choiceOn ? choiceFragments(used) : [];
+  const fragments = [...reflection, ...choices];
+  const sharedNames = shared?.meta.sections.map((s) => (s === CHOICES_SECTION ? 'breathing and look choices' : s)).join(', ');
 
   const chosen = fragments.filter((f) => picked.has(f.id));
   const built = useMemo(() => {
     const raw = buildContext(chosen, paletteColorWords);
     const scrubbed = scrubPII(raw.text);
     return { ...raw, text: scrubbed.text, chars: scrubbed.text.length, fits: scrubbed.text.length <= MAX_SHARED_CHARS, counts: scrubbed.counts, replaced: scrubbed.total };
-  }, [chosen.map((f) => f.id).join('|'), fragments, paletteColorWords]);
+  }, [chosen.map((f) => `${f.id}:${f.title}`).join('|'), own, pastedFragments, paletteColorWords]);
 
   if (locked) {
     return shared ? (
       <p className="rounded-xl border border-border bg-card/50 p-3 text-xs text-muted-foreground" role="status">
-        You brought parts of a report to this conversation ({shared.meta.sections.join(', ')}). They are part of it now.
+        You brought parts of a report to this conversation ({sharedNames}). They are part of it now.
       </p>
     ) : null;
   }
 
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
-  return (
-    <details className="rounded-2xl border border-border bg-card/50 p-4">
-      <summary className="cursor-pointer text-sm text-foreground">Bring something from a report you made (optional)</summary>
-      <div className="mt-3 space-y-3 text-sm text-muted-foreground">
-        <p>
-          You do not need a report to talk with the coach, and nothing from one is shared unless you choose it here. If you do, you pick the pieces, and you
-          see exactly the words the coach would be given. They go through our server to {COACH_SERVICE.name} along with your messages, and through the same safety
-          checks. Palettes are starting points, not a measurement, and no color has a fixed meaning.
-        </p>
-
-        {fragments.length === 0 && (
+  const pasteBox = (
           <div className="space-y-2">
             <label htmlFor="report-paste" className="block text-foreground">
               Paste a saved report (the .txt file from the review page)
@@ -90,20 +88,20 @@ export function ReportShare({ report, shared, onChange, locked = false }: Report
               )}
             </div>
           </div>
-        )}
-
-        {fragments.length > 0 && (
-          <fieldset className="space-y-2">
-            <legend className="text-foreground">Choose the pieces to share (none are chosen for you)</legend>
-            {fragments.map((f) => (
-              <label key={f.id} className="flex items-start gap-2">
-                <input type="checkbox" checked={picked.has(f.id)} onChange={() => toggle(f.id)} className="mt-0.5 size-4 shrink-0" />
-                <span>{f.title}</span>
-              </label>
-            ))}
-          </fieldset>
-        )}
-
+  );
+  const list = (legend: string, pieces: Fragment[]) => (
+    <fieldset className="space-y-1">
+      <legend className="text-foreground">{legend}</legend>
+      {pieces.map((f) => (
+        <label key={f.id} className={`flex items-start gap-2 ${choiceOn ? 'min-h-11 items-center' : ''}`}>
+          <input type="checkbox" checked={picked.has(f.id)} onChange={() => toggle(f.id)} className="mt-0.5 size-4 shrink-0" />
+          <span>{f.title}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+  const rest = (
+    <>
         {chosen.length > 0 && (
           <div className="space-y-2">
             <p className="text-foreground">This is exactly what the coach would be given:</p>
@@ -133,9 +131,52 @@ export function ReportShare({ report, shared, onChange, locked = false }: Report
         </div>
         {shared && (
           <p role="status" className="text-xs text-foreground">
-            Sharing: {shared.meta.sections.join(', ')}. You can change or remove this until you start.
+            Sharing: {sharedNames}. You can change or remove this until you start.
           </p>
         )}
+    </>
+  );
+
+  // "I'd like to talk about…": open, with the two groups, once there is something to tick (docs/breathing-choices-share-scope.md).
+  if (choiceOn && fragments.length > 0) {
+    return (
+      <section className="rounded-2xl border border-border bg-card/50 p-4" aria-labelledby="talk-about-title">
+        <h2 id="talk-about-title" className="text-lg">I’d like to talk about…</h2>
+        <div className="mt-3 space-y-3 text-sm text-muted-foreground">
+          <p>
+            This is optional, and nothing here is shared unless you tick it and press Share these. You see exactly the words the coach would be given. They go
+            through our server to {COACH_SERVICE.name} along with your messages, and through the same safety checks. Palettes are starting points, not a
+            measurement, and no color has a fixed meaning.
+          </p>
+          {reflection.length > 0 && list('From your reflection (none are chosen for you)', reflection)}
+          {reflection.length === 0 && (
+            <details>
+              <summary className="min-h-11 cursor-pointer content-center text-foreground">Bring something from a saved report</summary>
+              <div className="mt-2">{pasteBox}</div>
+            </details>
+          )}
+          {choices.length > 0 && list('From your breathing and look choices', choices)}
+          {rest}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <details className="rounded-2xl border border-border bg-card/50 p-4">
+      <summary className="cursor-pointer text-sm text-foreground">Bring something from a report you made (optional)</summary>
+      <div className="mt-3 space-y-3 text-sm text-muted-foreground">
+        <p>
+          You do not need a report to talk with the coach, and nothing from one is shared unless you choose it here. If you do, you pick the pieces, and you
+          see exactly the words the coach would be given. They go through our server to {COACH_SERVICE.name} along with your messages, and through the same safety
+          checks. Palettes are starting points, not a measurement, and no color has a fixed meaning.
+        </p>
+
+        {fragments.length === 0 && pasteBox}
+
+        {fragments.length > 0 && list('Choose the pieces to share (none are chosen for you)', fragments)}
+
+        {rest}
       </div>
     </details>
   );

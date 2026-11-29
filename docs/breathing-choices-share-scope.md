@@ -1,6 +1,6 @@
 # Scope: breathing and look choices in the report and the coach's opening
 
-Status: approved by the owner; step 1 of the build order is built (2026-11-28), step 2 is not. Written 2026-11-28 from the owner's direction. In step 1 a pasted saved report ignores the choices section, and a saved file holding only choices cannot be pasted into the coach.
+Status: approved by the owner; both steps are built (2026-11-28). Step 2 is behind `VITE_BREATHING_SHARE`, off in every build setting: before it is turned on, the owner approves the Terms sentence below and the new opening line ("I see you shared some of your breathing and look choices from nenya.biz…"), and it is tried on staging. Written 2026-11-28 from the owner's direction. In step 1 a pasted saved report ignores the choices section, and a saved file holding only choices cannot be pasted into the coach.
 
 ## Why
 Choosing a pace, a sound and colours is a small way of finding out what matters to someone and where they are right now. A person can keep those choices with their report, and, if they tick them, bring them to the coach as something to talk about. The coach may then offer guesses, as questions.
