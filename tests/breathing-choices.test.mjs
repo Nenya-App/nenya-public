@@ -124,7 +124,7 @@ try {
   ok('the review screen\'s downloads include the choices', /downloadPdfReport\(withChoices\(\)\)/.test(review) && /downloadTextReport\(withChoices\(\)\)/.test(review) && /const withChoices = \(\) => \(\{ \.\.\.report, choices: currentBreathingChoiceLines\(\) \}\);/.test(review));
   ok('what can be sent from the review screen does not', /<SubmitSensoryReportForm report=\{buildTextReport\(report\)\} \/>/.test(review) && /not part of what you can send/.test(review));
   const share = read('src/coach/ReportShare.tsx');
-  ok('nothing of the choices can reach the coach yet', !/breathingChoices|chosenRecord|\.choices\b/.test(share + read('src/coach/CoachDemo.tsx') + read('src/lib/reportFragments.ts').replace(/\/\/.*$/gm, '')));
+  ok('the coach can be offered the choices only through the switched-off picker', /const choices = choiceOn \? choiceFragments\(used\) : \[\];/.test(share) && /const choiceOn = breathingShareOn\(\);/.test(share) && !/breathingChoices|chosenRecord|\.choices\b/.test(read('src/coach/CoachDemo.tsx')));
 } finally {
   await vite.close();
 }

@@ -3,7 +3,7 @@
 // and the pieces use the same words as the report itself (src/lib/reportText.ts). The shared header and the opening message are in reportShare.ts.
 import { CHOICES_HEADING, formatBodyMapLines, formatGatewayData, gatewayTitles, isBodyMapUsed, type BodyMapLike, type Gateway } from './reportText.ts';
 import { PALETTE_INFO, describePalette } from './paletteInfo.ts';
-import { headerFor, MAX_SHARED_CHARS, REPORT_SECTIONS, type ReportMeta } from './reportShare.ts';
+import { CHOICES_SECTION, headerFor, MAX_SHARED_CHARS, REPORT_SECTIONS, type ReportMeta } from './reportShare.ts';
 
 export interface Fragment {
   id: string;
@@ -66,6 +66,10 @@ export function buildFragments(gatewayData: { gateway: Gateway; data: any }[], b
   return out;
 }
 
+/** Breathing and look choices as pieces the person can tick one at a time. They name no palette for the coach to make guesses from. */
+export const choiceFragments = (choices: { key: string; line: string }[]): Fragment[] =>
+  choices.map((c) => ({ id: `choice-${c.key}`, section: CHOICES_SECTION, title: c.line, lines: [c.line], palettes: [], custom: false }));
+
 /**
  * Pieces from a saved text report that the person pastes or opens (the report's own format: an upper-case title, a line of dashes, then the lines).
  * Palettes are found from the hex codes that appear. Returns [] if the text does not look like a Nenya report.
@@ -123,8 +127,15 @@ export function buildContext(selected: Fragment[], paletteColorWords?: (paletteN
     custom: selected.some((f) => f.custom),
     sections: [...new Set(selected.map((f) => f.section))].filter((s) => (REPORT_SECTIONS as readonly string[]).includes(s)),
   };
-  const body = selected.map((f) => `## ${f.title}\n${f.lines.join('\n')}`).join('\n\n');
+  // The ticked choices go together under one heading, after anything from the reflection.
+  const pieces = selected.filter((f) => f.section !== CHOICES_SECTION);
+  const choices = selected.filter((f) => f.section === CHOICES_SECTION);
+  const body = [
+    ...pieces.map((f) => `## ${f.title}\n${f.lines.join('\n')}`),
+    ...(choices.length ? [`## ${CHOICES_HEADING}\n${choices.flatMap((f) => f.lines).join('\n')}`] : []),
+  ].join('\n\n');
   const notes = meta.palettes.length ? `\n\nAbout the palettes named above (starting points, not measurements; these are rough guesses, to be offered as questions):\n${meta.palettes.map((n) => describePalette(n) + (paletteColorWords?.(n) ? ' ' + paletteColorWords(n) : '')).join('\n')}` : '';
-  const text = `${headerFor(meta)}\nParts of a sensory report that the person chose to share, in their own choices and words:\n\n${body}${notes}`;
+  const intro = pieces.length || !choices.length ? 'Parts of a sensory report that the person chose to share, in their own choices and words:' : 'Breathing and look choices that the person chose to share:';
+  const text = `${headerFor(meta)}\n${intro}\n\n${body}${notes}`;
   return { text, meta, chars: text.length, fits: text.length <= MAX_SHARED_CHARS };
 }
