@@ -12,12 +12,9 @@ import { valarColors } from '../app/components/ValarBreathingLogo';
 import { displayNameFor } from '../lib/paletteNames';
 import { buildContext, buildFragments, fragmentsFromText, type Fragment, type SharedText } from '../lib/reportFragments';
 import { MAX_SHARED_CHARS } from '../lib/reportShare';
-import type { BodyMapLike, Gateway } from '../lib/reportText';
+import type { ReportInput } from '../lib/reportDownload';
 
-export interface ReportInput {
-  gatewayData: { gateway: Gateway; data: any }[];
-  bodyMap?: BodyMapLike;
-}
+export type { ReportInput };
 
 interface ReportShareProps {
   report?: ReportInput;

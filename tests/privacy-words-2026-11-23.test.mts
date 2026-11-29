@@ -8,14 +8,14 @@ const C = 'src/app/components/';
 
 // Rows 2 to 7: the tagline, six places.
 const taglineFiles = [
-  C + 'pages/GatewayReviewPage.tsx', 'src/lib/nenyaPdfReport.ts', 'src/lib/legalPdf.ts',
+  C + 'pages/GatewayReviewPage.tsx', 'src/lib/reportDownload.ts', 'src/lib/nenyaPdfReport.ts', 'src/lib/legalPdf.ts',
   'scripts/build-answers-pdf.mts', 'scripts/lib/brandedPdf.mts',
 ];
 for (const f of taglineFiles) {
   const t = read(f);
   ok(`${f}: no privacy-first, user-sovereign or open & transparent`, !/privacy-first|user-sovereign|open & transparent/i.test(t));
 }
-ok('GatewayReviewPage: text report tagline', read(C + 'pages/GatewayReviewPage.tsx').includes('Free • No account • No advertising'));
+ok('the text report tagline', read('src/lib/reportDownload.ts').includes('Free • No account • No advertising'));
 for (const f of ['src/lib/nenyaPdfReport.ts', 'src/lib/legalPdf.ts', 'scripts/build-answers-pdf.mts', 'scripts/lib/brandedPdf.mts']) {
   ok(`${f}: header tagline in capitals`, read(f).includes('FREE · NO ACCOUNT · NO ADVERTISING'));
 }
