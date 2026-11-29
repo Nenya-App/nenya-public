@@ -9,6 +9,8 @@ Status: scoping, for later; **the layers do not exist, but the safeguards for th
 - **The layers may become paid options** (a paid tier and a premium tier, each with capabilities). That is a possible future, not a plan, and it needs accounts and written approval from the fiscal sponsor before any paid tier (both are on hold).
 - **For now, proceed as if the layers do not exist, but build the safeguards for them anyway.**
 
+**On the coach's opening screen (owner, 2026-11-28):** the choice is written out for users (Reflect, Learn, and Stretch as not yet available; no ring names), with a list of which model writes the replies (one today, nothing to choose). `src/coach/StancePicker.tsx`, `src/coach/CoachModels.tsx`, `tests/coach-choices.test.mjs`. It replaces the folded "What's the difference?".
+
 ## The idea
 A visitor chooses one of **three lenses** for the coach before they start (and may change it between exchanges). The lens changes the coach's stance, not its honesty or its safety:
 
