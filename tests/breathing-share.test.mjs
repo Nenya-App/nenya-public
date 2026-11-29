@@ -98,7 +98,18 @@ await withSwitch('on', async (load) => {
 });
 ok('making the screens fetched nothing', fetched === 0, `${fetched}`);
 
-// The switch is not turned on in any build setting until the Terms say what is sent.
-const toml = read('netlify.toml').split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
-const enabled = /VITE_BREATHING_SHARE\s*=\s*"on"/.test(toml);
-ok('netlify.toml leaves it off, or the Terms name the breathing choices', !enabled || /breathing tool, such as your pace/.test(read('src/lib/legalDocument.ts')));
+// The preview has it on; the live site does not. Wherever it is on, the Terms say what is sent.
+const toml = read('netlify.toml').split('\n').filter((l) => !l.trim().startsWith('#'));
+let section = '';
+const where = [];
+for (const l of toml) { if (/^\s*\[/.test(l)) section = l.trim(); else if (/VITE_BREATHING_SHARE/.test(l)) where.push(`${section} ${l.trim()}`); }
+ok('netlify.toml turns it on for the dev preview only', JSON.stringify(where) === JSON.stringify(['[context.dev.environment] VITE_BREATHING_SHARE = "on"']), JSON.stringify(where));
+for (const value of ['', 'on']) {
+  await withSwitch(value, async (load) => {
+    const { LEGAL_PARTS, LEGAL_EFFECTIVE_DATE } = await load('/src/lib/legalDocument.ts');
+    const words = JSON.stringify(LEGAL_PARTS);
+    const has = words.includes('If you tick them, choices you made for the breathing tool, such as your pace or colours, are sent with the words you share and checked the same way.');
+    ok(value ? 'on: the Terms carry the approved sentence' : 'off: the Terms do not mention it', has === !!value);
+    ok(`${value || 'off'}: the effective date is the one the agreement signer uses`, LEGAL_EFFECTIVE_DATE === 'November 27, 2026', LEGAL_EFFECTIVE_DATE);
+  });
+}

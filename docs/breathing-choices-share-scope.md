@@ -1,6 +1,6 @@
 # Scope: breathing and look choices in the report and the coach's opening
 
-Status: approved by the owner; both steps are built (2026-11-28). Step 2 is behind `VITE_BREATHING_SHARE`, off in every build setting: before it is turned on, the owner approves the Terms sentence below and the new opening line ("I see you shared some of your breathing and look choices from nenya.biz…"), and it is tried on staging. Written 2026-11-28 from the owner's direction. In step 1 a pasted saved report ignores the choices section, and a saved file holding only choices cannot be pasted into the coach.
+Status: approved by the owner; both steps are built (2026-11-28). Step 2 is behind `VITE_BREATHING_SHARE`. The owner approved the Terms sentence below, the opening line ("I see you shared some of your breathing and look choices from nenya.biz…") and the picker's note on 2026-11-28; the switch is on for the dev preview only, to be tried there. Before the live site: move the Terms' effective date, archive the outgoing text, and set the variable. Written 2026-11-28 from the owner's direction. In step 1 a pasted saved report ignores the choices section, and a saved file holding only choices cannot be pasted into the coach.
 
 ## Why
 Choosing a pace, a sound and colours is a small way of finding out what matters to someone and where they are right now. A person can keep those choices with their report, and, if they tick them, bring them to the coach as something to talk about. The coach may then offer guesses, as questions.
@@ -43,7 +43,7 @@ Choosing a pace, a sound and colours is a small way of finding out what matters 
 5. **The checks.** The words go through the same identifier, instruction and crisis checks as the rest of a shared report, within the same 2,500 characters. The server's list of allowed section names gains "Breathing", so page and server ship together.
 
 ## Terms
-Something new would reach the AI service, so Section 21 needs a sentence, for the owner to approve. Draft: "If you tick them, choices you made for the breathing tool, such as your pace or colours, are sent with the words you share and checked the same way."
+Something new would reach the AI service, so Section 15 needs a sentence (earlier notes call it Section 21). Approved by the owner on 2026-11-28: "If you tick them, choices you made for the breathing tool, such as your pace or colours, are sent with the words you share and checked the same way."
 
 ## Build order
 1. The record of picks, and the new section in the downloads. Nothing new is sent.
