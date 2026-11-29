@@ -34,10 +34,10 @@ Status (2026-11-10): **draft for the owner's review. Nothing here is live and no
 - International Court of Justice, advisory opinion of 19 July 2024 (the UN's copy): https://www.un.org/unispal/document/advisory-opinion-icj-19jul24/ and its summary https://www.un.org/unispal/document/summary-of-the-icj-order-icj-19jul24/; the Court's site: https://www.icj-cij.org/
 - International Court of Justice, advisory opinion of 22 October 2025 (summary): https://www.un.org/unispal/document/summary-advisory-opinion-icj-22oct25/
 - UN Independent International Commission of Inquiry, report of 16 September 2025: **link still to add** (I could not find the report page in search; the OHCHR page for the Commission is the place)
-- Amnesty International, apartheid (1 February 2022): https://www.amnesty.org/en/documents/mde15/5141/2022/en/
-- Amnesty International, genocide, "You Feel Like You Are Subhuman" (5 December 2024), executive summary: https://www.amnesty.org/en/documents/mde15/8744/2024/en/
-- Human Rights Watch, "A Threshold Crossed" (27 April 2021): https://www.hrw.org/report/2021/04/27/threshold-crossed/israeli-authorities-and-crimes-apartheid-and-persecution
-- B'Tselem, "This is apartheid" (12 January 2021): https://www.btselem.org/publications/fulltext/202101_this_is_apartheid
+- Amnesty International, apartheid (1 February 2022): https://web.archive.org/web/20261116202029/https://www.amnesty.org/en/documents/mde15/5141/2022/en/
+- Amnesty International, genocide, "You Feel Like You Are Subhuman" (5 December 2024), executive summary: https://web.archive.org/web/20260812141323/https://www.amnesty.org/en/documents/mde15/8744/2024/en/
+- Human Rights Watch, "A Threshold Crossed" (27 April 2021): https://web.archive.org/web/20261118080437/https://www.hrw.org/report/2021/04/27/threshold-crossed/israeli-authorities-and-crimes-apartheid-and-persecution
+- B'Tselem, "This is apartheid" (12 January 2021): https://web.archive.org/web/20261112161914/https://www.btselem.org/publications/fulltext/202101_this_is_apartheid
 - Still to add by the reviewer: B'Tselem and PHRI on genocide; the ICJ order of January 2024; the US apologies; the genocide convention text.
 
 ## 2c. Keeping it current (the coach cannot search the web)
