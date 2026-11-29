@@ -12,7 +12,7 @@ Status: a draft for the author to cut and rewrite. Nothing here is published. Pu
 
 ## Name page (draft)
 
-> *Nenya* means "you may rest here." The name is borrowed from the Elven ring of water in Tolkien's stories, a ring kept to preserve and protect, never to rule. The word comes from the Quenya *nén*, "water." Nothing here is hidden, so you can see for yourself. [What you can check](the About page section)
+> *Nenya* comes from the Quenya *nén*, "water." The name is borrowed from the Elven ring of water in Tolkien's stories, a ring kept to preserve and protect, never to rule. Nothing here is hidden, so you can see for yourself. [What you can check](the About page section)
 
 ## What you can check (draft)
 
@@ -40,6 +40,7 @@ Each line links to where it can be verified. Items marked PENDING are written bu
 
 ## Open items
 
+- Decided 2026-11-28: the Name page gives the word's meaning as water only. "You may rest here" is no longer offered as what *Nenya* means; research that day found no source for it as a meaning. The live About welcome page still says "You may rest here", and "The name is meant as an invitation", which is a statement of intent, not of the word's meaning.
 - Decided 2026-11-08: the ring is named and explained, in the origin note and on the Name page. Facts to confirm against the books before publishing: that Nenya is one of the three rings, made apart from the One, and borne by Galadriel; the Quenya root *nén* (water); the "test" refers to Galadriel declining the One Ring. Describe in our own words. Do not quote Tolkien.
 - This is the one place Tolkien is explained, by design: the rest of the site carries the philosophy through structure, not through the myth.
 - Length: this draft is short on purpose. A "read more" layer can be added.
