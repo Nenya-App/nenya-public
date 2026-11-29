@@ -1,7 +1,7 @@
 // Page side of bringing part of a reflection report to the coach (docs/report-to-coach-scope.md). Splits a report into pieces the person can choose
 // from, and builds the one plain-text summary that goes to the coach: nothing is chosen by default, the person sees exactly the words that would go,
 // and the pieces use the same words as the report itself (src/lib/reportText.ts). The shared header and the opening message are in reportShare.ts.
-import { formatBodyMapLines, formatGatewayData, gatewayTitles, isBodyMapUsed, type BodyMapLike, type Gateway } from './reportText.ts';
+import { CHOICES_HEADING, formatBodyMapLines, formatGatewayData, gatewayTitles, isBodyMapUsed, type BodyMapLike, type Gateway } from './reportText.ts';
 import { PALETTE_INFO, describePalette } from './paletteInfo.ts';
 import { headerFor, MAX_SHARED_CHARS, REPORT_SECTIONS, type ReportMeta } from './reportShare.ts';
 
@@ -88,6 +88,8 @@ export function fragmentsFromText(text: string, lookup: PaletteLookup, words?: C
       i++;
       continue;
     }
+    // The person's breathing and look choices are theirs to keep: they end the piece before them and are never carried along with it.
+    if (raw.trim() === CHOICES_HEADING.toUpperCase() && /^-{5,}$/.test((lines[i + 1] ?? '').trim())) { cur = null; i++; continue; }
     if (/^={5,}$/.test(raw.trim()) || /^End of Report$/i.test(raw.trim())) { cur = null; continue; }
     if (cur && raw.trim()) cur.lines.push(raw.replace(/\s+$/, ''));
   }

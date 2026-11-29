@@ -3,6 +3,7 @@ import { DEFAULT_ARRANGEMENT } from './breathArrangements.ts';
 import { DEFAULT_GEM_CHOICE, DEFAULT_HALO_STYLE, DEFAULT_HALO_WIDTH, DEFAULT_LOGO_LEAVES, DEFAULT_INNER_ORB_MODE, DEFAULT_ANIMATION_SIZE, ANIMATION_SIZES, snapAnimationSize, type AnimationSize, DEFAULT_BREATH_COLOURS, DEFAULT_ORB_COLOURS, DEFAULT_LEAF_SWAY, DEFAULT_KALEIDOSCOPE_LOOK, DEFAULT_KALEIDOSCOPE_BREATH, defaultKaleidoscopeOn, GEM_SIDE_PRESETS, INNER_ORB_MODES, snapInnerOrbMode, type InnerOrbMode, HALO_STYLES, HALO_WIDTHS, LEAF_PRESETS, snapGemChoice, snapHaloSeed, snapHaloStyle, snapHaloWidth, snapLeaves, type GemSidesChoice, type HaloStyle } from './logoLook.ts';
 import { snapColourChoice } from './logoColours.ts';
 import { clearKeptPalettes } from './keptPalettes.ts';
+import { clearChosen, markChosen, noteLive } from './chosenRecord.ts';
 import { DEFAULT_STRENGTH, STRENGTH_MAX, STRENGTH_MIN, strengthFromOldOpacity } from './breathStrength.ts';
 import { deviceProfile } from './deviceProfile.ts';
 import { BREATH_TURN_DENOMINATORS, DEFAULT_BREATH_TURN, DEFAULT_OUTER_RING_BREATH_PACED, DEFAULT_OUTER_RING_SECONDS, DEFAULT_OUTER_RING_TURNING, DEFAULT_RING_DIRECTION, OUTER_RING_MAX_SECONDS, OUTER_RING_MIN_SECONDS, RING_DIRECTIONS, snapBreathTurn, snapOuterRingSeconds, snapRingDirection, type BreathTurnDenominator, type RingDirection } from './outerRing.ts';
@@ -221,6 +222,7 @@ export function setBreathingTones(on: boolean): void {
   tonesOn = on;
   savePref('breathingTones', on);
   tonesListeners.forEach((l) => l());
+  markChosen('tones');
 }
 const subscribeTones = (l: () => void) => {
   tonesListeners.add(l);
@@ -303,6 +305,7 @@ export function setBreathingSound(s: BreathingSound): void {
   soundStyle = s;
   savePref('breathingSound', s);
   soundListeners.forEach((l) => l());
+  markChosen('toneStyle');
 }
 const subscribeSound = (l: () => void) => {
   soundListeners.add(l);
@@ -422,6 +425,7 @@ export function wipeDevice({ keepOwner }: { keepOwner: boolean }) {
   } catch {
     // Nothing reachable to erase.
   }
+  clearChosen();
   clearKeptPalettes();
   emit();
 }
@@ -440,11 +444,13 @@ export function setLogoLeaves(n: number): void {
   leavesNow = snapLeaves(n);
   savePref('logoLeaves', leavesNow);
   lookListeners.forEach((l) => l());
+  markChosen('leaves');
 }
 export function setGemSidesChoice(v: GemSidesChoice | number): void {
   gemNow = snapGemChoice(v);
   savePref('gemSides', gemNow);
   lookListeners.forEach((l) => l());
+  markChosen('gem');
 }
 const subscribeLook = (l: () => void) => {
   lookListeners.add(l);
@@ -466,6 +472,7 @@ export function setOrbHaloStyle(v: HaloStyle | string): void {
   haloStyleNow = snapHaloStyle(v);
   savePref('orbHalo', haloStyleNow);
   lookListeners.forEach((l) => l());
+  markChosen('halo');
 }
 export function setOrbHaloWidth(v: number): void {
   haloWidthNow = snapHaloWidth(v);
@@ -489,6 +496,7 @@ export function setAnimationSize(size: AnimationSize): void {
   animationSizeNow = snapAnimationSize(size);
   savePref('animationSize', animationSizeNow);
   lookListeners.forEach((l) => l());
+  markChosen('size');
 }
 export const useAnimationSize = (): AnimationSize => useSyncExternalStore(subscribeLook, getAnimationSize, () => DEFAULT_ANIMATION_SIZE);
 
@@ -512,11 +520,13 @@ export function setBreathColourChoice(v: string): void {
   breathColoursNow = snapColourChoice(v);
   savePref('breathColours', breathColoursNow);
   lookListeners.forEach((l) => l());
+  markChosen('breathColours');
 }
 export function setOrbColourChoice(v: string): void {
   orbColoursNow = snapColourChoice(v);
   savePref('orbColours', orbColoursNow);
   lookListeners.forEach((l) => l());
+  markChosen('orbColours');
 }
 export const useLeafSway = (): boolean => useSyncExternalStore(subscribeLook, getSway, () => DEFAULT_LEAF_SWAY);
 export const useBreathColourChoice = (): string => useSyncExternalStore(subscribeLook, getBreathColours, () => DEFAULT_BREATH_COLOURS);
@@ -599,5 +609,8 @@ export const useOuterRingBreathTurn = (): BreathTurnDenominator => useSyncExtern
  */
 export function useBreathingStrength() {
   const p = loadPrefs();
-  return usePref('breathingStrength', p.breathingOpacity !== undefined ? strengthFromOldOpacity(p.breathingOpacity) : DEFAULT_STRENGTH);
+  const state = usePref('breathingStrength', p.breathingOpacity !== undefined ? strengthFromOldOpacity(p.breathingOpacity) : DEFAULT_STRENGTH);
+  // The strength in use, for the person's own report (src/lib/breathingChoices.ts).
+  useEffect(() => { noteLive({ strength: state[0] }); }, [state[0]]);
+  return state;
 }

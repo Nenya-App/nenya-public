@@ -9,6 +9,7 @@ import { SaveReflectionLink } from '../SaveReflection';
 import { SubmitSensoryReportForm } from '../SubmitSensoryReportForm';
 import { formatBodyMapLines, formatGatewayData, gatewayTitles, isBodyMapUsed } from '../../../lib/reportText';
 import { buildTextReport, downloadPdfReport, downloadTextReport } from '../../../lib/reportDownload';
+import { currentBreathingChoiceLines, useBreathingChoiceLines } from '../../../lib/breathingChoices';
 import { bodyMapAltFor, DRAWING_ALT_PRESENT, DRAWING_ALT_WISH } from '../../../lib/altText';
 
 import { L } from '../../../lib/vocabulary';
@@ -48,6 +49,9 @@ export default function GatewayReviewPage({
 
   // One function makes the file, here and on the coach screens (src/lib/reportDownload.ts).
   const report = { gatewayData, bodyMap: bodyMapData, examinedLine };
+  // Breathing and look choices go into the person's own downloads only, never into what can be sent from this page.
+  const hasChoices = useBreathingChoiceLines().length > 0;
+  const withChoices = () => ({ ...report, choices: currentBreathingChoiceLines() });
 
   return (
     <div className="size-full flex flex-col bg-background">
@@ -94,7 +98,7 @@ export default function GatewayReviewPage({
               <div className="flex flex-wrap gap-3 justify-center sm:justify-start">
                 <Button
                   variant="default"
-                  onClick={() => void downloadPdfReport(report)}
+                  onClick={() => void downloadPdfReport(withChoices())}
                   className="gap-2 shadow-[0_0_10px_rgba(218,198,130,0.3)] dark:shadow-[0_0_12px_rgba(218,198,130,0.25)]"
                 >
                   <FileText className="size-4" />
@@ -102,13 +106,18 @@ export default function GatewayReviewPage({
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => downloadTextReport(report)}
+                  onClick={() => downloadTextReport(withChoices())}
                   className="gap-2 shadow-[0_0_10px_rgba(218,198,130,0.3)] dark:shadow-[0_0_12px_rgba(218,198,130,0.25)] border-nenya-gold/30 hover:border-nenya-gold/50"
                 >
                   <Download className="size-4" />
                   Download Text Report
                 </Button>
               </div>
+              {hasChoices && (
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Your downloads also include the breathing and look choices from this visit. They are not part of what you can send below.
+                </p>
+              )}
             </div>
 
             <SubmitSensoryReportForm report={buildTextReport(report)} />
