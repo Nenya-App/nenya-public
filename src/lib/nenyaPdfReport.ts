@@ -14,6 +14,7 @@ import { swatchBlock } from './pdfLayout';
 import { cleanLayers, cleanPoints } from './lensActivities';
 
 import { L } from './vocabulary.ts';
+import { CHOICES_HEADING } from './reportText.ts';
 import {
   COLORS,
   loadFonts,
@@ -155,7 +156,9 @@ export async function downloadNenyaPdfReport(
   bodyMapData?: BodyMapData,
   formatBodyMapLines?: (bodyMapData: BodyMapData) => string[],
   /** The tray's one plain line, "Examined, not included: …" (empty or absent when there is nothing to say). */
-  examinedLine?: string
+  examinedLine?: string,
+  /** "Breathing and look choices", the person's own (absent or empty when there are none). */
+  choices?: string[]
 ) {
   const { jsPDF } = await import('jspdf');
   const [fonts, logoDataUrl] = await Promise.all([loadFonts(), loadLogo()]);
@@ -245,7 +248,9 @@ export async function downloadNenyaPdfReport(
   doc.setFontSize(9.5);
   doc.setTextColor(...COLORS.textMuted);
   const introLines = doc.splitTextToSize(
-    L('This report was made on your own device after a session of self-exploration with Nenya’s six lenses. It is offered as a starting point for your own reflection, or for a conversation with a therapist, spiritual counselor, or trusted guide — never as a diagnosis or a directive.'),
+    gatewayData.length > 0
+      ? L('This report was made on your own device after a session of self-exploration with Nenya’s six lenses. It is offered as a starting point for your own reflection, or for a conversation with a therapist, spiritual counselor, or trusted guide — never as a diagnosis or a directive.')
+      : 'This report was made on your own device. It holds the breathing and look choices from your visit. It is offered as a starting point for your own reflection, or for a conversation with a therapist, spiritual counselor, or trusted guide — never as a diagnosis or a directive.',
     150
   );
   doc.text(introLines, centerX, 148, { align: 'center' });
@@ -509,6 +514,36 @@ export async function downloadNenyaPdfReport(
         if (y > pageHeight - 26) {
           y = newContentPage();
         }
+        doc.text(wl, margin + 4, y);
+        y += 5.6;
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------
+  // Breathing and look choices: the last section, only when there are some.
+  // ---------------------------------------------------------------
+  if (choices?.length) {
+    if (y + 14 + choices.length * 5.6 > pageHeight - 26) y = newContentPage();
+    else y += 6;
+
+    doc.setGState(doc.GState({ opacity: 0.24 }));
+    doc.setFillColor(...COLORS.gold);
+    doc.roundedRect(margin, y - 5, contentWidth, 11, 2, 2, 'F');
+    doc.setGState(doc.GState({ opacity: 1 }));
+
+    doc.setFont('CinzelSemiBold', 'normal');
+    doc.setFontSize(11.5);
+    doc.setTextColor(...COLORS.warmBrown);
+    doc.text(CHOICES_HEADING, margin + 4, y + 2.5);
+    y += 13;
+
+    doc.setFont('ManropeSemiBold', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(...COLORS.ink);
+    choices.forEach((line) => {
+      (doc.splitTextToSize(line, contentWidth - 8) as string[]).forEach((wl) => {
+        if (y > pageHeight - 26) y = newContentPage();
         doc.text(wl, margin + 4, y);
         y += 5.6;
       });

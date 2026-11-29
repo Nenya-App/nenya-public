@@ -1,6 +1,6 @@
 # Scope: breathing and look choices in the report and the coach's opening
 
-Status: scoping only, nothing built. Written 2026-11-28 from the owner's direction. Waiting for approval.
+Status: approved by the owner; step 1 of the build order is built (2026-11-28), step 2 is not. Written 2026-11-28 from the owner's direction. In step 1 a pasted saved report ignores the choices section, and a saved file holding only choices cannot be pasted into the coach.
 
 ## Why
 Choosing a pace, a sound and colours is a small way of finding out what matters to someone and where they are right now. A person can keep those choices with their report, and, if they tick them, bring them to the coach as something to talk about. The coach may then offer guesses, as questions.
@@ -24,7 +24,7 @@ Choosing a pace, a sound and colours is a small way of finding out what matters 
 |---|---|---|
 | Pace (a named pace or the person's own) | Steady, 6 in 6 out | Pace: 4 in, 8 out (Longer exhale) |
 | Breathing tones | Off | Breathing tones: on |
-| Tone sound | Bowls | Tone sound: harp |
+| Tone style | Bowls | Tone style: Harp |
 | Breathing strength | 50% | Breathing strength: 70% |
 | Animation size | Standard | Animation size: large |
 | Breathing colours | Original | Breathing colours: Night |
