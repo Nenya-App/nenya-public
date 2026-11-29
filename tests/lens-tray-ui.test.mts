@@ -45,7 +45,8 @@ ok('Pattern reopens with what was added, including the drawn pattern', /initialD
 
 const review = readFileSync('src/app/components/pages/GatewayReviewPage.tsx', 'utf8');
 const pdf = readFileSync('src/lib/nenyaPdfReport.ts', 'utf8');
-ok('the review page shows the "Examined, not included" line, writes it into the text report, and gives it to the PDF', /examinedLine\?: string/.test(review) && /\{examinedLine && <p[^>]*data-examined-line>/.test(review) && /if \(examinedLine\) report \+= /.test(review) && /formatBodyMapLines, examinedLine\)/.test(review));
+const download = readFileSync('src/lib/reportDownload.ts', 'utf8');
+ok('the review page shows the "Examined, not included" line, writes it into the text report, and gives it to the PDF', /examinedLine\?: string/.test(review) && /\{examinedLine && <p[^>]*data-examined-line>/.test(review) && /const report = \{ gatewayData, bodyMap: bodyMapData, examinedLine \};/.test(review) && /if \(examinedLine\) report \+= /.test(download) && /formatBodyMapLines, examinedLine\)/.test(download));
 ok('the PDF draws the line after the lens sections and before the body map, only when there is one', /examinedLine\?: string/.test(pdf) && /if \(examinedLine\) \{/.test(pdf) && pdf.indexOf('if (examinedLine) {') < pdf.indexOf("Body Map -- shared across every gateway"));
 ok('App passes the line only in tray mode, from the tray state', /examinedLine=\{lensTrayOn\(\) \? reportShape\(trayState\)\.line : undefined\}/.test(app));
 

@@ -21,6 +21,7 @@ import { SupportThisWork } from '../app/components/SupportThisWork';
 import { ShareNenya } from '../app/components/ShareNenya';
 import { FlagNotice } from './FlagNotice';
 import { ReportShare, type ReportInput } from './ReportShare';
+import { ReportDownloads } from '../app/components/ReportDownloads';
 import { openingText } from '../lib/reportShare';
 import type { SharedText } from '../lib/reportFragments';
 import { LearningOffer } from './LearningCard';
@@ -726,6 +727,8 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
             </section>
           )}
 
+          {stage === 'consent' && <ReportDownloads report={report} />}
+
           {stage !== 'consent' && (
             <>
               <h1 ref={headingRef} tabIndex={-1} className="sr-only">
@@ -1016,6 +1019,9 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                   </div>
                 </section>
               )}
+
+              {/* The report again at the end, however it ended. It sits below any safety notice, whose resources stay first. */}
+              {(stage === 'done' || capped || timedOut) && <ReportDownloads report={report} />}
 
               {stage === 'done' && (
                 <TranscriptTools offers={messages.flatMap((m, i) => (m.offer ? [{ after: i, id: m.offer.id, proof: m.offer.proof }] : []))}

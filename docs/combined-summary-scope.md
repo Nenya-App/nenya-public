@@ -1,6 +1,6 @@
 # Scope: a combined summary ("Here's where I am")
 
-Status: scoping only, nothing built. Written 2026-11-28 from the owner's direction. Replaces the earlier one-page-record note of the same day. Waiting for approval.
+Status: approved by the owner; step 1 of the build order is built (2026-11-28), steps 2 and 3 are not. Written 2026-11-28 from the owner's direction. Replaces the earlier one-page-record note of the same day.
 
 ## Why
 Someone about to start a therapy session, or anyone unsure where to begin, gathers one dated document of where they are: now and wish (and past, if they like), what they made in the reflection, what was said with the coach, and what they notice in it, sorted in their own judgment. They can bring it to someone, or keep the files as a diary.
