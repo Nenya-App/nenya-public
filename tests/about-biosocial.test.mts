@@ -23,9 +23,9 @@ ok('the reference numbers run 1 to 62 with no gaps or repeats', listed.length ==
 ok('every cited number has a matching list entry', [...cited].every((n) => listed.includes(n)), [...cited].filter((n) => !listed.includes(n)).join(','));
 ok('every list entry is cited on the page', listed.every((n) => cited.has(n)), listed.filter((n) => !cited.has(n)).join(','));
 ok('the page prints the list once, under its own page id', (page.match(/<ReferenceList /g) ?? []).length === 1 && /<ReferenceList pageId="biosocial" items=\{BIOSOCIAL_REFERENCES\}/.test(page));
-ok('each entry has authors with a year, a free or publisher link, and no page numbers', BIOSOCIAL_REFERENCES.every((r) => /\(\d{4}\)\./.test(r.text) && /^https:\/\//.test(r.href ?? '') && !/\bpp?\. ?\d/.test(r.text)));
-ok('a link that is not a free copy says it may need payment', BIOSOCIAL_REFERENCES.every((r) => r.linkLabel === 'Free full text' || /may need payment|Publisher page/.test(r.linkLabel ?? '')) && BIOSOCIAL_REFERENCES.filter((r) => /may need payment/.test(r.linkLabel ?? '')).length >= 15);
-ok('the two further-reading papers are listed apart and are not cited', BIOSOCIAL_FURTHER_READING.length === 2 && /Further reading/.test(page) && /may need payment/.test(page));
+ok('each entry has authors with a year and no page numbers', BIOSOCIAL_REFERENCES.every((r) => /\(\d{4}\)\./.test(r.text) && !/\bpp?\. ?\d/.test(r.text)));
+ok('a link is an archived copy with words for it, and an entry without one has no link words', BIOSOCIAL_REFERENCES.every((r) => r.href ? /^https:\/\/web\.archive\.org\/web\/\d{14}\//.test(r.href) && !!r.linkLabel : !r.linkLabel));
+ok('the two further-reading papers are listed apart and are not cited', BIOSOCIAL_FURTHER_READING.length === 2 && /Further reading/.test(page) && /Read from abstracts only; not cited on this page\./.test(page));
 
 // ---- what was removed stays removed ----
 const BANNED: [string, RegExp][] = [
