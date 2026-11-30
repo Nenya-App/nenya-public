@@ -150,10 +150,10 @@ export default function AboutTheFounder({ onBack }: AboutTheFounderProps) {
           <ReferenceList
             pageId="founder"
             items={[
-              { n: 1, text: 'Tedeschi R, Calhoun L (2004). Posttraumatic Growth: Conceptual Foundations and Empirical Evidence. Psychological Inquiry.', href: 'https://doi.org/10.1207/s15327965pli1501_01', linkLabel: 'Publisher page (may need payment)' },
-              { n: 2, text: 'Holt-Lunstad J, Smith T, Layton J (2010). Social Relationships and Mortality Risk: A Meta-analytic Review. PLoS Medicine.', href: 'https://doi.org/10.1371/journal.pmed.1000316', linkLabel: 'Free full text' },
-              { n: 3, text: 'Pickett K, Wilkinson R (2010). Inequality: an underacknowledged source of mental illness and distress. British Journal of Psychiatry.', href: 'https://doi.org/10.1192/bjp.bp.109.072066', linkLabel: 'Publisher page (may need payment)' },
-              { n: 4, text: 'Patel V, Saxena S, Lund C, Thornicroft G, Baingana F, Bolton P et al. (2018). The Lancet Commission on global mental health and sustainable development. The Lancet.', href: 'https://doi.org/10.1016/S0140-6736(18)31612-X', linkLabel: 'Free full text' },
+              { n: 1, text: 'Tedeschi R, Calhoun L (2004). Posttraumatic Growth: Conceptual Foundations and Empirical Evidence. Psychological Inquiry.', doi: '10.1207/s15327965pli1501_01' },
+              { n: 2, text: 'Holt-Lunstad J, Smith T, Layton J (2010). Social Relationships and Mortality Risk: A Meta-analytic Review. PLoS Medicine.', doi: '10.1371/journal.pmed.1000316' },
+              { n: 3, text: 'Pickett K, Wilkinson R (2010). Inequality: an underacknowledged source of mental illness and distress. British Journal of Psychiatry.', doi: '10.1192/bjp.bp.109.072066' },
+              { n: 4, text: 'Patel V, Saxena S, Lund C, Thornicroft G, Baingana F, Bolton P et al. (2018). The Lancet Commission on global mental health and sustainable development. The Lancet.', doi: '10.1016/S0140-6736(18)31612-X' },
             ]}
           />
         </div>
