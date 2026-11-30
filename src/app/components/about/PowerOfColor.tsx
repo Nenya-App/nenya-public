@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Eye, Palette, Heart, Music, Cloud, Box, Sprout, ExternalLink, Info } from 'lucide-react';
+import { ArrowLeft, Eye, Palette, Heart, Music, Cloud, Box, Sprout, Info } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Alert, AlertDescription } from '../ui/alert';
@@ -13,25 +13,25 @@ const REFERENCES: AboutReference[] = [
   { n: 2, text: "Van Essen D, Lewis J, Drury H, Hadjikhani N, Tootell R, Bakircioglu M et al. (2001). Mapping visual cortex in monkeys and humans using surface-based atlases. Vision Research.", href: "https://web.archive.org/web/20240801132055/https://nmr.mgh.harvard.edu/nouchinelab/pdfs/VanEssen&alVisionResearch2001.pdf", linkLabel: "Free copy (author, university or repository page)" },
   { n: 3, text: "Felleman D, Van Essen D (1991). Distributed Hierarchical Processing in the Primate Cerebral Cortex. Cerebral Cortex.", href: "https://web.archive.org/web/20260112194336/https://www.chd.ucsd.edu/_files/fall2008/Felleman.1991.CC_Part1.pdf", linkLabel: "Free copy (author, university or repository page)" },
   { n: 4, text: "Jacobs G (2009). Evolution of colour vision in mammals. Philosophical Transactions of the Royal Society B: Biological Sciences.", href: "https://web.archive.org/web/20260427040833/https://pmc.ncbi.nlm.nih.gov/articles/PMC2781854", linkLabel: "Free full text" },
-  { n: 5, text: "Regan B, Julliot C, Simmen B, Viénot F, Charles–Dominique P, Mollon J et al. (2001). Fruits, foliage and the evolution of primate colour vision. Philosophical Transactions of the Royal Society of London. Series B: Biological Sciences.", href: "https://europepmc.org/pmc/articles/PMC1088428", linkLabel: "Free full text" },
-  { n: 6, text: "Sumner P, Mollon J (2000). Catarrhine Photopigments are Optimized for Detecting Targets Against a Foliage Background. Journal of Experimental Biology.", href: "https://doi.org/10.1242/jeb.203.13.1963", linkLabel: "Publisher page (may need payment)" },
-  { n: 7, text: "Lucas P, Dominy N, Riba-Hernandez P, Stoner K, Yamashita N, Calderön E et al. (2003). Evolution and function of routine trichromatic vision in primates. Evolution.", href: "https://doi.org/10.1111/j.0014-3820.2003.tb01506.x", linkLabel: "Publisher page (may need payment)" },
+  { n: 5, text: "Regan B, Julliot C, Simmen B, Viénot F, Charles–Dominique P, Mollon J et al. (2001). Fruits, foliage and the evolution of primate colour vision. Philosophical Transactions of the Royal Society of London. Series B: Biological Sciences." },
+  { n: 6, text: "Sumner P, Mollon J (2000). Catarrhine Photopigments are Optimized for Detecting Targets Against a Foliage Background. Journal of Experimental Biology.", doi: "10.1242/jeb.203.13.1963" },
+  { n: 7, text: "Lucas P, Dominy N, Riba-Hernandez P, Stoner K, Yamashita N, Calderön E et al. (2003). Evolution and function of routine trichromatic vision in primates. Evolution.", doi: "10.1111/j.0014-3820.2003.tb01506.x" },
   { n: 8, text: "Changizi M, Zhang Q, Shimojo S (2006). Bare skin, blood and the evolution of primate colour vision. Biology Letters.", href: "https://web.archive.org/web/20260216150605/https://pmc.ncbi.nlm.nih.gov/articles/PMC1618887/", linkLabel: "Free full text" },
-  { n: 9, text: "Jonauskaite D, Abu-Akel A, Dael N, Oberfeld D, Abdel-Khalek A, Al-Rasheed A et al. (2020). Universal Patterns in Color-Emotion Associations Are Further Shaped by Linguistic and Geographic Proximity. Psychological Science.", href: "http://intellectum.unisabana.edu.co/bitstreams/bb7fa6db-a6b6-4254-bb5a-f7525047dfaf/download", linkLabel: "Free copy (author, university or repository page)" },
+  { n: 9, text: "Jonauskaite D, Abu-Akel A, Dael N, Oberfeld D, Abdel-Khalek A, Al-Rasheed A et al. (2020). Universal Patterns in Color-Emotion Associations Are Further Shaped by Linguistic and Geographic Proximity. Psychological Science." },
   { n: 10, text: "Palmer S, Schloss K (2010). An ecological valence theory of human color preference. Proceedings of the National Academy of Sciences.", href: "https://web.archive.org/web/20261016074819/https://pmc.ncbi.nlm.nih.gov/articles/PMC2889342/", linkLabel: "Free full text" },
-  { n: 11, text: "Öhman A, Flykt A, Esteves F (2001). Emotion drives attention: Detecting the snake in the grass. Journal of Experimental Psychology: General.", href: "https://doi.org/10.1037/0096-3445.130.3.466", linkLabel: "Publisher page (may need payment)" },
+  { n: 11, text: "Öhman A, Flykt A, Esteves F (2001). Emotion drives attention: Detecting the snake in the grass. Journal of Experimental Psychology: General.", doi: "10.1037/0096-3445.130.3.466" },
   { n: 12, text: "Oosterhof N, Todorov A (2008). The functional basis of face evaluation. Proceedings of the National Academy of Sciences.", href: "https://web.archive.org/web/20260925001258/https://pmc.ncbi.nlm.nih.gov/articles/PMC2516255/", linkLabel: "Free full text" },
-  { n: 13, text: "Todorov A, Said C, Engell A, Oosterhof N (2008). Understanding evaluation of faces on social dimensions. Trends in Cognitive Sciences.", href: "https://doi.org/10.1016/j.tics.2008.10.001", linkLabel: "Publisher page (may need payment)" },
-  { n: 14, text: "Elliot A (2015). Color and psychological functioning: a review of theoretical and empirical work. Frontiers in Psychology.", href: "https://www.frontiersin.org/articles/10.3389/fpsyg.2015.00368/pdf", linkLabel: "Free full text" },
-  { n: 15, text: "Elliot A, Maier M (2014). Color Psychology: Effects of Perceiving Color on Psychological Functioning in Humans. Annual Review of Psychology.", href: "https://doi.org/10.1146/annurev-psych-010213-115035", linkLabel: "Publisher page (may need payment)" },
-  { n: 16, text: "Valdez P, Mehrabian A (1994). Effects of color on emotions. Journal of Experimental Psychology: General.", href: "https://doi.org/10.1037/0096-3445.123.4.394", linkLabel: "Publisher page (may need payment)" },
-  { n: 17, text: "Lieberman M, Eisenberger N, Crockett M, Tom S, Pfeifer J, Way B et al. (2007). Putting Feelings Into Words. Psychological Science.", href: "https://doi.org/10.1111/j.1467-9280.2007.01916.x", linkLabel: "Publisher page (may need payment)" },
-  { n: 18, text: "Torre J, Lieberman M (2018). Putting Feelings Into Words: Affect Labeling as Implicit Emotion Regulation. Emotion Review.", href: "https://doi.org/10.1177/1754073917742706", linkLabel: "Publisher page (may need payment)" },
-  { n: 19, text: "Creswell J, Way B, Eisenberger N, Lieberman M (2007). Neural Correlates of Dispositional Mindfulness During Affect Labeling. Psychosomatic Medicine.", href: "https://doi.org/10.1184/r1/6617267", linkLabel: "Free full text" },
-  { n: 20, text: "Birch J (2012). Worldwide prevalence of red-green color deficiency. Journal of the Optical Society of America A.", href: "https://doi.org/10.1364/josaa.29.000313", linkLabel: "Publisher page (may need payment)" },
+  { n: 13, text: "Todorov A, Said C, Engell A, Oosterhof N (2008). Understanding evaluation of faces on social dimensions. Trends in Cognitive Sciences.", doi: "10.1016/j.tics.2008.10.001" },
+  { n: 14, text: "Elliot A (2015). Color and psychological functioning: a review of theoretical and empirical work. Frontiers in Psychology.", doi: "10.3389/fpsyg.2015.00368" },
+  { n: 15, text: "Elliot A, Maier M (2014). Color Psychology: Effects of Perceiving Color on Psychological Functioning in Humans. Annual Review of Psychology.", doi: "10.1146/annurev-psych-010213-115035" },
+  { n: 16, text: "Valdez P, Mehrabian A (1994). Effects of color on emotions. Journal of Experimental Psychology: General.", doi: "10.1037/0096-3445.123.4.394" },
+  { n: 17, text: "Lieberman M, Eisenberger N, Crockett M, Tom S, Pfeifer J, Way B et al. (2007). Putting Feelings Into Words. Psychological Science.", doi: "10.1111/j.1467-9280.2007.01916.x" },
+  { n: 18, text: "Torre J, Lieberman M (2018). Putting Feelings Into Words: Affect Labeling as Implicit Emotion Regulation. Emotion Review.", doi: "10.1177/1754073917742706" },
+  { n: 19, text: "Creswell J, Way B, Eisenberger N, Lieberman M (2007). Neural Correlates of Dispositional Mindfulness During Affect Labeling. Psychosomatic Medicine.", doi: "10.1184/r1/6617267" },
+  { n: 20, text: "Birch J (2012). Worldwide prevalence of red-green color deficiency. Journal of the Optical Society of America A.", doi: "10.1364/josaa.29.000313" },
   { n: 21, text: "US National Eye Institute. Color blindness (page updated November 5, 2025; read 2026-11-22).", href: "https://web.archive.org/web/20251213171859/https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/color-blindness", linkLabel: "Free full text" },
-  { n: 22, text: "Saysani A, Corballis M, Corballis P (2018). Colour envisioned: concepts of colour in the blind and sighted. Visual Cognition.", href: "https://doi.org/10.1080/13506285.2018.1465148", linkLabel: "Publisher page (may need payment)" },
-  { n: 23, text: "Shepard R, Cooper L (1992). Representation of Colors in the Blind, Color-Blind, and Normally Sighted. Psychological Science.", href: "https://doi.org/10.1111/j.1467-9280.1992.tb00006.x", linkLabel: "Publisher page (may need payment)" },
+  { n: 22, text: "Saysani A, Corballis M, Corballis P (2018). Colour envisioned: concepts of colour in the blind and sighted. Visual Cognition.", doi: "10.1080/13506285.2018.1465148" },
+  { n: 23, text: "Shepard R, Cooper L (1992). Representation of Colors in the Blind, Color-Blind, and Normally Sighted. Psychological Science.", doi: "10.1111/j.1467-9280.1992.tb00006.x" },
 ];
 
 const C = ({ n }: { n: number[] }) => <Cite pageId="color" n={n} />;
@@ -129,30 +129,6 @@ export default function PowerOfColor({ onBack }: PowerOfColorProps) {
                   <p className="text-sm">
                     To read the research, start with two free papers: Elliot (2015) is a review of color and psychology, and Jonauskaite and colleagues (2020) compare color and feeling links across 30 countries <C n={[14, 9]} />.
                   </p>
-                  <div className="flex flex-wrap gap-3">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-2 border-indigo-300 dark:border-indigo-700"
-                      asChild
-                    >
-                      <a href="https://www.frontiersin.org/articles/10.3389/fpsyg.2015.00368/pdf" target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="size-4" aria-hidden="true" />
-                        Elliot (2015): Color and psychological functioning<span className="sr-only"> (free full text, opens in a new tab)</span>
-                      </a>
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-2 border-indigo-300 dark:border-indigo-700"
-                      asChild
-                    >
-                      <a href="https://intellectum.unisabana.edu.co/bitstreams/bb7fa6db-a6b6-4254-bb5a-f7525047dfaf/download" target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="size-4" aria-hidden="true" />
-                        Jonauskaite and others (2020): Color-emotion links in 30 countries<span className="sr-only"> (free full text, opens in a new tab)</span>
-                      </a>
-                    </Button>
-                  </div>
                 </div>
               </AlertDescription>
             </Alert>
