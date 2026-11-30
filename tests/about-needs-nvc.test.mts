@@ -32,7 +32,7 @@ for (const [name, src] of Object.entries(pages)) {
   ok(`${name}: no reference gives a page number`, !/\bpp?\.\s?\d/.test(src.slice(src.indexOf('const PAGE_ID'), src.indexOf('export default'))));
 }
 ok('the three pages use three different list ids, so a link never points into another page', new Set(Object.values(pages).map((s) => /const PAGE_ID = '([a-z]+)'/.exec(s)?.[1])).size === 3);
-ok('a paywalled publisher page is labelled "may need payment"', /linkLabel: "Publisher page \(may need payment\)"/.test(pages.NVCMethod) && /linkLabel: "Publisher page \(may need payment\)"/.test(pages.PantheonOfNeeds));
+ok('link words appear only beside a link', [pages.NVCMethod, pages.PantheonOfNeeds].every((p) => p.split('\n').every((line) => !/\bn: \d+, text:/.test(line) || /\bhref: /.test(line) === /linkLabel: /.test(line))));
 
 // ---- overclaims the chapter removed stay gone ----
 const banned: [string, RegExp][] = [
