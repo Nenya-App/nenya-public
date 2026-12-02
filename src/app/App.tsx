@@ -824,7 +824,7 @@ export default function App() {
             <RegionGate footer onBack={() => navigateBack('home')} onBreathe={() => handleGlobalNavigation('welcome')}>
             <CoachDemo
               colors={interfaceColors}
-              report={gatewayData.length > 0 ? { gatewayData: gatewayData.map((gd) => ({ gateway: gd.gateway, data: gd.data })), bodyMap: reportBodyMap } : undefined}
+              report={gatewayData.length > 0 ? { gatewayData: gatewayData.map((gd) => ({ gateway: gd.gateway, data: gd.data })), bodyMap: reportBodyMap, examinedLine: lensTrayOn() ? reportShape(trayState).line : undefined } : undefined}
               onBack={() => navigateBack('home')}
               onBreathe={() => handleGlobalNavigation('welcome')}
               onPartnerPractice={handleNavigateToCell}

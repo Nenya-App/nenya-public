@@ -21,11 +21,14 @@ import { SupportThisWork } from '../app/components/SupportThisWork';
 import { ShareNenya } from '../app/components/ShareNenya';
 import { FlagNotice } from './FlagNotice';
 import { ReportShare, type ReportInput } from './ReportShare';
+import { ReportDownloads } from '../app/components/ReportDownloads';
 import { openingText } from '../lib/reportShare';
+import { breathingShareOn } from '../lib/breathingShare';
 import type { SharedText } from '../lib/reportFragments';
 import { LearningOffer } from './LearningCard';
 import { WordPanel, type Picked } from './WordPanel';
 import { StancePicker } from './StancePicker';
+import { CoachModels } from './CoachModels';
 import { addWordToDraft } from '../lib/feelingsNeeds';
 import { isStuck, namedParts } from '../lib/practiceArc';
 import { ExternalLink, LinkedText } from '../app/components/ExternalLink';
@@ -435,6 +438,19 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
   } as const;
 
   const stopped = flag?.tier === 'stop';
+  const reportPicker = (
+    <ReportShare
+      report={report}
+      shared={shared}
+      onChange={(next) => {
+        setShared(next);
+        setSharedDropped(false);
+        // The same crisis check as for a message: a flag is shown now, before anything is sent. It never ends the conversation.
+        setContextFlag(next ? checkConversation([next.text]) : null);
+      }}
+    />
+  );
+
   useEffect(() => {
     if (stage === 'done' && !stopped) markFinished();
   }, [stage, stopped]);
@@ -576,6 +592,9 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                 settle, not to keep you talking.
               </p>
 
+              {/* With the switch on, what the person would like to talk about comes first. */}
+              {breathingShareOn() && reportPicker}
+
               <div className="space-y-3 rounded-2xl border bg-card p-5" style={{ borderColor: `${color1}66` }}>
                 <h2 className="text-lg">How to get the most from it</h2>
                 <p className="text-sm text-muted-foreground">
@@ -696,17 +715,9 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                 <li>The full Terms of Use and Privacy Policy are in the About menu on nenya.biz.</li>
                 <li>The coach has been tested in English only. If you read and write another language and would like to help, write to info@nenya.biz.</li>
               </ul>
-              <ReportShare
-                report={report}
-                shared={shared}
-                onChange={(next) => {
-                  setShared(next);
-                  setSharedDropped(false);
-                  // The same crisis check as for a message: a flag is shown now, before anything is sent. It never ends the conversation.
-                  setContextFlag(next ? checkConversation([next.text]) : null);
-                }}
-              />
+              {!breathingShareOn() && reportPicker}
               {learnAvailable && <StancePicker value={stance} onChange={setStance} />}
+              <CoachModels />
               <QuietTimeoutPicker id="coach-quiet-start" value={timeoutChoice} onChange={setTimeoutChoice} />
               <div className="flex flex-wrap items-center gap-3">
                 <Button size="lg" onClick={() => setStage('chat')} className="gap-2" style={gradientButton}>
@@ -725,6 +736,8 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
               </div>
             </section>
           )}
+
+          {stage === 'consent' && <ReportDownloads report={report} />}
 
           {stage !== 'consent' && (
             <>
@@ -1016,6 +1029,9 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                   </div>
                 </section>
               )}
+
+              {/* The report again at the end, however it ended. It sits below any safety notice, whose resources stay first. */}
+              {(stage === 'done' || capped || timedOut) && <ReportDownloads report={report} />}
 
               {stage === 'done' && (
                 <TranscriptTools offers={messages.flatMap((m, i) => (m.offer ? [{ after: i, id: m.offer.id, proof: m.offer.proof }] : []))}

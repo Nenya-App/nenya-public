@@ -4,6 +4,7 @@ import { Label } from './ui/label';
 import { valarColors } from './ValarBreathingLogo';
 import { useKeptPalettes } from '../../lib/keptPalettes';
 import { setLeafSway, useLeafSway } from '../../lib/deviceMemory';
+import { markChosen, type ChoiceKey } from '../../lib/chosenRecord';
 import { readLeafCapability, swayBlockedReason } from '../../lib/leafMotion';
 import {
   PALETTE_NAMES,
@@ -67,6 +68,7 @@ export function LeafSwaySwitch({ breathingEnabled, onMessage }: { breathingEnabl
 export function ColourChoiceGroup({
   legend,
   name,
+  choiceKey,
   choice,
   onChoose,
   help,
@@ -74,6 +76,8 @@ export function ColourChoiceGroup({
   legend: string;
   /** The radio group's name, unique on the page. */
   name: string;
+  /** Which setting this is, for the person's own report. */
+  choiceKey: ChoiceKey;
   choice: string;
   onChoose: (choice: string) => void;
   help: string;
@@ -84,7 +88,7 @@ export function ColourChoiceGroup({
   const helpId = `${name}-help`;
   const row = (id: string, detail: string) => (
     <label key={id} className="flex min-h-11 items-start gap-2 py-1 text-sm">
-      <input type="radio" name={name} value={id} checked={effective === id} onChange={() => onChoose(id)} className="mt-1" aria-describedby={`${name}-${id.replace(/[^a-z0-9]/gi, '')}-d`} />
+      <input type="radio" name={name} value={id} checked={effective === id} onClick={() => markChosen(choiceKey)} onChange={() => onChoose(id)} className="mt-1" aria-describedby={`${name}-${id.replace(/[^a-z0-9]/gi, '')}-d`} />
       <span>
         <span className="flex flex-wrap items-center gap-2">
           {colourChoiceLabel(id)}
