@@ -6,7 +6,7 @@ import { ok } from './helpers.mts';
 ok('the panel starts with every card closed', noCardsOpen(NO_CARDS_OPEN) && !allCardsOpen(NO_CARDS_OPEN) && SETTINGS_CARD_IDS.every((id) => !NO_CARDS_OPEN[id]));
 ok('selecting a heading opens its card and again closes it, leaving the others as they were', (() => { const a = toggleCard(NO_CARDS_OPEN, 'logo-look'); const b = toggleCard(a, 'theme'); const c = toggleCard(b, 'logo-look'); return a['logo-look'] === true && !a.theme && b.theme === true && b['logo-look'] === true && c['logo-look'] === false && c.theme === true; })());
 ok('toggling does not change the state it was given', (() => { const s = {}; toggleCard(s, 'theme'); return Object.keys(s).length === 0; })());
-ok('open all opens every card and close all closes every card', allCardsOpen(openAllCards()) && noCardsOpen(closeAllCards()) && SETTINGS_CARD_IDS.length === 8 && new Set(SETTINGS_CARD_IDS).size === 8);
+ok('open all opens every card and close all closes every card', allCardsOpen(openAllCards()) && noCardsOpen(closeAllCards()) && SETTINGS_CARD_IDS.length === 7 && new Set(SETTINGS_CARD_IDS).size === 7);
 ok('the instruction says how a card opens and closes', /opens when you select its heading/.test(CARDS_INSTRUCTION) && /again to close/.test(CARDS_INSTRUCTION));
 
 const card = readFileSync('src/app/components/SettingsCard.tsx', 'utf8');
