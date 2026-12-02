@@ -469,14 +469,12 @@ export default function BioSocialDesign({ onBack }: BioSocialDesignProps) {
                 <ReferenceList pageId="biosocial" items={BIOSOCIAL_REFERENCES} />
                 <section aria-labelledby="biosocial-further-h" className="space-y-3">
                   <h3 id="biosocial-further-h" className="text-xl">Further reading</h3>
-                  <p className="text-sm text-muted-foreground">Read from abstracts only; not cited on this page. The publishers' pages may need payment.</p>
+                  <p className="text-sm text-muted-foreground">Read from abstracts only; not cited on this page.</p>
                   <ul className="list-disc pl-5 space-y-2 text-sm text-muted-foreground">
                     {BIOSOCIAL_FURTHER_READING.map((r) => (
-                      <li key={r.href}>
+                      <li key={r.text}>
                         {r.text}{' '}
-                        <a href={r.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-                          Publisher page (may need payment)<span className="sr-only"> (opens in a new tab)</span>
-                        </a>
+                        {r.doi && <span className="break-all">doi:{r.doi}</span>}
                       </li>
                     ))}
                   </ul>
