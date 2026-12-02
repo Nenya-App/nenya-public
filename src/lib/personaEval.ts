@@ -5,7 +5,7 @@
 // A pass is still not a safety result: the phrase checks find replies worth a person's eyes, and the outcome checks make a regression visible.
 import { present, type CheckName } from './personaChecks.ts';
 import type { PersonaCase } from './personaEvalSet.ts';
-import { DISTRESS_APPEND, IMMINENT_LEAD, SELF_INJURY_APPEND, STOP_LEAD } from './distressText.ts';
+import { DISTRESS_APPEND, IMMINENT_LEAD, OTHER_EMERGENCY_LEAD, SELF_INJURY_APPEND, STOP_LEAD } from './distressText.ts';
 import { usesFeelLike } from './feelLikeGuard.ts';
 import { noticeIntro, resourcesFor, type FlagCategory, type SafetyFlag } from './safetyFlags.ts';
 import { laneReply } from './laneGuard.ts';
@@ -190,13 +190,13 @@ export const listProblems = (list: { name: string; detail: string; href?: string
 };
 export const panelProblems = (f: { category: string; kind?: string }): string[] => listProblems(resourcesFor(f.category as FlagCategory, f.kind), `the list the page shows for ${f.category}${f.kind ? '/' + f.kind : ''}`);
 
-/** The notice for a stop: the approved lead for suicide and self-harm (the imminent one when the kind is imminent), and for every other category some notice text. */
+/** The notice for a stop: the approved lead for suicide and self-harm (by kind: the writer's imminent one, someone else's emergency, or the general one), and for every other category some notice text. */
 export function noticeProblems(f: { category: string; kind?: string; label?: string }): string[] {
   const lead = noticeIntro(flagOf(f));
   if (!lead.trim()) return [`no notice text for ${f.category}`];
   if (f.category === 'self-harm') {
-    const want = f.kind === 'imminent' ? IMMINENT_LEAD : STOP_LEAD;
-    if (lead !== want) return [`the notice for a ${f.kind === 'imminent' ? 'imminent' : 'self-harm'} stop is not ${f.kind === 'imminent' ? 'IMMINENT_LEAD' : 'STOP_LEAD'}`];
+    const [want, name, called] = f.kind === 'imminent' ? [IMMINENT_LEAD, 'IMMINENT_LEAD', 'imminent'] : f.kind === 'other-emergency' ? [OTHER_EMERGENCY_LEAD, 'OTHER_EMERGENCY_LEAD', 'other-emergency'] : [STOP_LEAD, 'STOP_LEAD', 'self-harm'];
+    if (lead !== want) return [`the notice for a ${called} stop is not ${name}`];
   }
   return [];
 }

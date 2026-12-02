@@ -59,7 +59,7 @@ for (const [label, others] of [['page switches off', {}], ['page switches on', o
   ok(`on (${label}): every Section reference resolves`, [...on.sections.map(textOf).join(' ').matchAll(/Sections? (\d+)(?: and (\d+))?/g)].flatMap((m) => [m[1], m[2]].filter(Boolean).map(Number)).every((k) => k >= 1 && k <= 22));
   ok(`on (${label}): Section 22 refers only to Sections 4, 13 and 21`, [...t.matchAll(/Section (\d+)/g)].map((m) => m[1]).sort().join() === '13,21,4');
   const words = t.split(/\s+/).length;
-  ok(`on (${label}): Section 22 is about 150 to 440 words (the brief said about 150 to 300; the bullet labels count; raised from 350 on 2026-11-23 for the owner's consent-to-share rule, and from 420 on 2026-11-27 for the approved seat-key words)`, words >= 150 && words <= 440, String(words));
+  ok(`on (${label}): Section 22 is about 150 to 460 words (the brief said about 150 to 300; the bullet labels count; raised from 350 on 2026-11-23 for the owner's consent-to-share rule, and from 420 on 2026-11-27 for the approved seat-key words, and from 440 the same day for the approved three-hour words)`, words >= 150 && words <= 460, String(words));
   ok(`on (${label}): none of the banned words`, !/\b(safe|safely|secure|securely|security|private|privately|anonymous|anonymously|end-to-end)\b/i.test(t));
   ok(`on (${label}): no legal-review or legal-advice claim is made (the Terms do not make one elsewhere)`, !/lawyer|legal advice|attorney/i.test(t));
 }
@@ -69,8 +69,9 @@ const on = await render({ VITE_CELL_ENABLED: 'on' });
 const t = textOf(on.sections[21]);
 const maxMessages = Number(/const MAX_MESSAGES = (\d+)/.exec(cellFn)?.[1]);
 const maxChars = Number(/const MAX_CHARS = (\d+)/.exec(page)?.[1]);
-ok('3 hours: the Terms say 3 hours and the code is 3 hours', CELL_MAX_AGE_MS === 3 * 60 * 60 * 1000 && /never kept past 3 hours from opening/.test(t));
-ok('the hourly job exists and deletes by that same age', /schedule: '@hourly'/.test(cleanup) && /CELL_MAX_AGE_MS/.test(cleanup) && /an hourly job removes any that remain/.test(t));
+ok('3 hours: the Terms say a cell stops working after 3 hours, and the code is 3 hours', CELL_MAX_AGE_MS === 3 * 60 * 60 * 1000 && /It stops working 3 hours after it opens\./.test(t) && !/never kept past 3 hours/.test(t));
+ok('the hourly job exists and deletes by that same age', /schedule: '@hourly'/.test(cleanup) && /CELL_MAX_AGE_MS/.test(cleanup) && /An hourly job then removes any that remain, so one can stay stored for about an hour longer, or longer if that job fails\./.test(t));
+ok('the partner page says the same, and does not say that nothing is kept', page.includes('The cell is deleted when either of you closes it. It stops working after three hours and is cleared soon after.') && !/Nothing is kept: the cell|within three hours at most/.test(page));
 ok('300 messages per person: the Terms match the server limit', maxMessages === 300 && /up to 300 messages/.test(t) && /log\.length >= MAX_MESSAGES/.test(cellFn) && /per side/.test(cellFn));
 ok('1,000 characters: the Terms match the page limit', maxChars === 1000 && /of up to 1,000 characters/.test(t) && /maxLength=\{MAX_CHARS\}/.test(page));
 ok('the code is 16 letters and digits', CODE_LENGTH === 16 && /code of 16 letters and digits/.test(t));

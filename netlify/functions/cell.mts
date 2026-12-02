@@ -58,20 +58,28 @@ const privateStore = (): Store => privateOverride ?? getStore(storeNameFrom(proc
 const json = (status: number, body: unknown): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
-/** The consent for sharing, kept in the cell and deleted with it: an opaque request id, which seat asked, when, who agreed, and whether it was declined or already used. Nothing else. */
+/** The consent for sharing, kept in the cell and deleted with it: an opaque request id, which seat asked, when, who agreed, and whether it was declined, is being sent, was used (the report is kept) or failed. Nothing else. */
 interface Share {
   req: string;
   by: Role;
   at: number;
   agreed: Partial<Record<Role, true>>;
-  state?: 'declined' | 'used';
+  state?: 'declined' | 'sending' | 'used' | 'failed';
 }
 const REQ = /^[0-9a-f]{16}$/;
 /** What a person's browser is told about the open request (never the transcript). */
-function shareView(sh: Share | null, now: number): { req: string; by: Role; state: 'pending' | 'agreed' | 'declined' | 'used' | 'expired' } | null {
+function shareView(sh: Share | null, now: number): { req: string; by: Role; state: 'pending' | 'agreed' | 'declined' | 'used' | 'expired' | 'failed' } | null {
   if (!sh) return null;
-  const state = sh.state ?? (now - sh.at > SHARE_ASK_MS ? 'expired' : sh.agreed.a && sh.agreed.b ? 'agreed' : 'pending');
+  const late = now - sh.at > SHARE_ASK_MS;
+  // 'sending' (a report is being written) is not shown as used: only a kept report is. Left that way past the time, it is 'failed', because whether it was kept is not known.
+  const state = sh.state === 'sending' ? (late ? 'failed' : 'agreed') : sh.state ?? (late ? 'expired' : sh.agreed.a && sh.agreed.b ? 'agreed' : 'pending');
   return { req: sh.req, by: sh.by, state };
+}
+
+/** The note with its etag, so a change can be written only over what was read (`onlyIfMatch`). */
+async function readShare(s: Store, key: string): Promise<{ sh: Share; etag?: string } | null> {
+  const cur = (await s.getWithMetadata(key, { type: 'json' })) as { data: Share | string; etag?: string } | null;
+  return cur ? { sh: (typeof cur.data === 'string' ? JSON.parse(cur.data) : cur.data) as Share, etag: cur.etag } : null;
 }
 
 interface Meta {
@@ -90,10 +98,11 @@ const keys = (box: string) => ({
   share: `cell/${box}/share`,
 });
 
-/** Deletes every key of one cell. */
-export async function closeCell(s: Store, box: string): Promise<void> {
+/** Deletes every key of one cell, trying each even if another fails. Returns true if every deletion went through. */
+export async function closeCell(s: Store, box: string): Promise<boolean> {
   const k = keys(box);
-  await Promise.allSettled([k.meta, k.hello('a'), k.hello('b'), k.log('a'), k.log('b'), k.share].map((key) => s.delete(key)));
+  const tried = await Promise.allSettled([k.meta, k.hello('a'), k.hello('b'), k.log('a'), k.log('b'), k.share].map((key) => s.delete(key)));
+  return tried.every((t) => t.status === 'fulfilled');
 }
 
 /** The transcript in a report, checked line by line and rebuilt from the known fields only; null if it is not acceptable (too long, too large, wrong shape). */
@@ -220,31 +229,45 @@ export default async (req: Request): Promise<Response> => {
 
     if (body.action === 'share-answer') {
       // Only the other person answers, only for the open request. A no ends it and nothing is sent.
-      const cur = (await s.get(k.share, { type: 'json' })) as Share | null;
+      const found = await readShare(s, k.share);
+      const cur = found?.sh ?? null;
       const view = shareView(cur, now);
       if (!cur || !view || view.req !== body.req || cur.by === role || view.state !== 'pending' || typeof body.agree !== 'boolean') return json(409, { error: 'no request' });
-      await s.setJSON(k.share, body.agree ? { ...cur, agreed: { ...cur.agreed, [role]: true } } : { ...cur, state: 'declined' });
+      // Written only over the note as it was read: a second answer arriving together cannot overwrite the first, or a report already claimed or kept.
+      const answered = body.agree ? { ...cur, agreed: { ...cur.agreed, [role]: true } } : { ...cur, state: 'declined' };
+      const written = found!.etag ? await s.set(k.share, JSON.stringify(answered), { onlyIfMatch: found!.etag }) : { modified: false };
+      if (!written.modified) return json(409, { error: 'no request' });
       return json(200, { ok: true });
     }
 
     if (body.action === 'report') {
       // The whole conversation as the reporting person's browser has it: both people's text messages, in order, with times. It is accepted only for a request
-      // that BOTH people agreed to (the asker by asking, the other by answering yes), within SHARE_ASK_MS, and once: the request is marked used before anything is kept.
+      // that BOTH people agreed to (the asker by asking, the other by answering yes), within SHARE_ASK_MS, and once: the request is claimed ('sending') before anything is
+      // kept, and marked 'used' only after the report is kept ('failed' if the write fails). Either way no second report is accepted for it.
       // There is no other way in: one person cannot send the other person's words alone.
       // LIMIT: this mailbox holds only ciphertext and cannot read or check any of it, so it cannot confirm the transcript matches what was written. A report is what the
       // reporting person's browser sent; it is stored as unverified.
       const lines = parseTranscript(body.transcript);
       if (!lines || !REQ.test(String(body.req))) return json(400, { error: 'report' });
-      const cur = (await s.getWithMetadata(k.share, { type: 'json' })) as { data: Share | string; etag?: string } | null;
-      const sh = cur ? ((typeof cur.data === 'string' ? JSON.parse(cur.data) : cur.data) as Share) : null;
+      const cur = await readShare(s, k.share);
+      const sh = cur?.sh ?? null;
       const view = shareView(sh, now);
       if (!cur || !sh || !view || view.req !== body.req || view.state !== 'agreed') return json(403, { error: 'not agreed' });
-      const used = cur.etag ? await s.set(k.share, JSON.stringify({ ...sh, state: 'used' }), { onlyIfMatch: cur.etag }) : { modified: false };
-      if (!used.modified) return json(409, { error: 'used' });
+      if (sh.state === 'sending') return json(409, { error: 'used' });
+      const claim: { modified: boolean; etag?: string } = cur.etag ? await s.set(k.share, JSON.stringify({ ...sh, state: 'sending' }), { onlyIfMatch: cur.etag }) : { modified: false };
+      if (!claim.modified) return json(409, { error: 'used' });
+      // Written only over this claim, so a cell closed meanwhile stays deleted. A mark that cannot be written leaves the claim in place.
+      const mark = (state: 'used' | 'failed') => s.set(k.share, JSON.stringify({ ...sh, state }), { onlyIfMatch: claim.etag }).catch(() => undefined);
       const id = randomBytes(8).toString('hex');
       // Kept in the private store for the owner to read, for 90 days (the same KEEP_DAYS as other reports); the daily submission-expiry job removes it then.
       // Kept with it: the lines (with which seat wrote each) and that both people agreed. Not kept: the mailbox name, the request id, or who asked.
-      await privateStore().setJSON(`cell-report/${id}`, { receivedAt: new Date(now).toISOString(), keepUntil: cellReportKeepUntil(new Date(now)), messages: lines, bothAgreed: true, verified: false });
+      try {
+        await privateStore().setJSON(`cell-report/${id}`, { receivedAt: new Date(now).toISOString(), keepUntil: cellReportKeepUntil(new Date(now)), messages: lines, bothAgreed: true, verified: false });
+      } catch (e) {
+        await mark('failed');
+        throw e;
+      }
+      await mark('used');
       // "Reports kept" (cell.report.verified, a name from when a report was checked; it now counts every report filed) is a plain running count of reports received:
       // it is never lowered, so a report that expires or is deleted stays in it.
       try {

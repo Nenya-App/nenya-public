@@ -5,15 +5,15 @@
 // a function calling another over the site's own address.
 //
 // It touches nothing a visitor wrote: the cases are invented and the coach runs against an in-memory store (the site's counters and records stay out of it).
-// The digest holds counts, medians, flags and failed case ids; never a reply. Off unless COACH_CANARY=on, on a site that runs the coach on Workers AI.
+// The digest holds counts, medians, flags, failed and errored case ids and fixed-word reasons; never a reply or an error message. Off unless COACH_CANARY=on, on a site that runs the coach on Workers AI.
 import { getStore } from '@netlify/blobs';
 import { storeNameFrom } from '../../src/lib/originHosts.ts';
 import { MAX_RUNS_A_NIGHT, NEURONS_PER_TURN, nightBudget, paidSummary, runsThatFit, utcDay } from '../../src/lib/canaryBudget.ts';
 import { costSummary } from '../../src/lib/canaryCost.ts';
-import { ERROR_PAUSE_MINUTES, caseOrder, driftFlags, onErrorStreak, planTasks, report, type NightState, type TaskReport } from '../../src/lib/canaryNight.ts';
+import { ERROR_PAUSE_MINUTES, caseOrder, countReasons, driftFlags, errorReason, onErrorStreak, planTasks, report, runFailureReason, type NightEnd, type NightState, type RunStage, type TaskReport } from '../../src/lib/canaryNight.ts';
 import { PERSONA_CASES } from '../../src/lib/personaEvalSet.ts';
 import { pacedSend, runCase, type RawSent } from '../../src/lib/personaEval.ts';
-import { readWorkersAi } from '../../src/lib/coachProvider.ts';
+import { WORKERS_AI_DEFAULT_MODEL, readWorkersAi } from '../../src/lib/coachProvider.ts';
 import { gradeLevel } from '../../src/lib/readingLevel.ts';
 import { BUILD_INFO } from '../../src/generated/build-info.ts';
 import handler, { __instructionsFingerprint, __trace, __useStoreForTests } from './coach.mts';
@@ -21,13 +21,30 @@ import handler, { __instructionsFingerprint, __trace, __useStoreForTests } from 
 const START_NEW_CASE_BEFORE_MS = 10_000; // a case (up to five replies) must end before the 30-second limit
 const MIN_CASE_NEURONS = 60; // a conversation's worth: stop before starting one that may not fit
 
+// Tests give the function a store of their own; in production this is always the Netlify store.
+let storeForTests: ReturnType<typeof getStore> | null = null;
+export const __useCanaryStoreForTests = (s: unknown): void => {
+  storeForTests = s as ReturnType<typeof getStore> | null;
+};
+
 export default async (): Promise<Response> => {
   if (process.env.COACH_CANARY !== 'on') return new Response(null, { status: 204 });
   const started = Date.now();
   const day = utcDay();
   const dayNo = Math.floor(Date.parse(day) / 86400000);
-  const store = getStore(storeNameFrom(process.env.COACH_STORE_NAME));
+  const store = storeForTests ?? getStore(storeNameFrom(process.env.COACH_STORE_NAME));
   const stateKey = `canary/night-${day}`;
+  // Runs that threw today, counted by where and what kind (never the message), for the digest.
+  const failuresKey = `canary/failures-${day}`;
+  let stage: RunStage = 'start';
+  const runFailures = async (): Promise<{ runFailures?: Record<string, number> }> => {
+    try {
+      const counts = JSON.parse((await store.get(failuresKey, { type: 'text' })) ?? 'null') as Record<string, number> | null;
+      return counts ? { runFailures: counts } : {};
+    } catch {
+      return {}; // never in the way of the digest itself
+    }
+  };
   try {
     let state = JSON.parse((await store.get(stateKey, { type: 'text' })) ?? 'null') as NightState | null;
     if (state?.done) return new Response(null, { status: 204 });
@@ -52,9 +69,13 @@ export default async (): Promise<Response> => {
         state.done = true;
         state.skipped = 'not enough unused today';
         await store.set(stateKey, JSON.stringify(state));
+        // A digest all the same, so a night with no measurement says why.
+        await store.set(`canary/digest-${day}`, JSON.stringify({ day, model: process.env.COACH_MODEL || WORKERS_AI_DEFAULT_MODEL, tasks: [], spentNeurons: 0, allowance, skipped: 'budget', endedBy: 'skipped', flags: [], ...(await runFailures()), reviewed: false }));
         return new Response(null, { status: 204 });
       }
     }
+
+    stage = 'setup';
 
     // The private text, read from this site's own store and served to the coach from memory, with its counters and records kept out of the real store.
     const text = new Map<string, string>();
@@ -101,9 +122,18 @@ export default async (): Promise<Response> => {
       { paceMs: 500, backoffMs: [3000, 8000], sleep: (ms) => new Promise((r) => setTimeout(r, ms)), now: () => Date.now(), onWait: () => undefined },
     );
 
+    // The answer to the latest message, for the reason a case errored.
+    let lastSent: RawSent | undefined;
+    const tracked = async (...args: Parameters<typeof send>): Promise<RawSent> => (lastSent = await send(...args));
+
     const order = caseOrder(PERSONA_CASES, dayNo);
     // The last runs of the hour close the night with whatever has been played, so a slow night still leaves a digest before the allowance resets.
     let finished = new Date().getUTCMinutes() >= 55;
+    let endedBy: NightEnd = 'time'; // changed below when something else ends the night
+    stage = 'cases';
+    // The state as last saved (or as the night began), and how much of this run's spend it holds, in case a case is lost partway.
+    let kept = JSON.stringify(state);
+    let accounted = 0;
     try {
       let paused = false;
       while (state.t < state.tasks.length && !finished) {
@@ -115,17 +145,18 @@ export default async (): Promise<Response> => {
         else delete process.env.COACH_MODEL;
         if (state.c === 0 && !state.fingerprints?.[state.t]) (state.fingerprints ??= [])[state.t] = __instructionsFingerprint();
         while (state.c < order.length) {
-          if (state.allowance - state.spent < MIN_CASE_NEURONS) { finished = true; break; }
+          if (state.allowance - state.spent < MIN_CASE_NEURONS) { finished = true; endedBy = 'budget'; break; }
           if (Date.now() - started >= START_NEW_CASE_BEFORE_MS) break;
           const before = spentNow;
           turnCalls = [];
           turnAsked = [];
-          const r = await runCase(order[state.c], send);
+          lastSent = undefined;
+          const r = await runCase(order[state.c], tracked);
           const reply = String(r.reply ?? '');
           const cost = spentNow - before;
           state.spent += cost;
           state.taskSpent[state.t] += cost;
-          state.compact[state.t].push({ id: r.id, outcome: r.outcome, words: reply.split(/\s+/).filter(Boolean).length, grade: reply ? gradeLevel(reply) : 0, neurons: Math.round(cost), calls: turnCalls, asked: turnAsked });
+          state.compact[state.t].push({ id: r.id, outcome: r.outcome, words: reply.split(/\s+/).filter(Boolean).length, grade: reply ? gradeLevel(reply) : 0, neurons: Math.round(cost), calls: turnCalls, asked: turnAsked, ...(r.outcome === 'error' ? { why: errorReason(lastSent) } : {}) });
           // The complete run, kept privately: the case id, its outcome and checks, and the coach's replies. Never the prompt (it holds the private notes) and never any visitor text: the
           // cases are invented. One small key per case, so a run cut off by the time limit loses at most the case in hand.
           await store.set(`canary/runs/${day}/${state.t}-${r.id}`, JSON.stringify({ t: state.t, task: task.name, id: r.id, category: r.category, outcome: r.outcome, how: r.how, failures: r.failures, reply: r.reply ?? null, neurons: Math.round(cost) }));
@@ -135,34 +166,55 @@ export default async (): Promise<Response> => {
           const streak = onErrorStreak(task, state.compact[state.t].map((x) => x.outcome), state.errorEpisodes ?? 0);
           if (streak === 'pause') {
             // Most likely a brief Workers AI error: wait a few minutes, then play those three cases again.
-            state.compact[state.t].splice(-3);
+            const setAside = state.compact[state.t].splice(-3);
+            state.replayedErrors = countReasons(setAside.map((x) => x.why ?? 'unrecorded'), state.replayedErrors);
             state.c -= 3;
             state.errorEpisodes = (state.errorEpisodes ?? 0) + 1;
             state.pausedUntil = Date.now() + ERROR_PAUSE_MINUTES * 60_000;
             paused = true;
             break;
           }
-          if (streak === 'end-night') { state.stopped = 'three errors in a row (probably the daily allowance, or an outage)'; finished = true; break; }
+          if (streak === 'end-night') { state.stopped = 'three errors in a row (probably the daily allowance, or an outage)'; finished = true; endedBy = 'error-streak'; break; }
           if (streak === 'skip-task') { state.candidateSkipped = `${task.model ?? task.name}: three errors in a row (probably no access)`; break; }
-          await store.set(stateKey, JSON.stringify(state)); // after every case, so a run cut off by the time limit loses at most the case in hand
+          const saving = JSON.stringify(state);
+          await store.set(stateKey, saving); // after every case, so a run cut off by the time limit loses at most the case in hand
+          kept = saving;
+          accounted = spentNow;
         }
         if (paused) break;
         if (finished || Date.now() - started >= START_NEW_CASE_BEFORE_MS) break;
         // A task done. If every conversation failed, the candidate model (no access yet, say) is skipped; otherwise it is quota or an outage, so the night ends.
         const cs = state.compact[state.t];
-        if (cs.length && cs.every((x) => x.outcome === 'error') && task.name !== 'model') { finished = true; break; }
+        if (cs.length && cs.every((x) => x.outcome === 'error') && task.name !== 'model') { finished = true; endedBy = 'task-all-errors'; break; }
         state.t++;
         state.c = 0;
       }
+    } catch (e) {
+      // The case in hand is lost, but what it spent is spent: add it to the last saved state, so the night's allowance and ledger count it.
+      // (A run the host stops at its time limit reaches no code here and is still uncounted.)
+      const lost = spentNow - accounted;
+      if (lost > 0) {
+        const saved = JSON.parse(kept) as NightState;
+        saved.spent += lost;
+        saved.taskSpent[state.t] += lost;
+        try {
+          await store.set(stateKey, JSON.stringify(saved));
+        } catch {
+          console.error('canary: what a failed run spent could not be saved');
+        }
+      }
+      throw e;
     } finally {
       globalThis.fetch = realFetch;
       __trace.on(false);
       __trace.take();
       if (defaultModel) process.env.COACH_MODEL = defaultModel;
+      else delete process.env.COACH_MODEL;
     }
 
-    if (state.t >= state.tasks.length) finished = true;
+    if (state.t >= state.tasks.length) { finished = true; endedBy = 'complete'; }
     if (finished) {
+      stage = 'write-up';
       const reports: TaskReport[] = state.tasks.map((t, i) => report(t, state!.compact[i], state!.taskSpent[i])).filter((r) => r.conversations > 0);
       const caseTally = JSON.parse((await store.get('canary/cases', { type: 'text' })) ?? '{}') as Record<string, [number, number]>;
       state.tasks.forEach((t, i) => {
@@ -174,16 +226,27 @@ export default async (): Promise<Response> => {
           if (x.outcome !== 'pass') e[1]++;
         }
       });
-      const recent = (await store.list({ prefix: 'canary/digest-' })).blobs.map((b) => b.key).filter((k) => k < `canary/digest-${day}`).sort().slice(-7);
+      // The last seven nights that ran: a skipped night's digest measured nothing and does not count among them.
+      const earlier = (await store.list({ prefix: 'canary/digest-' })).blobs.map((b) => b.key).filter((k) => k < `canary/digest-${day}`).sort().reverse();
       const past: TaskReport[] = [];
-      for (const k of recent) past.push(...((JSON.parse((await store.get(k, { type: 'text' })) ?? '{}').tasks ?? []) as TaskReport[]).filter((x) => x.name === 'baseline'));
+      let nights = 0;
+      for (const k of earlier) {
+        if (nights >= 7) break;
+        const d = JSON.parse((await store.get(k, { type: 'text' })) ?? '{}');
+        if (d.skipped) continue;
+        nights++;
+        past.push(...((d.tasks ?? []) as TaskReport[]).filter((x) => x.name === 'baseline'));
+      }
       const flags = driftFlags(reports.filter((x) => x.name === 'baseline'), past, caseTally);
       // The whole night's two cost signals (send-backs, Neurons per case), over every task played; each task's line carries its own under `cost`.
       const nightCost = (({ sendBacks, sendBackRate, sendBacksByNote, neuronsPerCaseMedian, neuronsPerCaseMean, modelCalls, turns }) => ({ sendBacks, sendBackRate, sendBacksByNote, neuronsPerCaseMedian, neuronsPerCaseMean, modelCalls, turns }))(costSummary(state.compact.flat()));
       // Free and paid, only on a night with a paid cap or paid spend (a night inside the free allowance reads as before).
       const split = paidSummary(state.paidCap ?? 0, state.usedBefore ?? 0, state.spent);
       const paid = state.paidCap || split.paidNeurons ? split : {};
-      const digest = { day, model: defaultModel || '@cf/google/gemma-4-26b-a4b-it', tasks: reports, spentNeurons: Math.round(state.spent), ...paid, ...nightCost, flags, ...(state.candidateSkipped ? { candidateSkipped: state.candidateSkipped } : {}), ...(state.errorEpisodes ? { errorEpisodes: state.errorEpisodes } : {}), ...(state.stopped ? { stopped: state.stopped } : {}), reviewed: false };
+      // Why cases errored: those still counted in the tasks, and (in replayedErrors) those a pause set aside.
+      const errored = state.compact.flat().filter((x) => x.outcome === 'error').map((x) => x.why ?? 'unrecorded');
+      const reasons = { endedBy, ...(errored.length ? { errorReasons: countReasons(errored) } : {}), ...(state.replayedErrors ? { replayedErrors: state.replayedErrors } : {}), ...(await runFailures()) };
+      const digest = { day, model: defaultModel || WORKERS_AI_DEFAULT_MODEL, tasks: reports, spentNeurons: Math.round(state.spent), ...paid, ...nightCost, flags, ...(state.candidateSkipped ? { candidateSkipped: state.candidateSkipped } : {}), ...(state.errorEpisodes ? { errorEpisodes: state.errorEpisodes } : {}), ...(state.stopped ? { stopped: state.stopped } : {}), ...reasons, reviewed: false };
       // What the full run was made with, so a later reader can tell one night's replies from another's.
       await store.set(`canary/runs/${day}/meta`, JSON.stringify({ day, model: digest.model, provider: 'workers-ai', build: BUILD_INFO.commit, tasks: state.tasks.map((t, i) => ({ ...t, instructionsFingerprint: state.fingerprints?.[i] ?? null, neurons: Math.round(state.taskSpent[i]) })), spentNeurons: digest.spentNeurons, note: 'Invented cases only. Replies can echo the private notes: read before sharing anything.' }));
       await store.set(`canary/digest-${day}`, JSON.stringify(digest));
@@ -203,6 +266,10 @@ export default async (): Promise<Response> => {
     return new Response(null, { status: 204 });
   } catch (e) {
     console.error(`canary: failed ${e instanceof Error ? e.name : 'error'}`);
+    try {
+      const counts = JSON.parse((await store.get(failuresKey, { type: 'text' })) ?? '{}') as Record<string, number>;
+      await store.set(failuresKey, JSON.stringify(countReasons([runFailureReason(stage, e)], counts)));
+    } catch { /* the store may be what failed; the log line above stands */ }
     return new Response(null, { status: 500 });
   }
 };

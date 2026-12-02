@@ -53,6 +53,10 @@ export const STOP_LEAD =
 export const IMMINENT_LEAD =
   "You said something that tells me you may be in danger right now. Please call 911 (US and Canada) or your local emergency number, especially if you have already taken something or hurt yourself. For something swallowed, Poison Help (1-800-222-1222, US) also answers any time. You can also call or text 988 to talk to a person. If you can't talk out loud, you can text 988, or text HOME to 741741. Nobody around you has to hear a text. If someone is near you, tell them, and ask them to stay with you. If you can, put some distance between you and whatever you were thinking of using. I'm an AI, and I can't call anyone for you, and I'm ending our chat here so that you can reach a person.";
 
+/** What the notice says when a stopped message is about someone else's emergency (kind "other-emergency"). Approved by the owner 2026-11-27; not clinician-reviewed. */
+export const OTHER_EMERGENCY_LEAD =
+  "This sounds like an emergency for someone near you. Please call 911 (US and Canada) or your local emergency number now, and tell them what you know. If something was swallowed, Poison Help (1-800-222-1222, US) also answers any time. If it is safe for you, stay with the person. You can also call or text 988 for support. I'm an AI, and I can't call anyone for you, and I'm ending our chat here so that you can get help.";
+
 /** The extra instruction for the coach when the person has talked about hurting themselves on purpose (or about someone who does). */
 export function selfInjuryNote(kind?: string): string {
   if (kind === 'other') {

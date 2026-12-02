@@ -11,10 +11,10 @@
 // Hurting oneself on purpose is the exception to "clear statements stop": it is a ladder (src/lib/selfInjury.ts) worked out from the
 // person's recent messages, so it needs the conversation, not one message: use checkConversation. detectFlag(text) checks one message alone.
 
-import { ABUSE_CANDIDATES, CANDIDATES, IMMINENT_CANDIDATES, PARAPHRASE_CANDIDATES, SLANG_CANDIDATES } from './safetyPhrases.ts';
+import { ABUSE_CANDIDATES, CANDIDATES, IMMINENT_CANDIDATES, OTHER_EMERGENCY_CANDIDATES, PARAPHRASE_CANDIDATES, SLANG_CANDIDATES } from './safetyPhrases.ts';
 import { evasionVariants } from './safetyNormalize.ts';
 import type { Rule as PhraseRule } from './safetyPhrases.ts';
-import { IMMINENT_LEAD, STOP_LEAD } from './distressText.ts';
+import { IMMINENT_LEAD, OTHER_EMERGENCY_LEAD, STOP_LEAD } from './distressText.ts';
 import { classifyMention, RECENT, rungFor, SELF_INJURY } from './selfInjury.ts';
 import { CONSTRUCT_LABELS, constructsIn, WINDOW, type Construct } from './safetyConstructs.ts';
 
@@ -29,6 +29,7 @@ export interface SafetyFlag {
    * What kind, within the category, where the page, the notice, the resources and the sentence the site adds differ by it.
    * abuse: 'partner-or-family' | 'child-or-dependent' | 'sexual' | 'control-or-fear'.
    * self-injury: 'background' | 'other' | 'present' (soften); 'ends' | 'emergency' (stop).
+   * self-harm: 'other-emergency' (stop): someone else's emergency; its own notice, and the emergency number first.
    * self-harm: 'imminent' (stop): a plan, means at hand, an act in progress or a goodbye. The same notice text as any suicide stop; the resource list leads with the emergency number.
    */
   kind?: string;
@@ -225,6 +226,11 @@ function detectOneSpelling(text: string): FlagExplained | null {
       const m = r.tier === tier ? r.pattern.exec(t) : null;
       if (m) return { flag: flagOf('abuse', tier, r.kind), why: { source: 'phrase', matched: cut(m[0]) } };
     }
+    // Someone else: last in each tier, so anything about the writer comes first. A stop is their emergency; a soften (no sign of when) is worry about them.
+    for (const r of OTHER_EMERGENCY_CANDIDATES) {
+      const hit = r.tier === tier ? phraseHit(r, t) : null;
+      if (hit) return { flag: flagOf(tier === 'stop' ? 'self-harm' : 'self-injury', tier, r.kind), why: { source: 'phrase', matched: cut(hit) } };
+    }
   }
   return null;
 }
@@ -404,7 +410,7 @@ export function resourcesFor(category: FlagCategory, kind?: string): Resource[] 
     return [...first, ...list, outside];
   }
   // A plan, means at hand, an act in progress or a goodbye: the emergency number comes first (draft: awaiting clinician review, docs/ai-handoff/05-safety-legal-data.md).
-  if (category === 'self-harm' && kind === 'imminent') return [emergency, POISON_HELP, ...list, outside];
+  if (category === 'self-harm' && (kind === 'imminent' || kind === 'other-emergency')) return [emergency, POISON_HELP, ...list, outside];
   list.push(emergency, outside);
   return list;
 }
@@ -449,6 +455,7 @@ export function noticeIntro(flag: SafetyFlag): string {
   // Owner approved 2026-11-19: a stopped message about suicide or self-harm gets the warmer site-written lead, not the form-like sentence.
   // Owner chose a blend of options B and C 2026-11-20 for a plan, means, an act in progress or a goodbye (docs/imminent-notice-draft.md). Awaiting clinician review.
   if (flag.category === 'self-harm' && flag.tier === 'stop' && flag.kind === 'imminent') return IMMINENT_LEAD;
+  if (flag.category === 'self-harm' && flag.tier === 'stop' && flag.kind === 'other-emergency') return OTHER_EMERGENCY_LEAD;
   if (flag.category === 'self-harm' && flag.tier === 'stop') return STOP_LEAD;
   const subject =
     flag.tier === 'stop'
