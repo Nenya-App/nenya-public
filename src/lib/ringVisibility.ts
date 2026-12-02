@@ -73,3 +73,8 @@ export const visibleRing = (r: ResolvedColours, theme: RingTheme): ResolvedColou
 export const EDGE_WIDTH = 1.5;
 export const EDGE_COLOUR: Record<RingTheme, string> = { dark: 'rgba(250, 248, 245, 0.65)', light: 'rgba(42, 38, 35, 0.9)' };
 export const EDGE_GLOW: Record<RingTheme, string> = { dark: 'rgba(250, 248, 245, 0.22)', light: 'rgba(42, 38, 35, 0.25)' };
+
+/** The edge line and its glow as a layer of the ring's background. They were a CSS border and box-shadow until 2026-12-02: on a circle that grows and shrinks, those flashed white cross shapes
+ *  on the owner's Mac (Brave and Firefox). Seen going when the border and shadow were switched off, and when the ring was held still; a screen recording did not catch the flashes. */
+export const ringEdgeLayer = (theme: RingTheme): string =>
+  `radial-gradient(circle closest-side, transparent calc(100% - 6.5px), ${EDGE_GLOW[theme]} calc(100% - 2px), ${EDGE_COLOUR[theme]} calc(100% - ${EDGE_WIDTH}px), ${EDGE_COLOUR[theme]} calc(100% - 0.5px), transparent 100%)`;
