@@ -196,28 +196,36 @@ export function BreathingPopout({
               </div>
 
               {/* Right: Accessibility Controls */}
-              <div className="p-4 md:max-h-[60vh] md:overflow-y-auto">
-                {onBreathingToggle && onOrbitToggle && onStrengthChange && onTextSizeChange ? (
-                  <AccessibilitySettingsContent
-                    breathingEnabled={breathingEnabled}
-                    orbitEnabled={orbitEnabled}
-                    logoVisible={logoVisible}
-                    breathingStrength={breathingStrength}
-                    textSize={textSize}
-                    onBreathingToggle={onBreathingToggle}
-                    onOrbitToggle={onOrbitToggle}
-                    onLogoVisibleToggle={onLogoVisibleToggle}
-                    onStrengthChange={onStrengthChange}
-                    onTextSizeChange={onTextSizeChange}
-                    showCounter={showBreathingCounter}
-                    onCounterToggle={onCounterToggle}
-                    cvMode={cvMode}
-                    onCvModeChange={onCvModeChange}
-                    technique={technique}
-                  />
-                ) : (
-                  <div className="text-sm text-muted-foreground text-center py-8">
-                    Accessibility controls not available on this page
+              <div className="flex flex-col">
+                <div className="p-4 md:max-h-[60vh] md:overflow-y-auto">
+                  {onBreathingToggle && onOrbitToggle && onStrengthChange && onTextSizeChange ? (
+                    <AccessibilitySettingsContent
+                      breathingEnabled={breathingEnabled}
+                      orbitEnabled={orbitEnabled}
+                      logoVisible={logoVisible}
+                      breathingStrength={breathingStrength}
+                      textSize={textSize}
+                      onBreathingToggle={onBreathingToggle}
+                      onOrbitToggle={onOrbitToggle}
+                      onLogoVisibleToggle={onLogoVisibleToggle}
+                      onStrengthChange={onStrengthChange}
+                      onTextSizeChange={onTextSizeChange}
+                      showCounter={showBreathingCounter}
+                      onCounterToggle={onCounterToggle}
+                      cvMode={cvMode}
+                      onCvModeChange={onCvModeChange}
+                      technique={technique}
+                    />
+                  ) : (
+                    <div className="text-sm text-muted-foreground text-center py-8">
+                      Accessibility controls not available on this page
+                    </div>
+                  )}
+                </div>
+                {/* With two columns the left one runs longer than the controls: the space under them says there is more (owner, 2026-11-28). */}
+                {onBreathingToggle && onOrbitToggle && onStrengthChange && onTextSizeChange && (
+                  <div className="hidden flex-1 items-start justify-center px-4 py-6 md:flex">
+                    <p className="sticky top-4 text-center text-sm text-muted-foreground">Scroll for more options</p>
                   </div>
                 )}
               </div>

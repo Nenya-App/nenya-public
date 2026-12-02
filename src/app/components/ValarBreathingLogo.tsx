@@ -223,7 +223,7 @@ export function ValarBreathingLogo({
   const { applied, style: fadeStyle } = useFadeSwitch({ tech: technique, cycleDur: cycleDuration, start: cycleStart }, shapeKey);
   const { tech, cycleDur, start } = applied;
 
-  // The ring's colours, one a breath: the set chosen in Settings (Logo look, Breathing colours), as far as it can be seen on the theme.
+  // The ring's colours, one a breath: the set chosen in Settings (Theme, Breathing colours), as far as it can be seen on the theme.
   const coloursFor = useBreathColours();
   const { theme } = useTheme();
 
