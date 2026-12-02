@@ -115,8 +115,8 @@ export default function SupportUs({ onBack }: SupportUsProps) {
           <ReferenceList
             pageId="support"
             items={[
-              { n: 1, text: 'Linardon J, Cuijpers P, Carlbring P, Messer M, Fuller‐Tyszkiewicz M (2019). The efficacy of app‐supported smartphone interventions for mental health problems: a meta‐analysis of randomized controlled trials. World Psychiatry.', href: 'https://doi.org/10.1002/wps.20673', linkLabel: 'Free full text' },
-              { n: 2, text: 'Goldberg S, Lam S, Simonsson O, Torous J, Sun S (2022). Mobile phone-based interventions for mental health: A systematic meta-review of 14 meta-analyses of randomized controlled trials. PLOS Digital Health.', href: 'https://doi.org/10.1371/journal.pdig.0000002', linkLabel: 'Free full text' },
+              { n: 1, text: 'Linardon J, Cuijpers P, Carlbring P, Messer M, Fuller‐Tyszkiewicz M (2019). The efficacy of app‐supported smartphone interventions for mental health problems: a meta‐analysis of randomized controlled trials. World Psychiatry.', doi: '10.1002/wps.20673' },
+              { n: 2, text: 'Goldberg S, Lam S, Simonsson O, Torous J, Sun S (2022). Mobile phone-based interventions for mental health: A systematic meta-review of 14 meta-analyses of randomized controlled trials. PLOS Digital Health.', doi: '10.1371/journal.pdig.0000002' },
               { n: 3, text: 'ProPublica Nonprofit Explorer (IRS data) (2026). Fractured Atlas Inc (EIN 11-3451703). ProPublica.', href: 'https://web.archive.org/web/20251018140631/https://projects.propublica.org/nonprofits/organizations/113451703', linkLabel: 'Source page' },
               { n: 4, text: 'Fractured Atlas (2026). Fiscal sponsorship. fracturedatlas.org.', href: 'https://web.archive.org/web/20261109200714/https://www.fracturedatlas.org/fiscal-sponsorship', linkLabel: 'Source page' },
               { n: 5, text: 'Fractured Atlas (2026). What we do. fracturedatlas.org.', href: 'https://web.archive.org/web/20261012203807/https://www.fracturedatlas.org/what-we-do', linkLabel: 'Source page' },
