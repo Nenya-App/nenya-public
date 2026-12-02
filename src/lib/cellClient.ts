@@ -19,8 +19,11 @@ export interface ReportLine {
 export interface ShareState {
   req: string;
   mine: boolean;
-  state: 'pending' | 'agreed' | 'declined' | 'used' | 'expired';
+  /** 'used': the report is kept. 'failed': it was sent, and the mailbox could not confirm keeping it. */
+  state: 'pending' | 'agreed' | 'declined' | 'used' | 'expired' | 'failed';
 }
+/** The mailbox's refusals of a report that mean nothing was kept: not (or no longer) agreed, a conversation that does not fit, too large. */
+const REPORT_REFUSED = new Set(['not agreed', 'report', 'size']);
 export const POLL_FAST_MS = 1500;
 export const POLL_SLOW_MS = 15000;
 /** The next wait: back to fast after activity, otherwise half again as long, up to the slow limit. */
@@ -64,6 +67,8 @@ export class CellClient {
   private wait = POLL_FAST_MS;
   private stopped = false;
   private sentFor = '';
+  /** Requests this browser could not confirm making. The page says nothing was shared, so nothing is sent for them, even if the mailbox did get the request. */
+  private readonly unconfirmed = new Set<string>();
   /** Every text message of this cell as this browser has it, both people's, in the order they were sent or opened here. Memory only; it is what a report sends. */
   private readonly transcript: ReportLine[] = [];
 
@@ -145,7 +150,7 @@ export class CellClient {
       if (flag?.tier === 'stop') this.events.onFlag?.(flag, m);
     }
     const sh = j.share as { req?: unknown; by?: unknown; state?: unknown } | null | undefined;
-    if (sh && typeof sh.req === 'string' && typeof sh.state === 'string') {
+    if (sh && typeof sh.req === 'string' && typeof sh.state === 'string' && !this.unconfirmed.has(sh.req)) {
       const st: ShareState = { req: sh.req, mine: sh.by === this.role, state: sh.state as ShareState['state'] };
       this.events.onShare?.(st);
       // The person who asked sends the conversation, once, and only when the other person has agreed.
@@ -153,8 +158,10 @@ export class CellClient {
         this.sentFor = st.req;
         try {
           this.events.onReported?.(await this.sendConversation(st.req));
-        } catch {
-          this.events.onShare?.({ ...st, state: 'expired' });
+        } catch (e) {
+          // Any other failure (no reply, a store error, "used") leaves it unknown here whether the report was kept, and "expired" is shown as nothing sent: the next
+          // poll says what the mailbox has.
+          if (e instanceof Error && REPORT_REFUSED.has(e.message)) this.events.onShare?.({ ...st, state: 'expired' });
         }
       }
     }
@@ -195,7 +202,12 @@ export class CellClient {
    *  Asking counts as the asker's own agreement; the conversation goes only after the other person says yes, and then this browser sends it, once. */
   async askToShare(): Promise<string> {
     const req = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
-    await this.post({ action: 'share-ask', req });
+    try {
+      await this.post({ action: 'share-ask', req });
+    } catch (e) {
+      this.unconfirmed.add(req);
+      throw e;
+    }
     return req;
   }
 

@@ -12,10 +12,11 @@ import { termsAcceptedFor } from '../lib/deviceMemory';
 import { MinimalFooter } from '../app/components/MinimalFooter';
 import { LEGAL_EFFECTIVE_DATE } from '../lib/legalDocument';
 import { MODES } from '../lib/privacyModes';
+import { askForShare, errorAfterPoll, giveShareAnswer } from './shareActions';
 
 // Partner practice ("Dyadic Cells"), for real: two people in an end-to-end encrypted cell (src/lib/cellClient.ts,
 // netlify/functions/cell.mts; docs/ghost-footprint-stack.md). The conversation lives only in this page's memory; the
-// mailbox holds ciphertext and deletes everything within three hours, or at once when either person closes the cell.
+// mailbox holds ciphertext. It deletes a cell at once when either person closes it; after three hours the cell stops working and an hourly job removes it.
 //
 // Screens: start (make or join) → waiting for the other person → compare the safety colours → the conversation (with a
 // pause both people see when a message is flagged, a request, either person's, to share the whole conversation with Nenya if the other agrees, and closing).
@@ -33,6 +34,36 @@ const noop = () => undefined;
 const MAX_CHARS = 1000;
 
 const Swatch = ({ c }: { c: string }) => <span className="inline-block size-10 rounded-full border border-border" style={{ background: c }} aria-label={c} role="img" />;
+
+/** The sharing card beside the conversation: what each person is shown while a request to share is asked, answered or finished. It holds no state of its own. */
+export function SharePanel({ share, shared, busy, canAsk, onAsk, onAnswer }: { share: ShareState | null; shared: boolean; busy: boolean; canAsk: boolean; onAsk: () => void; onAnswer: (agree: boolean) => void }) {
+  return (
+    <Card className="space-y-2 p-3 text-muted-foreground">
+      <p className="font-medium text-foreground">Share this conversation with Nenya</p>
+      {share?.state === 'pending' && !share.mine ? (
+        <div role="alert" className="space-y-2 text-foreground">
+          <p>The other person asks to share this whole conversation with Nenya. It includes your words and theirs, with the times. A person at Nenya would read it. It is kept for 90 days, then deleted. Nenya cannot confirm it matches what was written.</p>
+          <p>If you say No, nothing is sent.</p>
+          <div className="flex gap-2">
+            <Button className="gap-2" onClick={() => onAnswer(true)} disabled={busy}>Yes, share it</Button>
+            <Button variant="outline" onClick={() => onAnswer(false)} disabled={busy}>No, send nothing</Button>
+          </div>
+        </div>
+      ) : share?.state === 'pending' ? (
+        <p role="status">Waiting for the other person to answer. Nothing has been sent. The request lapses after 10 minutes.</p>
+      ) : share?.state === 'agreed' || share?.state === 'used' || shared ? (
+        <p role="status">{shared || share?.state === 'used' ? 'The conversation was shared with Nenya, because you both agreed.' : share.mine ? 'You both agreed. Sending now.' : 'You agreed. The other person\u2019s device sends it.'}</p>
+      ) : (
+        <>
+          {(share?.state === 'declined' || share?.state === 'expired') && <p role="status">{share.state === 'declined' ? 'It was not shared. Nothing was sent.' : 'The request ran out. Nothing was sent.'}</p>}
+          <p>Either of you can ask. It is shared only if the other person agrees. What would be shared: the whole conversation, your messages and theirs, with the times. A person at Nenya would keep it for 90 days. Nenya cannot confirm it matches what was written.</p>
+          <Button variant="outline" className="gap-2" onClick={onAsk} disabled={busy || !canAsk}><Flag className="size-4" aria-hidden="true" /> Ask to share the conversation</Button>
+        </>
+      )}
+      <p>If someone is threatening you or you are in danger, leave and call your local emergency number: Nenya cannot step in during a cell. If the other person is hurting or threatening you, you do not need their agreement to leave: close the cell. You can then email info@nenya.biz yourself with your own copy of what you saw. Nenya cannot see this conversation unless you both agree.</p>
+    </Card>
+  );
+}
 
 export default function CellPage() {
   const [agreed, setAgreed] = useState(() => termsAcceptedFor(LEGAL_EFFECTIVE_DATE));
@@ -92,7 +123,10 @@ export default function CellPage() {
         setPaused({ by: 'me', flag, text: m.text });
         void c.send({ kind: 'pause', text: '' }).catch(() => undefined);
       },
-      onShare: (st) => setShare(st),
+      onShare: (st) => {
+        setShare(st);
+        setError((e) => errorAfterPoll(e, st));
+      },
       onReported: () => setShared(true),
       onClosed: (why) => {
         setClosedWhy(why === 'me' ? 'You closed the cell.' : why === 'expired' ? 'The cell reached its three-hour limit and was deleted.' : 'The other person closed the cell.');
@@ -151,24 +185,14 @@ export default function CellPage() {
     if (!client.current) return;
     setShareBusy(true);
     setError('');
-    try {
-      const req = await client.current.askToShare();
-      setShare({ req, mine: true, state: 'pending' });
-    } catch (e) {
-      setError(e instanceof Error && e.message === 'pending' ? 'A request is already open.' : 'The request could not be sent. Nothing was shared.');
-    }
+    await askForShare(client.current, { setShare, setError });
     setShareBusy(false);
   };
 
   const answer = async (agree: boolean) => {
     if (!client.current || !share) return;
     setShareBusy(true);
-    try {
-      await client.current.answerShare(share.req, agree);
-      setShare({ ...share, state: agree ? 'agreed' : 'declined' });
-    } catch {
-      setError('Your answer could not be sent. Nothing was shared.');
-    }
+    await giveShareAnswer(client.current, share, agree, { setShare, setError });
     setShareBusy(false);
   };
 
@@ -230,7 +254,7 @@ export default function CellPage() {
                 <p className="text-sm text-muted-foreground">{MODES.cell.summary} {MODES.cell.encryption}</p>
                 <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
                   {MODES.cell.limits.map((l) => <li key={l}>{l}</li>)}
-                  <li>Nothing is kept: the cell is deleted when either of you closes it, and within three hours at most.</li>
+                  <li>The cell is deleted when either of you closes it. It stops working after three hours and is cleared soon after.</li>
                 </ul>
                 <p className="text-xs text-muted-foreground">This is a practice space, not therapy, and not for emergencies. In the US, call or text 988.</p>
               </section>
@@ -336,30 +360,7 @@ export default function CellPage() {
                   <p className="font-medium text-foreground">AI help</p>
                   <p>"Send with AI" and "Receive translated" are not available yet. Your messages go only to the other person.</p>
                 </Card>
-                <Card className="space-y-2 p-3 text-muted-foreground">
-                  <p className="font-medium text-foreground">Share this conversation with Nenya</p>
-                  {share?.state === 'pending' && !share.mine ? (
-                    <div role="alert" className="space-y-2 text-foreground">
-                      <p>The other person asks to share this whole conversation with Nenya. It includes your words and theirs, with the times. A person at Nenya would read it. It is kept for 90 days, then deleted. Nenya cannot confirm it matches what was written.</p>
-                      <p>If you say No, nothing is sent.</p>
-                      <div className="flex gap-2">
-                        <Button className="gap-2" onClick={() => void answer(true)} disabled={shareBusy}>Yes, share it</Button>
-                        <Button variant="outline" onClick={() => void answer(false)} disabled={shareBusy}>No, send nothing</Button>
-                      </div>
-                    </div>
-                  ) : share?.state === 'pending' ? (
-                    <p role="status">Waiting for the other person to answer. Nothing has been sent. The request lapses after 10 minutes.</p>
-                  ) : share?.state === 'agreed' || share?.state === 'used' || shared ? (
-                    <p role="status">{shared || share?.state === 'used' ? 'The conversation was shared with Nenya, because you both agreed.' : share.mine ? 'You both agreed. Sending now.' : 'You agreed. The other person\u2019s device sends it.'}</p>
-                  ) : (
-                    <>
-                      {(share?.state === 'declined' || share?.state === 'expired') && <p role="status">{share.state === 'declined' ? 'It was not shared. Nothing was sent.' : 'The request ran out. Nothing was sent.'}</p>}
-                      <p>Either of you can ask. It is shared only if the other person agrees. What would be shared: the whole conversation, your messages and theirs, with the times. A person at Nenya would keep it for 90 days. Nenya cannot confirm it matches what was written.</p>
-                      <Button variant="outline" className="gap-2" onClick={() => void ask()} disabled={shareBusy || lines.length === 0}><Flag className="size-4" aria-hidden="true" /> Ask to share the conversation</Button>
-                    </>
-                  )}
-                  <p>If someone is threatening you or you are in danger, leave and call your local emergency number: Nenya cannot step in during a cell. If the other person is hurting or threatening you, you do not need their agreement to leave: close the cell. You can then email info@nenya.biz yourself with your own copy of what you saw. Nenya cannot see this conversation unless you both agree.</p>
-                </Card>
+                <SharePanel share={share} shared={shared} busy={shareBusy} canAsk={lines.length > 0} onAsk={() => void ask()} onAnswer={(agree) => void answer(agree)} />
                 <div className="flex flex-col gap-2">
                   <Button variant="outline" className="gap-2" onClick={pauseMine} disabled={!!paused}><Pause className="size-4" /> Pause</Button>
                   <Button variant="outline" className="gap-2" onClick={close}><X className="size-4" /> Close and delete the cell</Button>

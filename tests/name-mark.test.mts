@@ -70,7 +70,7 @@ ok('Stop motion holds the mark still, like reduced motion', /const stopped = use
 const footer = readFileSync('src/app/components/AppFooter.tsx', 'utf8');
 ok('the footer shows the mark, in full', /<NenyaMark face="body" className="text-sm font-medium" \/>/.test(footer) && !/nameMarkOn|VITE_NAME_MARK/.test(src + footer));
 const nav = readFileSync('src/app/components/GlobalNavigation.tsx', 'utf8');
-ok('the header shows the mark: with ".biz" on desktop widths, "Nənya" alone on phones and tablets, and no second button inside the home button', /<NenyaMark face="body" playButton=\{false\} className="text-xl font-medium text-foreground" \/>/.test(nav) && /<NenyaMark face="body" short playButton=\{false\} className="font-medium text-foreground" \/>/.test(nav) && !/>\s*Nenya\s*<\/span>/.test(nav) && (nav.match(/aria-label="Nenya: return to Welcome"/g) ?? []).length === 2);
+ok('the header shows the plain, still name "Nenya" on every width, not the mark (owner, 2026-11-28)', !/NenyaMark/.test(nav) && /<span className="text-xl font-medium text-foreground">Nenya<\/span>/.test(nav) && /<span className="font-medium text-foreground">Nenya<\/span>/.test(nav));
 ok('without ".biz" the mark is a name and takes a capital N (owner, 2026-11-26); with ".biz" it is an address and stays lower case', /\{short \? 'N' : 'n'\}/.test(src) && /nya\s*\{!short && '\.biz'\}/.test(src));
 ok('the short form says "Nenya"', /aria-label=\{short \? 'Nenya' : 'nenya\.biz'\}/.test(src) && /canPlay && playButton &&/.test(src));
 ok('the copyright line keeps the plain name', /<p>© 2025–2026 Nenya<\/p>/.test(footer));

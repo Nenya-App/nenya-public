@@ -9,17 +9,20 @@
 //   node scripts/bakeoff-workers-ai.mts --model <id> --condition "what is different about this run"   # the label the saved run carries (it is a condition, never called a baseline)
 //   OPENROUTER_API_KEY=... node scripts/bakeoff-workers-ai.mts --openrouter --model anthropic/claude-haiku-5.5 [--zdr]   # the same through OpenRouter (testing only)
 //   VENICE_API_KEY=... node scripts/bakeoff-workers-ai.mts --venice --model claude-haiku-5-5   # a Venice model plays the coach's model call (spends Venice credit; tokens and dollars are totalled)
-//   node scripts/bakeoff-workers-ai.mts --model <id> --capture calls.jsonl  # also keep each request as sent and the usage the model reported (for scripts/replay-cost.mts)
+//   node scripts/bakeoff-workers-ai.mts --model <id> --capture calls.jsonl  # also keep each request as sent and the usage the model reported (for scripts/replay-cost.mts); Workers AI calls only, added to the file if it exists
 //   node scripts/bakeoff-workers-ai.mts --model <id> --private <dir>        # with the private text, as production sends it
 //   node scripts/bakeoff-workers-ai.mts --model <id> --private <dir> --stance vilya   # and the Learn stance (adds learn-icarus)
 //
 // The function runs with COACH_PROVIDER=workers-ai, so the Workers AI request (and its style note) is exactly what the site would send; only
 // the network hop is replaced by `cf ai run`. --private reads modules.json, method-notes.txt and learn-icarus.txt from a folder OUTSIDE the
 // repository (owner decision 2026-11-15: the private text goes to Cloudflare in the prompt) and serves them from an in-memory store.
+// A capture made with --private holds that text: keep it outside the repository. Every captured line records whether private text went in
+// (scripts/lib/captureGuard.mts), and scripts/replay-cost.mts refuses any capture that has it, or does not say.
 //
 // Needs the Cloudflare CLI signed in (`cf auth login`); calls go through `cf ai run`, so no token is handled here. The messages are
-// invented and contain nothing personal. No method notes or module set are sent (the private framework text stays off new
-// providers). Each result records the Neurons the call used, so the cost per turn is measured, not guessed.
+// invented and contain nothing personal. Without --private no method notes or module set are sent. With --private they are part of every
+// request, so the script refuses to combine it with --venice or --openrouter (the private framework text stays off new providers). Each
+// result records the Neurons the call used, so the cost per turn is measured, not guessed.
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -30,6 +33,7 @@ import { GUARD_CASES } from '../src/lib/personaEvalGuardSet.ts';
 import { assertOneModel, checkHeader, pacedSend, runCase, runIncompleteReasons, summarize, totalNeurons, type CaseResult, type RawSent } from '../src/lib/personaEval.ts';
 import { guardInfoFrom, layerRecord, summarizeLayers } from '../src/lib/layerTrace.ts';
 import { buildLabel } from '../src/lib/buildInfo.ts';
+import { captureLine } from './lib/captureGuard.mts';
 
 const args = process.argv.slice(2);
 const flag = (name: string): string | undefined => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
@@ -71,6 +75,11 @@ if (!['core', 'guards', 'all'].includes(setName)) {
 }
 const privateDir = flag('--private');
 const stance = flag('--stance');
+// The private framework text stays off new providers: it goes to Cloudflare (above) or to a model on this computer, never straight to Venice or OpenRouter.
+if (privateDir && hosted) {
+  console.error('--private cannot be combined with --venice or --openrouter: the private text is not sent to them. Nothing was sent.');
+  process.exit(2);
+}
 if (privateDir && !existsSync(join(privateDir, 'modules.json'))) {
   console.error('--private needs a folder with modules.json (and optionally method-notes.txt and learn-icarus.txt).');
   process.exit(2);
@@ -194,7 +203,7 @@ const realFetch = globalThis.fetch;
   const spent = Number(j.usage?.neurons ?? j.result?.usage?.neurons ?? 0);
   neurons += spent;
   callLog.push({ chars: JSON.stringify(body.messages).length, messages: body.messages.length, neurons: spent });
-  if (captureOut) appendFileSync(captureOut, JSON.stringify({ messages: body.messages, max_tokens: body.max_tokens, usage: j.usage ?? j.result?.usage ?? null }) + '\n');
+  if (captureOut) appendFileSync(captureOut, captureLine({ messages: body.messages, max_tokens: body.max_tokens, usage: j.usage ?? j.result?.usage ?? null }, [...privateText.keys()]));
   // Passed back as the REST API would answer; the coach function reads it (src/lib/coachProvider.ts readWorkersAi).
   return new Response(JSON.stringify(j), { status: 200, headers: { 'content-type': 'application/json' } });
 }) as typeof fetch;

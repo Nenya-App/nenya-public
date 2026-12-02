@@ -4,6 +4,7 @@
 // All that is stored under it is a count of turns, and records are deleted soon after their day ends.
 import { createHmac } from 'node:crypto';
 import { capDay, type CounterStore } from './dailyCap.ts';
+import { eachOnItsOwn } from './deletionJobs.ts';
 
 /** 10 turns a day: two full conversations of five exchanges. */
 export const DEFAULT_TURNS_PER_CONNECTION = 10;
@@ -108,20 +109,18 @@ export const CODE_PREFIXES = ['c/', 'p/', 'w/'] as const;
 /**
  * Deletes every daily-code record from before today, under each prefix in CODE_PREFIXES. Codes are different each day, so
  * yesterday's are of no use, and deleting them at the start of each new day keeps the promise that none outlives about a
- * day and a half (always inside the two days the Terms say). Returns how many were deleted.
+ * day and a half (always inside the two days the Terms say). Returns how many were deleted; if any could not be, the rest
+ * are still deleted and SomeNotDeleted is thrown (src/lib/deletionJobs.ts).
  */
 export async function cleanupConnectionRecords(store: ListableStore, now = new Date()): Promise<number> {
   const today = capDay(now);
-  let deleted = 0;
-  for (const prefix of CODE_PREFIXES) {
+  return eachOnItsOwn(CODE_PREFIXES, async (prefix) => {
     const { blobs } = await store.list({ prefix });
-    for (const b of blobs) {
+    return eachOnItsOwn(blobs, async (b) => {
       const day = b.key.split('/')[1];
-      if (day && day < today) {
-        await store.delete(b.key);
-        deleted++;
-      }
-    }
-  }
-  return deleted;
+      if (!day || day >= today) return 0;
+      await store.delete(b.key);
+      return 1;
+    });
+  });
 }

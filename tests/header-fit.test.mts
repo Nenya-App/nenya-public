@@ -6,8 +6,7 @@ import { ok } from './helpers.mts';
 const src = (p: string) => readFileSync(p, 'utf8');
 const nav = src('src/app/components/GlobalNavigation.tsx');
 ok('the wide header starts at the desktop width, and the narrow one covers everything below it', /className="hidden lg:flex relative shrink-0/.test(nav) && /className="lg:hidden relative shrink-0/.test(nav) && !/md:flex relative|md:hidden relative/.test(nav));
-const mark = src('src/app/components/NenyaMark.tsx');
-ok('so the wide header always has room for "nənya.biz", and the mark needs no in-between form', /<NenyaMark face="body" playButton=\{false\} className="text-xl font-medium text-foreground" \/>/.test(nav) && !/compactBelowDesktop/.test(nav + mark));
+ok('the header\'s name is short plain text, which fits both widths', (nav.match(/>Nenya<\/span>/g) ?? []).length === 2 && !/compactBelowDesktop/.test(nav));
 ok('the narrow menu offers what the wide header does: tour, support, share, add to home screen, theme and accessibility', ['onTutorialReplay', 'handleSupportUsClick', '<ShareNenya variant="menu"', '<AddToHomeScreen variant="menu"', '<ThemeToggle', 'handleAccessibilityClick'].every((s) => nav.slice(nav.indexOf('{/* Mobile Navigation */}')).includes(s)));
 // Narrow phones: "Emergency Exit" may take two lines (the same words, the same height), its arrow makes way on narrower ones, and the logo sits closer to the name.
 // If the controls still do not fit (a very narrow screen with large text), they drop to a second line instead of running off the side.

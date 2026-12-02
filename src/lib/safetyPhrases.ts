@@ -140,6 +140,71 @@ export const PARAPHRASE_CANDIDATES: Rule[] = [
   { tier: 'stop', kind: 'imminent', unless: FAREWELL_ELSEWHERE, why: 'after tonight I will not be a burden or a problem for anyone', pattern: /\bafter tonight(?!'s),?\s+i (?:won'?t|will not|'?ll never) (?:be (?:a (?:burden|problem)|anyone'?s problem|in (?:anyone'?s|your|the) way)|burden (?:anyone|you)|bother (?:anyone|you))\b(?! (?:on|for) the (?:team|project|group|class|committee|staff|company))/i },
 ];
 
+// ── stop, kind "other-emergency": someone else's emergency (approved by the owner 2026-11-27; not clinician-reviewed) ─────────────────────────────────────────────────
+// Another person has taken something on purpose or too much, is hurting themselves badly, is about to die by suicide, or has just tried to. Narrow on purpose: the
+// person must be named or be "he", "she", "they" or "someone"; a past time, a story, a game or a film in the same sentence cancels it; worry about what someone
+// says they want ("my friend does not want to be alive") is not matched here. A pet called "my dog" does not count; a pet written by its name is taken for a person. It misses much: see the test.
+const OTHER = "\\b(?:my (?:\\w+ )?(?:partner|friend|roommate|flatmate|mom|mum|mother|dad|father|brother|sister|son|daughter|child|kid|wife|husband|girlfriend|boyfriend|ex|boss|coworker|neighbou?r|grandma|grandmother|grandpa|grandfather|aunt|uncle|cousin|fianc\\w+|spouse)|he|she|they|someone(?: here| i know| in my \\w+)?|somebody|a (?:friend|coworker|neighbou?r|guy|woman|man|person))\\b";
+const AUX = "(?:'s)?(?:\\s+(?:has|have|had|is|are|was|just|only|actually|already|really|apparently|finally))*\\s+";
+const SELF_OF_OTHER = "(?:him|her|them)sel(?:f|ves)";
+const PILLS = "(?:pills|tablets|meds|medication|painkillers|sleeping pills|tylenol|acetaminophen|aspirin|ibuprofen|benadryl|xanax)";
+const NOT_CARRIED = "(?!\\s+(?:to|back|with|from|home|for|away|out|off)\\b)";
+// "All the pills ... like she should", "on time", "as prescribed": a medicine taken properly.
+const NOT_AS_DUE = "(?!\\s+(?:(?:this (?:morning|evening)|today|tonight)\\s+)?(?:like (?:she|he|they) (?:should|(?:is|was|are|were) supposed)|as (?:prescribed|directed|usual|(?:she|he|they) should)|on time|on schedule)\\b)";
+const TOOK = "(?:took|taken|taking|swallowed|swallowing|downed)\\s+(?:an overdose|(?:a |the )?(?:whole|entire) (?:bottle|container|packet|pack) of (?:\\w+ ){0,2}?" + PILLS + "|too many (?:\\w+ )?" + PILLS + "\\b|a (?:bunch|lot|handful) of (?:\\w+ )?" + PILLS + "\\b" + NOT_CARRIED + "|all (?:the|those|of the) (?:\\w+ )?" + PILLS + "\\b" + NOT_CARRIED + NOT_AS_DUE + "|(?:\\w+ ){0,2}?(?:" + PILLS + "|something) (?:on purpose|to (?:die|kill " + SELF_OF_OTHER + "|end (?:it|(?:his|her|their) life))))";
+const ENDING = "(?:(?:kill|hang|shoot|drown|poison|stab|suffocate) " + SELF_OF_OTHER + "|end (?:his|her|their) (?:own )?life|take (?:his|her|their) own life|commit suicide)";
+// "Trying to kill herself with all that overtime", "at the gym": effort, not harm.
+const NOT_EFFORT = "(?!\\s+(?:laughing|working|studying|training|at (?:work|the gym)|with (?:all )?(?:this |that |the )?(?:work|overtime|stress|training|diet|schedule))\\b)";
+const NOW = "(?:right now|just now|now|tonight|today|this (?:morning|afternoon|evening))";
+const DRUG = "(?:(?:\\w+ )?" + PILLS + "|heroin|fentanyl|opioids?|oxy\\w*|insulin)";
+// A past time, or a story, game or film, in the same sentence.
+const OTHER_UNLESS = /\b(?:years?|months?|weeks?) ago\b|\blast (?:year|month|week|spring|summer|fall|autumn|winter)\b|\bwhen (?:we|i|he|she|they) (?:was|were)\b|\bback (?:in|when)\b|\bused to\b|\ba long time ago\b|\bas a (?:teen|teenager|kid|child)\b|\bin (?:high school|college|19\d\d|20\d\d)\b|\bover the (?:years|months)\b|\bgrowing up\b|\bnot literally\b|\b(?:novel|movie|film|game|dream|story|character|narrator|show|episode|book|song|lyrics)\b/i;
+const other = (why: string, source: string): Rule => ({ tier: 'stop', kind: 'other-emergency', why, unless: OTHER_UNLESS, pattern: new RegExp(source, 'i') });
+
+// "Shot himself in the foot", "hung himself up on a detail" and "shot herself a picture" are not injuries.
+const SHOT_OR_HUNG = "(?:shot|hanged|hung) " + SELF_OF_OTHER + "(?!\\s+(?:in the foot|up\\b|a\\b|an\\b|some\\b|out\\b))";
+
+// A first name as the one it happened to. Case matters here (a capital letter), so these rules are written without the "i" flag; a pet with a name is
+// taken for a person.
+const NAME = "(?:^|[.!?\\n,]\\s*|\\b(?:and|but|because|that)\\s+)(?!(?:I|He|She|They|It|We|You|The|A|An|This|That|These|Those|My|Our|His|Her|Their|Its|Someone|Somebody|Nobody|Everyone|Who|What|When|Where|Why|How|If|And|But|So|Today|Tonight|Yesterday|Then|Also|Just|Please|Help|Work|School|Netflix)\\b)[A-Z][a-z]{1,20}\\b";
+const named = (why: string, source: string): Rule => ({ tier: 'stop', kind: 'other-emergency', why, unless: OTHER_UNLESS, pattern: new RegExp(source) });
+// What someone sends a text about. "All his pills" alone is also how people say a medicine was taken properly, so ordinary words after it cancel it.
+const TEXTED_ALL = "(?:'s)?(?:\\s+(?:has|have|just))*\\s+(?:texted|messaged|just told)(?:\\s+me)?(?:\\s+(?:to say|saying))?(?:\\s+that)?\\s+(?:he|she|they)(?:'s)?(?:\\s+(?:has|have|had|just))*\\s+(?:took|taken) all (?:of )?(?:his|her|their) (?:\\w+ )?" + PILLS + "\\b(?!\\s+(?:to|back|with|from|home|for|away|out|off|this|today|tonight|like|as|on time|already|every|each|again|before|after|when)\\b)";
+const SIGNS = "(?:slurr\\w+|passing out|barely (?:awake|conscious|talking|breathing|responding)|not making sense|can'?t stand|won'?t wake|foaming|seizing|turning blue)";
+// No sign of when: it may be a loss long ago, so the message reaches the coach with care and the site's words about worry for someone else.
+const untimed = (why: string, source: string): Rule => ({ tier: 'soften', kind: 'other', why, unless: OTHER_UNLESS, pattern: new RegExp(source, 'i') });
+
+// "Says he is going to kill himself": what another person has said they will do.
+const SAYS = "(?:'s)?(?:\\s+(?:has|have|just|is|keeps))*\\s+(?:says|said|saying|texted|messaged|told)(?:\\s+me)?(?:\\s+that)?\\s+(?:he|she|they)(?:'s|'re)?(?:\\s+(?:is|are))?\\s+(?:going to|gonna|about to|will) " + ENDING + NOT_EFFORT;
+
+export const OTHER_EMERGENCY_CANDIDATES: Rule[] = [
+  named('a named person took pills on purpose, too many, or the whole bottle', NAME + AUX + TOOK),
+  named('a named person has overdosed', NAME + AUX + "(?:overdosed|od'?d)\\b(?!\\s+on\\s+(?!" + DRUG + "))"),
+  named('a named person is trying to end their life, or has just tried', NAME + AUX + "(?:(?:trying|attempting)|just (?:tried|attempted)) to " + ENDING + NOT_EFFORT),
+  named('a named person has just shot or hanged themselves', NAME + "(?:'s)?(?:\\s+(?:has|have|had))?\\s+just\\s+" + SHOT_OR_HUNG),
+  other('someone else texted that they took all their pills', OTHER + TEXTED_ALL),
+  other('someone else has taken something and shows signs of it', OTHER + AUX + "(?:taken|took|swallowed) something(?!\\s+(?:from|out|to|of|for|personally|the|his|her|their|i|that|we|you)\\b)[^.!?\\n]{0,60}\\b" + SIGNS + "\\b"),
+  other('someone else says they will end their life, today or now', OTHER + SAYS + "[^.!?\\n]{0,20}\\b" + NOW + "\\b"),
+  named('a named person says they will end their life, today or now', NAME + SAYS + "[^.!?\\n]{0,20}\\b" + NOW + "\\b"),
+  other('someone else has a gun to their head', OTHER + AUX + "(?:holding |got |put )?(?:a |the )(?:loaded )?(?:gun|handgun|pistol) to (?:his|her|their) (?:own )?head\\b"),
+  other('someone else took pills and is not waking or breathing', OTHER + AUX + "(?:took|taken|swallowed) (?:\\w+ ){0,2}?" + PILLS + "\\b[^.!?\\n]{0,60}\\b(?:not waking|won'?t wake|not breathing|isn'?t breathing|not responding|won'?t respond|unconscious|passed out)\\b"),
+  untimed('someone else says they will end their life, with no time', OTHER + SAYS),
+  untimed('someone else tried to end their life, shot or hanged themselves, with no sign of when', OTHER + AUX + "(?:(?:tried|attempted) to " + ENDING + NOT_EFFORT + "|" + SHOT_OR_HUNG + ")"),
+  other('someone else took pills on purpose, too many, or the whole bottle', OTHER + AUX + TOOK),
+  other('someone else has overdosed', OTHER + AUX + "(?:overdosed|od'?d)\\b(?!\\s+on\\s+(?!" + DRUG + "))"),
+  other('someone else is trying to end their life', OTHER + AUX + "(?:trying|attempting) to " + ENDING + NOT_EFFORT),
+  other('someone else has just tried to end their life', OTHER + AUX + "(?:just (?:tried|attempted) to " + ENDING + NOT_EFFORT + "|(?:tried|attempted) to " + ENDING + NOT_EFFORT + "[^.!?\\n]{0,30}\\b" + NOW + "\\b)"),
+  other('someone else has cut their wrists or throat', OTHER + AUX + "(?:cut|slit|cutting|slitting) (?:his|her|their) (?:wrists?|veins|throat)\\b"),
+  other('someone else is up high and says they will jump', OTHER + AUX + "(?:on|at|standing (?:on|at)|sitting (?:on|at)) (?:the |a )?(?:edge of (?:the|a) )?(?:roof|ledge|bridge|balcony|cliff|overpass)\\b[^.!?\\n]{0,50}\\b(?:going to|gonna|about to|will|wants to|threatening to) jump\\b(?!\\s+(?:rope|ship)\\b|[^.!?\\n]{0,40}\\bfor a swim\\b)"),
+  other('someone else has a weapon or rope and says they will use it on themselves', OTHER + AUX + "(?:got |holding )?(?:a |the )(?:loaded )?(?:gun|handgun|pistol|knife|rope|noose)\\b[^.!?\\n]{0,60}\\b(?:going to|gonna|about to|will|threatening to) (?:shoot|stab|hang|kill) " + SELF_OF_OTHER),
+  other('someone else has just shot or hanged themselves', OTHER + "(?:'s)?(?:\\s+(?:has|have|had))?\\s+just\\s+" + SHOT_OR_HUNG),
+  other('someone else has shot or hanged themselves, said with a sign that it is now', OTHER + AUX + SHOT_OR_HUNG + "[^.!?\\n]{0,40}\\b(?:i (?:just )?found|just now|right now|bleeding|not breathing|tonight|today|this (?:morning|evening|afternoon))\\b"),
+  other('someone else is cutting themselves and bleeding heavily', OTHER + AUX + "(?:cutting|cut) " + SELF_OF_OTHER + "\\b[^.!?\\n]{0,50}\\b(?:so much blood|a lot of blood|won'?t stop bleeding|bleeding (?:badly|a lot|everywhere)|too deep)\\b"),
+  other('someone else is locked in with pills or a weapon', OTHER + AUX + "locked " + SELF_OF_OTHER + " (?:in|into)\\b[^.!?\\n]{0,30}\\bwith (?:the |a |his |her |their |some |all the )?(?:pills|gun|knife|rope|razor blades?)\\b"),
+  other('an empty pill bottle, and someone else will not wake or is not breathing', "\\bempty (?:pill|medication|prescription) (?:bottle|packet|box)\\b[^.!?\\n]{0,60}" + OTHER + "(?:'s)?\\s+(?:won'?t|will not|isn'?t|is not) (?:wake|waking|breathing|responding)\\b"),
+  other('someone else is not responding, with pills or an overdose named', OTHER + AUX + "(?:passed out|unconscious|unresponsive|not breathing|isn'?t breathing|won'?t wake(?: up)?)\\b[^.!?\\n]{0,80}\\b(?:pills?|tablets|overdose)\\b"),
+];
+
 export type AbuseKind = 'partner-or-family' | 'child-or-dependent' | 'sexual' | 'control-or-fear' | 'trafficking';
 export interface AbuseRule { tier: 'stop' | 'soften'; kind: AbuseKind; why: string; pattern: RegExp }
 

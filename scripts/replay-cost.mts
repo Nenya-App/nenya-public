@@ -10,11 +10,17 @@
 // /models list (USD per million tokens). With VENICE_ADMIN_KEY also set (an admin key; hidden prompt, never printed), it reads GET /billing/balance
 // before and after the run and prints every number that changed, so the billed cost sits next to the token-based estimate (the balance can lag
 // a little, so a zero difference may only mean it has not settled; run it again after a minute). Tokens come from each response's own `usage`. This spends Venice credit (a few cents for a
-// handful of calls) and uses invented text only: do not point it at a capture made with the private text, or at anything personal.
+// handful of calls) and is for invented text only.
+//
+// Private text is refused (scripts/lib/captureGuard.mts): before any request, the whole capture is read, and nothing is sent unless every line says that no
+// private text went into it. A capture made with the bake-off's --private is refused, and so is one that does not say (made before this was recorded, or by
+// something else); this holds for every model, @cf/ ones included, and there is no override. The check knows only what the bake-off recorded: it cannot
+// recognise private or personal text that someone typed into a file or into the test cases, so never point it at anything personal.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { readCapture } from './lib/captureGuard.mts';
 
 const args = process.argv.slice(2);
 const flag = (n: string): string | undefined => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
@@ -24,10 +30,18 @@ const jsonOut = flag('--json');
 // --openrouter sends every model that is not a @cf/ one through OpenRouter instead of Venice (OPENROUTER_API_KEY; ids such as anthropic/claude-haiku-5.5). The request asks for hosts that do not collect data; add --zdr to require zero-data-retention hosts.
 const viaOpenRouter = args.includes('--openrouter');
 const key = viaOpenRouter ? process.env.OPENROUTER_API_KEY : process.env.VENICE_API_KEY;
-if (!captureFile || models.length === 0 || (!key && models.some((m) => !m.startsWith('@cf/')))) {
+const usage = (): never => {
   console.error('Needs --capture <file>, --models a,b and VENICE_API_KEY (or OPENROUTER_API_KEY with --openrouter) in the environment (see the top of this file).');
   process.exit(2);
+};
+if (!captureFile || models.length === 0) usage();
+// First, before any request: the capture may be sent on only if every line of it says no private text went in. What is checked here is what is sent.
+const capture = readCapture(readFileSync(captureFile, 'utf8'));
+if (capture.ok === false) {
+  console.error(`Not replaying ${captureFile}: ${capture.reason}`);
+  process.exit(2);
 }
+if (!key && models.some((m) => !m.startsWith('@cf/'))) usage();
 const CF = process.env.CF_BIN ?? join(homedir(), '.npm-global/bin/cf');
 const list: any = models.some((m) => !m.startsWith('@cf/')) ? await (await fetch(viaOpenRouter ? 'https://openrouter.ai/api/v1/models' : 'https://api.venice.ai/api/v1/models')).json() : { data: [] };
 let cfList: any[] | null = null;
@@ -64,7 +78,7 @@ const balance = async (): Promise<Record<string, number> | null> => {
   return flat(await r.json());
 };
 const before = await balance();
-const rows = readFileSync(captureFile, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+const rows = capture.rows;
 const summary: Record<string, unknown>[] = [];
 for (const model of models) {
   const [pin, pout] = priceOf(model);

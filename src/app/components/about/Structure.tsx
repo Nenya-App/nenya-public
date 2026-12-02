@@ -231,10 +231,10 @@ export default function Structure({ onBack }: StructureProps) {
         <ReferenceList
           pageId="structure"
           items={[
-            { n: 1, text: 'Fractured Atlas (2026). Questions To Ask When Finding a Fiscal Sponsor. Fractured Atlas blog.', href: 'https://blog.fracturedatlas.org/questions-finding-a-fiscal-sponsor', linkLabel: 'Source page' },
-            { n: 2, text: 'Fractured Atlas (2026). Fiscal sponsorship. fracturedatlas.org.', href: 'https://www.fracturedatlas.org/fiscal-sponsorship', linkLabel: 'Source page' },
-            { n: 3, text: 'Fractured Atlas (2026). What we do. fracturedatlas.org.', href: 'https://www.fracturedatlas.org/what-we-do', linkLabel: 'Source page' },
-            { n: 4, text: 'ProPublica Nonprofit Explorer (IRS data) (2026). Fractured Atlas Inc (EIN 11-3451703). ProPublica.', href: 'https://projects.propublica.org/nonprofits/organizations/113451703', linkLabel: 'Source page' },
+            { n: 1, text: 'Fractured Atlas (2026). Questions To Ask When Finding a Fiscal Sponsor. Fractured Atlas blog.', href: 'https://web.archive.org/web/20260616061215/https://blog.fracturedatlas.org/questions-finding-a-fiscal-sponsor', linkLabel: 'Source page' },
+            { n: 2, text: 'Fractured Atlas (2026). Fiscal sponsorship. fracturedatlas.org.', href: 'https://web.archive.org/web/20261109200714/https://www.fracturedatlas.org/fiscal-sponsorship', linkLabel: 'Source page' },
+            { n: 3, text: 'Fractured Atlas (2026). What we do. fracturedatlas.org.', href: 'https://web.archive.org/web/20261012203807/https://www.fracturedatlas.org/what-we-do', linkLabel: 'Source page' },
+            { n: 4, text: 'ProPublica Nonprofit Explorer (IRS data) (2026). Fractured Atlas Inc (EIN 11-3451703). ProPublica.', href: 'https://web.archive.org/web/20251018140631/https://projects.propublica.org/nonprofits/organizations/113451703', linkLabel: 'Source page' },
           ]}
         />
       </div>

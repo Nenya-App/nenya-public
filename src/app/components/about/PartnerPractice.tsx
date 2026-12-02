@@ -101,7 +101,7 @@ export default function PartnerPractice({ onBack, onOpenPreview }: PartnerPracti
               conversation with Nenya, which happens only if the other person agrees. The crisis check is simple and can miss things.
             </li>
             <li>
-              In keeping with Nenya&rsquo;s privacy design, we would aim to keep as little as possible. There would be no accounts. Messages would be kept only while the cell is open, for up to 3 hours in the test version.
+              In keeping with Nenya&rsquo;s privacy design, we would aim to keep as little as possible. There would be no accounts. Messages would be cleared when the cell is closed. In the test version a cell stops working after 3 hours and is cleared soon after.
             </li>
           </ul>
           <p className="text-sm text-muted-foreground">
@@ -139,7 +139,7 @@ export default function PartnerPractice({ onBack, onOpenPreview }: PartnerPracti
               <div className="space-y-2">
                 <h3 className="text-base">Being tested: a real, encrypted cell</h3>
                 <p className="text-sm text-muted-foreground">
-                  An early version for two people, with messages encrypted on your devices. It has no AI help yet. Nothing is kept after the cell closes, and nothing is kept longer than 3 hours.
+                  An early version for two people, with messages encrypted on your devices. It has no AI help yet. The cell is deleted when either person closes it. It stops working after 3 hours and is cleared soon after.
                 </p>
                 <a href="/cell" className="inline-flex items-center gap-1 text-sm underline underline-offset-4">
                   Open partner practice <ArrowRight className="size-4" />

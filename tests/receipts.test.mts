@@ -82,10 +82,28 @@ ok('the same hash again the same day is a duplicate', (await recordReceipt(ls, h
 ok('anything that is not a hash is refused', (await recordReceipt(ls, 'short', nowD)) === 'failed' && (await recordReceipt(ls, 'A'.repeat(64), nowD)) === 'failed');
 ok('a store that is down does not throw', (await recordReceipt({ getWithMetadata: async () => null, set: async () => { throw new Error('x'); } } as any, h1, nowD)) === 'failed');
 ok('a recorded receipt can be found, with its day', (await receiptRecordedOn(ls as any, h1)) === '2026-11-07' && (await receiptRecordedOn(ls as any, 'b'.repeat(64))) === null);
-ls.put(receiptKey('2026-10-01', 'c'.repeat(64))); ls.put(receiptKey('2026-10-08', 'd'.repeat(64))); ls.put('c/2026-10-01/zzzz'); ls.put('m/2026-10-01/coach.turn.sent', '9');
+ls.put(receiptKey('2026-10-01', 'c'.repeat(64))); ls.put(receiptKey('2026-10-10', 'd'.repeat(64))); ls.put('c/2026-10-01/zzzz'); ls.put('m/2026-10-01/coach.turn.sent', '9');
 const removed = await cleanupReceiptRecords(ls as any, nowD);
-ok(`records older than ${RECEIPT_KEEP_DAYS} days are deleted`, removed === 1 && ls.keys().includes(receiptKey('2026-10-08', 'd'.repeat(64))) === true && !ls.keys().includes(receiptKey('2026-10-01', 'c'.repeat(64))));
+ok(`records near the end of their ${RECEIPT_KEEP_DAYS} days are deleted, younger ones kept`, removed === 1 && ls.keys().includes(receiptKey('2026-10-10', 'd'.repeat(64))) === true && !ls.keys().includes(receiptKey('2026-10-01', 'c'.repeat(64))));
 ok('recent records, connection records and totals are untouched', ls.keys().includes(receiptKey('2026-11-07', h1)) && ls.keys().includes('c/2026-10-01/zzzz') && ls.keys().includes('m/2026-10-01/coach.turn.sent'));
+
+// the Terms promise: no record is kept past 30 days. A record made at the very start of its day is gone by the daily run (08:00 UTC) before that time,
+// across both clock changes, with one day to spare.
+{
+  const DAY = 86400000;
+  const late: string[] = [];
+  for (let d = 0; d < 400; d++) {
+    const made = new Date(Date.UTC(2026, 9, 1, 8) + d * DAY);
+    const recordDay = capDay(made);
+    const s = makeStore();
+    s.put(receiptKey(recordDay, 'e'.repeat(64)));
+    let age = 0;
+    while (s.keys().length && age < 40) await cleanupReceiptRecords(s as any, new Date(made.getTime() + ++age * DAY));
+    // The day begins at 05:00 or 06:00 UTC, two or three hours before the run of the same date.
+    if (age * DAY + 3 * 3600000 > (RECEIPT_KEEP_DAYS - 0.5) * DAY) late.push(`${recordDay}: gone after ${age} runs`);
+  }
+  ok('no receipt record outlives 30 days, whichever day of the year it was made', late.length === 0, late.slice(0, 3).join('; '));
+}
 
 // the readable copy carries the signed facts
 const readable = readableTranscript(five.m, S, full.receipt, '', full.transcript.meta);

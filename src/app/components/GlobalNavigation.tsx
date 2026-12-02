@@ -3,7 +3,6 @@ import { ShareNenya } from './ShareNenya';
 import { Button } from './ui/button';
 import { useState } from 'react';
 import { HeaderLogo } from './HeaderLogo';
-import { NenyaMark } from './NenyaMark';
 import type { BreathingTechnique } from '../../lib/breathingPresets';
 import { ThemeToggle } from './ThemeToggle';
 import { AccessibilitySettingsContent } from './AccessibilitySettings';
@@ -126,7 +125,7 @@ export function GlobalNavigation({
                 aria-label="Nenya: return to Welcome"
                 title="Return to Welcome page"
               >
-                <NenyaMark face="body" playButton={false} className="text-xl font-medium text-foreground" />
+                <span className="text-xl font-medium text-foreground">Nenya</span>
               </button>
             </div>
 
@@ -258,7 +257,7 @@ export function GlobalNavigation({
               aria-label="Nenya: return to Welcome"
               title="Return to Welcome page"
             >
-              <NenyaMark face="body" short playButton={false} className="font-medium text-foreground" />
+              <span className="font-medium text-foreground">Nenya</span>
             </button>
           </div>
 
