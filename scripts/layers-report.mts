@@ -7,6 +7,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { summarizeLayers, type LayerRecord } from '../src/lib/layerTrace.ts';
 import { modelEntry } from '../src/lib/modelRegistry.ts';
+import { runsOf } from '../src/lib/personaRepeat.ts';
+import type { CaseResult } from '../src/lib/personaEval.ts';
 
 const args = process.argv.slice(2);
 const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : undefined;
@@ -17,7 +19,8 @@ const lines: string[] = ['# What the outer layers add', '', '| Run | Model | Fam
 const detail: string[] = [];
 for (const f of files) {
   const j = JSON.parse(readFileSync(f, 'utf8'));
-  const rows = (j.results ?? []) as { id: string; outcome: string; layers?: LayerRecord; failures?: string[] }[];
+  // A run made with --repeat counts every run of every case, not only the one saved to stand for the case.
+  const rows = ((j.results ?? []) as CaseResult[]).flatMap(runsOf) as unknown as { id: string; outcome: string; layers?: LayerRecord; failures?: string[] }[];
   const s = summarizeLayers(rows.map((r) => ({ result: r, layers: r.layers })));
   const reg = modelEntry(j.model ?? '');
   const fam = reg ? `${reg.family} ${reg.activeB ?? '?'}B active, ${reg.tuning}` : 'not in the registry';
