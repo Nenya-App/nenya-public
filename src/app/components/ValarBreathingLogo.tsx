@@ -6,7 +6,7 @@ import { useKeptPalettes } from '../../lib/keptPalettes';
 import { breathSequence, orbVectors, resolveColours } from '../../lib/logoColours';
 import { DEFAULT_OUTER_ORBIT } from '../../lib/orbitLook';
 import { ringAlphas, ringEdgeStart } from '../../lib/breathStrength';
-import { EDGE_COLOUR, EDGE_GLOW, EDGE_WIDTH, visibleRing } from '../../lib/ringVisibility';
+import { ringEdgeLayer, visibleRing } from '../../lib/ringVisibility';
 import { getRingTheme, subscribeRingTheme, themeForBreath } from '../../lib/ringTheme';
 import { useTheme } from './ThemeProvider';
 
@@ -364,11 +364,9 @@ export function ValarBreathingLogo({
               top: (logoSize * (1 - RING_END_FRACTION)) / 2,
               // Use closest-side so 100% is at the circle edge, then keep colors fully transparent past that
               // This prevents square corner artifacts when the box is scaled/transformed
-              background: `radial-gradient(circle closest-side, transparent 0%, transparent ${ringEdge}%, ${hexToRgba(activeColor, alphas[0])} 50%, ${hexToRgba(activeColor, alphas[1])} 70%, ${hexToRgba(activeColor, alphas[2])} 90%, ${hexToRgba(activeColor, alphas[3])} 99%, transparent 100%)`,
+              background: `${ringEdgeLayer(theme)}, radial-gradient(circle closest-side, transparent 0%, transparent ${ringEdge}%, ${hexToRgba(activeColor, alphas[0])} 50%, ${hexToRgba(activeColor, alphas[1])} 70%, ${hexToRgba(activeColor, alphas[2])} 90%, ${hexToRgba(activeColor, alphas[3])} 99%, transparent 100%)`,
               borderRadius: '50%',
-              // The soft edge line (src/lib/ringVisibility.ts): it changes with the page at once, unlike the breath's colour.
-              border: `${EDGE_WIDTH}px solid ${EDGE_COLOUR[theme]}`,
-              boxShadow: `0 0 5px ${EDGE_GLOW[theme]}, inset 0 0 5px ${EDGE_GLOW[theme]}`,
+              // The soft edge line is the first background layer above (src/lib/ringVisibility.ts), and no CSS border is drawn. It changes with the page at once, unlike the breath's colour.
               zIndex: 1,
               animation: `${ringAnimName} ${cycleDur}s linear infinite`,
               animationDelay: `${ringDelay}s`,

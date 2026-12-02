@@ -2,7 +2,7 @@
 // and the button's pulse and the gem take the same list. Also the soft edge line.
 import { readFileSync } from 'node:fs';
 import { ok } from './helpers.mts';
-import { EDGE_COLOUR, EDGE_GLOW, EDGE_WIDTH, MIN_COLOURS, MIN_DIFFERENCE, PAGE_BACKGROUND, RIM_ALPHA, RING_PEAK_OPACITY, ringDifference, visibleColours, visibleRing } from '../src/lib/ringVisibility.ts';
+import { EDGE_COLOUR, EDGE_GLOW, EDGE_WIDTH, MIN_COLOURS, MIN_DIFFERENCE, PAGE_BACKGROUND, RIM_ALPHA, RING_PEAK_OPACITY, ringDifference, ringEdgeLayer, visibleColours, visibleRing } from '../src/lib/ringVisibility.ts';
 import { RING_STOPS } from '../src/lib/breathStrength.ts';
 import { PRESETS, breathSequence, resolveColours } from '../src/lib/logoColours.ts';
 
@@ -46,4 +46,10 @@ for (const theme of ['dark', 'light'] as const) {
   ok(`${theme}: the line is softer than solid but at least 3:1 on the page at the ring's peak`, parts[3] < 1 && r >= 3 && r < (theme === 'dark' ? 4 : 3.3), r.toFixed(2));
   ok(`${theme}: its glow is fainter than the line`, Number(/([\d.]+)\)$/.exec(EDGE_GLOW[theme])![1]) < parts[3] / 2);
 }
-ok('the ring draws the line and its glow for the page it is on, changing with the page', /border: `\$\{EDGE_WIDTH\}px solid \$\{EDGE_COLOUR\[theme\]\}`,/.test(ring) && /boxShadow: `0 0 5px \$\{EDGE_GLOW\[theme\]\}, inset 0 0 5px \$\{EDGE_GLOW\[theme\]\}`,/.test(ring));
+// The line is painted inside the ring's background. As a CSS border and shadow on the growing and shrinking circle it flashed white cross shapes (owner, 2026-12-02: seen in Brave and Firefox on a Mac).
+ok('the ring draws no CSS border or shadow', !/\bborder:|boxShadow:/.test(ring));
+ok('the ring paints the line for the page it is on over its colour fill, changing with the page', /background: `\$\{ringEdgeLayer\(theme\)\}, radial-gradient\(circle closest-side,/.test(ring));
+for (const theme of ['dark', 'light'] as const) {
+  const layer = ringEdgeLayer(theme);
+  ok(`${theme}: the edge layer holds the line at full width inside the rim, with the faint glow inside it`, layer.startsWith('radial-gradient(circle closest-side, transparent calc(100% - 6.5px), ') && layer.includes(`${EDGE_GLOW[theme]} calc(100% - 2px), ${EDGE_COLOUR[theme]} calc(100% - ${EDGE_WIDTH}px), ${EDGE_COLOUR[theme]} calc(100% - 0.5px), transparent 100%`), layer);
+}
