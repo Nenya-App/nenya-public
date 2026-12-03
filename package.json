@@ -8,19 +8,15 @@
   },
   "type": "module",
   "scripts": {
-    "prebuild": "node scripts/write-build-info.mjs",
-    "build": "vite build && node scripts/apply-lens-copy.mts",
+    "build": "node scripts/write-build-info.mjs && vite build && node scripts/apply-lens-copy.mts",
     "mind-facts": "node scripts/build-mind-facts.mts",
     "smithy": "node scripts/build-smithy.mts",
     "indexnow": "node scripts/indexnow.mjs",
     "footprint": "node scripts/footprint.mjs",
-    "pretypecheck": "node scripts/write-build-info.mjs",
-    "typecheck": "tsc -p tsconfig.json",
-    "pretest": "node scripts/write-build-info.mjs",
-    "test": "node tests/run.mjs",
+    "typecheck": "node scripts/write-build-info.mjs && tsc -p tsconfig.json",
+    "test": "node scripts/write-build-info.mjs && node tests/run.mjs",
     "check": "npm run typecheck && npm test && npm run build",
-    "predev": "node scripts/write-build-info.mjs",
-    "dev": "vite",
+    "dev": "node scripts/write-build-info.mjs && vite",
     "logo:render": "vite build --config scripts/logo-export.vite.config.mts && node scripts/render-logo-assets.mts"
   },
   "dependencies": {
