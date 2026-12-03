@@ -39,6 +39,6 @@ Each page was fetched from the organisation's own site, except where said. Wordi
 | National Domestic Violence Hotline: 1-800-799-7233, text START to 88788 | **Confirmed** on thehotline.org: free, confidential, 24/7. |
 | Childhelp: 1-800-422-4453, text GO | **Confirmed** on childhelphotline.org. The page did not state the hours. |
 | National Human Trafficking Hotline: 1-888-373-7888, text 233733 | **Confirmed** on humantraffickinghotline.org: 24/7, confidential. |
-| RAINN: 1-800-656-4673 | **Page not read.** rainn.org refused the automated fetch (HTTP 403). A search limited to rainn.org returned the same number. A person still needs to open rainn.org/help-and-healing/hotline/. |
+| RAINN: 1-800-656-4673 | **Confirmed by the owner** (reported 2026-12-03) on rainn.org. The automated fetch on 2026-12-02 was refused (HTTP 403), and a search limited to rainn.org had returned the same number. |
 
 Abuse happening now: a stopped message now gets a site-written lead naming 911 and the line for its kind, and the list opens with those two (src/lib/distressText.ts, src/lib/safetyFlags.ts).
