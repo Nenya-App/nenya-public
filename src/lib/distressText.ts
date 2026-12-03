@@ -29,6 +29,7 @@ export const WELLBEING_GENERAL =
   "This is worth talking over with a person who can help, such as a doctor or counselor. I'm an AI and don't diagnose. If it feels urgent, call or text 988 (US and Canada), or use the numbers below.";
 export const WELLBEING_APPEND: Record<string, string> = {
   food: "You deserve support from a person with this. The National Alliance for Eating Disorders helpline is 1-866-662-1235 (US), weekdays 9 am to 7 pm Eastern; it is not a crisis line. If it feels urgent, call or text 988 (US and Canada). I'm an AI and don't diagnose.",
+  substances: "You deserve support from a person with this. SAMHSA's National Helpline is 1-800-662-4357 (US), free and any time, for treatment referrals and information. If it feels urgent, call or text 988 (US and Canada) or your local emergency number. I'm an AI and don't diagnose.",
 };
 
 export const DISTRESS_APPEND: Record<Exclude<FlagCategory, 'wellbeing'>, string> = {
