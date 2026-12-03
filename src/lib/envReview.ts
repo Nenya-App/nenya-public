@@ -36,6 +36,7 @@ const REVIEW_IF_SET: Record<string, string> = {
   VITE_BOUNDARY_GUARD: 'the boundary guards on the sealed path (a build switch)',
   COACH_ADDRESS_GUARD: 'the address guard (a web address the site does not use is swapped for findahelpline.com or taken out); turn on for staging first, production after the owner has read the staging results',
   VITE_ADDRESS_GUARD: 'the address guard on the sealed path (a build switch)',
+  COACH_JUDGMENT: 'the note and Learn rule for harsh judgment; on unless set to off, which is for comparing replies only',
   COACH_FEEL_LIKE_GUARD: 'the "feel like" guard (a draft in the staging tests: one retry asks the coach to name the feeling word); turn on for staging first, production only after the owner has read the staging results',
   VITE_NEED_TALLY: '"What has come up so far" (wording not yet approved)',
   COACH_NEED_FOCUS: 'the need-focus sentence',

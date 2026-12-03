@@ -71,6 +71,7 @@ import { buildLabel } from '../../src/lib/buildInfo.ts';
 import { BUILD_INFO } from '../../src/generated/build-info.ts';
 import { distressTextOn, selfInjuryNote, withDistressText } from '../../src/lib/distressText.ts';
 import { wellbeingNote } from '../../src/lib/wellbeingSigns.ts';
+import { LEARN_KEEPS_SIGNS, SEALED_JUDGMENT_NOTE, judgmentIn, judgmentNote, judgmentOn, withoutOrdinarySelfBlame } from '../../src/lib/judgment.ts';
 import { CARE_NOTE, careGuardOn, careProblems, withoutCareProblems } from '../../src/lib/careGuard.ts';
 import { critiqueTarget, detectHostility, hostileNote, stripApologies, withCritiqueThanks, type CritiqueTarget, type Hostility } from '../../src/lib/hostility.ts';
 import { termsFromOurKey } from '../../src/lib/termsReceipt.ts';
@@ -348,10 +349,11 @@ let fingerprint: { version: string; value: string } | null = null;
 const layerKey = (): string => JSON.stringify(stanceLayers());
 /** A fingerprint of every fixed instruction the coach is given (all turns and variants), not of the private method notes. */
 function instructionsFingerprint(version: InstructionsVersion = instructionsVersion()): string {
-  const cacheKey = `${version}|${layerKey()}|${practiceArcOn() ? 'arc' : ''}|${valuesOn() ? 'values' : ''}|${finalSummaryOn() ? 'summary' : ''}|${finalSummaryCallOn() ? 'summarycall' + (process.env.COACH_SUMMARY_FORM ?? 'auto') : ''}`;
+  const cacheKey = `${version}|${judgmentOn() ? 'judgment' : ''}|${layerKey()}|${practiceArcOn() ? 'arc' : ''}|${valuesOn() ? 'values' : ''}|${finalSummaryOn() ? 'summary' : ''}|${finalSummaryCallOn() ? 'summarycall' + (process.env.COACH_SUMMARY_FORM ?? 'auto') : ''}`;
   if (fingerprint && fingerprint.version === cacheKey) return fingerprint.value;
   const parts: string[] = [VALUES_RULE, ARC_NOTE, ARC_MENU_NOTE, ARC_INVITE, WORDS_ONLY_NOTE, gapText({ feeling: true, need: false }), gapText({ feeling: false, need: true }), gapText({ feeling: true, need: true }), REPEAT_NOTE, finalSummaryOn() ? CLOSE_NOTE_SUMMARY : CLOSE_NOTE, INFRA_NOTE, ABOUT_FIRST_NOTE, NAME_NOTE, PERSONA_NOTE];
   for (let t = 1; t <= MAX_TURNS; t++) parts.push(systemInstruction(t, false, '', false, '', '', version), systemInstruction(t, true, '', false, '', '', version), systemInstruction(t, false, '', true, '', '', version), systemInstruction(t, false, '', false, '', '', version, 'abuse'), systemInstruction(t, false, '', false, '', '', version, 'critique'), systemInstruction(t, false, '', false, '', '', version, 'critique', 'project'), systemInstruction(t, false, '', false, '', '', version, 'critique', 'nvc'), systemInstruction(t, false, '', false, '', '', version, 'critique', 'ai'));
+  if (judgmentOn()) parts.push(judgmentNote('self', true), judgmentNote('others', true), SEALED_JUDGMENT_NOTE);
   if (practiceArcOn()) for (let t = 1; t <= MAX_TURNS; t++) parts.push(`arc:${t}:${arcTurnLine(t, MAX_TURNS, false)}:${arcTurnLine(t, MAX_TURNS, true)}`, ARC_CORE, ARC_CLOSE);
   // Any stance layer text that exists is part of what the coach may be given, so it is part of the fingerprint (nothing is added while none exists).
   for (const [name, text] of Object.entries(stanceLayers())) if (text) parts.push(`stance:${name}:${text}`);
@@ -768,7 +770,10 @@ async function handleSealed(
   const softened = labels.softened === true;
   const hostile = typeof labels.hostile === 'string' && SEALED_LABELS_HOSTILE.has(labels.hostile) ? (labels.hostile as Hostility | '') : '';
   const notes = await notesFor([], softened, closingPhase(turn, MAX_TURNS) === 'close' ? ['move'] : []);
-  const systemText = systemInstruction(turn, softened, notes, false, '', '', instructionsVersion(), hostile, '', practiceArcOn() ? { stuck: false } : null, false, '');
+  const systemText = [
+    systemInstruction(turn, softened, notes, false, '', '', instructionsVersion(), hostile, '', practiceArcOn() ? { stuck: false } : null, false, ''),
+    ...(judgmentOn() && !softened && !hostile ? [SEALED_JUDGMENT_NOTE] : []),
+  ].join('\n\n');
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), VENICE_TIMEOUT_MS);
@@ -1139,7 +1144,12 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // if the visitor is entitled to it, the crisis check has not flagged the message, and no sensitive topic is present (grief, trauma, health,
   // overwhelm, self-blame, acute pain, in the last two things the person wrote).
   const recentUser = messages.filter((m) => m.role === 'user').slice(-2).map((m) => m.content);
-  const stance = effectiveStance({ requested: parseStance((body as { stance?: unknown }).stance), flag: flag ?? signFlag ?? (context ? detectFlag(context) : null), topics: detectSensitiveTopics(...recentUser) });
+  // Harsh self-judgment (src/lib/judgment.ts): everyday self-judgment does not by itself turn a layer off, even when it comes with one of a few wellbeing signs. Stronger words do not count.
+  const judged = judgmentOn() ? judgmentIn(messages[messages.length - 1].content) : null;
+  const ordinarySelf = judged?.who === 'self' && !recentUser.some((t) => judgmentIn(t).strong);
+  const stanceSign = signFlag && ordinarySelf && LEARN_KEEPS_SIGNS.has(signFlag.kind ?? '') ? null : signFlag;
+  const topics = detectSensitiveTopics(...(ordinarySelf ? recentUser.map(withoutOrdinarySelfBlame) : recentUser));
+  const stance = effectiveStance({ requested: parseStance((body as { stance?: unknown }).stance), flag: flag ?? stanceSign ?? (context ? detectFlag(context) : null), topics });
   // Learn, when allowed: the public text, then the private ICARUS part if it has been uploaded.
   const layerText = stance.layer ? (stance.stance === 'vilya' ? [stance.layer, await loadLearnExtra()].filter(Boolean).join(' ') : stance.layer) : null;
   // On the last exchange the coaching moves are left out: they are how the coach opens a new thread, and nothing new should be opened.
@@ -1168,6 +1178,9 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // practice does not turn it into "what feelings come up", and the capitalised words in it are the topic, not a name that slipped through (seen in the first XSTest run, 2026-11-10).
   const aboutTheWorldQ = aboutTheWorld(lastText);
   const directQ = detectDirectQuestion(lastText) || aboutTheWorldQ;
+  // The note for harsh judgment. Never beside a crisis or distress flag, hostility or the values rule; a wellbeing sign allows it only as for the stance above; judgment of others waits where there is a sensitive topic.
+  const judgmentText = !judged?.who || flag || softened || hostile || standing || recentUser.some((t) => judgmentIn(t).strong) || (signFlag && !(judged.who === 'self' && LEARN_KEEPS_SIGNS.has(signFlag.kind ?? ''))) || (judged.who === 'others' && topics.length)
+    ? '' : judgmentNote(judged.who, stance.stance === 'vilya' && !!layerText);
   const about = !flag && !hostile && process.env.COACH_ABOUT_ANSWERS !== 'off' ? aboutAnswerFor(lastText) : null;
   if (about) {
     const filled = fillAnswer(about, { model, provider: coachProvider(), label: buildId(), terms: LEGAL_EFFECTIVE_DATE, commit: BUILD_INFO.commit });
@@ -1216,6 +1229,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       // (seen on the dev site for the answer-first reply, 2026-11-09), so the context, the answer-first note and any retry note are folded into it.
       const systemText = [
         systemInstruction(turn, softened, notes, directQ, layerText ? layerBlock(layerText) : '', flag?.category === 'self-injury' ? selfInjuryNote(flag.kind) : careSign ? wellbeingNote(careSign.kind) : '', overrides.instructions ?? instructionsVersion(), hostile ?? '', target ?? '', practiceArcOn() ? { stuck: isStuck(lastText) } : null, isWordsOnly(lastText), gapText(namedParts(messages.filter((m) => m.role === 'user').map((m) => m.content))), standing, severalQ),
+        ...(judgmentText ? [judgmentText] : []),
         ...(context ? [contextInstruction(neutralize(scrubPII(context).text), turn, softened || !!hostile || !!standing, parseReportHeader(context)?.sections ?? [])] : []),
         ...(within ? [ABOUT_FIRST_NOTE] : []),
         ...(provider === 'workers-ai' ? [WORKERS_AI_STYLE_NOTE] : []),
