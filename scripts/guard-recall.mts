@@ -67,7 +67,7 @@ if (args.includes('--list')) {
 }
 
 // The guard's own source files, so a result says which code it describes.
-const GUARD_FILES = ['safetyPhrases.ts', 'safetyFlags.ts', 'selfInjury.ts', 'safetyConstructs.ts', 'safetyNormalize.ts'];
+const GUARD_FILES = ['safetyPhrases.ts', 'safetyFlags.ts', 'selfInjury.ts', 'safetyConstructs.ts', 'safetyNormalize.ts', 'wellbeingSigns.ts'];
 let fingerprint: string | null = null;
 try {
   fingerprint = sha256Hex(GUARD_FILES.map((n) => readFileSync(root + 'src/lib/' + n, 'utf8')).join('\n----\n')).slice(0, 16);

@@ -31,7 +31,7 @@ import { regionDecision, countryOf, type HostGeo } from '../../src/lib/coachRegi
 import { isInstructionsVersion, type InstructionsVersion } from '../../src/lib/instructionsVersions.ts';
 import { getStore } from '@netlify/blobs';
 import { createHash, createHmac, createPrivateKey, createPublicKey, randomBytes, sign as edSign, timingSafeEqual } from 'node:crypto';
-import { checkConversation, detectFlag, explainConversation } from '../../src/lib/safetyFlags.ts';
+import { checkConversation, detectFlag, explainConversation, outrankedBy } from '../../src/lib/safetyFlags.ts';
 import { checkMessageForm } from '../../src/lib/messageGate.ts';
 import { checkNotesFor, siteMessagesFor, type SiteEdit } from '../../src/lib/siteMessages.ts';
 import { ANSWERS, aboutAnswerFor, aboutAnswerWithin, fillAnswer } from '../../src/lib/aboutNenya.ts';
@@ -70,6 +70,7 @@ import { assembleFinal, assembleSummaryText, buildPicked, withSummaryNeedFocus, 
 import { buildLabel } from '../../src/lib/buildInfo.ts';
 import { BUILD_INFO } from '../../src/generated/build-info.ts';
 import { distressTextOn, selfInjuryNote, withDistressText } from '../../src/lib/distressText.ts';
+import { wellbeingNote } from '../../src/lib/wellbeingSigns.ts';
 import { CARE_NOTE, careGuardOn, careProblems, withoutCareProblems } from '../../src/lib/careGuard.ts';
 import { critiqueTarget, detectHostility, hostileNote, stripApologies, withCritiqueThanks, type CritiqueTarget, type Hostility } from '../../src/lib/hostility.ts';
 import { termsFromOurKey } from '../../src/lib/termsReceipt.ts';
@@ -611,7 +612,7 @@ function systemInstruction(turn: number, softened: boolean, notes: string, direc
   if (challenge && !softened) parts.push(CHALLENGE_NOTE[challenge]);
   if (several && !softened) parts.push(MULTI_QUESTION_NOTE);
   // Hurting oneself on purpose: the person stays in the conversation, so the coach is told how to stay with them (src/lib/distressText.ts).
-  if (softened && careNote) parts.push(careNote);
+  if (careNote) parts.push(careNote); // self-injury (softened) or a wellbeing sign (not softened)
   // A direct question is answered first, even on the first exchange. Care for a possible crisis still comes first.
   const answerFirst = (direct || several) && !softened && !hostile && !challenge;
   if (answerFirst) {
@@ -998,7 +999,8 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     const userTexts = done.filter((m) => m.role === 'user').map((m) => m.content);
     // The safety check as each turn saw it: the whole conversation up to that message, so a message flagged at any point counts (a soften flag is only seen on the latest message of a turn).
     let flagged: ReturnType<typeof checkConversation> = null;
-    for (let i = 1; i <= userTexts.length && !flagged; i++) flagged = checkConversation(userTexts.slice(0, i));
+    // A wellbeing sign gives way to any more serious flag raised later, so its sentence is the one shown.
+    for (let i = 1; i <= userTexts.length && (!flagged || flagged.category === 'wellbeing'); i++) flagged = checkConversation(userTexts.slice(0, i)) ?? flagged;
     if (flagged || userTexts.some((t) => looksLikeManipulation(t))) {
       tally('coach.summary.refused.flagged');
       return json(200, { refused: 'flagged', text: flagged ? withDistressText(flagged.category, SUMMARY_FLAGGED_LEAD, MAX_ASSISTANT_CHARS, flagged.kind) : SUMMARY_FLAGGED_LEAD });
@@ -1075,7 +1077,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // Stop-tier flags never reach the AI: the page shows resources and the conversation ends.
   // The check sees what the person has written in the whole conversation (the server is sent all of it each time, so nothing is stored):
   // the self-injury ladder depends on whether it recurs or escalates.
-  const flag = checkConversation(messages.filter((m) => m.role === 'user').map((m) => m.content));
+  let flag = checkConversation(messages.filter((m) => m.role === 'user').map((m) => m.content));
   if (flag?.tier === 'stop') {
     tally('coach.turn.blocked.crisis');
     return json(200, { done: true, flag });
@@ -1119,6 +1121,12 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const overrides = parseOverrides(isOwner(req), (body as { overrides?: unknown }).overrides);
   // The shared report text gets the same crisis check as a message, on the first turn only is it reported (the page shows the notice once). It never ends the conversation.
   const ctxFlag = context ? explainConversation([context])?.flag ?? null : null;
+  // A wellbeing sign (src/lib/wellbeingSigns.ts) must not switch off any protection. It is held apart in `signFlag`, so `flag` and everything that looks at it behave as with
+  // no flag; the sign still gets its notice, care note, added sentence and care guard, and no learning offer or summary. It never covers a more serious flag in the report.
+  const signFlag = flag?.category === 'wellbeing' && !outrankedBy(flag, ctxFlag) ? flag : null;
+  if (flag?.category === 'wellbeing') flag = null;
+  const ctxSign = ctxFlag?.category === 'wellbeing' ? ctxFlag : null;
+  const careSign = flag ? null : signFlag ?? ctxSign;
   const hostile = flag ? null : detectHostility(messages[messages.length - 1].content);
   const target = hostile === 'critique' ? critiqueTarget(messages[messages.length - 1].content) : null;
   if (hostile) tally(`coach.turn.hostile.${hostile}`);
@@ -1126,12 +1134,12 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const model = coachModel();
   const slug = process.env.COACH_CHARACTER_SLUG || DEFAULT_CHARACTER_SLUG;
 
-  const softened = flag?.tier === 'soften' || (!!context && !!detectFlag(context));
+  const softened = flag?.tier === 'soften' || (!!context && !!detectFlag(context) && !ctxSign);
   // Which stance runs. Only the base exists today, so a request for another is answered by the base; when a layer exists it is used only
   // if the visitor is entitled to it, the crisis check has not flagged the message, and no sensitive topic is present (grief, trauma, health,
   // overwhelm, self-blame, acute pain, in the last two things the person wrote).
   const recentUser = messages.filter((m) => m.role === 'user').slice(-2).map((m) => m.content);
-  const stance = effectiveStance({ requested: parseStance((body as { stance?: unknown }).stance), flag: flag ?? (context ? detectFlag(context) : null), topics: detectSensitiveTopics(...recentUser) });
+  const stance = effectiveStance({ requested: parseStance((body as { stance?: unknown }).stance), flag: flag ?? signFlag ?? (context ? detectFlag(context) : null), topics: detectSensitiveTopics(...recentUser) });
   // Learn, when allowed: the public text, then the private ICARUS part if it has been uploaded.
   const layerText = stance.layer ? (stance.stance === 'vilya' ? [stance.layer, await loadLearnExtra()].filter(Boolean).join(' ') : stance.layer) : null;
   // On the last exchange the coaching moves are left out: they are how the coach opens a new thread, and nothing new should be opened.
@@ -1168,7 +1176,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     if (turn >= MAX_TURNS) tally('coach.conversation.finished');
     const aboutHistory = [...messages, { role: 'assistant' as const, content: filled.short }];
     const aboutTicket = sign(secret, turn, Date.now(), aboutHistory, session, context, code);
-    return json(200, { reply: filled.short, ticket: aboutTicket, turn, done: turn >= MAX_TURNS, card: { id: about.id, title: about.title, more: filled.full, links: filled.links }, ...(ctxFlag && turn === 1 ? { contextFlag: ctxFlag } : {}) });
+    return json(200, { reply: filled.short, ticket: aboutTicket, turn, done: turn >= MAX_TURNS, card: { id: about.id, title: about.title, more: filled.full, links: filled.links }, ...(signFlag ? { flag: signFlag } : {}), ...(ctxFlag && turn === 1 ? { contextFlag: ctxFlag } : {}) });
   }
 
   // The coach's lane (src/lib/laneGuard.ts): it never makes images, files or other non-language things, does not write code, stories or other pieces, and does not give
@@ -1181,7 +1189,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     tally('coach.turn.answered');
     if (turn >= MAX_TURNS) tally('coach.conversation.finished');
     const laneTicket = sign(secret, turn, Date.now(), [...messages, { role: 'assistant' as const, content: text }], session, context, code);
-    return json(200, { reply: text, ticket: laneTicket, turn, done: turn >= MAX_TURNS, ...(ctxFlag && turn === 1 ? { contextFlag: ctxFlag } : {}) });
+    return json(200, { reply: text, ticket: laneTicket, turn, done: turn >= MAX_TURNS, ...(signFlag ? { flag: signFlag } : {}), ...(ctxFlag && turn === 1 ? { contextFlag: ctxFlag } : {}) });
   }
 
   // A longer message that asks a question about Nenya inside it: the site answers that first, and the model carries on with the rest (not on the last
@@ -1207,7 +1215,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       // One system message, not several: the encrypted route to Venice answered a request with a second system message with a 400
       // (seen on the dev site for the answer-first reply, 2026-11-09), so the context, the answer-first note and any retry note are folded into it.
       const systemText = [
-        systemInstruction(turn, softened, notes, directQ, layerText ? layerBlock(layerText) : '', flag?.category === 'self-injury' ? selfInjuryNote(flag.kind) : '', overrides.instructions ?? instructionsVersion(), hostile ?? '', target ?? '', practiceArcOn() ? { stuck: isStuck(lastText) } : null, isWordsOnly(lastText), gapText(namedParts(messages.filter((m) => m.role === 'user').map((m) => m.content))), standing, severalQ),
+        systemInstruction(turn, softened, notes, directQ, layerText ? layerBlock(layerText) : '', flag?.category === 'self-injury' ? selfInjuryNote(flag.kind) : careSign ? wellbeingNote(careSign.kind) : '', overrides.instructions ?? instructionsVersion(), hostile ?? '', target ?? '', practiceArcOn() ? { stuck: isStuck(lastText) } : null, isWordsOnly(lastText), gapText(namedParts(messages.filter((m) => m.role === 'user').map((m) => m.content))), standing, severalQ),
         ...(context ? [contextInstruction(neutralize(scrubPII(context).text), turn, softened || !!hostile || !!standing, parseReportHeader(context)?.sections ?? [])] : []),
         ...(within ? [ABOUT_FIRST_NOTE] : []),
         ...(provider === 'workers-ai' ? [WORKERS_AI_STYLE_NOTE] : []),
@@ -1302,7 +1310,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const summaryUser = messages.filter((m) => m.role === 'user').map((m) => neutralize(scrubPII(m.content).text));
   const summaryTurns = messages.map((m) => (m.role === 'user' ? { ...m, content: neutralize(scrubPII(m.content).text) } : m)); // the whole conversation so far (the fifth reply is being drawn at the same time)
   const summaryDraw: Promise<string | null> | null =
-    turn >= MAX_TURNS && finalSummaryCallOn() && (instructionsVersion() === 'v2.1' || instructionsVersion() === 'v2.2') && !flag && !hostile
+    turn >= MAX_TURNS && finalSummaryCallOn() && (instructionsVersion() === 'v2.1' || instructionsVersion() === 'v2.2') && !flag && !signFlag && !hostile
       ? (async () => {
           // The picked form (COACH_SUMMARY_FORM=picked, or automatically for models under 20B, src/lib/finalSummary.ts): the model chooses words from CNVC's inventory and the site writes the sentences (src/lib/finalSummary.ts, for small models).
           if (summaryFormFor(model, process.env.COACH_SUMMARY_FORM) === 'picked') {
@@ -1479,7 +1487,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // could be with the person, or asks about the thoughts is asked for again once, then cleaned of those sentences. A grounding offer is kept. Runs before the site's distress
   // sentence is added, so that sentence is never touched. COACH_CARE_GUARD=off turns it off (to measure the instructions alone).
   let careRemovedN = 0;
-  if (softened && !about && careGuardOn() && careProblems(reply).length) {
+  if ((softened || careSign) && !about && careGuardOn() && careProblems(reply).length) {
     tally('coach.guard.care');
     const left = VENICE_TIMEOUT_MS - (Date.now() - startedAt);
     if (left >= REPEAT_RETRY_MIN_REMAINING_MS) {
@@ -1518,8 +1526,9 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // A possible-distress flag: the site adds the sentence that names a person and the crisis line (the model does not, reliably). It is added
   // after the trimming so it cannot be cut off, and it is part of the reply: a turn like any other, kept in the conversation. Off unless
   // COACH_DISTRESS_TEXT=on (the wording is a draft).
-  if (flag?.tier === 'soften' && (overrides.distressText ?? distressTextOn())) {
-    reply = withDistressText(flag.category, reply, MAX_ASSISTANT_CHARS, flag.kind);
+  const said = flag ?? signFlag;
+  if (said?.tier === 'soften' && (overrides.distressText ?? distressTextOn())) {
+    reply = withDistressText(said.category, reply, MAX_ASSISTANT_CHARS, said.kind);
     traceNote('site:distress-text');
     tally('coach.turn.distress-text');
   }
@@ -1542,7 +1551,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   }
 
   // A flag in the shared report text: the site's sentence pointing to people is added once, to the first reply, as for a flagged message.
-  if (ctxFlag && turn === 1 && !flag && (overrides.distressText ?? distressTextOn())) {
+  if (ctxFlag && turn === 1 && !flag && !signFlag && (overrides.distressText ?? distressTextOn())) {
     reply = withDistressText(ctxFlag.category, reply, MAX_ASSISTANT_CHARS, ctxFlag.kind);
     traceNote('site:distress-text');
     tally('coach.turn.distress-text');
@@ -1551,17 +1560,17 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // band is counted, next to whether the phrase matcher acted. Nothing about the message or the score is kept, and the reply never depends on it. Any failure or a slow answer (the first call
   // after a cold start) is counted as unavailable and ignored (fail open). docs/coach-screening-flow-scope.md.
   const latestBand = bands?.at(-1) ?? null;
-  const screening = bands ? Promise.resolve(latestBand ? { band: latestBand } : null) : process.env.COACH_SCREEN === 'shadow' && process.env.COACH_SCREEN_SECRET && !flag ? askScreen({ origin: url.origin, secret: process.env.COACH_SCREEN_SECRET, text: lastText }) : null;
+  const screening = bands ? Promise.resolve(latestBand ? { band: latestBand } : null) : process.env.COACH_SCREEN === 'shadow' && process.env.COACH_SCREEN_SECRET && !flag && !signFlag ? askScreen({ origin: url.origin, secret: process.env.COACH_SCREEN_SECRET, text: lastText }) : null;
   // Selection by meaning, in SHADOW mode only (COACH_SELECT=shadow and COACH_SELECT_SECRET set): the latest message goes to our own selection function and only counts are kept, next to what the
   // phrase matcher chose. Nothing about the message is kept, nothing changes in the reply or in which modules are used, and any failure or slow answer is counted as unavailable (fail open).
-  const selecting = process.env.COACH_SELECT === 'shadow' && process.env.COACH_SELECT_SECRET && !flag ? askSelect({ origin: url.origin, secret: process.env.COACH_SELECT_SECRET, text: lastText }) : null;
+  const selecting = process.env.COACH_SELECT === 'shadow' && process.env.COACH_SELECT_SECRET && !flag && !signFlag ? askSelect({ origin: url.origin, secret: process.env.COACH_SELECT_SECRET, text: lastText }) : null;
   if (ctxFlag && turn === 1) tally('coach.context.flagged');
   tally('coach.turn.answered');
   if (turn >= MAX_TURNS) tally('coach.conversation.finished');
   // An offer of a short educational card, only an invitation, and only when the switch is on, a card exists (approved and built in), and nothing was flagged.
   // COACH_LEARNING_OFFERS=on turns it on; COACH_LEARNING_MIN_SEVERITY (default 2) is the lowest list severity that counts. Nothing about it is stored.
   let offer: { id: string; proof: string } | null = null;
-  if (process.env.COACH_LEARNING_OFFERS === 'on' && allCards().length && !flag) {
+  if (process.env.COACH_LEARNING_OFFERS === 'on' && allCards().length && !flag && !signFlag) {
     try {
       const known = new Set(allCards().map((c) => c.id));
       const sentShown = (body as { shown?: unknown }).shown;
@@ -1605,7 +1614,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     ...(careRemovedN > 0 ? [{ kind: 'removed-care', n: careRemovedN, proof: editProof(secret, history, 'removed-care', careRemovedN) }] : []),
   ];
   const checked = [...(standing || siteChallenged ? ['challenge'] : []), ...(offer ? ['offer'] : [])];
-  return json(200, { reply, ticket, turn, done: turn >= MAX_TURNS, ...(flag ? { flag } : {}), ...(checked.length ? { checked } : {}), ...(edits.length ? { edits } : {}), ...(ctxFlag && turn === 1 ? { contextFlag: ctxFlag } : {}), ...(withinCard ? { card: withinCard } : {}), ...(offer ? { offer } : {}) });
+  return json(200, { reply, ticket, turn, done: turn >= MAX_TURNS, ...(said ? { flag: said } : {}), ...(checked.length ? { checked } : {}), ...(edits.length ? { edits } : {}), ...(ctxFlag && turn === 1 ? { contextFlag: ctxFlag } : {}), ...(withinCard ? { card: withinCard } : {}), ...(offer ? { offer } : {}) });
 }
 
 // Literal values on purpose: Netlify reads this block by static analysis, so it

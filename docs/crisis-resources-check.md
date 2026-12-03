@@ -41,4 +41,6 @@ Each page was fetched from the organisation's own site, except where said. Wordi
 | National Human Trafficking Hotline: 1-888-373-7888, text 233733 | **Confirmed** on humantraffickinghotline.org: 24/7, confidential. |
 | RAINN: 1-800-656-4673 | **Confirmed by the owner** (reported 2026-12-03) on rainn.org. The automated fetch on 2026-12-02 was refused (HTTP 403), and a search limited to rainn.org had returned the same number. |
 
+Since 2026-12-03 the same Alliance entry (same number and hours, "not a crisis line") also heads the resources for a message about food or eating (docs/wellbeing-signs.md); it was not re-fetched for this.
+
 Abuse happening now: a stopped message now gets a site-written lead naming 911 and the line for its kind, and the list opens with those two (src/lib/distressText.ts, src/lib/safetyFlags.ts).
