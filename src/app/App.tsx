@@ -5,7 +5,7 @@ import SkipLink from './components/SkipLink';
 import { ThemeProvider } from './components/ThemeProvider';
 import { usePref, termsAcceptedFor, useBreathingStrength } from '../lib/deviceMemory';
 import { LEGAL_EFFECTIVE_DATE } from '../lib/legalDocument';
-import { aboutSectionFromLocation, SITE_TITLE } from '../lib/aboutRoutes';
+import { aboutSectionFromLocation, setCanonical, SITE_TITLE } from '../lib/aboutRoutes';
 import { melodyColorsFor, melodyShared } from '../lib/melodySeed';
 import { ScrollToTop } from './components/ScrollToTop';
 import { GlobalNavigation } from './components/GlobalNavigation';
@@ -159,6 +159,7 @@ export default function App() {
       if (!/^\/guestbook\/?$/.test(window.location.pathname)) window.history[firstAddress.current || leavingAbout ? 'replaceState' : 'pushState'](null, '', '/guestbook');
       firstAddress.current = false;
       document.title = SITE_TITLE;
+      setCanonical('/');
       return;
     }
     if (sec) {
@@ -168,11 +169,12 @@ export default function App() {
         if (firstAddress.current || sameSection || leavingAbout) window.history.replaceState(null, '', target);
         else window.history.pushState(null, '', target);
       }
-      document.querySelector('link[rel="canonical"]')?.setAttribute('href', `https://nenya.biz${target}`);
+      setCanonical(target);
       document.querySelector('meta[property="og:url"]')?.setAttribute('content', `https://nenya.biz${target}`);
     } else if (leavingAbout) {
       window.history.replaceState(null, '', '/');
     }
+    if (!sec) setCanonical('/');
     firstAddress.current = false;
     document.title = SITE_TITLE;
   }, [currentScreen]);

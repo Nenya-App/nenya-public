@@ -8,7 +8,7 @@ What is in place, and what only the site owner can do.
 - `public/sitemap.xml`: lists `/`, `/about-nenya.html`, `/why-nenya.html`. **Update `lastmod` whenever a listed page changes, and add any new static page here.**
 - `public/robots.txt`: named AI crawlers may read only the two static pages; everyone else (ordinary search engines) may crawl everything. `/coach` is `noindex` on purpose (prototype).
 - `public/llms.txt`: short plain-text pointer for AI tools. A convention with unproven effect; it costs nothing.
-- `index.html`: description, canonical URL, and `WebApplication` structured data.
+- `index.html`: description and `WebApplication` structured data. It names no canonical address, because it serves many; the app sets each page's own (`setCanonical` in `src/lib/aboutRoutes.ts`).
 
 ## Keeping it honest
 Only claim a topic where the site delivers it. Today: breathing (yes), mindfulness-style reflection (yes), digital coaching (early prototype, optional), nonviolent communication (grounding for the tools; partner practice planned, not built). Update the FAQ and `llms.txt` when that changes.
