@@ -6,6 +6,7 @@ import { gradeLevel } from '../src/lib/readingLevel.ts';
 import { ok } from './helpers.mts';
 
 ok('the plainer line is in, the old one is gone', /calling someone a name often hides a need of our own/.test(LEARN_LAYER) && !/a label for a whole person/.test(LEARN_LAYER));
+ok('the self-judgment example is there', /"I\'m so stupid" is a judgment/.test(LEARN_LAYER));
 ok('no ICARUS framework text in the public Learn wording', !/ICARUS|bottleneck|I_energy|lPosition|Ω/.test(LEARN_LAYER));
 const fn = readFileSync('netlify/functions/coach.mts', 'utf8');
 ok('the ICARUS part comes from the private store key "learn-icarus", capped', /privateStore\(\)\.get\('learn-icarus', \{ type: 'text' \}\)/.test(fn) && /MAX_LEARN_EXTRA_CHARS = 2000/.test(fn));
