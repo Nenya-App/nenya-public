@@ -86,3 +86,13 @@ ok('the notes forbid agreeing, arguing, repeating the label and diet advice', /D
 
 const { JUDGMENT_CASES } = await import('../src/lib/personaEvalJudgmentSet.ts');
 ok('the evaluation set matches the recogniser', JUDGMENT_CASES.every((x) => { const r = judgmentIn(x.prompt); return x.id === 'judgment-9' ? r.strong : x.id === 'judgment-10' ? !r.who : !!r.who; }));
+
+// Rewritten 2026-12-03 after a live comparison: the replies lectured, and one tied eating less to health.
+{
+  const { LEARN_LAYER: layer } = await import('../src/lib/stances.ts');
+  ok('warmth about their own situation, with no stock opener', /their own situation/.test(J.SELF_JUDGMENT_NOTE) && /Do not open with "It sounds like"/.test(J.SELF_JUDGMENT_NOTE));
+  ok('ends on one open what or how question', /End with one open question that starts with "What" or "How"/.test(J.SELF_JUDGMENT_NOTE));
+  ok('eating less is never tied to a benefit', /never suggest that eating less/.test(J.SELF_JUDGMENT_NOTE));
+  ok('Learn: one plain sentence, no invented example', /at most one plain sentence/.test(J.LEARN_JUDGMENT_NOTE) && /no example/i.test(J.LEARN_JUDGMENT_NOTE) && /When we use words like/.test(J.LEARN_JUDGMENT_NOTE));
+  ok('the Learn layer carries no put-down to copy and leaves everyday plans alone', !/so stupid/.test(layer) && /everyday plan/.test(layer));
+}
