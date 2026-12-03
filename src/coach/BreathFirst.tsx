@@ -3,6 +3,7 @@ import { ArrowRight, Wind } from 'lucide-react';
 import { Button } from '../app/components/ui/button';
 import { setBreathingPanel } from '../lib/breathingPanel';
 import { sectionsOn } from '../lib/sections';
+import { FindLineLink } from '../app/components/FindLineLink';
 
 interface BreathFirstProps {
   /** Go on to the coach (the color choice comes next). */
@@ -47,6 +48,7 @@ export function BreathFirst({ onContinue }: BreathFirstProps) {
         <p className="text-sm text-muted-foreground">
           If you are in danger or crisis right now, call or text 988 (US and Canada), or call your local emergency number.
         </p>
+        <p className="text-sm"><FindLineLink className="text-muted-foreground" /></p>
       </section>
     </div>
   );

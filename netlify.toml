@@ -56,6 +56,13 @@
   status = 200
   force = true
 
+# /find-a-line is its own page (find-a-line/index.html), rewritten the same way. Not a rate-limit rule.
+[[redirects]]
+  from = "/find-a-line"
+  to = "/find-a-line/index.html"
+  status = 200
+  force = true
+
 # Rule 1: app entry point. Caps how many fresh app loads a single IP can
 # request per minute -- the main "someone is hammering the site" vector.
 [[redirects]]
