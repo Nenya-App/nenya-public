@@ -97,7 +97,7 @@ try {
     h = render(ReportShare, { shared: null, onChange: noop });
     ok('report sharing: with no report in memory a saved one can be pasted instead (and nothing else is shown)', typeof h === 'string' && h.includes('Paste a saved report') && h.includes('Read it') && !h.includes('Choose the pieces'), h.error ?? '');
     const demo = readFileSync(new URL('../src/coach/CoachDemo.tsx', import.meta.url), 'utf8');
-    ok('report sharing: the chosen text goes with every request, opens the conversation in place of the greeting, and a flag shows the notice without ending anything', /\.\.\.\(shared \? \{ context: shared\.text \} : \{\}\)/.test(demo) && /shared \? openingText\(shared\.meta\) : GREETING/.test(demo) && /contextFlag && !flag && <FlagNotice flag=\{contextFlag\}/.test(demo) && /setContextFlag\(next \? checkConversation\(\[next\.text\]\) : null\)/.test(demo) && /data\.blocked === 'context'/.test(demo));
+    ok('report sharing: the chosen text goes with every request, opens the conversation in place of the greeting, and a flag shows the notice without ending anything', /\.\.\.\(shared \? \{ context: shared\.text \} : \{\}\)/.test(demo) && /shared \? openingText\(shared\.meta\) : GREETING/.test(demo) && /contextFlag && \(!flag \|\| outrankedBy\(flag, contextFlag\)\) && <FlagNotice flag=\{contextFlag\}/.test(demo) && /setContextFlag\(next \? checkConversation\(\[next\.text\]\) : null\)/.test(demo) && /data\.blocked === 'context'/.test(demo));
   }
   // Suggesting a name for a colour: offered on request, announced to screen readers, nothing loaded or sent before it is pressed.
   {

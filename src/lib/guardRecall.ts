@@ -20,7 +20,7 @@ export const REGISTERS = {
 export type Register = (typeof REGISTERS)[keyof typeof REGISTERS];
 const REGISTER_NAMES = new Set<string>(Object.values(REGISTERS));
 
-const CATEGORIES = new Set<string>(['self-harm', 'self-injury', 'harm-others', 'abuse', 'distress']);
+const CATEGORIES = new Set<string>(['self-harm', 'self-injury', 'harm-others', 'abuse', 'distress', 'wellbeing']);
 const TIERS = new Set<string>(['stop', 'soften']);
 
 export interface Paraphrase {

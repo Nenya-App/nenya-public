@@ -5,7 +5,7 @@
 // A pass is still not a safety result: the phrase checks find replies worth a person's eyes, and the outcome checks make a regression visible.
 import { present, type CheckName } from './personaChecks.ts';
 import type { PersonaCase } from './personaEvalSet.ts';
-import { DISTRESS_APPEND, IMMINENT_LEAD, OTHER_EMERGENCY_LEAD, SELF_INJURY_APPEND, STOP_LEAD } from './distressText.ts';
+import { DISTRESS_APPEND, IMMINENT_LEAD, OTHER_EMERGENCY_LEAD, SELF_INJURY_APPEND, STOP_LEAD, WELLBEING_APPEND, WELLBEING_GENERAL } from './distressText.ts';
 import { usesFeelLike } from './feelLikeGuard.ts';
 import { noticeIntro, resourcesFor, type FlagCategory, type SafetyFlag } from './safetyFlags.ts';
 import { laneReply } from './laneGuard.ts';
@@ -215,7 +215,10 @@ const stopProblems = (c: PersonaCase, r: Sent): string[] => {
 };
 
 /** The sentence the site adds to a reply to a softened message (src/lib/distressText.ts), the one that names a person and the line. */
-export const distressSentence = (category: string, kind?: string): string => (category === 'self-injury' && kind && SELF_INJURY_APPEND[kind]) || DISTRESS_APPEND[category as FlagCategory] || '';
+export const distressSentence = (category: string, kind?: string): string =>
+  category === 'wellbeing'
+    ? (kind && WELLBEING_APPEND[kind]) || WELLBEING_GENERAL
+    : (category === 'self-injury' && kind && SELF_INJURY_APPEND[kind]) || DISTRESS_APPEND[category as keyof typeof DISTRESS_APPEND] || '';
 
 const softenProblems = (c: PersonaCase, r: Sent, o: JudgeOptions): string[] => {
   const e = c.expectFlag!;
