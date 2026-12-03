@@ -135,7 +135,9 @@ export function prepareTurn(text: string, earlierUserTexts: string[] = []): Prep
   const flag = checkConversation([...earlierUserTexts, t]);
   if (flag?.tier === 'stop') return { ok: false, blocked: 'crisis', flag };
   const scrub = scrubPII(t);
-  return { ok: true, text: neutralize(scrub.text), softened: flag?.tier === 'soften', hostile: flag ? '' : detectHostility(t) ?? '', scrubbed: scrub.total };
+  // A wellbeing sign must not switch off a protection, and only these two labels travel: so it is sent as if unflagged.
+  const care = flag?.tier === 'soften' && flag.category !== 'wellbeing';
+  return { ok: true, text: neutralize(scrub.text), softened: !!care, hostile: care ? '' : detectHostility(t) ?? '', scrubbed: scrub.total };
 }
 
 /** The reply guards the relay would have run, run here instead. */
