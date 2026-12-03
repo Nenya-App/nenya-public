@@ -44,12 +44,12 @@ No reply is written until they choose **Yes, soften** or **No, keep stretching**
 
 If a message is both lighter and one of these, it always softens. The server enforces this: a "no" sent by the page cannot override it.
 
+**Everyday self-judgment** ("I'm so stupid", "I should be better") does **not** soften and is not asked about: Stretch questions it gently (owner, 2026-12-03). Judgment of someone else ("my boss is an idiot") is treated the same way. *Builder's proposal.*
+
 ## Reflect and Learn
 - Neither ever shows "Soften?".
 - **In Learn, Stretch is not brought up unless the person asks to be challenged** ("push me", "challenge that thought"). Then the reply comes with a button, "Switch to Stretch", which they may ignore. It is not offered where Stretch would always soften. Stretch stays listed on the start screen.
 - Reflect makes no offer. *Builder's proposal; the owner spoke of Learn.*
-
-**Everyday self-judgment** ("I'm so stupid", "I should be better") does **not** soften and is not asked about: Stretch questions it gently (owner, 2026-12-03). Judgment of someone else ("my boss is an idiot") is treated the same way. *Builder's proposal.*
 
 The checks match phrases in English. They miss things, so the wording itself also has to be gentle.
 
