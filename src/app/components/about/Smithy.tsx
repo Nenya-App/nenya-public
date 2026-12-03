@@ -6,7 +6,7 @@ import { Button } from '../ui/button';
 import { AppFooter } from '../AppFooter';
 import { SmithyBlocks } from '../SmithyBlocks';
 import { SMITHY_GUIDES } from '../../../lib/smithyData';
-import { smithyPath, smithySlugFromPath } from '../../../lib/aboutRoutes';
+import { setCanonical, smithyPath, smithySlugFromPath } from '../../../lib/aboutRoutes';
 
 export default function Smithy({ onBack }: { onBack: () => void }) {
   const [slug, setSlug] = useState(() => smithySlugFromPath(window.location.pathname) ?? '');
@@ -40,6 +40,7 @@ export default function Smithy({ onBack }: { onBack: () => void }) {
 
   useEffect(() => {
     document.title = `${guide ? guide.title : 'The Smithy'} — Nenya`;
+    setCanonical(smithyPath(guide ? slug : ''));
     document.querySelectorAll('.scroll-container').forEach((el) => el.scrollTo({ top: 0, behavior: 'instant' }));
   }, [guide]);
 
