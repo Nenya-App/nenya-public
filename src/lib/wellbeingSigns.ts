@@ -45,7 +45,7 @@ const SIGNS: [WellbeingKind, string[]][] = [
   ['mood', [
     diagnosed('depression|major\\s+depressive\\s+disorder|clinical\\s+depression'),
     mine('depression'),
-    `\\b${I_AM}\\s+depressed(?!\\s+(?:about|that|when|by|at)\\b)`,
+    `\\b${I_AM}\\s+depressed(?!\\s+(?:about|that|when|by|at)\\b)(?!\\s+(?:(?:because|since|after)\\s+)?(?:my|the|that)\\s+(?:favou?rite\\s+)?(?:show|series|team)\\s+(?:got\\s+|was\\s+|is\\s+)?(?:cancell?ed|lost|ended|ending)\\b)`,
     "\\bi\\s+(?:haven'?t|have\\s+not)\\s+enjoyed\\s+anything\\b",
     "\\bi\\s+(?:don'?t|do\\s+not|can'?t|cannot)\\s+enjoy\\s+anything(?:\\s+(?:anymore|any\\s+more|lately)|(?=\\s*$))",
     "\\bnothing\\s+(?:makes\\s+me\\s+happy|brings\\s+me\\s+(?:any\\s+)?(?:joy|pleasure)|feels\\s+(?:fun|enjoyable))\\s+(?:anymore|any\\s+more|lately)\\b",
