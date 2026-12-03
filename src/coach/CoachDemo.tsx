@@ -4,7 +4,7 @@ import NenyaLogo from '../app/components/NenyaLogo';
 import { Button } from '../app/components/ui/button';
 import { Textarea } from '../app/components/ui/textarea';
 import { getGradientMidpoint, getReadableTextColor } from '../app/components/ColorUtils';
-import { checkConversation, type SafetyFlag } from '../lib/safetyFlags';
+import { checkConversation, outrankedBy, type SafetyFlag } from '../lib/safetyFlags';
 import { checkMessageForm, SHORT_NOTICE, UNCLEAR_NOTICE, type FormProblem } from '../lib/messageGate';
 import { scrubPII, describeScrub } from '../lib/piiScrub';
 import { playSignature, signatureNotes } from '../lib/sessionSound';
@@ -841,7 +841,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
               {/* VITE_NEED_TALLY: the person's own feelings and needs so far; quiet, optional, page state only. Not shown after a safety notice. */}
               {needTallyOn() && !flag && <NeedTally userTexts={messages.filter((m) => m.role === 'user').map((m) => m.content)} />}
               {flag && <FlagNotice flag={flag} flaggedMessage={flaggedText} />}
-              {contextFlag && !flag && <FlagNotice flag={contextFlag} flaggedMessage="" source="report" />}
+              {contextFlag && (!flag || outrankedBy(flag, contextFlag)) && <FlagNotice flag={contextFlag} flaggedMessage="" source="report" />}
               {sharedDropped && !shared && (
                 <p role="status" className="rounded-xl border border-border bg-card/50 p-3 text-xs text-muted-foreground">
                   Part of what you shared reads like instructions to the coach, so it was left out. You can send your message again without it.
