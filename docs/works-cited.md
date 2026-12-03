@@ -8,13 +8,13 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 
 ## Counts
 
-391 works.
+392 works.
 
 - archived copy (link): 102
 - waiting for a person's check: 1
 - live link used as a citation: 58
 - DOI only, no link: 184
-- no link and no DOI: 46
+- no link and no DOI: 47
 
 ## Works
 
@@ -690,6 +690,9 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 - Longobardo M (2025). Legal Consequences Arising from the Policies and Practices of Israel in the Occupied Palestinian Territory, Including East Jerusalem. American Journal of International Law. doi:10.1017/ajil.2025.4
   - Cited by: WhereWeStand
   - Status: DOI only, no link
+- Low, D. M., Rankin, O., Coppersmith, D. D. L., Bentley, K. H., Nock, M. K., & Ghosh, S. S. Using large language models to create lexicons for interpretable text models with high content validity: the Suicide Risk Lexicon. J Psychopathol Clin Sci (author manuscript).
+  - Cited by: ATTRIBUTIONS.md
+  - Status: no link and no DOI
 - Luberto C, Shinday N, Song R, et al. (2018). A Systematic Review and Meta-analysis of the Effects of Meditation on Empathy, Compassion, and Prosocial Behaviors. Mindfulness.
   - Cited by: EvolvedLeadership
   - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20260725133756/https://pmc.ncbi.nlm.nih.gov/articles/PMC6081743/>)
@@ -1258,6 +1261,7 @@ Software, data, pictures and documents the project credits. Their licences and t
 - Material Symbols: <https://www.apache.org/licenses/LICENSE-2.0>, <https://github.com/google/material-design-icons>
 - SimpleSafetyTests: <https://arxiv.org/abs/2311.08370>, <https://github.com/bertiev/SimpleSafetyTests>, <https://creativecommons.org/licenses/by/4.0/>
 - Solresol (a link only): <https://mpcrlab.com/projects/Solresol-LLM/>
+- Suicide Risk Lexicon paper (topic checklist only)
 - The Center for Nonviolent Communication: Feelings and Needs Inventory: <https://www.cnvc.org/store/feelings-and-needs-inventory>
 - The Color API (optional palettes in the Sight gateway): <https://www.thecolorapi.com>
 - The selection model (all-MiniLM-L6-v2): <https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2>, <https://huggingface.co/Xenova/all-MiniLM-L6-v2>
@@ -1357,6 +1361,7 @@ The touch surface pictures link to their originals one by one; they are listed i
 - Cleveland Clinic. Pursed-lip breathing (health library page). Page read 2026-11-22. (BreathingTool)
 - International Court of Justice, advisory opinion of 19 July 2024: Legal Consequences arising from the Policies and Practices of Israel in the Occupied Palestinian Territory, including East Jerusalem (WhereWeStand)
 - International Court of Justice, advisory opinion of 22 October 2025 (summary): Obligations of Israel in relation to the Presence and Activities of the United Nations, Other International Organizations and Third States in and in relation to the Occupied Palestinian Territory (WhereWeStand)
+- Low, D. M., Rankin, O., Coppersmith, D. D. L., Bentley, K. H., Nock, M. K., & Ghosh, S. S. Using large language models to create lexicons for interpretable text models with high content validity: the Suicide Risk Lexicon. J Psychopathol Clin Sci (author manuscript). (ATTRIBUTIONS.md)
 - Thanissaro Bhikkhu (translator). Anapanasati Sutta: Mindfulness of Breathing (Majjhima Nikaya 118). Access to Insight. Page read 2026-11-24. (BreathingTool)
 - US National Center for Complementary and Integrative Health (part of NIH). Relaxation Techniques: What You Need To Know. Page read 2026-11-22. (BreathingTool)
 - US National Eye Institute. Color blindness (page updated November 5, 2025; read 2026-11-22). (PowerOfColor)
