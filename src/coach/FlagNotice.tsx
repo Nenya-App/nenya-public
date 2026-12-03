@@ -67,7 +67,7 @@ export function FlagNotice({ flag, flaggedMessage, source = 'message', safetyCar
       </div>
 
       <ul className="space-y-2 text-sm">
-        {resourcesFor(flag.category, flag.kind).map((r) => (
+        {resourcesFor(flag.category, flag.kind, flag.tier).map((r) => (
           <li key={r.name} className="rounded-lg border border-border bg-card p-3">
             <span className="block text-foreground">{r.name}</span>
             {/* A web address in the words is its own link to the outside site; the rest keeps the phone or text link, so no link sits inside another. */}

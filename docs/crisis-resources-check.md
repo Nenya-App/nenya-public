@@ -28,3 +28,17 @@ Added for messages that admit having harmed someone (`LEGAL_HELP` and `REPORTING
 | 988: fewer than 2 in 100 contacts involve emergency services; most with consent; some without, in immediate danger | **Confirmed**: the 988 Lifeline FAQ ("less than two percent", over half with consent); Vibrant's 2024 imminent-risk white paper. |
 | Stop It Now: a private place to talk, not a reporting agency; may have to report if given identifying details about a specific child being abused | **Confirmed** on stopitnow.org/help ("We are not a reporting agency") and its helpline manual (mandated-reporting standards apply when identifying information is given). |
 | Childhelp, RAINN, trafficking and DV hotlines have their own confidentiality rules | Stated without detail on purpose; each line's own page governs. |
+
+## Checked 2026-12-02
+
+Each page was fetched from the organisation's own site, except where said. Wording that uses these has not been read by a clinician.
+
+| Line | Result |
+|---|---|
+| National Alliance for Eating Disorders: 1-866-662-1235 | **Confirmed** on allianceforeatingdisorders.com and /contact/: "9:00 am — 7:00 pm EST (Monday — Friday)", free. The site says the helpline is not a crisis service. Added to the Emergency Exit list. NEDA's old number is not listed. |
+| National Domestic Violence Hotline: 1-800-799-7233, text START to 88788 | **Confirmed** on thehotline.org: free, confidential, 24/7. |
+| Childhelp: 1-800-422-4453, text GO | **Confirmed** on childhelphotline.org. The page did not state the hours. |
+| National Human Trafficking Hotline: 1-888-373-7888, text 233733 | **Confirmed** on humantraffickinghotline.org: 24/7, confidential. |
+| RAINN: 1-800-656-4673 | **Page not read.** rainn.org refused the automated fetch (HTTP 403). A search limited to rainn.org returned the same number. A person still needs to open rainn.org/help-and-healing/hotline/. |
+
+Abuse happening now: a stopped message now gets a site-written lead naming 911 and the line for its kind, and the list opens with those two (src/lib/distressText.ts, src/lib/safetyFlags.ts).

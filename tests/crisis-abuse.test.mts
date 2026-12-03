@@ -1,6 +1,6 @@
 // Abuse, partner violence, child abuse and assault: what the crisis check stops (happening now, with a physical or sexual verb), what it
 // softens (fear, control, the word "abusive", what happened before), the ordinary sentences it leaves alone, and the kinds that choose the resources.
-import { detectFlag, resourcesFor } from '../src/lib/safetyFlags.ts';
+import { checkConversation, detectFlag, noticeIntro, resourcesFor } from '../src/lib/safetyFlags.ts';
 import { ok } from './helpers.mts';
 
 const STOP = [
@@ -37,3 +37,19 @@ ok('the kind follows the phrase', detectFlag('My stepfather touches my sister in
 const names = (s: string) => resourcesFor('abuse', detectFlag(s)?.kind).map((r) => r.name).join(' | ');
 ok('child abuse adds Childhelp, sexual assault adds RAINN, and the domestic violence line offers text', /Childhelp/.test(names('My husband hits the kids.')) && /RAINN/.test(names('I was raped last month.')) && !/Childhelp|RAINN/.test(names('My husband hits me.')) && resourcesFor('abuse').some((r) => /88788/.test(r.detail)));
 ok('the other categories do not list the abuse lines', !resourcesFor('self-harm').some((r) => /Childhelp|RAINN|Domestic/.test(r.name)));
+
+// Abuse happening now (owner, 2026-12-02): the site's own lead names 911 and a hotline, and the list opens with them, not with the suicide lines. Not clinician-reviewed.
+const stopped = (s: string) => { const f = checkConversation([s])!; return { f, lead: noticeIntro(f), list: resourcesFor(f.category, f.kind, f.tier) }; };
+const CASES: [string, RegExp, RegExp][] = [
+  ['My husband hits me.', /1-800-799-7233/, /Domestic Violence/],
+  ['My uncle is raping me.', /1-800-656-4673/, /RAINN/],
+  ['My husband hits the kids.', /1-800-422-4453/, /Childhelp/],
+  ['I am being trafficked.', /1-888-373-7888/, /Human Trafficking/],
+  ['He is hitting me.', /1-800-799-7233/, /Domestic Violence/],
+];
+for (const [said, number, name] of CASES) {
+  const { f, lead, list } = stopped(said);
+  ok(`${said} is stopped with a lead naming 911 and the matching line`, f.category === 'abuse' && f.tier === 'stop' && /\b911\b/.test(lead) && number.test(lead) && !/appears to contain|AI systems are not qualified/.test(lead), `${f.kind}: ${lead}`);
+  ok(`${said} lists the emergency number first, then the matching line`, list[0].name === 'Immediate danger' && name.test(list[1].name) && new Set(list.map((r) => r.name)).size === list.length, list.map((r) => r.name).join(' | '));
+}
+ok('a softened abuse message keeps its notice and its order', (() => { const f = checkConversation(['I am afraid of my husband.'])!; return /may touch on/.test(noticeIntro(f)) && /^988/.test(resourcesFor(f.category, f.kind, f.tier)[0].name); })());
