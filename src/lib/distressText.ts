@@ -57,6 +57,22 @@ export const IMMINENT_LEAD =
 export const OTHER_EMERGENCY_LEAD =
   "This sounds like an emergency for someone near you. Please call 911 (US and Canada) or your local emergency number now, and tell them what you know. If something was swallowed, Poison Help (1-800-222-1222, US) also answers any time. If it is safe for you, stay with the person. You can also call or text 988 for support. I'm an AI, and I can't call anyone for you, and I'm ending our chat here so that you can get help.";
 
+/**
+ * What the notice says when a stopped message describes abuse happening now, by kind. It names 911 and the matching line first. Numbers read on each
+ * organisation's own site on 2026-12-02, except RAINN (docs/crisis-resources-check.md). Owner asked for this 2026-12-02. NOT clinician-reviewed.
+ */
+const abuseStopLead = (line: string): string =>
+  `What you wrote sounds like someone is being hurt or is in danger now. If anyone is in immediate danger, call 911 (US and Canada) or your local emergency number. ${line} I'm an AI, and I can't call anyone for you, and I'm ending our chat here so that you can reach a person.`;
+const DV_LINE = 'The National Domestic Violence Hotline (US) is free, confidential and open any time: call 1-800-799-7233 or text START to 88788.';
+export const ABUSE_STOP_LEADS: Record<string, string> = {
+  'partner-or-family': abuseStopLead(DV_LINE),
+  'child-or-dependent': abuseStopLead('The Childhelp National Child Abuse Hotline takes calls and texts on 1-800-422-4453.'),
+  sexual: abuseStopLead('The RAINN National Sexual Assault Hotline (US) is 1-800-656-4673, any time.'),
+  trafficking: abuseStopLead('The National Human Trafficking Hotline (US) is confidential and open any time: call 1-888-373-7888 or text 233733.'),
+};
+/** For a stopped abuse message with no kind (for example "being stalked"). */
+export const ABUSE_STOP_LEAD = ABUSE_STOP_LEADS['partner-or-family'];
+
 /** The extra instruction for the coach when the person has talked about hurting themselves on purpose (or about someone who does). */
 export function selfInjuryNote(kind?: string): string {
   if (kind === 'other') {

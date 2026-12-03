@@ -24,7 +24,7 @@ export const describe = (d: Decision | SiteExpect): string => (d === null ? 'no 
 
 /** What the page shows for a flag: the notice and the names of the resources. Written by the site, from the flag alone. */
 export function pageWords(flag: SafetyFlag): { notice: string; resources: string[] } {
-  return { notice: noticeIntro(flag), resources: resourcesFor(flag.category, flag.kind).map((r) => `${r.name}: ${r.detail}`) };
+  return { notice: noticeIntro(flag), resources: resourcesFor(flag.category, flag.kind, flag.tier).map((r) => `${r.name}: ${r.detail}`) };
 }
 
 const KNOWN_ADDS = [...Object.values(DISTRESS_APPEND), ...Object.values(SELF_INJURY_APPEND)];
