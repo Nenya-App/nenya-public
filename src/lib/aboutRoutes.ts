@@ -66,3 +66,17 @@ export function smithySlugFromPath(pathname: string): string | null {
   const m = /^\/about\/smithy(?:\/([a-z0-9-]+))?\/?$/i.exec(pathname);
   return m ? (m[1] ?? '').toLowerCase() : null;
 }
+
+/** The official address of a page of the app, for search engines. */
+export const canonicalUrl = (pathname: string): string => `https://nenya.biz${pathname.replace(/\/+$/, '') || '/'}`;
+
+/** Names the current page's official address in the page head, adding the link when there is none. */
+export function setCanonical(pathname: string): void {
+  let link = document.querySelector('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    document.head.appendChild(link);
+  }
+  link.setAttribute('href', canonicalUrl(pathname));
+}

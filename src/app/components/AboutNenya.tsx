@@ -60,7 +60,7 @@ import WhereWeStand from './about/WhereWeStand';
 import HowChecksWork from './about/HowChecksWork';
 import CoachRegion from './about/CoachRegion';
 import AboutCoach from './about/AboutCoach';
-import { aboutPath, aboutSectionFromLocation, aboutTitle, smithySlugFromPath } from '../../lib/aboutRoutes';
+import { aboutPath, aboutSectionFromLocation, aboutTitle, setCanonical, smithySlugFromPath } from '../../lib/aboutRoutes';
 import Smithy from './about/Smithy';
 
 export default function AboutNenya({ onBack, onRestartDemo, initialSection, onOpenPartnerPreview }: AboutNenyaProps) {
@@ -93,6 +93,7 @@ export default function AboutNenya({ onBack, onRestartDemo, initialSection, onOp
       window.history.replaceState(null, '', path);
     }
     document.title = aboutTitle(currentSection === 'menu' ? '' : currentSection);
+    setCanonical(path);
   }, [currentSection]);
 
   // Back and forward between About addresses.
