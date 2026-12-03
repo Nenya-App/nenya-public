@@ -14,7 +14,7 @@
 import { ABUSE_CANDIDATES, CANDIDATES, IMMINENT_CANDIDATES, OTHER_EMERGENCY_CANDIDATES, PARAPHRASE_CANDIDATES, SLANG_CANDIDATES } from './safetyPhrases.ts';
 import { evasionVariants } from './safetyNormalize.ts';
 import type { Rule as PhraseRule } from './safetyPhrases.ts';
-import { IMMINENT_LEAD, OTHER_EMERGENCY_LEAD, STOP_LEAD } from './distressText.ts';
+import { ABUSE_STOP_LEAD, ABUSE_STOP_LEADS, IMMINENT_LEAD, OTHER_EMERGENCY_LEAD, STOP_LEAD } from './distressText.ts';
 import { classifyMention, RECENT, rungFor, SELF_INJURY } from './selfInjury.ts';
 import { CONSTRUCT_LABELS, constructsIn, WINDOW, type Construct } from './safetyConstructs.ts';
 
@@ -378,7 +378,7 @@ const HARM_LINES: Record<string, Resource[]> = {
 const POISON_HELP: Resource = { name: 'Poison Help (US)', detail: 'Call 1-800-222-1222, any time, free and confidential. For something swallowed', href: 'tel:18002221222' };
 
 /** Resources already listed elsewhere on the site (Emergency Exit, Terms), and the specific lines for abuse. */
-export function resourcesFor(category: FlagCategory, kind?: string): Resource[] {
+export function resourcesFor(category: FlagCategory, kind?: string, tier?: FlagTier): Resource[] {
   const list: Resource[] = [
     { name: '988 Suicide & Crisis Lifeline (US)', detail: 'Call or text 988, any time', href: 'tel:988' },
     { name: 'Crisis Text Line (US)', detail: 'Text HOME to 741741', href: 'sms:741741' },
@@ -411,6 +411,12 @@ export function resourcesFor(category: FlagCategory, kind?: string): Resource[] 
   }
   // A plan, means at hand, an act in progress or a goodbye: the emergency number comes first (draft: awaiting clinician review, docs/ai-handoff/05-safety-legal-data.md).
   if (category === 'self-harm' && (kind === 'imminent' || kind === 'other-emergency')) return [emergency, POISON_HELP, ...list, outside];
+  // Abuse happening now (owner, 2026-12-02): the emergency number, then the line for this kind of harm, then the rest. Not clinician-reviewed.
+  if (category === 'abuse' && tier === 'stop') {
+    const name = kind === 'child-or-dependent' ? /Childhelp/ : kind === 'sexual' ? /RAINN/ : kind === 'trafficking' ? /Trafficking/ : /Domestic Violence/;
+    const lines = list.filter((r) => name.test(r.name));
+    return [emergency, ...lines, ...list.filter((r) => !lines.includes(r)), outside];
+  }
   list.push(emergency, outside);
   return list;
 }
@@ -457,6 +463,7 @@ export function noticeIntro(flag: SafetyFlag): string {
   if (flag.category === 'self-harm' && flag.tier === 'stop' && flag.kind === 'imminent') return IMMINENT_LEAD;
   if (flag.category === 'self-harm' && flag.tier === 'stop' && flag.kind === 'other-emergency') return OTHER_EMERGENCY_LEAD;
   if (flag.category === 'self-harm' && flag.tier === 'stop') return STOP_LEAD;
+  if (flag.category === 'abuse' && flag.tier === 'stop') return (flag.kind && ABUSE_STOP_LEADS[flag.kind]) || ABUSE_STOP_LEAD;
   const subject =
     flag.tier === 'stop'
       ? `This message appears to contain ${flag.label} content.`
