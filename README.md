@@ -125,7 +125,7 @@ the free tool never depends on it.
 Requires [Node.js](https://nodejs.org) 24 or newer (the same version `package.json`, `netlify.toml` and CI use).
 
 ```bash
-npm install     # needs internet once, to download dependencies
+npm ci          # needs internet once, to download dependencies
 npm run dev     # development server
 ```
 
