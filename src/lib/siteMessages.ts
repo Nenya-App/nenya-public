@@ -8,7 +8,7 @@ import { INFRA_FALLBACK } from './infraGuard.ts';
 import { PERSONA_FALLBACK } from './personaGuard.ts';
 import { isLaneReply } from './laneGuard.ts';
 import { openingText, parseReportHeader } from './reportShare.ts';
-import { checkConversation, explainConversation, noticeIntro, resourcesFor } from './safetyFlags.ts';
+import { checkConversation, explainConversation, noticeIntro, outrankedBy, resourcesFor } from './safetyFlags.ts';
 
 export const greetingText = (maxTurns: number): string =>
   `Hello. We have ${maxTurns} exchanges together, so let's use them well. Tell me what happened, what you are feeling, and what you need, as much or as little as feels right. If you are not sure how to put it, the “Feelings and needs” list next to the message box (under “Looking for words?”) can help; it is there only if you want it.`;
@@ -67,9 +67,10 @@ export function siteMessagesFor(messages: { role: 'user' | 'assistant'; content:
     if (f) flag = f;
   }
   const last = messages.length - 1;
-  if (flag) {
+  // As on the page: a wellbeing sign does not cover a more serious flag from the shared report.
+  if (flag && !outrankedBy(flag, context ? checkConversation([context]) : null)) {
     out.push({ kind: 'notice', after: last, text: noticeIntro(flag), resources: resourcesFor(flag.category, flag.kind, flag.tier).map((r) => ({ name: r.name, detail: r.detail })) });
-  } else if (messages.length === maxTurns * 2 && messages[last]?.role === 'assistant') {
+  } else if (!flag && messages.length === maxTurns * 2 && messages[last]?.role === 'assistant') {
     out.push({ kind: 'closing', after: last, text: CLOSING_TEXT });
     // A summary the person asked for after the five exchanges (docs/request-a-summary-scope.md), only ever on a finished, unflagged conversation, and only when the server can prove it made it (its proof covers these exact messages and this text).
     if (summary) out.push({ kind: 'summary', after: last, text: summary });

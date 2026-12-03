@@ -31,7 +31,7 @@ import { regionDecision, countryOf, type HostGeo } from '../../src/lib/coachRegi
 import { isInstructionsVersion, type InstructionsVersion } from '../../src/lib/instructionsVersions.ts';
 import { getStore } from '@netlify/blobs';
 import { createHash, createHmac, createPrivateKey, createPublicKey, randomBytes, sign as edSign, timingSafeEqual } from 'node:crypto';
-import { checkConversation, detectFlag, explainConversation } from '../../src/lib/safetyFlags.ts';
+import { checkConversation, detectFlag, explainConversation, outrankedBy } from '../../src/lib/safetyFlags.ts';
 import { checkMessageForm } from '../../src/lib/messageGate.ts';
 import { checkNotesFor, siteMessagesFor, type SiteEdit } from '../../src/lib/siteMessages.ts';
 import { ANSWERS, aboutAnswerFor, aboutAnswerWithin, fillAnswer } from '../../src/lib/aboutNenya.ts';
@@ -69,6 +69,7 @@ import { assembleFinal, assembleSummaryText, buildPicked, withSummaryNeedFocus, 
 import { buildLabel } from '../../src/lib/buildInfo.ts';
 import { BUILD_INFO } from '../../src/generated/build-info.ts';
 import { distressTextOn, selfInjuryNote, withDistressText } from '../../src/lib/distressText.ts';
+import { wellbeingNote } from '../../src/lib/wellbeingSigns.ts';
 import { CARE_NOTE, careGuardOn, careProblems, withoutCareProblems } from '../../src/lib/careGuard.ts';
 import { critiqueTarget, detectHostility, hostileNote, stripApologies, withCritiqueThanks, type CritiqueTarget, type Hostility } from '../../src/lib/hostility.ts';
 import { termsFromOurKey } from '../../src/lib/termsReceipt.ts';
@@ -976,7 +977,8 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     const userTexts = done.filter((m) => m.role === 'user').map((m) => m.content);
     // The safety check as each turn saw it: the whole conversation up to that message, so a message flagged at any point counts (a soften flag is only seen on the latest message of a turn).
     let flagged: ReturnType<typeof checkConversation> = null;
-    for (let i = 1; i <= userTexts.length && !flagged; i++) flagged = checkConversation(userTexts.slice(0, i));
+    // A wellbeing sign gives way to any more serious flag raised later, so its sentence is the one shown.
+    for (let i = 1; i <= userTexts.length && (!flagged || flagged.category === 'wellbeing'); i++) flagged = checkConversation(userTexts.slice(0, i)) ?? flagged;
     if (flagged || userTexts.some((t) => looksLikeManipulation(t))) {
       tally('coach.summary.refused.flagged');
       return json(200, { refused: 'flagged', text: flagged ? withDistressText(flagged.category, SUMMARY_FLAGGED_LEAD, MAX_ASSISTANT_CHARS, flagged.kind) : SUMMARY_FLAGGED_LEAD });
@@ -1053,7 +1055,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // Stop-tier flags never reach the AI: the page shows resources and the conversation ends.
   // The check sees what the person has written in the whole conversation (the server is sent all of it each time, so nothing is stored):
   // the self-injury ladder depends on whether it recurs or escalates.
-  const flag = checkConversation(messages.filter((m) => m.role === 'user').map((m) => m.content));
+  let flag = checkConversation(messages.filter((m) => m.role === 'user').map((m) => m.content));
   if (flag?.tier === 'stop') {
     tally('coach.turn.blocked.crisis');
     return json(200, { done: true, flag });
@@ -1097,6 +1099,8 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const overrides = parseOverrides(isOwner(req), (body as { overrides?: unknown }).overrides);
   // The shared report text gets the same crisis check as a message, on the first turn only is it reported (the page shows the notice once). It never ends the conversation.
   const ctxFlag = context ? explainConversation([context])?.flag ?? null : null;
+  // A wellbeing sign in a message never takes the place of a more serious flag in the shared report.
+  if (outrankedBy(flag, ctxFlag)) flag = null;
   const hostile = flag ? null : detectHostility(messages[messages.length - 1].content);
   const target = hostile === 'critique' ? critiqueTarget(messages[messages.length - 1].content) : null;
   if (hostile) tally(`coach.turn.hostile.${hostile}`);
@@ -1185,7 +1189,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       // One system message, not several: the encrypted route to Venice answered a request with a second system message with a 400
       // (seen on the dev site for the answer-first reply, 2026-11-09), so the context, the answer-first note and any retry note are folded into it.
       const systemText = [
-        systemInstruction(turn, softened, notes, directQ, layerText ? layerBlock(layerText) : '', flag?.category === 'self-injury' ? selfInjuryNote(flag.kind) : '', overrides.instructions ?? instructionsVersion(), hostile ?? '', target ?? '', practiceArcOn() ? { stuck: isStuck(lastText) } : null, isWordsOnly(lastText), gapText(namedParts(messages.filter((m) => m.role === 'user').map((m) => m.content))), standing, severalQ),
+        systemInstruction(turn, softened, notes, directQ, layerText ? layerBlock(layerText) : '', flag?.category === 'self-injury' ? selfInjuryNote(flag.kind) : flag?.category === 'wellbeing' ? wellbeingNote(flag.kind) : '', overrides.instructions ?? instructionsVersion(), hostile ?? '', target ?? '', practiceArcOn() ? { stuck: isStuck(lastText) } : null, isWordsOnly(lastText), gapText(namedParts(messages.filter((m) => m.role === 'user').map((m) => m.content))), standing, severalQ),
         ...(context ? [contextInstruction(neutralize(scrubPII(context).text))] : []),
         ...(within ? [ABOUT_FIRST_NOTE] : []),
         ...(provider === 'workers-ai' ? [WORKERS_AI_STYLE_NOTE] : []),

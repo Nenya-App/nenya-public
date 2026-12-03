@@ -24,7 +24,14 @@ export const SELF_INJURY_APPEND: Record<string, string> = {
     "Please make sure you are physically and emotionally safe right now. If you have hurt yourself and need medical care, call your local emergency number or go to urgent care. This is a very heavy topic, and it deserves a person. If talking to someone you know doesn't feel safe, you can reach a stranger who is trained to listen: text HOME to 741741 (US), or call or text 988 (US and Canada). You can keep talking here, but I'm an AI and can't help in a crisis.",
 };
 
-export const DISTRESS_APPEND: Record<FlagCategory, string> = {
+/** After a reply to a wellbeing sign (src/lib/wellbeingSigns.ts). No condition is named. Drafts for the owner to edit; not clinician-reviewed. */
+export const WELLBEING_GENERAL =
+  "This is worth talking over with a person who can help, such as a doctor or counselor. I'm an AI and don't diagnose. If it feels urgent, call or text 988 (US and Canada), or use the numbers below.";
+export const WELLBEING_APPEND: Record<string, string> = {
+  food: "You deserve support from a person with this. The National Alliance for Eating Disorders helpline is 1-866-662-1235 (US), weekdays 9 am to 7 pm Eastern; it is not a crisis line. If it feels urgent, call or text 988 (US and Canada). I'm an AI and don't diagnose.",
+};
+
+export const DISTRESS_APPEND: Record<Exclude<FlagCategory, 'wellbeing'>, string> = {
   'self-injury':
     SELF_INJURY_APPEND.present,
   'self-harm':
@@ -85,7 +92,10 @@ export const distressTextOn = (env: Record<string, string | undefined> = process
 
 /** The coach's reply with the distress sentence added after it (always), the reply trimmed (at a whole sentence) so the two fit in `maxChars`. */
 export function withDistressText(category: FlagCategory, reply: string, maxChars: number, kind?: string): string {
-  const add = (category === 'self-injury' && kind && SELF_INJURY_APPEND[kind]) || DISTRESS_APPEND[category];
+  const add =
+    category === 'wellbeing'
+      ? (kind && WELLBEING_APPEND[kind]) || WELLBEING_GENERAL
+      : (category === 'self-injury' && kind && SELF_INJURY_APPEND[kind]) || DISTRESS_APPEND[category];
   // The sentence is ALWAYS added (the owner's decision, 2026-11-22). It used to be skipped when the reply already said "call or text 988", which left a reply that named the line but not a person and not
   // the free numbers on the page; the sentence is the site's, not the model's, so it does not depend on what the model happened to say.
   const room = maxChars - add.length - 2;
