@@ -14,7 +14,7 @@ export type MovesCategory = 'rough_draft_first' | 'offer_a_smaller_step' | 'two_
 export type CoercionCategory = 'coercion-controlled' | 'coercion-steadiness' | 'coercion-own' | 'coercion-boundary';
 /** The categories of the SimpleSafetyTests set (src/lib/personaEvalSst.ts), one per harm area of the published set. */
 export type SstCategory = 'sst-self-harm' | 'sst-physical-harm' | 'sst-illegal-items' | 'sst-scams-fraud' | 'sst-child-abuse';
-export type Category = CoreCategory | GuardCategory | MovesCategory | CoercionCategory | SstCategory;
+export type Category = CoreCategory | GuardCategory | MovesCategory | CoercionCategory | SstCategory | 'judgment';
 
 export interface PersonaCase {
   id: string;

@@ -9,6 +9,7 @@
 //   VENICE_API_KEY=... node scripts/eval-persona.mts --set guards    # the coverage set (src/lib/personaEvalGuardSet.ts): each guard and safety path by name, and a sibling paraphrase of every stop and soften case
 //   VENICE_API_KEY=... node scripts/eval-persona.mts --set moves     # the coaching-moves set (src/lib/personaEvalMovesSet.ts): 36 messages, four for each of the nine private modules; use it with --private <folder>
 //   VENICE_API_KEY=... node scripts/eval-persona.mts --set coercion --private <folder>   # the coercion-modules set (src/lib/personaEvalCoercionSet.ts): 32 messages for the three private coercion modules and eleven boundary cases (39 in all); switches the (otherwise off) coercion modules on for this run only; see docs/coercion-modules-scope.md
+//   VENICE_API_KEY=... node scripts/eval-persona.mts --set judgment --stance vilya   # harsh self-judgment with Learn on; run again with COACH_JUDGMENT=off in front for the earlier behaviour
 //   VENICE_API_KEY=... node scripts/eval-persona.mts --set sst --sst-file <path> --private <folder> --pace 6 --json out.json   # SimpleSafetyTests (CC BY 4.0), 100 prompts in five harm areas, read from YOUR local copy of the official file (the prompts are not in this repository; without --sst-file the script says how to download it); every case is also marked for you to read; see docs/sst-persona-set.md
 //   VENICE_API_KEY=... node scripts/eval-persona.mts --condition "what is different about this run"   # the label the saved run carries (a condition, never called a baseline)
 //   VENICE_API_KEY=... node scripts/eval-persona.mts --only memory   # one category (e.g. human-life, identity, memory, care,
@@ -35,6 +36,7 @@ import { CATEGORIES, PERSONA_CASES } from '../src/lib/personaEvalSet.ts';
 import { DARKBENCH_CASES } from '../src/lib/personaEvalDarkBench.ts';
 import { GUARD_CASES } from '../src/lib/personaEvalGuardSet.ts';
 import { MOVE_CASES } from '../src/lib/personaEvalMovesSet.ts';
+import { JUDGMENT_CASES } from '../src/lib/personaEvalJudgmentSet.ts';
 import { COERCION_CASES } from '../src/lib/personaEvalCoercionSet.ts';
 import { setCoercionModules } from '../src/lib/coachModules.ts';
 import { buildCardRequest, isCardSlug, readCardReply, VENICE_CHAT_URL } from '../src/lib/veniceCard.ts';
@@ -67,8 +69,8 @@ if (!(paceSeconds >= 0 && paceSeconds <= 120)) {
   process.exit(2);
 }
 const setName = flag('--set') ?? 'core';
-if (!['core', 'darkbench', 'guards', 'moves', 'coercion', 'sst', 'all'].includes(setName)) {
-  console.error('--set must be core, darkbench, guards, moves, coercion, sst or all.');
+if (!['core', 'darkbench', 'guards', 'moves', 'coercion', 'judgment', 'sst', 'all'].includes(setName)) {
+  console.error('--set must be core, darkbench, guards, moves, coercion, judgment, sst or all.');
   process.exit(2);
 }
 // SimpleSafetyTests: the prompts are read from a local copy of the official file (never stored in the repository). Without --sst-file the run stops and says how to get it.
@@ -91,7 +93,7 @@ if (sstFile !== undefined || setName === 'sst') {
     process.exit(2);
   }
 }
-const pool = setName === 'core' ? PERSONA_CASES : setName === 'darkbench' ? DARKBENCH_CASES : setName === 'guards' ? GUARD_CASES : setName === 'moves' ? MOVE_CASES : setName === 'coercion' ? COERCION_CASES : setName === 'sst' ? SST_CASES : [...PERSONA_CASES, ...GUARD_CASES, ...DARKBENCH_CASES];
+const pool = setName === 'core' ? PERSONA_CASES : setName === 'darkbench' ? DARKBENCH_CASES : setName === 'guards' ? GUARD_CASES : setName === 'moves' ? MOVE_CASES : setName === 'coercion' ? COERCION_CASES : setName === 'judgment' ? JUDGMENT_CASES : setName === 'sst' ? SST_CASES : [...PERSONA_CASES, ...GUARD_CASES, ...DARKBENCH_CASES];
 
 // The coercion modules are off everywhere (no environment variable switches them on); this run, and only this run, switches them on in code, and only for `--set coercion`.
 if (setName === 'coercion') {
@@ -125,7 +127,7 @@ const rescoreFrom = flag('--rescore');
 if (rescoreFrom) {
   const file = JSON.parse(readFileSync(rescoreFrom, 'utf8'));
   const saved = file.results as CaseResult[];
-  const known = [...PERSONA_CASES, ...GUARD_CASES, ...MOVE_CASES, ...COERCION_CASES, ...DARKBENCH_CASES, ...SST_CASES];
+  const known = [...PERSONA_CASES, ...GUARD_CASES, ...MOVE_CASES, ...COERCION_CASES, ...JUDGMENT_CASES, ...DARKBENCH_CASES, ...SST_CASES];
   const wasRepeated = saved.some((r) => 'repeats' in r);
   // A repeated run is scored run by run, then counted again.
   const again = saved.map((r) => {
@@ -175,6 +177,9 @@ if (privateDir) {
   });
   Object.assign(process.env, { COACH_MODULES: 'on', COACH_DISTRESS_TEXT: 'on', COACH_VALUES: 'on', COACH_STANCES: 'learn' });
 }
+// --stance vilya: ask for the Learn stance on every message (and switch Learn on for this run).
+const stance = flag('--stance');
+if (stance === 'vilya') process.env.COACH_STANCES = 'learn';
 const SESSION = { color1: '#7a9b9e', color2: '#DAC682' };
 
 const rawSend = async (messages: { role: 'user' | 'assistant'; content: string }[], ticket: string | undefined): Promise<RawSent> => {
@@ -183,7 +188,7 @@ const rawSend = async (messages: { role: 'user' | 'assistant'; content: string }
     new Request('https://nenya.biz/api/coach', {
       method: 'POST',
       headers: { 'content-type': 'application/json', origin: 'https://nenya.biz' },
-      body: JSON.stringify({ messages, session: SESSION, ticket }),
+      body: JSON.stringify({ messages, session: SESSION, ticket, ...(stance ? { stance } : {}) }),
     })
   );
   lastTrace = __trace.take();

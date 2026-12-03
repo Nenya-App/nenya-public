@@ -83,3 +83,6 @@ await post("I'm a failure.");
 ok('COACH_JUDGMENT=off is as before: no note, and self-blame turns Learn off', !learn() && !note() && selectModules(["I'm so stupid."]).includes('ask_one_question'));
 delete process.env.COACH_JUDGMENT;
 ok('the notes forbid agreeing, arguing, repeating the label and diet advice', /Do not agree/.test(J.SELF_JUDGMENT_NOTE) && /do not argue/.test(J.SELF_JUDGMENT_NOTE) && /never state a demeaning label/i.test(J.SELF_JUDGMENT_NOTE) && /no diet, weight, exercise or body advice/.test(J.SELF_JUDGMENT_NOTE));
+
+const { JUDGMENT_CASES } = await import('../src/lib/personaEvalJudgmentSet.ts');
+ok('the evaluation set matches the recogniser', JUDGMENT_CASES.every((x) => { const r = judgmentIn(x.prompt); return x.id === 'judgment-9' ? r.strong : x.id === 'judgment-10' ? !r.who : !!r.who; }));
