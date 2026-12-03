@@ -68,7 +68,7 @@ export function siteMessagesFor(messages: { role: 'user' | 'assistant'; content:
   }
   const last = messages.length - 1;
   if (flag) {
-    out.push({ kind: 'notice', after: last, text: noticeIntro(flag), resources: resourcesFor(flag.category, flag.kind).map((r) => ({ name: r.name, detail: r.detail })) });
+    out.push({ kind: 'notice', after: last, text: noticeIntro(flag), resources: resourcesFor(flag.category, flag.kind, flag.tier).map((r) => ({ name: r.name, detail: r.detail })) });
   } else if (messages.length === maxTurns * 2 && messages[last]?.role === 'assistant') {
     out.push({ kind: 'closing', after: last, text: CLOSING_TEXT });
     // A summary the person asked for after the five exchanges (docs/request-a-summary-scope.md), only ever on a finished, unflagged conversation, and only when the server can prove it made it (its proof covers these exact messages and this text).
