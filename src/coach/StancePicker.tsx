@@ -12,7 +12,7 @@ export const COACH_CHOICES = {
   stretch: 'Not available yet. It has not been written. It would gently question a thought and offer one small step. It would never push you.',
   example: 'An example of Learn: you write “I feel ignored.” Learn might say that this tells a story about what someone did. A feeling like lonely or hurt may sit under it. Then it asks which is closer. It offers at most one idea in a reply, never when you only want to be heard, and never to correct you.',
   change: 'You can change your mind at any time. The change starts with your next message.',
-  setAside: 'The coach may set your choice aside. If your words show a hard time, such as grief, health worries or blaming yourself, it goes back to Reflect. These checks look for words, so they can miss things or step in when they did not need to.',
+  setAside: 'The coach may set your choice aside. If your words show a hard time, such as grief, health worries or strong self-blame, it goes back to Reflect. These checks look for words, so they can miss things or step in when they did not need to.',
   always: 'Whatever you choose, the coach is an AI and not a therapist.',
 };
 
