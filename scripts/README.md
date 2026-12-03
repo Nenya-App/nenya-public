@@ -17,6 +17,7 @@ and `NETLIFY_API_TOKEN`. Check the site id first, because the repo folder is lin
 | `footprint.mjs` | `npm run footprint`, run after a build: what the built site sends, by scenario | Nothing |
 | `indexnow.mjs` | `npm run indexnow`: tells IndexNow search engines which public pages changed | Network |
 | `build-smithy.mts` | `npm run smithy`: puts the owner-approved guides from `docs/smithy/` into the site (`src/lib/smithyData.ts`) | Nothing |
+| `build-works-cited.mts` | Writes `docs/works-cited.md` from the site's citations. Run it after changing one; a test fails if the file is stale | Nothing |
 | `smithy-offline-check.mts` | After `npm run build`: serves the built site to this computer only, drives Chrome through it, and lists any request that leaves the computer | Google Chrome, `puppeteer-core` |
 | `verify-transcript.mjs` | Checks a signed coach transcript from the command line (`docs/coach-transcripts.md`) | Nothing |
 
