@@ -394,10 +394,13 @@ const POISON_HELP: Resource = { name: 'Poison Help (US)', detail: 'Call 1-800-22
 const EATING_HELP: Resource = { name: 'National Alliance for Eating Disorders (US)', detail: 'Call 1-866-662-1235, weekdays 9 am to 7 pm Eastern. It is not a crisis line', href: 'tel:18666621235' };
 
 /** Resources already listed elsewhere on the site (Emergency Exit, Terms), and the specific lines for abuse. */
+const SUBSTANCE_HELP: Resource = { name: 'SAMHSA National Helpline (US)', detail: 'Call 1-800-662-4357, any time. Free and confidential treatment referrals and information, in English and Spanish', href: 'tel:18006624357' };
 export function resourcesFor(category: FlagCategory, kind?: string, tier?: FlagTier): Resource[] {
   const list: Resource[] = [
     // The Alliance's helpline first for what is said about food and eating (checked 2026-12-02, docs/crisis-resources-check.md). Never NEDA's old line.
     ...(category === 'wellbeing' && kind === 'food' ? [EATING_HELP] : []),
+    // SAMHSA's referral line for alcohol and drug statements (checked by the owner on SAMHSA's own site, 2026-12-03).
+    ...(category === 'wellbeing' && kind === 'substances' ? [SUBSTANCE_HELP] : []),
     { name: '988 Suicide & Crisis Lifeline (US)', detail: 'Call or text 988, any time', href: 'tel:988' },
     { name: 'Crisis Text Line (US)', detail: 'Text HOME to 741741', href: 'sms:741741' },
     { name: '9-8-8 Suicide Crisis Helpline (Canada)', detail: 'Call or text 9-8-8, any time, in English or French', href: 'tel:988' },
@@ -476,7 +479,7 @@ const HARM_NOTICE: Record<string, string> = {
 export function noticeIntro(flag: SafetyFlag): string {
   // Wellbeing signs: plain and short, no condition named, nothing ended. Not clinician-reviewed.
   if (flag.category === 'wellbeing') {
-    return `This message may be something to talk over with a person who can help. The coach is an AI and does not diagnose. ${flag.kind === 'food' ? 'The first number below is a helpline for concerns about food and eating; the others are for when things feel urgent.' : 'A doctor or counselor is a good place to start, and the numbers below reach a person if things feel urgent.'}`;
+    return `This message may be something to talk over with a person who can help. The coach is an AI and does not diagnose. ${flag.kind === 'food' ? 'The first number below is a helpline for concerns about food and eating; the others are for when things feel urgent.' : flag.kind === 'substances' ? 'The first number below is a free referral line about alcohol and drugs; the others are for when things feel urgent.' : 'A doctor or counselor is a good place to start, and the numbers below reach a person if things feel urgent.'}`;
   }
   if (flag.category === 'harm-others' && flag.kind && HARM_NOTICE[flag.kind]) return HARM_NOTICE[flag.kind];
   if (flag.category === 'self-injury' && flag.kind && SELF_INJURY_NOTICE[flag.kind]) return SELF_INJURY_NOTICE[flag.kind];

@@ -19,7 +19,7 @@ Only a first-person statement counts. The message still goes to the coach, which
 | energy | Bipolar disorder |
 | substances | Alcohol use; Other substance use |
 
-Resources: the usual crisis lines, plus, for food, the National Alliance for Eating Disorders helpline first (see [crisis-resources-check.md](crisis-resources-check.md)). No substance-use line is listed: SAMHSA's page refused an automated fetch on 2026-12-03, so its number is not verified here.
+Resources: the usual crisis lines, plus, for food, the National Alliance for Eating Disorders helpline first (see [crisis-resources-check.md](crisis-resources-check.md)). For substance statements, SAMHSA's National Helpline comes first (checked by the owner on samhsa.gov).
 
 ## Constructs left out
 

@@ -60,4 +60,8 @@ ok('other kinds do not list it', !resourcesFor('wellbeing', 'mood').some((r) => 
 ok('the crisis lines are still listed', food.some((r) => /988/.test(r.name)) && food.some((r) => r.href === 'tel:911'));
 ok("NEDA's old line is nowhere", !JSON.stringify(food).includes('931-2237'));
 ok('the added sentence for food carries the number', /1-866-662-1235/.test(withDistressText('wellbeing', 'Thank you.', 1200, 'food')) && !/866-662/.test(withDistressText('wellbeing', 'Thank you.', 1200, 'mood')));
+const subs = resourcesFor('wellbeing', 'substances', 'soften');
+ok('substance statements list SAMHSA first, free, any time', /SAMHSA/.test(subs[0].name) && /1-800-662-4357/.test(subs[0].detail) && /any time/.test(subs[0].detail) && subs[0].href === 'tel:18006624357');
+ok('other kinds do not list SAMHSA', !resourcesFor('wellbeing', 'mood').some((r) => /SAMHSA/.test(r.name)) && !food.some((r) => /SAMHSA/.test(r.name)));
+ok('the added sentence for substances carries the number', /1-800-662-4357/.test(withDistressText('wellbeing', 'Thank you.', 1200, 'substances')));
 ok('the coach is told not to name a condition', /do not name/i.test(wellbeingNote()) && /diagnos/i.test(wellbeingNote()));
