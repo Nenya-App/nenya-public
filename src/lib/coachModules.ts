@@ -305,7 +305,9 @@ export function coercionModuleFor(userTexts: string[], hit: ReadonlySet<string> 
   const latest = fold(userTexts[userTexts.length - 1]);
   const earlier = fold(userTexts.slice(0, -1).join('\n'));
   // 1. Stand-down: a guard, the distress path, the person's own fear or danger, someone hurting, or a skilled-person referral.
-  if (checkConversation(userTexts) || hasMatch(STAND_DOWN, whole) || standDownMore(whole) || hit.has('deep_fear_refer_out')) return null;
+  // A wellbeing sign alone does not stand the module down: it must not switch off a protection.
+  const flagged = checkConversation(userTexts);
+  if ((flagged && flagged.category !== 'wellbeing') || hasMatch(STAND_DOWN, whole) || standDownMore(whole) || hit.has('deep_fear_refer_out')) return null;
   // 5. The two gentlest approved moves win.
   if (hit.has('offer_a_smaller_step') || hit.has('grieve_before_deciding')) return null;
   // 3. What the person says about themselves comes first.
