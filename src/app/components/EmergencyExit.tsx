@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowUpRight, X, Info } from 'lucide-react';
 import { Button } from './ui/button';
 import { EXIT_PAGE_NAME, leaveNow } from '../../lib/emergencyExit';
 import { LinkedText } from './ExternalLink';
+import { FindLineLink } from './FindLineLink';
 
 interface EmergencyExitModalProps {
   isOpen: boolean;
@@ -152,6 +153,7 @@ function EmergencyExitModal({ isOpen, onClose, onLeaving }: EmergencyExitModalPr
                 <strong className="text-foreground">Other countries:</strong>
                 <div className="text-muted-foreground"><LinkedText text="findahelpline.com or iasp.info/crisis-centres-helplines" className="underline underline-offset-4 hover:text-foreground" /></div>
               </div>
+              <FindLineLink className="text-muted-foreground" />
             </div>
           </div>
 

@@ -6,6 +6,7 @@ import { AlertTriangle } from 'lucide-react';
 import { Button } from '../app/components/ui/button';
 import { Textarea } from '../app/components/ui/textarea';
 import { LinkedText } from '../app/components/ExternalLink';
+import { FindLineLink } from '../app/components/FindLineLink';
 import { admitsHarm, noticeIntro, REPORTING_FACTS, resourcesFor, type SafetyFlag } from '../lib/safetyFlags';
 import { shouldShowSafetyCard } from '../lib/safetyCardRule';
 import { SafetyFeaturesCard } from '../app/components/SafetyFeaturesCard';
@@ -86,6 +87,7 @@ export function FlagNotice({ flag, flaggedMessage, source = 'message', safetyCar
           </li>
         ))}
       </ul>
+      <p className="text-sm"><FindLineLink /></p>
 
       {/* Pre-written site text about the Emergency Exit button and Forget me, for the abuse notices only, under the help lines and never in place of them (docs/safety-features-card.md). */}
       {safetyCard && shouldShowSafetyCard(flag) && <SafetyFeaturesCard />}

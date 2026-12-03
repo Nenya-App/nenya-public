@@ -56,6 +56,6 @@ ok('no text is justified', !files.some((f) => /\btext-justify\b/.test(readFileSy
 ok('the stylesheet honors a request for reduced motion', (css.match(/prefers-reduced-motion: reduce/g) ?? []).length >= 3);
 
 // 3.1.1: the language of every page
-ok('every page declares its language', ['index.html', 'coach/index.html', 'cell/index.html', 'verify/index.html', 'my-transcript/index.html'].every((f) => /<html lang="en"/.test(src(f))));
+ok('every page declares its language', ['index.html', 'coach/index.html', 'cell/index.html', 'verify/index.html', 'my-transcript/index.html', 'find-a-line/index.html'].every((f) => /<html lang="en"/.test(src(f))));
 // 1.4.4 / 1.4.10: zoom is allowed
 ok('pinch zoom is not disabled', !/user-scalable=no/.test(src('index.html')) && !/maximum-scale=1(?:\.0)?[,"]/.test(src('index.html')));

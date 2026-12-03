@@ -1083,3 +1083,11 @@ html { scroll-padding-top: 5rem; scroll-padding-bottom: 6rem; }
 /* WCAG 1.4.8 (AAA): a line of text is at most 80 characters wide. Centered text (short lines by design) is left alone. */
 .scroll-container p:not([class*="text-center"]),
 .scroll-container li:not([class*="text-center"]) { max-width: 80ch; }
+
+/* Printing /find-a-line (src/findline): the whole list on paper, black on white, not only the part on screen. */
+@media print {
+  html:has(.findline), html:has(.findline) body, html:has(.findline) #root { height: auto !important; overflow: visible !important; background: #FFFFFF !important; }
+  .findline-root { position: static !important; overflow: visible !important; }
+  .findline, .findline * { color: #000000 !important; background: transparent !important; box-shadow: none !important; }
+  .findline-card { break-inside: avoid; }
+}
