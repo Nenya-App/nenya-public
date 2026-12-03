@@ -13,7 +13,7 @@ ok('the front page is /breath, the coach after a reflection /coach, and About an
 const app = readFileSync('src/app/App.tsx', 'utf8');
 ok('arriving at /senses opens the gateway choice and asks only the Terms (no chooser, no rhythm)', /arrivedAtSenses \? 'home' : 'welcome'/.test(app) && /useState\(initialAbout !== null \|\| arrivedAtSenses \|\| arrivedAtGuestbook\)/.test(app));
 ok('a new history entry only when the part of the site changes; "/" becomes /breath without adding a step', /if \(firstAddress\.current \|\| sameSection \|\| leavingAbout\) window\.history\.replaceState\(null, '', target\);\s*else window\.history\.pushState\(null, '', target\);/.test(app));
-ok('the canonical and share addresses follow the part of the site', /link\[rel="canonical"\][\s\S]{0,80}https:\/\/nenya\.biz\$\{target\}/.test(app) && /og:url[\s\S]{0,80}https:\/\/nenya\.biz\$\{target\}/.test(app));
+ok('the canonical and share addresses follow the part of the site', /setCanonical\(target\)[\s\S]{0,160}og:url[\s\S]{0,80}https:\/\/nenya\.biz\$\{target/.test(app));
 ok('Back and Forward move between the parts; after a reflection, /senses returns to the review and /coach to the coach', /sec === 'senses' \? \(done \? 'gateway-review' : 'home'\) : done \? 'session' : 'home'/.test(app));
 ok('without the switch, addresses behave as before', /else if \(leavingAbout\) \{\s*window\.history\.replaceState\(null, '', '\/'\);/.test(app) && /sectionsOn\(\) \? sectionOfScreen\(currentScreen\) : null/.test(app));
 ok('the coach\'s links go to /senses and /breath with the switch on', /sectionsOn\(\) \? '\/senses' : '\/'/.test(readFileSync('src/coach/BreathFirst.tsx', 'utf8')) && /sectionsOn\(\) \? '\/breath' : '\/'/.test(readFileSync('src/coach/CoachDemo.tsx', 'utf8')));
