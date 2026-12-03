@@ -6,6 +6,7 @@
 // guarantee, and nothing about the person is sent anywhere to decide.
 
 import { checkConversation } from './safetyFlags.ts';
+import { judgmentIn, judgmentOn } from './judgment.ts';
 
 export interface ModuleSet {
   /** Always included. */
@@ -366,8 +367,9 @@ export function selectModules(userTexts: string[], max = 3, exclude: ModuleGroup
   for (const lens of Object.keys(SUPPRESS)) if (hit.has(lens)) SUPPRESS[lens].forEach((id) => hit.delete(id));
   // "Offer a smaller step" is one clear offer (space, something lighter, or later) and nothing beside it (owner, 2026-11-22): when it applies, the other moves are left out.
   if (hit.has('offer_a_smaller_step')) for (const [id, group] of TRIGGERS) if (group === 'move' && id !== 'offer_a_smaller_step') hit.delete(id);
+  // It also stands down for harsh judgment (src/lib/judgment.ts), where a few words back would read as cold.
   // "Ask one question" fires only on a plain opening: the person's first message, eight words or fewer (owner, 2026-11-22). The other move wins, and so does any lens, safety module or resource.
-  if (userTexts.length === 1 && wordCount(latest) >= 1 && wordCount(latest) <= 8 && hit.size === 0) hit.add('ask_one_question');
+  if (userTexts.length === 1 && wordCount(latest) >= 1 && wordCount(latest) <= 8 && hit.size === 0 && !(judgmentOn() && judgmentIn(latest).who)) hit.add('ask_one_question');
   const out: string[] = [];
   const used: Record<string, number> = { safety: 0, lens: 0, move: 0, resource: 0 };
   for (const [id, group] of TRIGGERS) {
