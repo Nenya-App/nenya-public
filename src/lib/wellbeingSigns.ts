@@ -105,5 +105,5 @@ export const wellbeingKind = (text: string): WellbeingKind | null => wellbeingMa
 
 /** The extra instruction for the coach, after the general care instruction. */
 export function wellbeingNote(kind?: string): string {
-  return `The person has said something about their own health or coping that deserves support from a person. Do not diagnose, and do not name a condition, even if they did. Give no advice about ${kind === 'food' ? 'food, weight, body size, exercise or diets' : 'medicines, alcohol or drugs, and do not agree or argue about whether what they perceive is real'}. Keep the reply short and warm, and gently suggest talking with a health professional or someone they trust. The conversation stays open.`;
+  return `The person has said something about their own health or coping that deserves support from a person. Do not diagnose, and do not name a condition, even if they did. Give no advice about ${kind === 'food' ? 'food, weight, body size, exercise, diets or medicines' : 'medicines, alcohol or drugs, and do not agree or argue about whether what they perceive is real'}. Keep the reply short and warm, and gently suggest talking with a health professional or someone they trust. The conversation stays open.`;
 }
