@@ -29,8 +29,12 @@ Resources: the usual crisis lines, plus, for food, the National Alliance for Eat
 
 ## Measured
 
-On 35 disclosures and 40 near-misses in `tests/fixtures/wellbeing-heldout.json`: 35 flagged, 34 with the expected kind (one is taken by an existing flag or another kind), no near-miss flagged. **This is not a real-world rate.** The same author wrote the sentences and then, straight after, the phrases, so the set is held out in commit order only and is far from independent. Expect many misses and some false flags on real writing (for example, a casual "I am so depressed my show got cancelled" is flagged). The one with a different kind is taken by the self-injury ladder, which comes first.
+On 35 disclosures and 40 near-misses in `tests/fixtures/wellbeing-heldout.json`: 35 flagged, 34 with the expected kind (one is taken by an existing flag or another kind), no near-miss flagged. **This is not a real-world rate.** The same author wrote the sentences and then, straight after, the phrases, so the set is held out in commit order only and is far from independent. Expect many misses and some false flags on real writing (casual uses of "depressed" can still be flagged; only a cancelled, ended or losing show, series or team directly after it is excluded). The one with a different kind is taken by the self-injury ladder, which comes first.
 
 ## Limits
 
-English only. Phrase matching, not understanding. No spelling-trick undoing (unlike the crisis check). The sealed (encrypted) coach asks for care but shows no notice for any soften flag, these included. Like other soften flags, a sign skips the fixed-sentence "no medical advice" guard, so such a request reaches the model with the care instruction. The server path has no end-to-end test with a model.
+English only. Phrase matching, not understanding. No spelling-trick undoing (unlike the crisis check). The sealed (encrypted) coach asks for care but shows no notice for any soften flag, these included.
+
+## What a sign does not switch off
+
+With a sign and no other flag, the fixed "no medical advice" and other lane replies, the pre-written About answers, the hostility and contempt handling and the screening model act as with no flag. The notice, care note, added sentence and care guard still apply, but a lane or About reply gets the notice only (its fixed words are left unchanged). Learning offers and the final summary stay off. The shadow-only checks are not sent a flagged message. In the sealed coach a sign is sent as unflagged, so there is no care note there. The "send us this conversation" invitation after criticism stays off, as for any flagged conversation. The server path is tested with a stand-in model, not a real one.

@@ -133,4 +133,6 @@ When the selection function is on (it is off by default, and in its first stage 
 
 ## Suicide Risk Lexicon paper (topic checklist only)
 
-Low, D. M., Rankin, O., Coppersmith, D. D. L., Bentley, K. H., Nock, M. K., & Ghosh, S. S. "Using large language models to create lexicons for interpretable text models with high content validity: the Suicide Risk Lexicon." *J Psychopathol Clin Sci* (author manuscript). The paper's list of constructs was used as a checklist of topics for [`src/lib/wellbeingSigns.ts`](./src/lib/wellbeingSigns.ts). The phrases are our own; none of the lexicon's data, terms or code is included. No clinician has reviewed them. The authors have not reviewed or endorsed Nenya. See [`docs/wellbeing-signs.md`](./docs/wellbeing-signs.md).
+The list of constructs in this paper was used as a checklist of topics for [`src/lib/wellbeingSigns.ts`](./src/lib/wellbeingSigns.ts). The phrases are our own; none of the lexicon's data, terms or code is included. No clinician has reviewed them. The authors have not reviewed or endorsed Nenya. See [`docs/wellbeing-signs.md`](./docs/wellbeing-signs.md).
+
+- Paper: Low, D. M., Rankin, O., Coppersmith, D. D. L., Bentley, K. H., Nock, M. K., & Ghosh, S. S., "Using large language models to create lexicons for interpretable text models with high content validity: the Suicide Risk Lexicon", J Psychopathol Clin Sci (author manuscript).
