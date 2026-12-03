@@ -103,6 +103,20 @@ export default function NamePhilosophy({ onBack }: NamePhilosophyProps) {
             </section>
           </BloomOnScroll>
 
+          {/* A second tagline (owner, 2026-12-02); the main one is unchanged */}
+          <section aria-labelledby="stay-the-night" className="mt-6 space-y-3 rounded-xl border border-nenya-gold/20 bg-white/40 p-6 md:p-8 dark:bg-white/5">
+            <h2 id="stay-the-night" className="text-xl md:text-2xl text-foreground">Stay the Night</h2>
+            <p className="text-base md:text-lg leading-relaxed text-foreground">
+              This is another of our lines. The main one is still &ldquo;Take a Moment to Breathe&rdquo;.
+            </p>
+            <p className="text-base md:text-lg leading-relaxed text-muted-foreground">
+              In Tolkien&rsquo;s Middle-earth, Rivendell is the Last Homely House. <em>The Fellowship of the Ring</em> (Book 2, chapter 1) says that &ldquo;merely to be there was a cure for weariness, fear, and sadness.&rdquo;
+            </p>
+            <p className="text-base md:text-lg leading-relaxed text-muted-foreground">
+              We think of rest the same way: as a welcome, not a reward. You do not have to finish anything first. The line about a cure belongs to the story; it is not a promise about what this site can do.
+            </p>
+          </section>
+
           {/* How that shows up in the design */}
           <div className="space-y-6 md:space-y-8 mt-6">
             <div className="bg-white/40 dark:bg-white/5 rounded-xl p-6 md:p-8 border border-nenya-gold/20">
