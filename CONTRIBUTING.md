@@ -8,7 +8,7 @@ wants to review the safety wording, the detection or the learning cards, you do 
 
 ## Set up
 
-- Node.js **24** (as `package.json`, `netlify.toml` and CI use). Then run `npm install` and `npm run dev`.
+- Node.js **24** (as `package.json`, `netlify.toml` and CI use). Then run `npm ci` and `npm run dev`.
 - `npm run check` runs the type-check, the tests and a production build. It needs no network and no keys. Run it
   before you open a pull request, because CI runs the same thing.
 - To run the server functions locally, use `netlify dev` from the [Netlify CLI](https://docs.netlify.com/cli/get-started/).
