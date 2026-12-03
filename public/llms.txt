@@ -7,6 +7,8 @@
 - [About Nenya](https://nenya.biz/about-nenya.html): what it is, what each part does, and how it handles data.
 - [Nenya in plain terms](https://nenya.biz/why-nenya.html): how it differs from a typical AI chatbot, and what it does not do.
 
+- [Find a line near you](https://nenya.biz/find-a-line): crisis and support lines by country, state or province. A model drafted the list and an automated check matched numbers to source pages; a person has not checked each one.
+
 ## Accuracy notes
 - Built today: guided breathing at a rhythm the visitor chooses; six optional lenses (Sight, Sound, Touch, Essence, Movement, Pattern), picked up in any order and in any number, for describing a feeling as it is now and as the visitor wishes it to be; only what the visitor adds goes into a summary, which is made and downloaded on the visitor's device, and a lens only looked through is named as examined, not included.
 - The reflection tools run in the browser. What a visitor chooses there stays on the visitor's device, apart from a few optional steps (a palette from The Color API, a report or message, a signed transcript, the coach demo) that the About page lists.
