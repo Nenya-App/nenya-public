@@ -16,6 +16,7 @@ The owner decided on 2026-11-24 to make the statement true by adding a footer, n
 | `index.html` | yes |  |
 | `coach/index.html` | yes |  |
 | `verify/index.html` | yes |  |
+| `find-a-line/index.html` | yes |  |
 | `my-transcript/index.html` | yes |  |
 | `cell/index.html` | yes |  |
 | `admin/index.html` | no | the owner's private numbers page: behind a sign-in, not linked from anywhere, and it keeps nothing on the device for Forget me to erase |

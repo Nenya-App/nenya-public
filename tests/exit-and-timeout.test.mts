@@ -22,7 +22,7 @@ ok('a fresh visit clears a stale note; a Back visit keeps it', noteIsStale('navi
 // Updated on purpose 2026-11-24: the destination is now an ordinary page that does not mention Nenya (see tests/exit-destination.test.mts).
 ok('the exit goes to a neutral page and uses replace, not a new history entry', /^https:\/\/www\.google\.com\/$/.test(EXIT_URL) && /location\.replace\(EXIT_URL\)/.test(src('src/lib/emergencyExit.ts')) && !/location\.href\s*=/.test(src('src/lib/emergencyExit.ts')));
 ok('the note lives in session storage (this tab only) and is set after the wipe', EXIT_NOTE_KEY === 'nenya.exited' && /wipeDevice\([\s\S]*sessionStorage\.setItem\(EXIT_NOTE_KEY/.test(src('src/lib/emergencyExit.ts')));
-ok('every visitor page runs the guard before drawing', ['src/main.tsx', 'src/coach/main.tsx', 'src/verify/main.tsx'].every((f) => src(f).includes('guardBackAfterExit()')));
+ok('every visitor page runs the guard before drawing', ['src/main.tsx', 'src/coach/main.tsx', 'src/verify/main.tsx', 'src/findline/main.tsx'].every((f) => src(f).includes('guardBackAfterExit()')));
 ok('both the button and the dialog leave through the one routine', (src('src/app/components/EmergencyExit.tsx').match(/leaveNow\(/g) ?? []).length >= 2 && !/location\.replace/.test(src('src/app/components/EmergencyExit.tsx')));
 
 // ---- the Exit is reachable behind every overlay
@@ -71,7 +71,7 @@ ok('the front page loads only the tiny forwarder, not the sign-in library', src(
 // ---- the Back guard draws nothing: a plain script before the first paint, and a blanked page left behind
 {
   const guard = src('public/exit-guard.js');
-  ok('every visitor page loads the guard script before its own code (the site allows no inline scripts)', ['index.html', 'coach/index.html', 'cell/index.html', 'verify/index.html', 'my-transcript/index.html'].every((f) => { const h = src(f); return h.includes('<script src="/exit-guard.js"></script>') && h.indexOf('/exit-guard.js') < h.indexOf('type="module"'); }));
+  ok('every visitor page loads the guard script before its own code (the site allows no inline scripts)', ['index.html', 'coach/index.html', 'cell/index.html', 'verify/index.html', 'my-transcript/index.html', 'find-a-line/index.html'].every((f) => { const h = src(f); return h.includes('<script src="/exit-guard.js"></script>') && h.indexOf('/exit-guard.js') < h.indexOf('type="module"'); }));
   ok('the guard hides the page and leaves after Back or from the cache, and uses the same note and address', /nenya\.exited/.test(guard) && /back_forward/.test(guard) && /visibility = 'hidden'/.test(guard) && /persisted/.test(guard) && guard.includes(EXIT_URL));
   ok('leaving blanks the page first, so the browser\'s saved picture of it shows nothing', /visibility = 'hidden'[\s\S]*replaceChildren\(\)[\s\S]*location\.replace\(EXIT_URL\)/.test(src('src/lib/emergencyExit.ts')));
 }
