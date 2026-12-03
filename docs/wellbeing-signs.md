@@ -21,6 +21,8 @@ Only a first-person statement counts. The message still goes to the coach, which
 
 Resources: the usual crisis lines, plus, for food, the National Alliance for Eating Disorders helpline first (see [crisis-resources-check.md](crisis-resources-check.md)). For substance statements, SAMHSA's National Helpline comes first (checked by the owner on samhsa.gov).
 
+**Restriction said as a "should"** (added 2026-12-03). "I should eat less" alone raises nothing. It counts as a food sign only beside a harsh word about the person's own body in the same message ("I'm such a fat pig. I should eat less."). "I don't deserve to eat", "I have to earn my food" and "I'm not allowed to eat" count alone. These phrases are not in the recall figures below. See `src/lib/judgment.ts` for the coach's note on harsh self-judgment.
+
 ## Constructs left out
 
 - **Already handled by the crisis check:** passive and active suicidal ideation, lethal means, direct self-injury, suicide exposure, other suicidal language; physical abuse and violence, sexual abuse and harassment; aggression (harm to others); hopelessness, burdensomeness, defeat, entrapment, emotional pain, loneliness and isolation, worthlessness (distress rules).
