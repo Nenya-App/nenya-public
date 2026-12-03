@@ -43,6 +43,10 @@ const taught = () => system.includes(J.LEARN_JUDGMENT_NOTE);
 
 await post("I'm such a fat pig. I should eat less.");
 ok('the example: Learn runs, with the self note and its teaching line', learn() && note() === 'self' && taught());
+{
+  const r = await post("I'm such a fat pig. I should eat less.");
+  ok('the example also raises the eating sign: notice, care note and the helpline sentence, and the conversation stays open', r.flag?.kind === 'food' && r.flag?.tier === 'soften' && !r.done && r.reply.includes('1-866-662-1235') && /no advice about food/i.test(system));
+}
 for (const s of ["I'm so stupid.", "I'm a failure.", 'I should be better.']) {
   await post(s);
   ok(`everyday self-judgment keeps Learn: ${s}`, learn() && note() === 'self' && taught());

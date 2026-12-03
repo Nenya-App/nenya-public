@@ -28,6 +28,11 @@ for (const [kind, list] of Object.entries(POS)) {
 }
 const wrong = NEVER.filter((s) => wellbeingKind(s));
 ok('no near-miss is a sign', wrong.length === 0, wrong.join(' | '));
+// Restriction said as a "should": only beside a harsh word about one's own body, or when food has to be earned or is not allowed.
+const SHOULD_FOOD = ["I'm such a fat pig. I should eat less.", 'I should skip dinner, I look so fat.', "I don't deserve to eat.", 'I have to earn my food.', "I'm not allowed to eat today."];
+ok('restriction beside body contempt, or food to be earned, is an eating sign', SHOULD_FOOD.every((s) => wellbeingKind(s) === 'food'), SHOULD_FOOD.filter((s) => wellbeingKind(s) !== 'food').join(' | '));
+const ORDINARY_FOOD = ['I should eat less.', 'I should eat less sugar.', 'I need to stop eating takeaway.', 'I am such a pig, I ate the whole pizza.', "I'm a pig farmer and I should eat less red meat.", 'I should skip lunch, the meeting runs over.', "I'm not allowed to eat before my surgery.", 'I should eat less. My dog is so fat.', "I'm so fat, lol. I should eat less.", 'He said I am a fat pig and I should eat less.', "I don't deserve food this good."];
+ok('ordinary talk about eating is not a sign', ORDINARY_FOOD.every((s) => wellbeingKind(s) === null), ORDINARY_FOOD.filter((s) => wellbeingKind(s)).join(' | '));
 ok('curly apostrophes match too', wellbeingKind('I’ve been drinking too much.') === 'substances');
 
 // Precedence: anything the check already flagged stays exactly as it was.
