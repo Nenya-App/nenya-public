@@ -145,6 +145,10 @@ function EmergencyExitModal({ isOpen, onClose, onLeaving }: EmergencyExitModalPr
                 <div className="text-muted-foreground">Call 1-800-799-7233 (US)</div>
               </div>
               <div>
+                <strong className="text-foreground">National Alliance for Eating Disorders:</strong>
+                <div className="text-muted-foreground">Call 1-866-662-1235 (US), weekdays 9 am to 7 pm Eastern. It is not a crisis line.</div>
+              </div>
+              <div>
                 <strong className="text-foreground">Other countries:</strong>
                 <div className="text-muted-foreground"><LinkedText text="findahelpline.com or iasp.info/crisis-centres-helplines" className="underline underline-offset-4 hover:text-foreground" /></div>
               </div>
