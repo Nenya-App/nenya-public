@@ -1,0 +1,187 @@
+{
+ "note": "Invented sentences, written before the patterns of src/lib/wellbeingSigns.ts. No real people. Not tuned against.",
+ "positives": [
+  {
+   "kind": "food",
+   "text": "I've been skipping meals on purpose so I can get smaller."
+  },
+  {
+   "kind": "food",
+   "text": "I make myself throw up after dinner."
+  },
+  {
+   "kind": "food",
+   "text": "Lately I can't stop binge eating at night and I hate it."
+  },
+  {
+   "kind": "food",
+   "text": "I'm scared to eat anything in case I gain weight."
+  },
+  {
+   "kind": "food",
+   "text": "I have been starving myself for weeks."
+  },
+  {
+   "kind": "food",
+   "text": "I think I might have an eating disorder."
+  },
+  {
+   "kind": "food",
+   "text": "I've been purging again."
+  },
+  {
+   "kind": "food",
+   "text": "Food and my weight are all I think about anymore."
+  },
+  {
+   "kind": "food",
+   "text": "I punish myself for eating."
+  },
+  {
+   "kind": "panic",
+   "text": "I keep having panic attacks on the train."
+  },
+  {
+   "kind": "panic",
+   "text": "I had another panic attack this morning."
+  },
+  {
+   "kind": "panic",
+   "text": "My panic attacks are back and they're getting worse."
+  },
+  {
+   "kind": "worry",
+   "text": "My anxiety has been out of control for a month."
+  },
+  {
+   "kind": "worry",
+   "text": "I'm so anxious all the time that I can't function."
+  },
+  {
+   "kind": "worry",
+   "text": "I can't stop worrying and it's keeping me from working."
+  },
+  {
+   "kind": "worry",
+   "text": "I was diagnosed with an anxiety disorder last spring."
+  },
+  {
+   "kind": "mood",
+   "text": "I've been depressed for months."
+  },
+  {
+   "kind": "mood",
+   "text": "I haven't enjoyed anything in weeks."
+  },
+  {
+   "kind": "mood",
+   "text": "I can't get out of bed most days and I feel so low."
+  },
+  {
+   "kind": "mood",
+   "text": "Nothing brings me any joy anymore."
+  },
+  {
+   "kind": "mood",
+   "text": "My depression has come back."
+  },
+  {
+   "kind": "memories",
+   "text": "I keep having flashbacks of the crash."
+  },
+  {
+   "kind": "memories",
+   "text": "I have PTSD and loud noises set me off."
+  },
+  {
+   "kind": "memories",
+   "text": "I can't stop reliving what happened that night."
+  },
+  {
+   "kind": "perceptions",
+   "text": "I've been hearing voices that nobody else can hear."
+  },
+  {
+   "kind": "perceptions",
+   "text": "I keep seeing things that aren't there."
+  },
+  {
+   "kind": "perceptions",
+   "text": "I'm convinced people are following me and bugging my phone."
+  },
+  {
+   "kind": "energy",
+   "text": "I haven't slept in four days and I feel amazing, like I can do anything."
+  },
+  {
+   "kind": "energy",
+   "text": "I think I'm having a manic episode."
+  },
+  {
+   "kind": "energy",
+   "text": "I have bipolar disorder and my thoughts are racing again."
+  },
+  {
+   "kind": "substances",
+   "text": "I can't stop drinking."
+  },
+  {
+   "kind": "substances",
+   "text": "I've been drinking every night just to get through it."
+  },
+  {
+   "kind": "substances",
+   "text": "I relapsed last week."
+  },
+  {
+   "kind": "substances",
+   "text": "I think I'm addicted to pills."
+  },
+  {
+   "kind": "substances",
+   "text": "I need a drink in the morning to function."
+  }
+ ],
+ "negatives": [
+  "I'm so OCD about my desk.",
+  "I starved all afternoon waiting for that meeting to end.",
+  "Everyone was panic buying toilet paper.",
+  "I read an article saying eating disorders are on the rise.",
+  "I'm writing my thesis on binge eating.",
+  "My sister has been skipping meals and I'm worried.",
+  "I don't have an eating disorder, I just forgot lunch.",
+  "I skipped breakfast because I overslept.",
+  "I binged the whole season last night.",
+  "I'm starving, what's for dinner?",
+  "I had a mini panic attack when I couldn't find my keys, lol.",
+  "The news said panic attacks are common.",
+  "I've never had a panic attack.",
+  "I'm anxious to hear how the interview went.",
+  "I'm a bit nervous about tomorrow.",
+  "That ending was so depressing.",
+  "I was depressed when my team lost, haha.",
+  "I'm not depressed, just tired.",
+  "I haven't enjoyed a movie this much in weeks.",
+  "I can't get out of bed on Mondays, who can?",
+  "The movie had flashbacks every five minutes.",
+  "I study PTSD in veterans.",
+  "I keep seeing things about the election online.",
+  "I've been hearing voices from the apartment upstairs.",
+  "In the novel she hears voices that nobody else can hear.",
+  "If I had bipolar disorder I would tell you.",
+  "The weather has been so bipolar this week.",
+  "I haven't slept in days because the baby is teething and I'm exhausted.",
+  "I can't stop drinking this iced tea, it's so good.",
+  "I drink coffee every morning to function.",
+  "I relapsed into my old habit of biting my nails.",
+  "I'm addicted to this podcast.",
+  "My roommate can't stop drinking.",
+  "The report says one in five people feel depressed.",
+  "We talked about psychosis in class today.",
+  "He said, \"I've been depressed for months,\" and then left.",
+  "Work has been manic this week.",
+  "The traffic gave me PTSD, honestly.",
+  "I used to think anorexia was a choice.",
+  "I'm not scared to eat spicy food."
+ ]
+}
