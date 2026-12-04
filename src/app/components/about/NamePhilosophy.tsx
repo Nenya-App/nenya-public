@@ -109,19 +109,21 @@ export default function NamePhilosophy({ onBack }: NamePhilosophyProps) {
             <p className="text-base md:text-lg leading-relaxed text-foreground">
               This is another of our lines. The main one is still &ldquo;Take a Moment to Breathe&rdquo;.
             </p>
-            <svg role="img" aria-label="A lit candle beside an eight-sided gem" viewBox="0 0 120 72" className="mx-auto h-20 w-auto text-nenya-gold-text dark:text-nenya-gold-light" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
-              {/* The candle */}
-              <path d="M36 8c6 8 7 12 4 16-2 3-6 3-8 0-3-4-2-8 4-16Z" fill="currentColor" fillOpacity="0.35" />
-              <path d="M36 27v5M28 32h16v32H28ZM20 64h32" />
+            <svg role="img" aria-label="A lit candle in a window, beside an eight-sided gem" viewBox="0 0 128 80" className="mx-auto h-20 w-auto text-nenya-gold-text dark:text-nenya-gold-light" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+              {/* The window, with its sill */}
+              <path d="M10 72V28a26 26 0 0 1 52 0v44M4 72h64" />
+              {/* The candle on the sill */}
+              <path d="M36 22c5 7 6 11 3 14-2 2-4 2-6 0-3-3-2-7 3-14Z" fill="currentColor" fillOpacity="0.35" />
+              <path d="M36 39v5M30 44h12v28H30Z" />
               {/* The gem */}
-              <path d="M76 28h16l11 11v16L92 66H76L65 55V39Z" />
-              <path d="M79 38h10l5 5v8l-5 5H79l-5-5v-8ZM76 28l3 10M92 28l-3 10M103 39l-9 4M103 55l-9-4M92 66l-3-10M76 66l3-10M65 55l9-4M65 39l9 4" />
+              <path transform="translate(16 6)" d="M76 28h16l11 11v16L92 66H76L65 55V39Z" />
+              <path transform="translate(16 6)" d="M79 38h10l5 5v8l-5 5H79l-5-5v-8ZM76 28l3 10M92 28l-3 10M103 39l-9 4M103 55l-9-4M92 66l-3-10M76 66l3-10M65 55l9-4M65 39l9 4" />
             </svg>
             <p className="text-base md:text-lg leading-relaxed text-foreground">
               &ldquo;Stay&rdquo; has two meanings here. To stay the night is to remain through it, keeping the night company until morning. To stay something is also to hold it back, as one stays a blow. We mean both.
             </p>
             <p className="text-base md:text-lg leading-relaxed text-foreground">
-              Our picture for this is a light in the dark: a candle, which burns on through the night and keeps some of the dark off, and a gem, for Nenya.
+              Our picture for this is a light in the dark: a lit candle in the window, left burning for someone still out in the dark. It lasts through the night and holds some of the dark back. The gem beside it is for Nenya.
             </p>
             <p className="text-base md:text-lg leading-relaxed text-muted-foreground">
               In Tolkien&rsquo;s Middle-earth, Rivendell is the Last Homely House. <em>The Fellowship of the Ring</em> (Book 2, chapter 1) says that &ldquo;merely to be there was a cure for weariness, fear, and sadness.&rdquo;
