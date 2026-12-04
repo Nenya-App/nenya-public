@@ -1,6 +1,7 @@
 // Playing a melody of any length with a chosen pace and volume, a callback for the note being played, a stop, and the same sound written to a WAV file
 // for download (docs/sound-from-colors-scope.md). Everything happens on the device: the file is made in the browser and goes nowhere.
 // `null` entries are rests. The voices match the ones in audio.ts (soft, pure, bell, pluck, bowl).
+import { wake } from './soundWake.ts';
 import type { ScaleNote, Timbre } from './audio.ts';
 
 export interface PlayOptions {
@@ -100,6 +101,7 @@ export function playSequence(indices: (number | null)[], scale: ScaleNote[], opt
   try {
     const Ctor = window.AudioContext || (window as any).webkitAudioContext;
     ctx = new Ctor();
+    wake(ctx!);
     scheduleAll(ctx!, indices, scale, step, opts.volume ?? 0.8, opts.timbre ?? 'soft');
     indices.forEach((_, i) => { timers.push(setTimeout(() => { if (!stopped) opts.onNote?.(i); }, i * step * 1000)); });
     timers.push(setTimeout(finish, melodyDuration(indices.length, step) * 1000));

@@ -8,6 +8,7 @@ import { checkConversation, outrankedBy, type SafetyFlag } from '../lib/safetyFl
 import { checkMessageForm, SHORT_NOTICE, UNCLEAR_NOTICE, type FormProblem } from '../lib/messageGate';
 import { scrubPII, describeScrub } from '../lib/piiScrub';
 import { playSignature, signatureNotes } from '../lib/sessionSound';
+import { NO_SOUND_HINT } from '../lib/soundWake';
 import { COACH_SERVICE } from '../lib/coachService';
 import { waitingShown, waitingText } from '../lib/waitingMessage';
 import { looksLikeManipulation, MANIPULATION_NOTICE } from '../lib/promptGuard';
@@ -653,6 +654,8 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                   {signaturePlaying ? 'playing…' : 'hear it'}
                 </Button>
               </div>
+
+              <p className="text-xs text-muted-foreground">{NO_SOUND_HINT}</p>
 
               <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
                 <li>

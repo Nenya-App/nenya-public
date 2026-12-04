@@ -3,6 +3,7 @@ import { ArrowLeft, Play, Shuffle } from 'lucide-react';
 import NenyaLogo from '../app/components/NenyaLogo';
 import { Button } from '../app/components/ui/button';
 import { isHex, playSignature, randomSessionKey, signatureNotes } from '../lib/sessionSound';
+import { NO_SOUND_HINT } from '../lib/soundWake';
 
 export interface SessionKey {
   color1: string;
@@ -169,6 +170,7 @@ export default function SessionKeyPicker({ onComplete, onBack }: SessionKeyPicke
                   ? '✓ Your signature is set.'
                   : 'Listening is optional. Your colors make this melody, and it is how this session is named.'}
               </p>
+              <p className="text-xs text-muted-foreground">{NO_SOUND_HINT}</p>
             </section>
           )}
 
