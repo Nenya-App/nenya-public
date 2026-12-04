@@ -9,8 +9,28 @@ export const practiceArcOn = (value: string | undefined = process.env.COACH_ARC)
 
 // "I don't know", "no idea", "I can't name it": the person is stuck, and a menu of two or three words is allowed.
 const STUCK =
-  /\b(?:i\s*(?:do not|don(?:'|’)t|dont)\s*(?:really\s*)?(?:know|have (?:the )?words)|idk|no idea|not sure|(?:i\s*)?(?:can(?:'|’)?t|cannot|can not)\s*(?:really\s*)?(?:tell|say|name|find|put)|(?:i\s*)?(?:have|got) no words|i\s*(?:have no|don(?:'|’)t have any) idea|don(?:'|’)t know what (?:i(?:'|’)m|i am|to)\s*(?:feel|need|say)|what (?:am i|could i be|do i) (?:feeling|feel)|help me (?:find|name|figure|put|with the words)|give me (?:some )?(?:words|options|ideas)|what (?:word|words) (?:fit|fits|could|would))\b/i;
+  /\b(?:dunno|idek|i\s*(?:do not|don(?:'|’)t|dont)\s*(?:really\s*)?(?:know|have (?:the )?words)|idk|no idea|not sure|(?:i\s*)?(?:can(?:'|’)?t|cannot|can not)\s*(?:really\s*)?(?:tell|say|name|find|put)|(?:i\s*)?(?:have|got) no words|i\s*(?:have no|don(?:'|’)t have any) idea|don(?:'|’)t know what (?:i(?:'|’)m|i am|to)\s*(?:feel|need|say)|what (?:am i|could i be|do i) (?:feeling|feel)|help me (?:find|name|figure|put|with the words)|give me (?:some )?(?:words|options|ideas)|what (?:word|words) (?:fit|fits|could|would))\b/i;
 export const isStuck = (text: string): boolean => STUCK.test(text);
+
+// "u can guess", "ok guess": a short message handing the guessing to the coach. A longer sentence that merely contains "you can guess how..." is not one.
+const GUESS_ASK = /^\s*(?:(?:yes|yeah|yea|ya|yep|ok|okay|k|sure|idk|pls|please)\b[\s,.!]*)?(?:(?:(?:you|u|ya)\s+(?:can\s+|could\s+)?|(?:can|could)\s+(?:you|u|ya)\s+)guess|guess)\b/i;
+export const asksForGuess = (text: string): boolean => text.trim().length <= 40 && GUESS_ASK.test(text);
+
+// Whether anyone besides the person (and the coach) has come up. A plain word check: it errs toward "no", so the offer is left out when unsure.
+const SOMEONE =
+  /\b(?:he|she|they|him|her|them|his|hers|their|someone|somebody|everyone|everybody|people|ppl|boss|manager|coworker|co-worker|colleague|friend|friends|bestie|bff|partner|wife|husband|boyfriend|girlfriend|bf|gf|ex|mom|mum|mother|dad|father|parent|parents|sister|brother|sis|bro|son|daughter|kid|kids|child|children|family|teacher|roommate|neighbor|neighbour|landlord|team|guy|girl|man|woman)\b/i;
+export const mentionsSomeone = (userTexts: string[]): boolean => userTexts.some((t) => SOMEONE.test(t));
+
+// Casual typing in the latest message, or a request to be guessed for. The rule is added only then, so the held wording is unchanged otherwise.
+const CASUAL = /(?<![\w'’])(?:u|ur|ya|rn|idk|idek|dunno|pls|plz|thx|im|ive|dont|cant|wont|aint|gonna|wanna|gotta|kinda|sorta|bc|cuz|tho|ppl|smth|ngl|tbh|imo|lol|omg|wtf)(?![\w'’])/i;
+export const isCasual = (text: string): boolean => CASUAL.test(text) || asksForGuess(text);
+
+/** Told to the coach when the latest message is typed casually or asks for a guess; also keeps guesses about other people to those already in the story. */
+export const CASUAL_RULE =
+  'Read casual typing, slang and misspellings by their meaning ("u" is "you", "rn" is "right now"), and do not correct or remark on it. If the person asks you to guess ("u can guess"), guess, as a question. Unless the person has mentioned someone else, do not offer to guess about anyone else.';
+
+export const GUESS_NOTE =
+  'The person has asked you to guess. Guess now: offer one or two possibilities as a question, about whatever you last offered to guess, and say they may not fit. Do not ask them to try first.';
 
 /** For the coach when the page's word list can help: point to it in one sentence rather than listing words (the list is next to the message box under "Looking for words?"). */
 export const WORDS_POINTER =
@@ -18,7 +38,7 @@ export const WORDS_POINTER =
 
 /**
  * A message that is only words picked from the page's lists ("I might be feeling apprehensive. I might need affection."), with no situation
- * in it. Echoing these back and asking "is that what you said?" is irritating, so the coach is told what to do instead (WORDS_ONLY_NOTE).
+ * in it. Echoing these back and asking "is that what you said?" is irritating, so the coach is told what to do instead (wordsOnlyNote).
  */
 export function isWordsOnly(text: string): boolean {
   let rest = text.toLowerCase().replace(/\bi might (?:be feeling|need)\b/g, ' ');
@@ -29,15 +49,18 @@ export function isWordsOnly(text: string): boolean {
   return rest.replace(/\b(?:and|or|but|also)\b/g, ' ').replace(/[^a-z]/g, '').length === 0;
 }
 
-export const WORDS_ONLY_NOTE =
-  'The person has sent only words they picked from lists of feelings and needs, with no account of what happened in this message. Do not repeat their words back as a list, and do not ask whether those are the words they meant. Thank them briefly for finding words and say it gives you something to work with. Then, in one short, warm invitation, offer these ways to go on and let them choose: tell you a little of what is going on that brings these up; think about what would be a helpful way to spend this time; or work out a request they could make, of themselves or of someone else. You may add that, if they would like, they can also think about what another person in the situation might be feeling and needing, only if that feels okay, and that it is never about excusing what happened. Do not guess a situation for them, and do not name any feeling or need yourself.';
+/** For picked words alone. The other person's side is offered only when someone else has come up. */
+export const wordsOnlyNote = (others: boolean): string =>
+  'The person has sent only words they picked from lists of feelings and needs, with no account of what happened in this message. Do not repeat their words back as a list, and do not ask whether those are the words they meant. Thank them briefly for finding words and say it gives you something to work with. Then, in one short, warm invitation, offer these ways to go on and let them choose: tell you a little of what is going on that brings these up; think about what would be a helpful way to spend this time; or work out a request they could make, of themselves or of someone else.' +
+  (others ? ' You may add that, if they would like, they can also think about what another person in the situation might be feeling and needing, only if that feels okay, and that it is never about excusing what happened.' : '') +
+  ' Do not guess a situation for them, and do not name any feeling or need yourself.';
 
 /** The paragraph that replaces "reflect... name the feeling or need underneath" while the arc is on. */
 export const ARC_CORE =
   'This conversation is practice at finding words for feelings and needs, and you are the scaffolding for it, not a test. Let the person try first when they can, and never make them. If they seem unsure, stay general, give short answers or ask for help, offer two or three possible words as options, never as a verdict, and say that any of them may be wrong or that it may be something else. Phrase every guess as a question, never as "you feel" or "you need". The shape you are helping them toward is: what happened (as a camera would see it), what they feel, the need under that feeling, and what could help meet that need. It is for you to hold in mind, never to say aloud in those words, and never as a formula. Whichever piece is missing is what you invite next, as an open question, and a feeling is best linked to a need and a need to a feeling. Take any feeling or need words they have given as given: do not ask whether they are right, do not offer a different word beside theirs, do not ask them to say it again in one word, and do not repeat their words back as a list. Use their words naturally in what you ask next. If they have not said what happened, invite it, but never as a condition. The page shows them word lists, so never list more than three words yourself. If they only want to be heard, reflect and invite once without pushing. Ask at most one question. Do not give medical, legal, or financial advice, and do not tell the person what they must do.';
 
 /** What each exchange is for, and the menu rule when the person is stuck. */
-export function arcTurnLine(turn: number, max: number, stuck: boolean): string {
+export function arcTurnLine(turn: number, max: number, stuck: boolean, others = true): string {
   const lines: string[] = [];
   if (stuck && turn < max) {
     lines.push('The person is unsure, or has asked for help finding words. Offer two or three possible words as options, and tell them none of them has to fit (choose words that fit what they said, and add that it may be something else). Never state one word as fact about them.');
@@ -45,7 +68,7 @@ export function arcTurnLine(turn: number, max: number, stuck: boolean): string {
   if (turn === 1) lines.push('Exchange 1 of the practice: reflect briefly what happened in their words. If they have not named a feeling, invite what they notice in themselves, and if what they said points to a few possible words you may offer two or three as options; if they have named one, take it as given and invite the piece that is missing. Do not ask them to boil it down to one word.');
   else if (turn === 2) lines.push('Exchange 2 of the practice: take any words they gave as given, with no check on them, and invite the missing piece: the feeling, the need, or what happened.');
   else if (turn === 3) lines.push('Exchange 3 of the practice: if it has not come up, ask which need is not being met and which is being met, even a little. Keep any guess of theirs as theirs.');
-  else if (turn === max - 1) lines.push('Exchange 4 of the practice: make your one question about a request in their own words (what would help, from them or from someone else), and say they may add anything else they would still like to say. You may offer, as something they can decline, to guess what the other person might be feeling and needing. Say a caution in your own words with it: only if it feels okay, it is not about excusing what happened, and if they have been hurt or are not safe they owe no one understanding.');
+  else if (turn === max - 1) lines.push('Exchange 4 of the practice: make your one question about a request in their own words (what would help, from them or from someone else), and say they may add anything else they would still like to say.' + (others ? ' You may offer, as something they can decline, to guess what the other person might be feeling and needing. Say a caution in your own words with it: only if it feels okay, it is not about excusing what happened, and if they have been hurt or are not safe they owe no one understanding.' : ''));
   return lines.join(' ');
 }
 

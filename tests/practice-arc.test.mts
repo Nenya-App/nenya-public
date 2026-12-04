@@ -60,7 +60,9 @@ ok('met needs are asked about, not only unmet ones (exchange 3)', /which need is
 ok('not stuck: no menu instruction', !t1.system.includes('Offer two or three possible words'));
 const stuck = await conv(['Something happened with my sister.', "I don't know"]);
 ok('when unsure: a menu of two or three words as options, none stated as fact', stuck.system.includes('Offer two or three possible words as options') && stuck.system.includes('Never state one word as fact about them'));
-const t4 = await conv(['a', 'b', 'c', 'd'].map((x) => `It was hard at work, part ${x}.`));
+const t4 = await conv(['a', 'b', 'c', 'd'].map((x) => `It was hard with my boss, part ${x}.`));
+const alone = await conv(['a', 'b', 'c', 'd'].map((x) => `It was hard to sleep, part ${x}.`));
+ok('exchange 4 with no one else mentioned: no offer to guess another person', alone.system.includes('Exchange 4 of the practice') && !/as something they can decline/.test(alone.system));
 ok('exchange 4: one question about a request; the other person\'s side is an option they can decline, with a caution (not a gate)', t4.system.includes('Exchange 4 of the practice') && /as something they can decline/.test(t4.system) && /they owe no one understanding/.test(t4.system) && !/do not ask this when/.test(t4.system));
 const t5 = await conv(['a', 'b', 'c', 'd', 'e'].map((x) => `It was hard at work, part ${x}.`));
 ok('exchange 5: only their own words come back, no new feeling or need word', /in their own words only/.test(t5.system) && /Add no new feeling or need word of your own/.test(t5.system) && !t5.system.includes('name the feeling or need underneath'));
@@ -112,7 +114,9 @@ ok('only picked words: recognized', isWordsOnly(W) && isWordsOnly('I might be fe
 ok('words with a situation are not "only words"', !isWordsOnly('I might be feeling worried. My boss ignored me today.') && !isWordsOnly('My manager ignored my idea.') && !isWordsOnly('') && !isWordsOnly('hello'));
 const wo = await systemFor([{ role: 'user', content: W }]);
 ok('only picked words: the coach is told not to echo them or ask if they meant them, to thank them and offer three ways on, and to name no word itself', wo.system.includes('Do not repeat their words back as a list') && wo.system.includes('do not ask whether those are the words they meant') && wo.system.includes('tell you a little of what is going on') && wo.system.includes('a helpful way to spend this time') && wo.system.includes('work out a request') && wo.system.includes('do not name any feeling or need yourself'));
-ok('the other person\'s side is offered only if it feels okay, and never as excusing', /only if that feels okay, and that it is never about excusing what happened/.test(wo.system));
+ok('picked words with no one else mentioned: no offer about another person', !/another person in the situation/.test(wo.system));
+const { wordsOnlyNote, mentionsSomeone, asksForGuess } = await import('../src/lib/practiceArc.ts');
+ok('with someone else mentioned, their side is offered only if it feels okay, and never as excusing', /only if that feels okay, and that it is never about excusing what happened/.test(wordsOnlyNote(true)));
 ok('a message with a situation does not get that note', !t1.system.includes('Do not repeat their words back as a list'));
 const echo = "It sounds like you're experiencing a mix of feelings and needs. Could apprehensive be one of the words you're using? And is affection one that matters right now?";
 ok('the echo from the real transcript is caught', P(echo, 1, [W]).includes('echoesWords'));
@@ -199,3 +203,21 @@ queue = ['That is okay. What words come to mind?', 'Sometimes it is hard. What w
 const um = await say1(unsureSaid);
 ok('unsure and the model offers no words twice: asked again, then the site adds the menu', calls >= 2 && um.reply.includes(MENU_FALLBACK));
 delete process.env.COACH_ARC;
+
+// ---- casual typing, and a guess the person asks for (from a live test, 2026-12-04)
+for (const x of ['My boss yelled', 'she left me', 'me n my bf fought', 'they ignored me', 'ppl at school', 'my mom']) ok(`someone else is mentioned: ${x}`, mentionsSomeone([x]));
+for (const x of ['i cant sleep', 'u can guess', 'I feel so tired of myself', 'work is a lot rn']) ok(`no one else is mentioned: ${x}`, !mentionsSomeone([x]));
+for (const x of ['u can guess', 'you can guess', 'yeah u guess', 'ok guess', 'can u guess?', 'ya can guess lol']) ok(`asks for a guess: ${x}`, asksForGuess(x));
+for (const x of ['I guess so', 'i guess it was fine', 'you can guess how angry my boss was when I told him the whole story yesterday']) ok(`not asking for a guess: ${x}`, !asksForGuess(x));
+for (const x of ['i dunno', 'idek']) ok(`stuck, typed casually: ${x}`, isStuck(x));
+const plain = await systemFor([{ role: 'user', content: 'i cant sleep rn' }]);
+ok('with the practice off, the coach is told to read casual typing by its meaning and not to remark on it', /Read casual typing, slang and misspellings by their meaning/.test(plain.system) && /do not offer to guess about anyone else/.test(plain.system));
+process.env.COACH_ARC = 'practice';
+const asked = await conv(['My boss ignored me.', 'u can guess']);
+ok('asked to guess: the coach is told to guess now, as a question', /The person has asked you to guess/.test(asked.system));
+queue = ["Maybe you feel left out, or you need respect? Does either fit?"]; calls = 0;
+const kept = await say1(['u can guess']);
+ok('a guess the person asked for is not rewritten by the guard', calls === 1 && /left out/.test(kept.reply));
+delete process.env.COACH_ARC;
+const tidy = await systemFor([{ role: 'user', content: 'I have not been sleeping well lately.' }]);
+ok('an ordinary message gets no casual-typing rule, so the held wording is unchanged', !/Read casual typing/.test(tidy.system));

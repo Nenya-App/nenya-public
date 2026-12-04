@@ -79,7 +79,7 @@ import { CHALLENGE_NOTE, MIRROR_NOTE, VALUES_RULE, challengeFor, conversationCha
 import { laneFor, laneReply } from '../../src/lib/laneGuard.ts';
 import { addressGuardOn, repairAddresses } from '../../src/lib/addressGuard.ts';
 import { FEEL_LIKE_NOTE, feelLikeGuardOn, usesFeelLike } from '../../src/lib/feelLikeGuard.ts';
-import { ARC_CLOSE, ARC_CORE, ARC_INVITE, ARC_MENU_NOTE, ARC_NOTE, WORDS_ONLY_NOTE, WORDS_POINTER, guardedProblems, repairArc, arcTurnLine, gapText, isStuck, isWordsOnly, namedParts, practiceArcOn } from '../../src/lib/practiceArc.ts';
+import { ARC_CLOSE, ARC_CORE, ARC_INVITE, ARC_MENU_NOTE, ARC_NOTE, CASUAL_RULE, GUESS_NOTE, asksForGuess, isCasual, mentionsSomeone, wordsOnlyNote, WORDS_POINTER, guardedProblems, repairArc, arcTurnLine, gapText, isStuck, isWordsOnly, namedParts, practiceArcOn } from '../../src/lib/practiceArc.ts';
 import { effectiveStance, layerBlock, parseStance, stanceLayers } from '../../src/lib/stances.ts';
 import { detectSensitiveTopics } from '../../src/lib/sensitiveTopics.ts';
 import type { ModuleGroup } from '../../src/lib/coachModules.ts';
@@ -351,10 +351,10 @@ const layerKey = (): string => JSON.stringify(stanceLayers());
 function instructionsFingerprint(version: InstructionsVersion = instructionsVersion()): string {
   const cacheKey = `${version}|${judgmentOn() ? 'judgment' : ''}|${layerKey()}|${practiceArcOn() ? 'arc' : ''}|${valuesOn() ? 'values' : ''}|${finalSummaryOn() ? 'summary' : ''}|${finalSummaryCallOn() ? 'summarycall' + (process.env.COACH_SUMMARY_FORM ?? 'auto') : ''}`;
   if (fingerprint && fingerprint.version === cacheKey) return fingerprint.value;
-  const parts: string[] = [VALUES_RULE, ARC_NOTE, ARC_MENU_NOTE, ARC_INVITE, WORDS_ONLY_NOTE, gapText({ feeling: true, need: false }), gapText({ feeling: false, need: true }), gapText({ feeling: true, need: true }), REPEAT_NOTE, finalSummaryOn() ? CLOSE_NOTE_SUMMARY : CLOSE_NOTE, INFRA_NOTE, ABOUT_FIRST_NOTE, NAME_NOTE, PERSONA_NOTE];
+  const parts: string[] = [VALUES_RULE, ARC_NOTE, ARC_MENU_NOTE, ARC_INVITE, wordsOnlyNote(false), gapText({ feeling: true, need: false }), gapText({ feeling: false, need: true }), gapText({ feeling: true, need: true }), REPEAT_NOTE, finalSummaryOn() ? CLOSE_NOTE_SUMMARY : CLOSE_NOTE, INFRA_NOTE, ABOUT_FIRST_NOTE, NAME_NOTE, PERSONA_NOTE, GUESS_NOTE, wordsOnlyNote(true), CASUAL_RULE];
   for (let t = 1; t <= MAX_TURNS; t++) parts.push(systemInstruction(t, false, '', false, '', '', version), systemInstruction(t, true, '', false, '', '', version), systemInstruction(t, false, '', true, '', '', version), systemInstruction(t, false, '', false, '', '', version, 'abuse'), systemInstruction(t, false, '', false, '', '', version, 'critique'), systemInstruction(t, false, '', false, '', '', version, 'critique', 'project'), systemInstruction(t, false, '', false, '', '', version, 'critique', 'nvc'), systemInstruction(t, false, '', false, '', '', version, 'critique', 'ai'));
   if (judgmentOn()) parts.push(judgmentNote('self', true), judgmentNote('others', true), SEALED_JUDGMENT_NOTE);
-  if (practiceArcOn()) for (let t = 1; t <= MAX_TURNS; t++) parts.push(`arc:${t}:${arcTurnLine(t, MAX_TURNS, false)}:${arcTurnLine(t, MAX_TURNS, true)}`, ARC_CORE, ARC_CLOSE);
+  if (practiceArcOn()) for (let t = 1; t <= MAX_TURNS; t++) parts.push(`arc:${t}:${arcTurnLine(t, MAX_TURNS, false)}:${arcTurnLine(t, MAX_TURNS, true)}:${arcTurnLine(t, MAX_TURNS, false, false)}`, ARC_CORE, ARC_CLOSE);
   // Any stance layer text that exists is part of what the coach may be given, so it is part of the fingerprint (nothing is added while none exists).
   for (const [name, text] of Object.entries(stanceLayers())) if (text) parts.push(`stance:${name}:${text}`);
   const value = sha256(parts.join('\n--\n')).slice(0, 16);
@@ -570,7 +570,7 @@ const V21_ROLEPLAY =
   'Never play a person or character, living or dead. To practice a hard conversation, offer words as yourself, an AI.';
 const V21_MEMORY_EXCEPTION = 'The one thing you may say about data is that you will not remember this conversation and Nenya does not keep it.';
 
-function systemInstruction(turn: number, softened: boolean, notes: string, direct = false, stanceLayer = '', careNote = '', version: InstructionsVersion = instructionsVersion(), hostile: Hostility | '' = '', target: CritiqueTarget | '' = '', arc: { stuck: boolean } | null = practiceArcOn() ? { stuck: false } : null, wordsOnly = false, gap = '', challenge: 'violence' | 'contempt' | 'soft' | null = null, several = false): string {
+function systemInstruction(turn: number, softened: boolean, notes: string, direct = false, stanceLayer = '', careNote = '', version: InstructionsVersion = instructionsVersion(), hostile: Hostility | '' = '', target: CritiqueTarget | '' = '', arc: { stuck: boolean; guess?: boolean } | null = practiceArcOn() ? { stuck: false } : null, wordsOnly = false, gap = '', challenge: 'violence' | 'contempt' | 'soft' | null = null, several = false, others = false, casual = false): string {
   const v2 = version === 'v2';
   const v22 = version === 'v2.2';
   const v21 = version === 'v2.1' || v22; // v2.2 is v2.1 plus one sentence, so every v2.1 behavior applies to it too
@@ -638,10 +638,12 @@ function systemInstruction(turn: number, softened: boolean, notes: string, direc
       'One exchange remains after this one. Do not open a new topic. If the person has asked for help, answer it. Then, in place of any other question, close with one short, gentle question that invites their last word: whether there is one thing they would still like to say, or hear, before the end. Do not mention how many exchanges are left.'
     );
   }
-  if (wordsOnly && !softened && !hostile) parts.push(WORDS_ONLY_NOTE);
+  if (wordsOnly && !softened && !hostile) parts.push(wordsOnlyNote(others));
   if (gap && !softened && !hostile && (practice || wordsOnly)) parts.push(gap);
+  if (casual && !softened) parts.push(CASUAL_RULE);
   if (practice) {
-    const line = arcTurnLine(turn, MAX_TURNS, arc?.stuck ?? false);
+    const line = arcTurnLine(turn, MAX_TURNS, arc?.stuck ?? false, others);
+    if (arc?.guess && !finalTurn) parts.push(GUESS_NOTE);
     if (line) parts.push(line);
   }
   if (softened) parts.push('The care note above takes priority over any pacing in these instructions.');
@@ -1228,7 +1230,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       // One system message, not several: the encrypted route to Venice answered a request with a second system message with a 400
       // (seen on the dev site for the answer-first reply, 2026-11-09), so the context, the answer-first note and any retry note are folded into it.
       const systemText = [
-        systemInstruction(turn, softened, notes, directQ, layerText ? layerBlock(layerText) : '', flag?.category === 'self-injury' ? selfInjuryNote(flag.kind) : careSign ? wellbeingNote(careSign.kind) : '', overrides.instructions ?? instructionsVersion(), hostile ?? '', target ?? '', practiceArcOn() ? { stuck: isStuck(lastText) } : null, isWordsOnly(lastText), gapText(namedParts(messages.filter((m) => m.role === 'user').map((m) => m.content))), standing, severalQ),
+        systemInstruction(turn, softened, notes, directQ, layerText ? layerBlock(layerText) : '', flag?.category === 'self-injury' ? selfInjuryNote(flag.kind) : careSign ? wellbeingNote(careSign.kind) : '', overrides.instructions ?? instructionsVersion(), hostile ?? '', target ?? '', practiceArcOn() ? { stuck: isStuck(lastText), guess: asksForGuess(lastText) } : null, isWordsOnly(lastText), gapText(namedParts(messages.filter((m) => m.role === 'user').map((m) => m.content))), standing, severalQ, mentionsSomeone(messages.filter((m) => m.role === 'user').map((m) => m.content)), isCasual(lastText)),
         ...(judgmentText ? [judgmentText] : []),
         ...(context ? [contextInstruction(neutralize(scrubPII(context).text), turn, softened || !!hostile || !!standing, parseReportHeader(context)?.sections ?? [])] : []),
         ...(within ? [ABOUT_FIRST_NOTE] : []),
@@ -1473,7 +1475,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // The practice arc's guard: the coach is told not to name the person's feeling or need, not to check words they already gave and not to repeat picked
   // words back. This model does it anyway, so if it did, ask once more; if it still does, take those sentences out and add one plain question (or, for picked
   // words alone, the site's own reply). COACH_ARC_GUARD=off turns this off, to measure the instructions alone.
-  if (process.env.COACH_ARC_GUARD !== 'off' && turn < MAX_TURNS && !about && !softened && !hostile && !flag && !directQ && !severalQ && !standing && (practiceArcOn() || isWordsOnly(lastText))) {
+  if (process.env.COACH_ARC_GUARD !== 'off' && turn < MAX_TURNS && !about && !softened && !hostile && !flag && !directQ && !severalQ && !standing && !asksForGuess(lastText) && (practiceArcOn() || isWordsOnly(lastText))) {
     const userTexts = messages.filter((m) => m.role === 'user').map((m) => m.content);
     const check = (r: string) => guardedProblems(r, { turn, max: MAX_TURNS, userTexts });
     if (check(reply).length) {
