@@ -2,6 +2,7 @@
 // a note from a pentatonic scale, so two colors give a six-note signature. It is
 // derived entirely from the colors, never stored, and played only when asked.
 
+import { wake } from './soundWake.ts';
 export const FREQS = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 783.99, 880];
 const NAMES = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5', 'A5'];
 const STEP_SECONDS = 0.39;
@@ -42,6 +43,7 @@ export function playSignature(hex1: string, hex2: string, onEnd?: () => void): (
     return () => {};
   }
   const ctx = new Ctx();
+  wake(ctx);
   const steps = [...positions(hex1), ...positions(hex2)];
   steps.forEach((p, i) => {
     const osc = ctx.createOscillator();
