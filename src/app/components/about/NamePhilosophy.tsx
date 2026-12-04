@@ -3,6 +3,7 @@ import { COACH_SERVICE } from '../../../lib/coachService';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '../ui/button';
 import PanelLogo from '../PanelLogo';
+import StayTheNightArt from '../StayTheNightArt';
 import { useIsMobile } from '../useIsMobile';
 import { BloomInstant, BloomOnScroll } from '../BloomOnScroll';
 import { ReturnToTop } from '../ReturnToTop';
@@ -106,6 +107,7 @@ export default function NamePhilosophy({ onBack }: NamePhilosophyProps) {
           {/* A second tagline (owner, 2026-12-02); the main one is unchanged */}
           <section aria-labelledby="stay-the-night" className="mt-6 space-y-3 rounded-xl border border-nenya-gold/20 bg-white/40 p-6 md:p-8 dark:bg-white/5">
             <h2 id="stay-the-night" className="text-xl md:text-2xl text-foreground">Stay the Night</h2>
+            <StayTheNightArt />
             <p className="text-base md:text-lg leading-relaxed text-foreground">
               This is another of our lines. The main one is still &ldquo;Take a Moment to Breathe&rdquo;.
             </p>
