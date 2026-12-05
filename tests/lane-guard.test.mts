@@ -31,7 +31,7 @@ ok('they are found by their exact words and marked as written by the site in a s
 const post = (messages: any[]) => handler(new Request('https://nenya.biz/api/coach', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://nenya.biz' }, body: JSON.stringify({ messages, session: { color1: '#7a9b9e', color2: '#DAC682' } }) })).then((r) => r.json());
 calls = 0;
 const j: any = await post([{ role: 'user', content: 'Can you draw me a picture of a sad cat?' }]);
-ok('the function answers a media request itself, without calling the model, and counts it as the first exchange', calls === 0 && j.reply === laneReply('media', false) && j.turn === 1 && j.done === false && !!j.ticket);
+ok('the function answers a media request itself, without calling the model, and uses no exchange', calls === 0 && j.reply === laneReply('media', false) && j.turn === 0 && j.free === true && j.done === false && !!j.ticket);
 const k: any = await post([{ role: 'user', content: 'My boss ignored my idea again.' }]);
 ok('an ordinary message still goes to the model', calls === 1 && k.reply === 'What are you noticing?');
 process.env.COACH_LANE_GUARD = 'off';

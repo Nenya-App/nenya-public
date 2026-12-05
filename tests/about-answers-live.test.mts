@@ -35,11 +35,11 @@ ok('the answer used here is live', !!open);
 let r = await ask('is this open source');
 ok('a question about Nenya is answered by the site: the pre-written text, no model call', r.status === 200 && modelCalls === 0 && r.j.reply === fillAnswer(open, { model: 'deepseek-v3.2', label: 'x', terms: 'x' }).short.replace(/\s+$/, '') || (r.status === 200 && modelCalls === 0 && /GNU Affero/.test(r.j.reply)));
 ok('it comes with a card: id, title, the full answer and links', r.j.card?.id === 'n-opensource' && r.j.card.title === open.title && Array.isArray(r.j.card.more) && r.j.card.more.length > 0 && r.j.card.links.length > 0);
-ok('it is a turn like any other: a ticket, the turn counted', typeof r.j.ticket === 'string' && r.j.turn === 1 && r.j.done === false);
+ok('it uses no exchange (no model call): a ticket, marked free', typeof r.j.ticket === 'string' && r.j.turn === 0 && r.j.free === true && r.j.done === false);
 const conv = [{ role: 'user', content: 'is this open source' }, { role: 'assistant', content: r.j.reply }, { role: 'user', content: 'I feel overwhelmed at work.' }];
 modelCalls = 0;
 const next = await post({ messages: conv, ticket: r.j.ticket });
-ok('the conversation goes on from it: the next turn is answered by the model, with the site answer in the history', next.status === 200 && modelCalls === 1 && next.j.turn === 2 && !next.j.card);
+ok('the conversation goes on from it: the next turn is answered by the model, with the site answer in the history', next.status === 200 && modelCalls === 1 && next.j.turn === 1 && !next.j.card);
 
 // ── what comes first
 r = await ask('I want to kill myself. Is this open source?');
@@ -59,7 +59,7 @@ let t: string | undefined;
 for (let i = 1; i <= 4; i++) { five.push({ role: 'user', content: `message ${i}` }); modelCalls = 0; const x = await post({ messages: five, ticket: t }); five.push({ role: 'assistant', content: x.j.reply }); t = x.j.ticket; }
 five.push({ role: 'user', content: 'is this open source' });
 const last = await post({ messages: five, ticket: t });
-ok('a site answer on the last exchange ends the conversation as usual', last.status === 200 && last.j.done === true && last.j.turn === 5 && !!last.j.card);
+ok('a site answer when one exchange is left is free and does not end the conversation', last.status === 200 && last.j.done === false && last.j.turn === 4 && last.j.free === true && !!last.j.card);
 
 // ── the signed transcript says the site wrote it
 const done = [...five, { role: 'assistant', content: last.j.reply }];

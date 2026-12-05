@@ -122,6 +122,7 @@ function MistakeButton({ kind }: { kind: 'challenge' | 'offer' | 'form' }) {
 
 interface Msg {
   role: 'user' | 'assistant';
+  free?: boolean; // a site-written answer that used no exchange
   content: string;
   /** Page-only note, never sent anywhere. */
   note?: string;
@@ -276,7 +277,9 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
     if (stage === 'chat' && quiet.kind === 'closed') setTimedOut(true);
   }, [stage, quiet.kind]);
 
-  const turn = Math.min(messages.filter((m) => m.role === 'user').length + (sending ? 0 : 1), MAX_TURNS);
+  // Answers the site wrote for free use no exchange (src/lib/freeAnswers.ts); the server says which.
+  const charged = messages.filter((m) => m.role === 'user').length - messages.filter((m) => m.free).length;
+  const turn = Math.min(charged + (sending ? 0 : 1), MAX_TURNS);
 
   useEffect(() => {
     // Follow the conversation only once there is one. Without this guard the page scrolled itself to the bottom
@@ -383,6 +386,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
         checked?: string[];
         edits?: { kind: 'added' | 'removed' | 'removed-care'; n: number; proof: string }[];
         problem?: string;
+        free?: boolean;
       };
       // The server screens too. A blocked message is not part of the conversation.
       if (data.blocked === 'cap' || data.blocked === 'ip') {
@@ -405,7 +409,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
         return;
       }
       if (data.contextFlag) setContextFlag(data.contextFlag);
-      setMessages(data.reply ? [...next, { role: 'assistant', content: data.reply, ...(data.card ? { card: data.card } : {}), ...(data.offer ? { offer: data.offer } : {}), ...(data.checked?.length ? { checked: data.checked } : {}), ...(data.edits?.length ? { edits: data.edits } : {}) }] : next);
+      setMessages(data.reply ? [...next, { role: 'assistant', content: data.reply, ...(data.free ? { free: true } : {}), ...(data.card ? { card: data.card } : {}), ...(data.offer ? { offer: data.offer } : {}), ...(data.checked?.length ? { checked: data.checked } : {}), ...(data.edits?.length ? { edits: data.edits } : {}) }] : next);
       setTicket(data.ticket);
       touch();
       setDraft('');
@@ -489,7 +493,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
   );
   const userCount = messages.filter((m) => m.role === 'user').length;
   const remainingNote =
-    stage !== 'chat' || sending || userCount === 0 || userCount >= MAX_TURNS
+    stage !== 'chat' || sending || userCount === 0 || charged >= MAX_TURNS
       ? ''
       : turn === MAX_TURNS
         ? 'This is your last exchange.'
@@ -834,10 +838,10 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                   </p>
                 )}
                 {stage === 'done' && !flag && pageBubble(CLOSING)}
-                {stage === 'done' && !flag && summaryRequestOn() && !!ticket && messages.filter((m) => m.role === 'user').length === MAX_TURNS && (
+                {stage === 'done' && !flag && summaryRequestOn() && !!ticket && charged === MAX_TURNS && (
                   <SummaryRequest input={{ session, messages: toWire(messages), ticket, ...(shared ? { context: shared.text } : {}) }} headers={ownerHeader()} onSummary={setSummary} />
                 )}
-                {stage === 'done' && !flag && siteMessagesFor(toWire(messages), MAX_TURNS).filter((x) => x.kind === 'invitation').map((x) => <Fragment key="invitation">{pageBubble(x.text)}</Fragment>)}
+                {stage === 'done' && !flag && siteMessagesFor(toWire(messages), MAX_TURNS, messages.flatMap((m, i) => (m.card ? [{ index: i, title: m.card.title, partial: m.card.partial }] : []))).filter((x) => x.kind === 'invitation').map((x) => <Fragment key="invitation">{pageBubble(x.text)}</Fragment>)}
                 <div ref={endRef} />
               </div>
 

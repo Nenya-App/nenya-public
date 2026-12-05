@@ -7,6 +7,7 @@ import { detectHostility } from './hostility.ts';
 import { INFRA_FALLBACK } from './infraGuard.ts';
 import { PERSONA_FALLBACK } from './personaGuard.ts';
 import { isLaneReply } from './laneGuard.ts';
+import { freeCount } from './freeAnswers.ts';
 import { openingText, parseReportHeader } from './reportShare.ts';
 import { checkConversation, explainConversation, noticeIntro, outrankedBy, resourcesFor } from './safetyFlags.ts';
 
@@ -70,7 +71,7 @@ export function siteMessagesFor(messages: { role: 'user' | 'assistant'; content:
   // As on the page: a wellbeing sign does not cover a more serious flag from the shared report.
   if (flag && !outrankedBy(flag, context ? checkConversation([context]) : null)) {
     out.push({ kind: 'notice', after: last, text: noticeIntro(flag), resources: resourcesFor(flag.category, flag.kind, flag.tier).map((r) => ({ name: r.name, detail: r.detail })) });
-  } else if (!flag && messages.length === maxTurns * 2 && messages[last]?.role === 'assistant') {
+  } else if (!flag && messages[last]?.role === 'assistant' && messages.length % 2 === 0 && messages.length / 2 - freeCount(messages, answered) >= maxTurns) {
     out.push({ kind: 'closing', after: last, text: CLOSING_TEXT });
     // A summary the person asked for after the five exchanges (docs/request-a-summary-scope.md), only ever on a finished, unflagged conversation, and only when the server can prove it made it (its proof covers these exact messages and this text).
     if (summary) out.push({ kind: 'summary', after: last, text: summary });
