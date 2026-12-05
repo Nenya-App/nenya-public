@@ -73,7 +73,7 @@ const nav = readFileSync('src/app/components/GlobalNavigation.tsx', 'utf8');
 ok('the header shows the plain, still name "Nenya" on every width, not the mark (owner, 2026-11-28)', !/NenyaMark/.test(nav) && /<span className="text-xl font-medium text-foreground">Nenya<\/span>/.test(nav) && /<span className="font-medium text-foreground">Nenya<\/span>/.test(nav));
 ok('without ".biz" the mark is a name and takes a capital N (owner, 2026-11-26); with ".biz" it is an address and stays lower case', /\{short \? 'N' : 'n'\}/.test(src) && /nya\s*\{!short && '\.biz'\}/.test(src));
 ok('the short form says "Nenya"', /aria-label=\{short \? 'Nenya' : 'nenya\.biz'\}/.test(src) && /canPlay && playButton &&/.test(src));
-ok('the copyright line keeps the plain name', /<p>© 2025–2026 Nenya<\/p>/.test(footer));
+ok('the copyright line keeps the plain name', /<p>© \{new Date\(\)\.getFullYear\(\)\} Nenya<\/p>/.test(footer));
 ok('the main app and the coach tell the mark which session ID to use', /setSessionMarkId\(sessionId( \|\| null)?\)/.test(readFileSync('src/app/App.tsx', 'utf8')) && /setSessionMarkId\(colors \? sessionIdFrom\(colors\.color1, colors\.color2\) : null\)/.test(readFileSync('src/coach/CoachPage.tsx', 'utf8')));
 
 // Owner, 2026-11-18: the animation is back, with the pivot fixed (verified in Chrome and Firefox against the layout engine's baseline and the glyph's outline: docs/brand/mark-settings-2026-11-17.md).
