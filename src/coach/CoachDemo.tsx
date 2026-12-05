@@ -323,7 +323,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
     }
 
     // Too short or no words to read: the person is asked to say it again, and nothing is sent. Never when a safety flag applies: a short or oddly spelled crisis message goes through its own checks.
-    const problem = checkMessageForm(text);
+    const problem = checkMessageForm(text, messages.some((m) => m.role === 'assistant'));
     if (problem && !checkConversation([...messages.filter((m) => m.role === 'user').map((m) => m.content), text])) {
       setFormProblem(problem);
       return;
