@@ -32,8 +32,8 @@ export function AppFooter({ className = '' }: AppFooterProps) {
 
           {/* Copyright (Right) */}
           <div className="text-xs text-muted-foreground text-center md:text-right order-3 md:order-3">
-            {/* The first year (2025) and the latest (owner, 2026-11-26). The name is just "Nenya" or "nenya.biz", with no suffix. */}
-            <p>© 2025–2026 Nenya</p>
+            {/* The current year only, from the visitor's own date (owner, 2026-12-05). The name is just "Nenya" or "nenya.biz", with no suffix. */}
+            <p>© {new Date().getFullYear()} Nenya</p>
             <p>Public infrastructure for emotional literacy</p>
           </div>
         </div>
