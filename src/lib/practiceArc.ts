@@ -29,6 +29,10 @@ export const isCasual = (text: string): boolean => CASUAL.test(text) || asksForG
 export const CASUAL_RULE =
   'Read casual typing, slang and misspellings by their meaning ("u" is "you", "rn" is "right now"), and do not correct or remark on it. If the person asks you to guess ("u can guess"), guess, as a question. Unless the person has mentioned someone else, do not offer to guess about anyone else.';
 
+// In a model test (2026-12-05) 10 of 17 replies opened the same way. Not told on a hostile turn, whose note uses the phrase inside the reply.
+export const OPENING_RULE =
+  'Do not open with "It sounds like" or "That sounds like". Begin with their own words or situation, and vary how you begin from one reply to the next.';
+
 export const GUESS_NOTE =
   'The person has asked you to guess. Guess now: offer one or two possibilities as a question, about whatever you last offered to guess, and say they may not fit. Do not ask them to try first.';
 
