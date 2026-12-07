@@ -1341,6 +1341,7 @@ The touch surface pictures link to their originals one by one; they are listed i
 
 ### Quotations and named sources without a source entry
 
+- NamePhilosophy: quotes The Fellowship of the Ring (Book 2, chapter 1); no list entry, no edition or page
 - SixGateways: refers to The Fellowship of the Ring (Book 2, chapter 7); no list entry, no edition or page
 - NVCMethod: reports what Marshall Rosenberg wrote; no Rosenberg entry in the page list
 - AboutTheFounder: states Rosenberg's idea; no Rosenberg entry in the page list
