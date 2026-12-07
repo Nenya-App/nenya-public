@@ -3,6 +3,7 @@ import { COACH_SERVICE } from '../../../lib/coachService';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '../ui/button';
 import PanelLogo from '../PanelLogo';
+import StayTheNightArt from '../StayTheNightArt';
 import { useIsMobile } from '../useIsMobile';
 import { BloomInstant, BloomOnScroll } from '../BloomOnScroll';
 import { ReturnToTop } from '../ReturnToTop';
@@ -103,6 +104,21 @@ export default function NamePhilosophy({ onBack }: NamePhilosophyProps) {
             </section>
           </BloomOnScroll>
 
+          {/* A second tagline (owner, 2026-12-02); the main one is unchanged */}
+          <section aria-labelledby="stay-the-night" className="mt-6 space-y-3 rounded-xl border border-nenya-gold/20 bg-white/40 p-6 md:p-8 dark:bg-white/5">
+            <h2 id="stay-the-night" className="text-xl md:text-2xl text-foreground">Stay the Night</h2>
+            <StayTheNightArt />
+            <p className="text-base md:text-lg leading-relaxed text-foreground">
+              This is another of our lines. The main one is still &ldquo;Take a Moment to Breathe&rdquo;.
+            </p>
+            <p className="text-base md:text-lg leading-relaxed text-muted-foreground">
+              In Tolkien&rsquo;s Middle-earth, Rivendell is the Last Homely House. <em>The Fellowship of the Ring</em> (Book 2, chapter 1) says that &ldquo;merely to be there was a cure for weariness, fear, and sadness.&rdquo;
+            </p>
+            <p className="text-base md:text-lg leading-relaxed text-muted-foreground">
+              We think of rest the same way: as a welcome, not a reward. You do not have to finish anything first. The line about a cure belongs to the story; it is not a promise about what this site can do.
+            </p>
+          </section>
+
           {/* How that shows up in the design */}
           <div className="space-y-6 md:space-y-8 mt-6">
             <div className="bg-white/40 dark:bg-white/5 rounded-xl p-6 md:p-8 border border-nenya-gold/20">
@@ -134,21 +150,21 @@ export default function NamePhilosophy({ onBack }: NamePhilosophyProps) {
             <ReferenceList
               pageId="name"
               items={[
-                { n: 1, text: 'Zuboff S (2015). Big other: Surveillance Capitalism and the Prospects of an Information Civilization. Journal of Information Technology.', href: 'https://doi.org/10.1057/jit.2015.5', linkLabel: 'Free full text' },
-                { n: 2, text: 'Montag C, Lachmann B, Herrlich M, Zweig K (2019). Addictive Features of Social Media/Messenger Platforms and Freemium Games against the Background of Psychological and Economic Theories. International Journal of Environmental Research and Public Health.', href: 'https://doi.org/10.3390/ijerph16142612', linkLabel: 'Free full text' },
-                { n: 3, text: 'Mathur A, Acar G, Friedman M, Lucherini E, Mayer J, Chetty M et al. (2019). Dark Patterns at Scale. Proceedings of the ACM on Human-Computer Interaction.', href: 'https://doi.org/10.1145/3359183', linkLabel: 'Free full text' },
-                { n: 4, text: 'Penney J (2016). Chilling Effects: Online Surveillance and Wikipedia Use. Berkeley Technology Law Journal.', href: 'https://doi.org/10.15779/z38ss13', linkLabel: 'Free full text' },
-                { n: 5, text: 'Marthews A, Tucker C (2017). The Impact of Online Surveillance on Behavior. The Cambridge Handbook of Surveillance Law.', href: 'https://hdl.handle.net/1721.1/130532', linkLabel: 'Free full text' },
-                { n: 6, text: 'Stoycheff E (2016). Under Surveillance. Journalism & Mass Communication Quarterly.', href: 'https://doi.org/10.1177/1077699016630255', linkLabel: 'Publisher page (may need payment)' },
-                { n: 7, text: 'Penney J (2017). Internet surveillance, regulation, and chilling effects online: a comparative case study. Internet Policy Review.', href: 'https://doi.org/10.14763/2017.2.692', linkLabel: 'Free full text' },
-                { n: 8, text: 'Oulasvirta A, Pihlajamaa A, Perkiö J, Ray D, Vähäkangas T, Hasu T et al. (2012). Long-term effects of ubiquitous surveillance in the home. Proceedings of the 2012 ACM Conference on Ubiquitous Computing.', href: 'https://doi.org/10.1145/2370216.2370224', linkLabel: 'Publisher page (may need payment)' },
-                { n: 9, text: 'Lepper M, Greene D (1975). Turning play into work: Effects of adult surveillance and extrinsic rewards on children\'s intrinsic motivation. Journal of Personality and Social Psychology.', href: 'https://doi.org/10.1037/h0076484', linkLabel: 'Publisher page (may need payment)' },
-                { n: 10, text: 'Huckvale K, Torous J, Larsen M (2019). Assessment of the Data Sharing and Privacy Practices of Smartphone Apps for Depression and Smoking Cessation. JAMA Network Open.', href: 'https://doi.org/10.1001/jamanetworkopen.2019.2542', linkLabel: 'Free full text' },
-                { n: 11, text: 'Grundy Q, Chiu K, Held F, Continella A, Bero L, Holz R et al. (2019). Data sharing practices of medicines related apps and the mobile ecosystem: traffic, content, and network analysis. BMJ.', href: 'https://doi.org/10.1136/bmj.l920', linkLabel: 'Free full text' },
+                { n: 1, text: 'Zuboff S (2015). Big other: Surveillance Capitalism and the Prospects of an Information Civilization. Journal of Information Technology.', doi: '10.1057/jit.2015.5' },
+                { n: 2, text: 'Montag C, Lachmann B, Herrlich M, Zweig K (2019). Addictive Features of Social Media/Messenger Platforms and Freemium Games against the Background of Psychological and Economic Theories. International Journal of Environmental Research and Public Health.', doi: '10.3390/ijerph16142612' },
+                { n: 3, text: 'Mathur A, Acar G, Friedman M, Lucherini E, Mayer J, Chetty M et al. (2019). Dark Patterns at Scale. Proceedings of the ACM on Human-Computer Interaction.', doi: '10.1145/3359183' },
+                { n: 4, text: 'Penney J (2016). Chilling Effects: Online Surveillance and Wikipedia Use. Berkeley Technology Law Journal.', doi: '10.15779/z38ss13' },
+                { n: 5, text: 'Marthews A, Tucker C (2017). The Impact of Online Surveillance on Behavior. The Cambridge Handbook of Surveillance Law.' },
+                { n: 6, text: 'Stoycheff E (2016). Under Surveillance. Journalism & Mass Communication Quarterly.', doi: '10.1177/1077699016630255' },
+                { n: 7, text: 'Penney J (2017). Internet surveillance, regulation, and chilling effects online: a comparative case study. Internet Policy Review.', doi: '10.14763/2017.2.692' },
+                { n: 8, text: 'Oulasvirta A, Pihlajamaa A, Perkiö J, Ray D, Vähäkangas T, Hasu T et al. (2012). Long-term effects of ubiquitous surveillance in the home. Proceedings of the 2012 ACM Conference on Ubiquitous Computing.', doi: '10.1145/2370216.2370224' },
+                { n: 9, text: 'Lepper M, Greene D (1975). Turning play into work: Effects of adult surveillance and extrinsic rewards on children\'s intrinsic motivation. Journal of Personality and Social Psychology.', doi: '10.1037/h0076484' },
+                { n: 10, text: 'Huckvale K, Torous J, Larsen M (2019). Assessment of the Data Sharing and Privacy Practices of Smartphone Apps for Depression and Smoking Cessation. JAMA Network Open.', doi: '10.1001/jamanetworkopen.2019.2542' },
+                { n: 11, text: 'Grundy Q, Chiu K, Held F, Continella A, Bero L, Holz R et al. (2019). Data sharing practices of medicines related apps and the mobile ecosystem: traffic, content, and network analysis. BMJ.', doi: '10.1136/bmj.l920' },
                 { n: 12, text: 'US Federal Trade Commission (2023). FTC to Ban BetterHelp from Revealing Consumers\' Data, Including Sensitive Mental Health Information, to Facebook and Others for Targeted Advertising. Press release, 2 March 2023.', href: 'https://web.archive.org/web/20261124120344/https://www.ftc.gov/news-events/news/press-releases/2023/03/ftc-ban-betterhelp-revealing-consumers-data-including-sensitive-mental-health-information-facebook', linkLabel: 'Free full text' },
-                { n: 13, text: 'Orben A, Przybylski A (2019). The association between adolescent well-being and digital technology use. Nature Human Behaviour.', href: 'https://doi.org/10.1038/s41562-018-0506-1', linkLabel: 'Free full text' },
-                { n: 14, text: 'Allcott H, Braghieri L, Eichmeyer S, Gentzkow M (2020). The Welfare Effects of Social Media. American Economic Review.', href: 'https://doi.org/10.1257/aer.20190658', linkLabel: 'Free full text' },
-                { n: 15, text: 'Hunt M, Marx R, Lipson C, Young J (2018). No More FOMO: Limiting Social Media Decreases Loneliness and Depression. Journal of Social and Clinical Psychology.', href: 'https://doi.org/10.1521/jscp.2018.37.10.751', linkLabel: 'Publisher page (may need payment)' },
+                { n: 13, text: 'Orben A, Przybylski A (2019). The association between adolescent well-being and digital technology use. Nature Human Behaviour.', href: 'https://web.archive.org/web/20240601165815/https://ora.ox.ac.uk/objects/uuid:5d844350-a359-47d3-b10c-4bfb93ce613b/files/m1139efb332d78a15e737adf5b68292a6', linkLabel: 'Free full text' },
+                { n: 14, text: 'Allcott H, Braghieri L, Eichmeyer S, Gentzkow M (2020). The Welfare Effects of Social Media. American Economic Review.', doi: '10.1257/aer.20190658' },
+                { n: 15, text: 'Hunt M, Marx R, Lipson C, Young J (2018). No More FOMO: Limiting Social Media Decreases Loneliness and Depression. Journal of Social and Clinical Psychology.', doi: '10.1521/jscp.2018.37.10.751' },
               ]}
             />
           </div>

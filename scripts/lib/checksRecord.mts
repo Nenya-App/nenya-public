@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 /** The code that decides what is flagged (the matcher, the loader, the reviewers' decisions, the card-offer rule, the crisis and manipulation checks). A change to any of them is a new version. */
-export const CODE_FILES = ['lexicon.ts', 'lexiconLoader.ts', 'lexiconDecisions.ts', 'learningOffer.ts', 'safetyFlags.ts', 'safetyEval.ts', 'promptGuard.ts'];
+export const CODE_FILES = ['lexicon.ts', 'lexiconLoader.ts', 'lexiconDecisions.ts', 'learningOffer.ts', 'safetyFlags.ts', 'wellbeingSigns.ts', 'safetyEval.ts', 'promptGuard.ts'];
 
 const sha = (s: string | Buffer): string => createHash('sha256').update(s).digest('hex');
 

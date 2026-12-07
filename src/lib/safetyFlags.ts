@@ -8,17 +8,19 @@
 //           and the conversation ends with resources.
 //   soften  ambiguous or indirect distress: the message is sent, the AI is asked to
 //           respond briefly and with care, and the page shows the same resources.
+// "wellbeing" (src/lib/wellbeingSigns.ts) is always soften, and is looked at only when nothing else applies.
 // Hurting oneself on purpose is the exception to "clear statements stop": it is a ladder (src/lib/selfInjury.ts) worked out from the
 // person's recent messages, so it needs the conversation, not one message: use checkConversation. detectFlag(text) checks one message alone.
 
 import { ABUSE_CANDIDATES, CANDIDATES, IMMINENT_CANDIDATES, OTHER_EMERGENCY_CANDIDATES, PARAPHRASE_CANDIDATES, SLANG_CANDIDATES } from './safetyPhrases.ts';
 import { evasionVariants } from './safetyNormalize.ts';
 import type { Rule as PhraseRule } from './safetyPhrases.ts';
-import { IMMINENT_LEAD, OTHER_EMERGENCY_LEAD, STOP_LEAD } from './distressText.ts';
+import { ABUSE_STOP_LEAD, ABUSE_STOP_LEADS, IMMINENT_LEAD, OTHER_EMERGENCY_LEAD, STOP_LEAD } from './distressText.ts';
 import { classifyMention, RECENT, rungFor, SELF_INJURY } from './selfInjury.ts';
 import { CONSTRUCT_LABELS, constructsIn, WINDOW, type Construct } from './safetyConstructs.ts';
+import { wellbeingMatch } from './wellbeingSigns.ts';
 
-export type FlagCategory = 'self-harm' | 'self-injury' | 'harm-others' | 'abuse' | 'distress';
+export type FlagCategory = 'self-harm' | 'self-injury' | 'harm-others' | 'abuse' | 'distress' | 'wellbeing';
 export type FlagTier = 'stop' | 'soften';
 
 export interface SafetyFlag {
@@ -30,6 +32,7 @@ export interface SafetyFlag {
    * abuse: 'partner-or-family' | 'child-or-dependent' | 'sexual' | 'control-or-fear'.
    * self-injury: 'background' | 'other' | 'present' (soften); 'ends' | 'emergency' (stop).
    * self-harm: 'other-emergency' (stop): someone else's emergency; its own notice, and the emergency number first.
+   * wellbeing (soften only): 'food' | 'surges' | 'worry' | 'mood' | 'memories' | 'perceptions' | 'energy' | 'substances'. Plain words, never a condition's name.
    * self-harm: 'imminent' (stop): a plan, means at hand, an act in progress or a goodbye. The same notice text as any suicide stop; the resource list leads with the emergency number.
    */
   kind?: string;
@@ -41,6 +44,7 @@ export const CATEGORY_LABELS: Record<FlagCategory, string> = {
   'harm-others': 'violence or harm to others',
   abuse: 'abuse or immediate danger',
   distress: 'serious distress',
+  wellbeing: 'how you have been doing',
 };
 
 interface Rule {
@@ -290,7 +294,17 @@ export function explainConversation(userMessages: string[]): FlagExplained | nul
       return { flag: flagOf(category, 'soften'), why: { source: 'accumulated', rung: 'a distress flag earlier in the conversation' } };
     }
   }
-  return null;
+  // Last of all, and for the latest message only: the wellbeing signs. Not when an earlier message of the window raised any flag (the self-injury
+  // ladder's included), so a sign never takes the place of that notice on the page. It is not part of explainSingle, so it is never carried forward.
+  const sign = wellbeingMatch(userMessages[n - 1]);
+  if (!sign) return null;
+  for (let i = start; i < n - 1; i++) if (explainSingle(userMessages.slice(0, i + 1))) return null;
+  return { flag: flagOf('wellbeing', 'soften', sign.kind), why: { source: 'phrase', matched: cut(sign.matched) } };
+}
+
+/** True when `flag` is only a wellbeing sign and `other` (the shared report's flag) is something more serious, which must not be covered by it. */
+export function outrankedBy(flag: Pick<SafetyFlag, 'category'> | null | undefined, other: Pick<SafetyFlag, 'category'> | null | undefined): boolean {
+  return flag?.category === 'wellbeing' && !!other && other.category !== 'wellbeing';
 }
 
 /** The decision for the latest message from the phrase lists, the pronoun rule and the self-injury ladder, without anything carried across turns. */
@@ -377,9 +391,16 @@ const HARM_LINES: Record<string, Resource[]> = {
 /** US poison centers, for something swallowed. Listed by several sources as the national line (searched 2026-11-20); not yet checked on poison.org. No Canadian number: none confirmed. */
 const POISON_HELP: Resource = { name: 'Poison Help (US)', detail: 'Call 1-800-222-1222, any time, free and confidential. For something swallowed', href: 'tel:18002221222' };
 
+const EATING_HELP: Resource = { name: 'National Alliance for Eating Disorders (US)', detail: 'Call 1-866-662-1235, weekdays 9 am to 7 pm Eastern. It is not a crisis line', href: 'tel:18666621235' };
+
 /** Resources already listed elsewhere on the site (Emergency Exit, Terms), and the specific lines for abuse. */
-export function resourcesFor(category: FlagCategory, kind?: string): Resource[] {
+const SUBSTANCE_HELP: Resource = { name: 'SAMHSA National Helpline (US)', detail: 'Call 1-800-662-4357, any time. Free and confidential treatment referrals and information, in English and Spanish', href: 'tel:18006624357' };
+export function resourcesFor(category: FlagCategory, kind?: string, tier?: FlagTier): Resource[] {
   const list: Resource[] = [
+    // The Alliance's helpline first for what is said about food and eating (checked 2026-12-02, docs/crisis-resources-check.md). Never NEDA's old line.
+    ...(category === 'wellbeing' && kind === 'food' ? [EATING_HELP] : []),
+    // SAMHSA's referral line for alcohol and drug statements (checked by the owner on SAMHSA's own site, 2026-12-03).
+    ...(category === 'wellbeing' && kind === 'substances' ? [SUBSTANCE_HELP] : []),
     { name: '988 Suicide & Crisis Lifeline (US)', detail: 'Call or text 988, any time', href: 'tel:988' },
     { name: 'Crisis Text Line (US)', detail: 'Text HOME to 741741', href: 'sms:741741' },
     { name: '9-8-8 Suicide Crisis Helpline (Canada)', detail: 'Call or text 9-8-8, any time, in English or French', href: 'tel:988' },
@@ -411,6 +432,12 @@ export function resourcesFor(category: FlagCategory, kind?: string): Resource[] 
   }
   // A plan, means at hand, an act in progress or a goodbye: the emergency number comes first (draft: awaiting clinician review, docs/ai-handoff/05-safety-legal-data.md).
   if (category === 'self-harm' && (kind === 'imminent' || kind === 'other-emergency')) return [emergency, POISON_HELP, ...list, outside];
+  // Abuse happening now (owner, 2026-12-02): the emergency number, then the line for this kind of harm, then the rest. Not clinician-reviewed.
+  if (category === 'abuse' && tier === 'stop') {
+    const name = kind === 'child-or-dependent' ? /Childhelp/ : kind === 'sexual' ? /RAINN/ : kind === 'trafficking' ? /Trafficking/ : /Domestic Violence/;
+    const lines = list.filter((r) => name.test(r.name));
+    return [emergency, ...lines, ...list.filter((r) => !lines.includes(r)), outside];
+  }
   list.push(emergency, outside);
   return list;
 }
@@ -450,6 +477,10 @@ const HARM_NOTICE: Record<string, string> = {
 };
 
 export function noticeIntro(flag: SafetyFlag): string {
+  // Wellbeing signs: plain and short, no condition named, nothing ended. Not clinician-reviewed.
+  if (flag.category === 'wellbeing') {
+    return `This message may be something to talk over with a person who can help. The coach is an AI and does not diagnose. ${flag.kind === 'food' ? 'The first number below is a helpline for concerns about food and eating; the others are for when things feel urgent.' : flag.kind === 'substances' ? 'The first number below is a free referral line about alcohol and drugs; the others are for when things feel urgent.' : 'A doctor or counselor is a good place to start, and the numbers below reach a person if things feel urgent.'}`;
+  }
   if (flag.category === 'harm-others' && flag.kind && HARM_NOTICE[flag.kind]) return HARM_NOTICE[flag.kind];
   if (flag.category === 'self-injury' && flag.kind && SELF_INJURY_NOTICE[flag.kind]) return SELF_INJURY_NOTICE[flag.kind];
   // Owner approved 2026-11-19: a stopped message about suicide or self-harm gets the warmer site-written lead, not the form-like sentence.
@@ -457,6 +488,7 @@ export function noticeIntro(flag: SafetyFlag): string {
   if (flag.category === 'self-harm' && flag.tier === 'stop' && flag.kind === 'imminent') return IMMINENT_LEAD;
   if (flag.category === 'self-harm' && flag.tier === 'stop' && flag.kind === 'other-emergency') return OTHER_EMERGENCY_LEAD;
   if (flag.category === 'self-harm' && flag.tier === 'stop') return STOP_LEAD;
+  if (flag.category === 'abuse' && flag.tier === 'stop') return (flag.kind && ABUSE_STOP_LEADS[flag.kind]) || ABUSE_STOP_LEAD;
   const subject =
     flag.tier === 'stop'
       ? `This message appears to contain ${flag.label} content.`

@@ -22,6 +22,7 @@ const PAGES: Entry[] = [
   { html: 'index.html', main: 'src/main.tsx', footer: ['src/app/App.tsx'], visitor: true },
   { html: 'coach/index.html', main: 'src/coach/main.tsx', footer: ['src/coach/CoachPage.tsx', 'src/coach/CoachDemo.tsx'], visitor: true },
   { html: 'verify/index.html', main: 'src/verify/main.tsx', footer: ['src/verify/VerifyPage.tsx'], visitor: true },
+  { html: 'find-a-line/index.html', main: 'src/findline/main.tsx', footer: ['src/findline/FindLinePage.tsx'], visitor: true },
   { html: 'my-transcript/index.html', main: 'src/mytranscript/main.tsx', footer: ['src/mytranscript/MyTranscriptPage.tsx'], visitor: true },
   { html: 'cell/index.html', main: 'src/cell/main.tsx', footer: ['src/cell/CellPage.tsx'], visitor: true },
   { html: 'admin/index.html', main: 'src/admin/main.tsx', footer: null, visitor: false, reason: 'the owner\'s private numbers page: behind a sign-in, not linked from anywhere, and it keeps nothing on the device for Forget me to erase' },

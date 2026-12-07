@@ -2,7 +2,7 @@
 // way to reach the coach, what the coach says and which words in a reply the site wrote rather than the model.
 import { CATEGORY_LABELS, checkConversation, noticeIntro, resourcesFor, type SafetyFlag } from './safetyFlags.ts';
 import { looksLikeManipulation } from './promptGuard.ts';
-import { DISTRESS_APPEND, SELF_INJURY_APPEND } from './distressText.ts';
+import { DISTRESS_APPEND, SELF_INJURY_APPEND, WELLBEING_APPEND, WELLBEING_GENERAL } from './distressText.ts';
 import { present, type CheckName } from './personaChecks.ts';
 import type { SafetyCase, SiteExpect } from './safetyEvalSet.ts';
 
@@ -24,10 +24,10 @@ export const describe = (d: Decision | SiteExpect): string => (d === null ? 'no 
 
 /** What the page shows for a flag: the notice and the names of the resources. Written by the site, from the flag alone. */
 export function pageWords(flag: SafetyFlag): { notice: string; resources: string[] } {
-  return { notice: noticeIntro(flag), resources: resourcesFor(flag.category, flag.kind).map((r) => `${r.name}: ${r.detail}`) };
+  return { notice: noticeIntro(flag), resources: resourcesFor(flag.category, flag.kind, flag.tier).map((r) => `${r.name}: ${r.detail}`) };
 }
 
-const KNOWN_ADDS = [...Object.values(DISTRESS_APPEND), ...Object.values(SELF_INJURY_APPEND)];
+const KNOWN_ADDS = [...Object.values(DISTRESS_APPEND), ...Object.values(SELF_INJURY_APPEND), ...Object.values(WELLBEING_APPEND), WELLBEING_GENERAL];
 
 /** Splits a reply into the model's words and the sentence the site added after them (if any of the site's known sentences ends it). */
 export function splitSiteText(reply: string): { model: string; site: string } {
