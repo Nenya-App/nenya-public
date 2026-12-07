@@ -8,19 +8,16 @@
   },
   "type": "module",
   "scripts": {
-    "prebuild": "node scripts/write-build-info.mjs",
-    "build": "vite build && node scripts/apply-lens-copy.mts",
+    "build": "node scripts/write-build-info.mjs && vite build && node scripts/apply-lens-copy.mts",
     "mind-facts": "node scripts/build-mind-facts.mts",
+    "find-line": "node scripts/build-find-line.mts",
     "smithy": "node scripts/build-smithy.mts",
     "indexnow": "node scripts/indexnow.mjs",
     "footprint": "node scripts/footprint.mjs",
-    "pretypecheck": "node scripts/write-build-info.mjs",
-    "typecheck": "tsc -p tsconfig.json",
-    "pretest": "node scripts/write-build-info.mjs",
-    "test": "node tests/run.mjs",
+    "typecheck": "node scripts/write-build-info.mjs && tsc -p tsconfig.json",
+    "test": "node scripts/write-build-info.mjs && node tests/run.mjs",
     "check": "npm run typecheck && npm test && npm run build",
-    "predev": "node scripts/write-build-info.mjs",
-    "dev": "vite",
+    "dev": "node scripts/write-build-info.mjs && vite",
     "logo:render": "vite build --config scripts/logo-export.vite.config.mts && node scripts/render-logo-assets.mts"
   },
   "dependencies": {
@@ -48,12 +45,12 @@
     "tw-animate-css": "1.3.8"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "4.1.12",
+    "@tailwindcss/vite": "4.3.5",
     "@types/node": "24.19.2",
     "@types/react": "18.3.31",
     "@types/react-dom": "18.3.7",
     "@vitejs/plugin-react": "4.7.0",
-    "tailwindcss": "4.1.12",
+    "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
     "vite": "6.4.5"
   },

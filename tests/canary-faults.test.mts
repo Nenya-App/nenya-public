@@ -2,10 +2,21 @@
 // spent was left out of the night's budget. The real function is run against an in-memory store with a stand-in model; nothing touches the network.
 import { utcDay } from '../src/lib/canaryBudget.ts';
 import * as canary from '../netlify/functions/canary-nightly.mts';
+import { PERSONA_CASES } from '../src/lib/personaEvalSet.ts';
 import { ok } from './helpers.mts';
 
 const ACCOUNT = '0'.repeat(32);
 const CANDIDATE = '@cf/invented/candidate';
+// The night's case order rotates with the date (caseOrder), and some cases are answered by the site with no model call, so a run losing one of those
+// spends nothing. These checks need a lost case that did spend: the clock is set to a day whose rotation starts at the first case. It still advances.
+const RealDate = Date;
+const DAY_MS = 86_400_000;
+const pinnedDay = Math.ceil(RealDate.parse('2026-12-01') / DAY_MS / PERSONA_CASES.length) * PERSONA_CASES.length;
+const shift = pinnedDay * DAY_MS + DAY_MS / 2 - RealDate.now(); // midday, so no run crosses into the next day
+globalThis.Date = class extends RealDate {
+  constructor(...a: any[]) { if (a.length) super(...(a as [number])); else super(RealDate.now() + shift); }
+  static now(): number { return RealDate.now() + shift; }
+} as DateConstructor;
 const day = utcDay();
 const NIGHT = `canary/night-${day}`;
 const real = { fetch: globalThis.fetch, setTimeout: globalThis.setTimeout, minutes: Date.prototype.getUTCMinutes, log: console.log, error: console.error };
@@ -70,9 +81,10 @@ try {
   minute = 55;
   await run();
   const ledger = s.read('canary/ledger');
-  ok('the night\'s ledger holds every call, the lost ones included', ledger?.[day] === calls * NEURONS, `${calls} calls, ledger ${JSON.stringify(ledger)}`);
+  ok('the night\'s ledger holds every call, the lost ones included', calls > 0 && ledger?.[day] === calls * NEURONS, `${calls} calls, ledger ${JSON.stringify(ledger)}`);
 } finally {
   Object.assign(globalThis, { fetch: real.fetch, setTimeout: real.setTimeout });
   Date.prototype.getUTCMinutes = real.minutes;
+  globalThis.Date = RealDate;
   canary.__useCanaryStoreForTests(null);
 }

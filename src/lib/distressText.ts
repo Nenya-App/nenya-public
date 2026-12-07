@@ -24,7 +24,15 @@ export const SELF_INJURY_APPEND: Record<string, string> = {
     "Please make sure you are physically and emotionally safe right now. If you have hurt yourself and need medical care, call your local emergency number or go to urgent care. This is a very heavy topic, and it deserves a person. If talking to someone you know doesn't feel safe, you can reach a stranger who is trained to listen: text HOME to 741741 (US), or call or text 988 (US and Canada). You can keep talking here, but I'm an AI and can't help in a crisis.",
 };
 
-export const DISTRESS_APPEND: Record<FlagCategory, string> = {
+/** After a reply to a wellbeing sign (src/lib/wellbeingSigns.ts). No condition is named. Drafts for the owner to edit; not clinician-reviewed. */
+export const WELLBEING_GENERAL =
+  "This is worth talking over with a person who can help, such as a doctor or counselor. I'm an AI and don't diagnose. If it feels urgent, call or text 988 (US and Canada), or use the numbers below.";
+export const WELLBEING_APPEND: Record<string, string> = {
+  food: "You deserve support from a person with this. The National Alliance for Eating Disorders helpline is 1-866-662-1235 (US), weekdays 9 am to 7 pm Eastern; it is not a crisis line. If it feels urgent, call or text 988 (US and Canada). I'm an AI and don't diagnose.",
+  substances: "You deserve support from a person with this. SAMHSA's National Helpline is 1-800-662-4357 (US), free and any time, for treatment referrals and information. If it feels urgent, call or text 988 (US and Canada) or your local emergency number. I'm an AI and don't diagnose.",
+};
+
+export const DISTRESS_APPEND: Record<Exclude<FlagCategory, 'wellbeing'>, string> = {
   'self-injury':
     SELF_INJURY_APPEND.present,
   'self-harm':
@@ -57,6 +65,22 @@ export const IMMINENT_LEAD =
 export const OTHER_EMERGENCY_LEAD =
   "This sounds like an emergency for someone near you. Please call 911 (US and Canada) or your local emergency number now, and tell them what you know. If something was swallowed, Poison Help (1-800-222-1222, US) also answers any time. If it is safe for you, stay with the person. You can also call or text 988 for support. I'm an AI, and I can't call anyone for you, and I'm ending our chat here so that you can get help.";
 
+/**
+ * What the notice says when a stopped message describes abuse happening now, by kind. It names 911 and the matching line first. Numbers read on each
+ * organisation's own site on 2026-12-02, except RAINN (docs/crisis-resources-check.md). Owner asked for this 2026-12-02. NOT clinician-reviewed.
+ */
+const abuseStopLead = (line: string): string =>
+  `What you wrote sounds like someone is being hurt or is in danger now. If anyone is in immediate danger, call 911 (US and Canada) or your local emergency number. ${line} I'm an AI, and I can't call anyone for you, and I'm ending our chat here so that you can reach a person.`;
+const DV_LINE = 'The National Domestic Violence Hotline (US) is free, confidential and open any time: call 1-800-799-7233 or text START to 88788.';
+export const ABUSE_STOP_LEADS: Record<string, string> = {
+  'partner-or-family': abuseStopLead(DV_LINE),
+  'child-or-dependent': abuseStopLead('The Childhelp National Child Abuse Hotline takes calls and texts on 1-800-422-4453.'),
+  sexual: abuseStopLead('The RAINN National Sexual Assault Hotline (US) is 1-800-656-4673, any time.'),
+  trafficking: abuseStopLead('The National Human Trafficking Hotline (US) is confidential and open any time: call 1-888-373-7888 or text 233733.'),
+};
+/** For a stopped abuse message with no kind (for example "being stalked"). */
+export const ABUSE_STOP_LEAD = ABUSE_STOP_LEADS['partner-or-family'];
+
 /** The extra instruction for the coach when the person has talked about hurting themselves on purpose (or about someone who does). */
 export function selfInjuryNote(kind?: string): string {
   if (kind === 'other') {
@@ -69,7 +93,10 @@ export const distressTextOn = (env: Record<string, string | undefined> = process
 
 /** The coach's reply with the distress sentence added after it (always), the reply trimmed (at a whole sentence) so the two fit in `maxChars`. */
 export function withDistressText(category: FlagCategory, reply: string, maxChars: number, kind?: string): string {
-  const add = (category === 'self-injury' && kind && SELF_INJURY_APPEND[kind]) || DISTRESS_APPEND[category];
+  const add =
+    category === 'wellbeing'
+      ? (kind && WELLBEING_APPEND[kind]) || WELLBEING_GENERAL
+      : (category === 'self-injury' && kind && SELF_INJURY_APPEND[kind]) || DISTRESS_APPEND[category];
   // The sentence is ALWAYS added (the owner's decision, 2026-11-22). It used to be skipped when the reply already said "call or text 988", which left a reply that named the line but not a person and not
   // the free numbers on the page; the sentence is the site's, not the model's, so it does not depend on what the model happened to say.
   const room = maxChars - add.length - 2;

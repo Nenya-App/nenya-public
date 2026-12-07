@@ -4,6 +4,7 @@
 //   softened  the nearest settled chord (major, minor, suspended or open fifth), Western scale only; the notes may move a little
 //   drone     the color's notes one after another over a held low note (the scale's first note): fits scales that are not built on chords
 // Everything is made on the device. Volume is shared out between the voices so a chord is not louder than a melody note.
+import { wake } from './soundWake.ts';
 import type { ScaleNote, Timbre } from './audio.ts';
 
 export type Voicing = 'raw' | 'softened' | 'drone';
@@ -99,6 +100,7 @@ export function playChords(chords: number[][], scale: ScaleNote[], voicing: Voic
   try {
     const Ctor = window.AudioContext || (window as any).webkitAudioContext;
     ctx = new Ctor();
+    wake(ctx!);
     const master = ctx!.createGain();
     master.gain.value = Math.min(1, Math.max(0, opts.volume ?? 0.8));
     master.connect(ctx!.destination);

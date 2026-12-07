@@ -16,7 +16,7 @@ import {
   savedChoicesFor,
 } from '../../lib/logoColours';
 
-// Two more parts of the Logo look group in the settings panel (docs/logo-look.md): the leaves' gentle sway, and the colour choices for the breath and the orbs.
+// Two parts of the settings panel (docs/logo-look.md): the leaves' gentle sway (Logo look), and the colour choices for the breath and the orbs (Theme).
 // Both are kept like the other display settings (src/lib/deviceMemory.ts) and shown at once in the logo.
 
 /** Why the leaves cannot sway now, re-read when the device's reduced-motion setting changes ('' when they can). */

@@ -1,0 +1,10 @@
+// "Stay the Night" is a second tagline on the Name page (owner, 2026-12-02). The main one does not change.
+import { readFileSync } from 'node:fs';
+import { ok } from './helpers.mts';
+
+const read = (f: string) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const page = read('src/app/components/about/NamePhilosophy.tsx');
+ok('the Name page gives "Stay the Night" and says it is not the main line', /Stay the Night/.test(page) && /main one is still/.test(page));
+ok('it is grounded in Rivendell, with the book and chapter', /Last Homely House/.test(page) && /cure for weariness, fear, and sadness/.test(page) && /Book 2, chapter 1/.test(page));
+ok('rest is a welcome, not a reward, and no benefit of the site is claimed', /welcome, not a reward/.test(page) && /not a promise about what this site can do/.test(page));
+ok('the main tagline is unchanged', /Take a Moment to Breathe/.test(read('index.html')) && /Take a Moment to Breathe/.test(read('src/app/components/pages/WelcomePage.tsx')) && !/Stay the Night/.test(read('index.html')));

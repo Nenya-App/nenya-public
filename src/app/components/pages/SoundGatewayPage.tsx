@@ -41,6 +41,7 @@ import { PhraseMelody, type Active } from '../PhraseMelody';
 import { ChordPrototype } from '../ChordPrototype';
 import { chordsOn } from '../../../lib/chords';
 import { buildPhrases, movePhrase, playlist, remapScale, setMuted, setNote, type Phrase } from '../../../lib/longMelody';
+import { NO_SOUND_HINT } from '../../../lib/soundWake';
 import { playSequence, renderWav, clampStep, clampVolume, DEFAULT_STEP } from '../../../lib/melodyPlayer';
 import { L } from '../../../lib/vocabulary';
 interface SoundGatewayPageProps {
@@ -347,10 +348,9 @@ export default function SoundGatewayPage({ onComplete, onBack, currentIndex, tot
     const random = Array.from({ length: 6 }, () => Math.floor(Math.random() * scale.length));
     setMelody(random);
     setHasPlayed(false);
-    setTimeout(() => {
-      setIsPlaying(true);
-      stopRef.current = playSequence(random, scale, { stepSeconds, volume, timbre: getTimbre(), onEnd: () => { setIsPlaying(false); setHasPlayed(true); stopRef.current = null; } });
-    }, 100);
+    // Started inside the tap: phones may refuse sound that begins later.
+    setIsPlaying(true);
+    stopRef.current = playSequence(random, scale, { stepSeconds, volume, timbre: getTimbre(), onEnd: () => { setIsPlaying(false); setHasPlayed(true); stopRef.current = null; } });
   };
 
   const handleSelectTimbre = (timbre: Timbre) => {
@@ -659,6 +659,7 @@ export default function SoundGatewayPage({ onComplete, onBack, currentIndex, tot
                 {isPlaying ? '♩ playing…' : hasPlayed ? '▷ Play again' : '▷ Hear it'}
               </Button>
             </div>
+            <p className="text-xs text-muted-foreground">{NO_SOUND_HINT}</p>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="space-y-1 text-xs text-muted-foreground">

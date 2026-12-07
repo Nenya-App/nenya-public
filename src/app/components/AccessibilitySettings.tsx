@@ -152,6 +152,9 @@ export function AccessibilitySettingsContent({
       {/* The tones' own off switch and mute, beside Stop motion: Stop motion does not silence them (sound is not motion). */}
       <BreathTonesQuickControls />
 
+      {/* One polite message for the colour and logo choices, outside the cards so it is heard whichever card is open. */}
+      <p role="status" aria-live="polite" className="sr-only">{lookMessage}</p>
+
       {/* How the cards work, and open-all / close-all (helpful with a screen reader). */}
       <div className="space-y-2">
         <p id="a11y-cards-help" className="text-sm text-foreground">{CARDS_INSTRUCTION}</p>
@@ -161,9 +164,9 @@ export function AccessibilitySettingsContent({
         </div>
       </div>
 
-      {/* Theme Toggle */}
+      {/* Theme: light or dark, and every colour choice (owner, 2026-11-28). */}
       {card('theme', 'Theme', (
-      <div className="space-y-3">
+      <div className="space-y-4">
         <div className="flex items-center justify-between gap-2">
           <Button
             variant={theme === 'light' ? 'default' : 'outline'}
@@ -184,6 +187,88 @@ export function AccessibilitySettingsContent({
             Dark
           </Button>
         </div>
+
+        {/* Vision Mode Selector */}
+        {!compact && onCvModeChange && (
+          <div className="space-y-1.5">
+            <p className="text-xs text-muted-foreground font-medium">Vision mode</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+              {VISION_MODES.map((mode) => (
+                <button
+                  key={mode.value || 'standard'}
+                  type="button"
+                  aria-pressed={cvMode === mode.value}
+                  onClick={() => onCvModeChange && onCvModeChange(mode.value)}
+                  // Colours come from the theme so the label stays readable in light and dark: plain text colour, with the
+                  // chosen option marked by an amber border and tint (dark amber text on light, light amber on dark).
+                  className={`cursor-pointer whitespace-nowrap rounded border px-2 py-1 text-xs font-medium [touch-action:manipulation] ${
+                    cvMode === mode.value
+                      ? 'border-[#9a5f00] bg-[rgba(232,160,32,0.18)] text-[#5c3800] dark:border-[rgba(232,160,32,0.8)] dark:text-[#F3C56B]'
+                      : 'border-foreground/30 text-foreground hover:border-foreground/60'
+                  }`}
+                  style={{ fontFamily: "'Manrope',sans-serif" }}
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {!compact && (
+          <>
+            {/* The colours of the breath ring (and the gem's tint that follows it), and of the sixteen orbs. */}
+            {breathingEnabled && (
+              <ColourChoiceGroup
+                legend="Breathing colours"
+                name="breath-colours"
+                choice={breathColourChoice}
+                onChoose={(c) => { setBreathColourChoice(c); setLookMessage(colourChoiceMessage('breath', c)); }}
+                help="The colour of the glow each breath. Original changes it every breath through all the palettes. Changes show at once in the logo."
+              />
+            )}
+            {orbitEnabled && (
+              <ColourChoiceGroup
+                legend="Orb colours"
+                name="orb-colours"
+                choice={orbColourChoice}
+                onChoose={(c) => { setOrbColourChoice(c); setLookMessage(colourChoiceMessage('orbs', c)); }}
+                help="The colours of the sixteen orbs. Original gives each orb its own palette. Changes show at once in the logo."
+              />
+            )}
+            {/* The glow round each outer orb: its colour style and how wide it is. */}
+            {orbitEnabled && (
+              <>
+                <fieldset className="space-y-1">
+                  <legend className="text-xs text-muted-foreground">Outer glow</legend>
+                  {HALO_STYLES.map((st) => (
+                    <label key={st} className="flex min-h-11 items-center gap-2 text-sm">
+                      <input type="radio" name="orb-halo" value={st} checked={haloStyle === st} onChange={() => { setOrbHaloStyle(st); setLookMessage(haloStyleMessage(st)); }} />
+                      {haloStyleLabel(st)}
+                    </label>
+                  ))}
+                  {haloStyle === 'random' && (
+                    <button type="button" className="min-h-11 rounded-md border border-border px-3 text-sm" onClick={() => { shuffleOrbHalo(); setLookMessage('New random glow colours.'); }}>
+                      Shuffle colours
+                    </button>
+                  )}
+                  <p className="text-xs text-muted-foreground">The old shared glow is the heaviest to draw; the others are lighter.</p>
+                </fieldset>
+                {haloStyle !== 'shared' && (
+                  <fieldset className="space-y-1">
+                    <legend className="text-xs text-muted-foreground">Glow width</legend>
+                    {HALO_WIDTHS.map((w) => (
+                      <label key={w} className="flex min-h-11 items-center gap-2 text-sm">
+                        <input type="radio" name="orb-halo-width" value={w} checked={haloWidth === w} onChange={() => { setOrbHaloWidth(w); setLookMessage(`The outer glow is now ${haloWidthLabel(w).toLowerCase()}.`); }} />
+                        {haloWidthLabel(w)}
+                      </label>
+                    ))}
+                  </fieldset>
+                )}
+              </>
+            )}
+          </>
+        )}
       </div>
       ))}
 
@@ -324,37 +409,6 @@ export function AccessibilitySettingsContent({
                 <p className="text-xs text-muted-foreground">On a device that draws less, the gem has at most 8 sides.</p>
               </fieldset>
             )}
-            {/* The glow round each outer orb: its colour style and how wide it is. */}
-            {orbitEnabled && (
-              <>
-                <fieldset className="space-y-1">
-                  <legend className="text-xs text-muted-foreground">Outer glow</legend>
-                  {HALO_STYLES.map((st) => (
-                    <label key={st} className="flex min-h-11 items-center gap-2 text-sm">
-                      <input type="radio" name="orb-halo" value={st} checked={haloStyle === st} onChange={() => { setOrbHaloStyle(st); setLookMessage(haloStyleMessage(st)); }} />
-                      {haloStyleLabel(st)}
-                    </label>
-                  ))}
-                  {haloStyle === 'random' && (
-                    <button type="button" className="min-h-11 rounded-md border border-border px-3 text-sm" onClick={() => { shuffleOrbHalo(); setLookMessage('New random glow colours.'); }}>
-                      Shuffle colours
-                    </button>
-                  )}
-                  <p className="text-xs text-muted-foreground">The old shared glow is the heaviest to draw; the others are lighter.</p>
-                </fieldset>
-                {haloStyle !== 'shared' && (
-                  <fieldset className="space-y-1">
-                    <legend className="text-xs text-muted-foreground">Glow width</legend>
-                    {HALO_WIDTHS.map((w) => (
-                      <label key={w} className="flex min-h-11 items-center gap-2 text-sm">
-                        <input type="radio" name="orb-halo-width" value={w} checked={haloWidth === w} onChange={() => { setOrbHaloWidth(w); setLookMessage(`The outer glow is now ${haloWidthLabel(w).toLowerCase()}.`); }} />
-                        {haloWidthLabel(w)}
-                      </label>
-                    ))}
-                  </fieldset>
-                )}
-              </>
-            )}
             {/* The inner ring of lights behind the gem: moving, still, or hidden. */}
             {orbitEnabled && (
               <fieldset className="space-y-1">
@@ -374,26 +428,6 @@ export function AccessibilitySettingsContent({
             {orbitEnabled && <OuterRingControls technique={technique} onMessage={setLookMessage} />}
             {/* The leaves' gentle sway (on by default; the leaves are drawn with the Palette Orbit). */}
             {orbitEnabled && <LeafSwaySwitch breathingEnabled={breathingEnabled} onMessage={setLookMessage} />}
-            {/* The colours of the breath ring (and the gem's tint that follows it), and of the sixteen orbs. */}
-            {breathingEnabled && (
-              <ColourChoiceGroup
-                legend="Breathing colours"
-                name="breath-colours"
-                choice={breathColourChoice}
-                onChoose={(c) => { setBreathColourChoice(c); setLookMessage(colourChoiceMessage('breath', c)); }}
-                help="The colour of the glow each breath. Original changes it every breath through all the palettes. Changes show at once in the logo."
-              />
-            )}
-            {orbitEnabled && (
-              <ColourChoiceGroup
-                legend="Orb colours"
-                name="orb-colours"
-                choice={orbColourChoice}
-                onChoose={(c) => { setOrbColourChoice(c); setLookMessage(colourChoiceMessage('orbs', c)); }}
-                help="The colours of the sixteen orbs. Original gives each orb its own palette. Changes show at once in the logo."
-              />
-            )}
-            <p role="status" aria-live="polite" className="sr-only">{lookMessage}</p>
           </div>
         )}
       </div>
@@ -422,35 +456,6 @@ export function AccessibilitySettingsContent({
       </>
       )}
       </div>
-      ))}
-
-      {onCvModeChange && card('vision', 'Vision mode', (
-      <>
-      {/* Vision Mode Selector */}
-      <div className="space-y-1.5">
-        <p className="text-xs text-muted-foreground font-medium">Vision mode</p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-          {VISION_MODES.map((mode) => (
-            <button
-              key={mode.value || 'standard'}
-              type="button"
-              aria-pressed={cvMode === mode.value}
-              onClick={() => onCvModeChange && onCvModeChange(mode.value)}
-              // Colours come from the theme so the label stays readable in light and dark: plain text colour, with the
-              // chosen option marked by an amber border and tint (dark amber text on light, light amber on dark).
-              className={`cursor-pointer whitespace-nowrap rounded border px-2 py-1 text-xs font-medium [touch-action:manipulation] ${
-                cvMode === mode.value
-                  ? 'border-[#9a5f00] bg-[rgba(232,160,32,0.18)] text-[#5c3800] dark:border-[rgba(232,160,32,0.8)] dark:text-[#F3C56B]'
-                  : 'border-foreground/30 text-foreground hover:border-foreground/60'
-              }`}
-              style={{ fontFamily: "'Manrope',sans-serif" }}
-            >
-              {mode.label}
-            </button>
-          ))}
-        </div>
-      </div>
-      </>
       ))}
 
       {/* Strength Control: 50% is the standard strength (what 100% opacity used to be); below it the ring fades, above it the ring is drawn stronger. */}

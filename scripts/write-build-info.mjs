@@ -1,5 +1,5 @@
 // Writes src/generated/build-info.ts: the site's version, the commit, and the branch it was built from.
-// Run automatically before the build, the tests, the type check and the dev server (see package.json).
+// Run automatically by the build, test, type check and dev commands (see package.json).
 //
 // Why a generated file: Netlify gives COMMIT_REF and BRANCH to the build, but not to a function while it runs, so a
 // function cannot ask for them when it signs a transcript. The build writes them into the code instead.

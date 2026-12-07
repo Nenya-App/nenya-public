@@ -26,6 +26,7 @@ Two things to know when reading "shipped":
 | Doc | What it is | Status note |
 |---|---|---|
 | [reviewers-guide.md](reviewers-guide.md) | What a reviewer is asked to check, in plain words | New 2026-11-25. Keep it matching the live "no clinician reviewed" and "no study" statements. |
+| [works-cited.md](works-cited.md) | Every work the site cites, with its link status and what needs attention | Generated: run `node scripts/build-works-cited.mts` after changing a citation. |
 | [contributing-as-a-professional.md](contributing-as-a-professional.md) | One-page invitation for professionals and NVC practitioners | New 2026-11-25. Says no contributor agreement is in force; update when that changes. |
 | [coach-features.md](coach-features.md) | Each coach feature sorted into tiers: core, shipped, experiment, retire | New 2026-11-15 |
 | [maintenance-plan.md](maintenance-plan.md) | Plan for bringing the repository under control after an outside review | New 2026-11-15. Update its "Where things stand" column as items land. |
@@ -41,6 +42,7 @@ Two things to know when reading "shipped":
 | [accessibility-testing-list.md](accessibility-testing-list.md) | A running list of testing that disabled people still need to do | Row 5 says the long melody is "when built", but it is built (`src/lib/longMelody.ts`). |
 | [coach-testing.md](coach-testing.md) | How the owner tests the coach (the rest period, the owner token) | Current |
 | [guard-recall.md](guard-recall.md) | `scripts/guard-recall.mts`: recall of the phrase check on invented paraphrase families (path to a private families file), false flags on near-misses, a held-out split; no model, no claim of safety | New 2026-11-24. The families file is not in the repository. |
+| [wellbeing-signs.md](wellbeing-signs.md) | Soften-only signs about eating and other mental-health concerns: what is flagged, what was left out, and the invented-sentence counts | New 2026-12-03. No clinician has reviewed them. |
 | [coach-transcripts.md](coach-transcripts.md) | Signed transcripts: what the signature proves, and how to verify one | **Contradicts the code.** It says a sent transcript reaches us by a Netlify form and is not kept. `netlify/functions/report.mts` now keeps it in the private store, with the person's choices (see transcript-consent-scope.md). |
 | [coach-method-notes.md](coach-method-notes.md) | Where the private method notes live (Blobs) and their limits | Current. For the module set, see coach-modules-scope.md. |
 | [dev-testing-checklist.md](dev-testing-checklist.md) | What to check on staging after a push | Procedure |
