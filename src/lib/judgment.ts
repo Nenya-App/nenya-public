@@ -80,7 +80,12 @@ export const OTHERS_JUDGMENT_NOTE = `The latest message judges someone else hars
 export const LEARN_JUDGMENT_NOTE =
   'Since Learn is chosen, and in place of the usual Learn shape for this reply: after the warmth, you may add at most one plain sentence noticing, as an observation and never as a correction, that these words are a judgment (or a "should") and that something they care about may be under it. Use no example, and no general lecture such as "When we use words like that". Leave it out if they only want to be heard.';
 
-export const judgmentNote = (who: 'self' | 'others', learn: boolean): string => `${who === 'self' ? SELF_JUDGMENT_NOTE : OTHERS_JUDGMENT_NOTE}${learn ? ` ${LEARN_JUDGMENT_NOTE}` : ''}`;
+/** Stretch (docs/coach-stretch-scope.md): in place of only not arguing, it may ask once whether the judgment holds. */
+export const STRETCH_JUDGMENT_NOTE =
+  'Since Stretch is chosen: after the warmth, in place of leaving the judgment alone, you may ask one gentle, open question about whether it holds, such as what counts for or against it. Ask about the thought, never about the person, and still do not tell them it is untrue.';
+
+export const judgmentNote = (who: 'self' | 'others', learn: boolean, stretch = false): string =>
+  `${who === 'self' ? SELF_JUDGMENT_NOTE : OTHERS_JUDGMENT_NOTE}${stretch ? ` ${STRETCH_JUDGMENT_NOTE}` : learn ? ` ${LEARN_JUDGMENT_NOTE}` : ''}`;
 
 /** For sealed mode, where the server cannot read the message: one standing, conditional line, so that nothing new about the message has to be sent. */
 export const SEALED_JUDGMENT_NOTE =

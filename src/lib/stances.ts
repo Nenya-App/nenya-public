@@ -1,6 +1,6 @@
 // Stances: the coach's base (Nenya: empathic reflection) with, in the future, up to two layers added on top (Vilya: teaching and
 // system-oriented; Narya: challenging, encouraging growth). Not a strict switch between three coaches: one base, and filters that
-// add to it. See docs/coach-lenses-scope.md. Only one layer has text so far: the Learn layer (Vilya, LEARN_LAYER below; wording approved by the owner 2026-11-15), used only where COACH_STANCES contains "learn" (off by default). Narya has none, and the gate below refuses a layer without text.
+// add to it. See docs/coach-lenses-scope.md. Two layers have text: Learn (Vilya, LEARN_LAYER below; wording approved by the owner 2026-11-15), used only where COACH_STANCES contains "learn", and Stretch (Narya, STRETCH_LAYER, builder's wording), used only where it contains "stretch". Both are off by default, and the gate below refuses a layer without text.
 // What is built now is the safeguards, so that when a layer is written (and, in time, perhaps sold as a paid option) it can only be
 // used where it is safe and allowed:
 //  - a request for a stance is validated against a fixed list (a message cannot invent one);
@@ -35,7 +35,16 @@ let layers: Record<Stance, string | null> = { nenya: null, vilya: null, narya: n
 export const LEARN_LAYER =
   'Learn: add a little teaching to the practice, one idea at a time, as an invitation and in plain words, and only when the person\'s own words show it. For example: "I feel ignored" tells a story about what someone did, and a feeling like lonely or hurt may sit under it; what happened can be said as a camera would see it, apart from what we made of it; a need is not the same as one way of meeting it; a request leaves room for a no; calling someone a name often hides a need of our own; behind "I have to" there is often a choice and a need. Explain in two or three sentences, give one small example, then hand it back as a question. Offer one idea in a reply, never when they only want to be heard, and never as a correction. An everyday plan, such as "I should call my mum", is not something to teach on.';
 export const learnOn = (value: string | undefined = process.env.COACH_STANCES): boolean => /\blearn\b/i.test(value ?? '');
-export const stanceLayers = (): Record<Stance, string | null> => ({ ...layers, vilya: layers.vilya ?? (learnOn() ? LEARN_LAYER : null) });
+
+/**
+ * The Stretch (Narya, Fire) layer (docs/coach-stretch-scope.md, "How a reply goes"): Reflect, plus a gentle question to the thought, never the person, and a small
+ * step only after they have answered one. In use only where COACH_STANCES contains "stretch" (off by default); the server softens it to the base first in the cases
+ * listed in src/lib/stretchStance.ts. Builder's wording, to be read by the owner with sample replies.
+ */
+export const STRETCH_LAYER =
+  'Stretch: do all of the above, and gently question the thought, never the person. When their words carry a thought about themselves or someone else (a should, an always, a label, a prediction), first say something warm about their situation, then say the thought back as a thought, tentatively, and ask one open question that tests it, such as what counts for or against it. Offer no step in that reply. Only after they have answered such a question may you offer one small step, as an invitation they can turn down. Never say the thought is wrong or untrue, never call the person anything, never repeat a demeaning label as fact, and do not open with "It sounds like". When there is no thought to question (an event, a plan, a wish to be heard), reply as you would without this stance.';
+export const stretchOn = (value: string | undefined = process.env.COACH_STANCES): boolean => /\bstretch\b/i.test(value ?? '');
+export const stanceLayers = (): Record<Stance, string | null> => ({ ...layers, vilya: layers.vilya ?? (learnOn() ? LEARN_LAYER : null), narya: layers.narya ?? (stretchOn() ? STRETCH_LAYER : null) });
 /** For tests: set layer text (it is linted first). Pass null to clear. */
 export function __setStanceLayersForTests(next: Partial<Record<Stance, string | null>> | null): void {
   if (next === null) {
@@ -57,7 +66,7 @@ export const __setEntitledForTests = (list: Stance[] | null): void => {
   entitledOverride = list;
 };
 /** Which stances this visitor may use. Today everyone has the base only; a paid tier would extend this from an account (not built). */
-export const entitledStances = (): Stance[] => entitledOverride ?? (learnOn() ? [BASE_STANCE, 'vilya'] : [BASE_STANCE]);
+export const entitledStances = (): Stance[] => entitledOverride ?? [BASE_STANCE, ...(learnOn() ? (['vilya'] as Stance[]) : []), ...(stretchOn() ? (['narya'] as Stance[]) : [])];
 
 export type StanceReason = 'base' | 'allowed' | 'inactive' | 'not-entitled' | 'distress-flag' | 'sensitive-topic';
 
