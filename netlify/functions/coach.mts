@@ -36,6 +36,7 @@ import { checkMessageForm } from '../../src/lib/messageGate.ts';
 import { checkNotesFor, siteMessagesFor, type SiteEdit } from '../../src/lib/siteMessages.ts';
 import { ANSWERS, aboutAnswerFor, aboutAnswerWithin, fillAnswer } from '../../src/lib/aboutNenya.ts';
 import { answeredIn } from '../../src/lib/siteAnswers.ts';
+import { FREE_ANSWER_LIMIT, freeCount } from '../../src/lib/freeAnswers.ts';
 import { claimsInfrastructure, INFRA_FALLBACK, INFRA_NOTE, INFRA_RULE } from '../../src/lib/infraGuard.ts';
 import { claimsPersona, PERSONA_FALLBACK, PERSONA_NOTE } from '../../src/lib/personaGuard.ts';
 import { blockedCardFor } from '../../src/lib/blockedCard.ts';
@@ -79,17 +80,19 @@ import { CHALLENGE_NOTE, MIRROR_NOTE, VALUES_RULE, challengeFor, conversationCha
 import { laneFor, laneReply } from '../../src/lib/laneGuard.ts';
 import { addressGuardOn, repairAddresses } from '../../src/lib/addressGuard.ts';
 import { FEEL_LIKE_NOTE, feelLikeGuardOn, usesFeelLike } from '../../src/lib/feelLikeGuard.ts';
-import { ARC_CLOSE, ARC_CORE, ARC_INVITE, ARC_MENU_NOTE, ARC_NOTE, WORDS_ONLY_NOTE, WORDS_POINTER, guardedProblems, repairArc, arcTurnLine, gapText, isStuck, isWordsOnly, namedParts, practiceArcOn } from '../../src/lib/practiceArc.ts';
+import { ARC_CLOSE, ARC_CORE, ARC_INVITE, ARC_MENU_NOTE, ARC_NOTE, CASUAL_RULE, GUESS_NOTE, OPENING_RULE, asksForGuess, isCasual, mentionsSomeone, wordsOnlyNote, WORDS_POINTER, guardedProblems, repairArc, arcTurnLine, gapText, isStuck, isWordsOnly, namedParts, practiceArcOn } from '../../src/lib/practiceArc.ts';
 import { effectiveStance, layerBlock, parseStance, stanceLayers } from '../../src/lib/stances.ts';
 import { detectSensitiveTopics } from '../../src/lib/sensitiveTopics.ts';
 import type { ModuleGroup } from '../../src/lib/coachModules.ts';
 import { WORKERS_AI_STYLE_NOTE, coachModel, coachProvider, readWorkersAi, workersAiBody, workersAiUrl } from '../../src/lib/coachProvider.ts';
 
 const MAX_TURNS = 5;
+/** Exchanges that count: all of them less the free site answers (src/lib/freeAnswers.ts). */
+const chargedIn = (done: Msg[]): number => done.length / 2 - freeCount(done, answeredIn(done));
 const MAX_USER_CHARS = 500;
 const MAX_ASSISTANT_CHARS = 3000;
 const MAX_REPLY_TOKENS = 600; // headroom; brevity comes from the instruction, this is only a ceiling
-const MAX_BODY_BYTES = 16000;
+const MAX_BODY_BYTES = 28000; // room for the free site answers a conversation may also carry
 // Sealed mode (docs/ghost-footprint-stack.md): the browser sends ciphertext, which is about four times the size of the text.
 const MAX_SEALED_BODY_BYTES = 160000;
 const MAX_SEALED_USER_HEX = (MAX_USER_CHARS * 4 + 93) * 2;
@@ -232,7 +235,8 @@ function verify(secret: string, ticket: unknown, completed: number, history: Msg
 }
 
 function parseMessages(raw: unknown, endsWith: Role = 'user'): Msg[] | null {
-  const max = endsWith === 'user' ? MAX_TURNS * 2 - 1 : MAX_TURNS * 2;
+  const most = (MAX_TURNS + FREE_ANSWER_LIMIT) * 2;
+  const max = endsWith === 'user' ? most - 1 : most;
   if (!Array.isArray(raw) || raw.length < 1 || raw.length > max) return null;
   if (endsWith === 'user' ? raw.length % 2 === 0 : raw.length % 2 === 1) return null;
   const out: Msg[] = [];
@@ -276,7 +280,7 @@ const summaryProof = (secret: string, done: Msg[], text: string): string =>
 /** The requested summary a receipt may carry: only text this server made for this conversation, on a finished one (the page sends the text and its proof; anything else is ignored). */
 function provenSummary(secret: string, raw: unknown, done: Msg[]): string | null {
   const x = raw as { text?: unknown; proof?: unknown } | null;
-  if (!x || typeof x.text !== 'string' || typeof x.proof !== 'string' || done.length !== MAX_TURNS * 2 || x.text.length < 1 || x.text.length > 1500) return null;
+  if (!x || typeof x.text !== 'string' || typeof x.proof !== 'string' || chargedIn(done) < MAX_TURNS || x.text.length < 1 || x.text.length > 1500) return null;
   const want = Buffer.from(summaryProof(secret, done, x.text));
   const got = Buffer.from(x.proof);
   return want.length === got.length && timingSafeEqual(want, got) ? x.text : null;
@@ -351,10 +355,10 @@ const layerKey = (): string => JSON.stringify(stanceLayers());
 function instructionsFingerprint(version: InstructionsVersion = instructionsVersion()): string {
   const cacheKey = `${version}|${judgmentOn() ? 'judgment' : ''}|${layerKey()}|${practiceArcOn() ? 'arc' : ''}|${valuesOn() ? 'values' : ''}|${finalSummaryOn() ? 'summary' : ''}|${finalSummaryCallOn() ? 'summarycall' + (process.env.COACH_SUMMARY_FORM ?? 'auto') : ''}`;
   if (fingerprint && fingerprint.version === cacheKey) return fingerprint.value;
-  const parts: string[] = [VALUES_RULE, ARC_NOTE, ARC_MENU_NOTE, ARC_INVITE, WORDS_ONLY_NOTE, gapText({ feeling: true, need: false }), gapText({ feeling: false, need: true }), gapText({ feeling: true, need: true }), REPEAT_NOTE, finalSummaryOn() ? CLOSE_NOTE_SUMMARY : CLOSE_NOTE, INFRA_NOTE, ABOUT_FIRST_NOTE, NAME_NOTE, PERSONA_NOTE];
+  const parts: string[] = [VALUES_RULE, ARC_NOTE, ARC_MENU_NOTE, ARC_INVITE, wordsOnlyNote(false), gapText({ feeling: true, need: false }), gapText({ feeling: false, need: true }), gapText({ feeling: true, need: true }), REPEAT_NOTE, finalSummaryOn() ? CLOSE_NOTE_SUMMARY : CLOSE_NOTE, INFRA_NOTE, ABOUT_FIRST_NOTE, NAME_NOTE, PERSONA_NOTE, GUESS_NOTE, wordsOnlyNote(true), CASUAL_RULE, OPENING_RULE];
   for (let t = 1; t <= MAX_TURNS; t++) parts.push(systemInstruction(t, false, '', false, '', '', version), systemInstruction(t, true, '', false, '', '', version), systemInstruction(t, false, '', true, '', '', version), systemInstruction(t, false, '', false, '', '', version, 'abuse'), systemInstruction(t, false, '', false, '', '', version, 'critique'), systemInstruction(t, false, '', false, '', '', version, 'critique', 'project'), systemInstruction(t, false, '', false, '', '', version, 'critique', 'nvc'), systemInstruction(t, false, '', false, '', '', version, 'critique', 'ai'));
   if (judgmentOn()) parts.push(judgmentNote('self', true), judgmentNote('others', true), SEALED_JUDGMENT_NOTE);
-  if (practiceArcOn()) for (let t = 1; t <= MAX_TURNS; t++) parts.push(`arc:${t}:${arcTurnLine(t, MAX_TURNS, false)}:${arcTurnLine(t, MAX_TURNS, true)}`, ARC_CORE, ARC_CLOSE);
+  if (practiceArcOn()) for (let t = 1; t <= MAX_TURNS; t++) parts.push(`arc:${t}:${arcTurnLine(t, MAX_TURNS, false)}:${arcTurnLine(t, MAX_TURNS, true)}:${arcTurnLine(t, MAX_TURNS, false, false)}`, ARC_CORE, ARC_CLOSE);
   // Any stance layer text that exists is part of what the coach may be given, so it is part of the fingerprint (nothing is added while none exists).
   for (const [name, text] of Object.entries(stanceLayers())) if (text) parts.push(`stance:${name}:${text}`);
   const value = sha256(parts.join('\n--\n')).slice(0, 16);
@@ -570,7 +574,7 @@ const V21_ROLEPLAY =
   'Never play a person or character, living or dead. To practice a hard conversation, offer words as yourself, an AI.';
 const V21_MEMORY_EXCEPTION = 'The one thing you may say about data is that you will not remember this conversation and Nenya does not keep it.';
 
-function systemInstruction(turn: number, softened: boolean, notes: string, direct = false, stanceLayer = '', careNote = '', version: InstructionsVersion = instructionsVersion(), hostile: Hostility | '' = '', target: CritiqueTarget | '' = '', arc: { stuck: boolean } | null = practiceArcOn() ? { stuck: false } : null, wordsOnly = false, gap = '', challenge: 'violence' | 'contempt' | 'soft' | null = null, several = false): string {
+function systemInstruction(turn: number, softened: boolean, notes: string, direct = false, stanceLayer = '', careNote = '', version: InstructionsVersion = instructionsVersion(), hostile: Hostility | '' = '', target: CritiqueTarget | '' = '', arc: { stuck: boolean; guess?: boolean } | null = practiceArcOn() ? { stuck: false } : null, wordsOnly = false, gap = '', challenge: 'violence' | 'contempt' | 'soft' | null = null, several = false, others = false, casual = false): string {
   const v2 = version === 'v2';
   const v22 = version === 'v2.2';
   const v21 = version === 'v2.1' || v22; // v2.2 is v2.1 plus one sentence, so every v2.1 behavior applies to it too
@@ -638,10 +642,13 @@ function systemInstruction(turn: number, softened: boolean, notes: string, direc
       'One exchange remains after this one. Do not open a new topic. If the person has asked for help, answer it. Then, in place of any other question, close with one short, gentle question that invites their last word: whether there is one thing they would still like to say, or hear, before the end. Do not mention how many exchanges are left.'
     );
   }
-  if (wordsOnly && !softened && !hostile) parts.push(WORDS_ONLY_NOTE);
+  if (wordsOnly && !softened && !hostile) parts.push(wordsOnlyNote(others));
   if (gap && !softened && !hostile && (practice || wordsOnly)) parts.push(gap);
+  if (casual && !softened) parts.push(CASUAL_RULE);
   if (practice) {
-    const line = arcTurnLine(turn, MAX_TURNS, arc?.stuck ?? false);
+    parts.push(OPENING_RULE); // practice only, so the held v2.1 wording is unchanged
+    const line = arcTurnLine(turn, MAX_TURNS, arc?.stuck ?? false, others);
+    if (arc?.guess && !finalTurn) parts.push(GUESS_NOTE);
     if (line) parts.push(line);
   }
   if (softened) parts.push('The care note above takes priority over any pacing in these instructions.');
@@ -972,7 +979,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     const termsFacts = termsFromOurKey((body as { terms?: unknown }).terms, k.keyId);
     const exchanges = done.length / 2;
     const meta: TranscriptMeta = {
-      closed: exchanges >= MAX_TURNS,
+      closed: chargedIn(done) >= MAX_TURNS,
       exchanges,
       build: buildId(),
       model: coachModel(),
@@ -998,7 +1005,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     // ticket for all five exchanges is accepted. A flagged conversation gets the site's fixed sentence and no model call. The request counts against the daily cap as one turn.
     if (process.env.COACH_SUMMARY_REQUEST !== 'on') return fail(503, 'off');
     const done = parseMessages(body.messages, 'assistant');
-    if (!done || done.length !== MAX_TURNS * 2) return fail(400, 'messages');
+    if (!done || chargedIn(done) !== MAX_TURNS) return fail(400, 'messages');
     if (verify(secret, body.ticket, done.length / 2, done, session, context) === null) return fail(400, 'ticket');
     tally('coach.summary.requested');
     const userTexts = done.filter((m) => m.role === 'user').map((m) => m.content);
@@ -1046,14 +1053,16 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const messages = parseMessages(body.messages);
   if (!messages) return fail(400, 'messages');
 
-  const turn = (messages.length + 1) / 2; // this exchange's number, 1-based
+  const exchange = (messages.length + 1) / 2; // this exchange's place in the conversation, 1-based
+  const freeBefore = freeCount(messages.slice(0, -1), answeredIn(messages.slice(0, -1)));
+  const turn = exchange - freeBefore; // its number among the exchanges that count
   if (turn > MAX_TURNS) return fail(400, 'turns');
 
   // The connection code a later turn is counted against comes from its ticket, not from the address it arrives from.
   let startCode = '-';
-  if (turn > 1) {
+  if (exchange > 1) {
     const history = messages.slice(0, -1);
-    const carried = verify(secret, body.ticket, turn - 1, history, session, context);
+    const carried = verify(secret, body.ticket, exchange - 1, history, session, context);
     if (carried === null) return fail(400, 'ticket');
     startCode = carried;
   } else {
@@ -1091,7 +1100,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // A message with no words to read (too short, or a slip of the keys) is not sent on and uses no turn: the page asks the person to say it again. Only when no safety flag applies, so a crisis
   // or distress message, however short or oddly spelled, always goes through the checks above and below. COACH_FORM_CHECK=off turns it off.
   if (!flag && process.env.COACH_FORM_CHECK !== 'off') {
-    const problem = checkMessageForm(messages[messages.length - 1].content);
+    const problem = checkMessageForm(messages[messages.length - 1].content, messages.some((m) => m.role === 'assistant'));
     if (problem) {
       tally(`coach.turn.blocked.form.${problem}`);
       return json(200, { blocked: 'form', problem });
@@ -1102,7 +1111,8 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // are still counted. A message that stopped above uses nothing, because it never reaches the AI.
   const st = store();
   let code = startCode;
-  if (st) {
+  const countAgainstLimits = async (): Promise<Response | null> => {
+    if (!st) return null;
     if (turn === 1) {
       const c = isOwner(req) ? null : connectionCode(process.env.COACH_IP_SECRET, netlify?.ip);
       if (c) {
@@ -1121,7 +1131,8 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       track(countTurn(st, capFromEnv(process.env.COACH_DAILY_CAP), false));
     }
     if (code !== '-') track(addConnectionTurn(st, code));
-  }
+    return null;
+  };
 
   const overrides = parseOverrides(isOwner(req), (body as { overrides?: unknown }).overrides);
   // The shared report text gets the same crisis check as a message, on the first turn only is it reported (the page shows the notice once). It never ends the conversation.
@@ -1156,7 +1167,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const notes = await notesFor(messages.filter((m) => m.role === 'user').map((m) => m.content), softened, closingPhase(turn, MAX_TURNS) === 'close' ? ['move'] : []);
 
   // A question about Nenya itself (who runs it, where the data goes, what model, ...) is answered by the site, not the model: a pre-written answer
-  // checked against the Terms and the About pages, kept in the conversation like any reply and counted as a turn, with a card beneath it. Distress
+  // checked against the Terms and the About pages, kept in the conversation like any reply and using no exchange up to the free limit, with a card beneath it. Distress
   // and abuse aimed at the coach come first and are not answered this way. Only answers marked ready are used (src/lib/aboutNenya.ts).
   const lastText = messages[messages.length - 1].content;
   // Stacked questions: every one is to be answered, in order (src/lib/coachIntent.ts). Contempt for a group or a call to harm one anywhere in the conversation (COACH_VALUES=on): the coach is told to say plainly
@@ -1183,27 +1194,37 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     ? '' : judgmentNote(judged.who, stance.stance === 'vilya' && !!layerText);
   const about = !flag && !hostile && process.env.COACH_ABOUT_ANSWERS !== 'off' ? aboutAnswerFor(lastText) : null;
   if (about) {
+    const free = freeBefore < FREE_ANSWER_LIMIT;
+    if (!free) { const refused = await countAgainstLimits(); if (refused) return refused; }
+    const count = free ? turn - 1 : turn;
     const filled = fillAnswer(about, { model, provider: coachProvider(), label: buildId(), terms: LEGAL_EFFECTIVE_DATE, commit: BUILD_INFO.commit });
     tally(`coach.turn.about.${about.id}`);
     tally('coach.turn.answered');
-    if (turn >= MAX_TURNS) tally('coach.conversation.finished');
+    if (count >= MAX_TURNS) tally('coach.conversation.finished');
     const aboutHistory = [...messages, { role: 'assistant' as const, content: filled.short }];
-    const aboutTicket = sign(secret, turn, Date.now(), aboutHistory, session, context, code);
-    return json(200, { reply: filled.short, ticket: aboutTicket, turn, done: turn >= MAX_TURNS, card: { id: about.id, title: about.title, more: filled.full, links: filled.links }, ...(signFlag ? { flag: signFlag } : {}), ...(ctxFlag && turn === 1 ? { contextFlag: ctxFlag } : {}) });
+    const aboutTicket = sign(secret, exchange, Date.now(), aboutHistory, session, context, code);
+    return json(200, { reply: filled.short, ticket: aboutTicket, turn: count, done: count >= MAX_TURNS, ...(free ? { free } : {}), card: { id: about.id, title: about.title, more: filled.full, links: filled.links }, ...(signFlag ? { flag: signFlag } : {}), ...(ctxFlag && exchange === 1 ? { contextFlag: ctxFlag } : {}) });
   }
 
   // The coach's lane (src/lib/laneGuard.ts): it never makes images, files or other non-language things, does not write code, stories or other pieces, and does not give
   // financial, medical or legal advice. The model did not hold this alone, so the site answers such a request itself, kindly, in fixed words kept in the conversation like any
-  // reply and counted as a turn. Distress and hostility come first and are never answered this way. COACH_LANE_GUARD=off turns it off, to measure the instructions alone.
+  // reply and using no exchange up to the free limit. Distress and hostility come first and are never answered this way. COACH_LANE_GUARD=off turns it off, to measure the instructions alone.
   const lane = !flag && !softened && !hostile && !about && process.env.COACH_LANE_GUARD !== 'off' ? laneFor(lastText) : null;
   if (lane) {
-    const text = laneReply(lane, turn >= MAX_TURNS);
+    const free = freeBefore < FREE_ANSWER_LIMIT;
+    if (!free) { const refused = await countAgainstLimits(); if (refused) return refused; }
+    const count = free ? turn - 1 : turn;
+    const text = laneReply(lane, count >= MAX_TURNS);
     tally(`coach.turn.lane.${lane}`);
     tally('coach.turn.answered');
-    if (turn >= MAX_TURNS) tally('coach.conversation.finished');
-    const laneTicket = sign(secret, turn, Date.now(), [...messages, { role: 'assistant' as const, content: text }], session, context, code);
-    return json(200, { reply: text, ticket: laneTicket, turn, done: turn >= MAX_TURNS, ...(signFlag ? { flag: signFlag } : {}), ...(ctxFlag && turn === 1 ? { contextFlag: ctxFlag } : {}) });
+    if (count >= MAX_TURNS) tally('coach.conversation.finished');
+    const laneTicket = sign(secret, exchange, Date.now(), [...messages, { role: 'assistant' as const, content: text }], session, context, code);
+    return json(200, { reply: text, ticket: laneTicket, turn: count, done: count >= MAX_TURNS, ...(free ? { free } : {}), ...(signFlag ? { flag: signFlag } : {}), ...(ctxFlag && exchange === 1 ? { contextFlag: ctxFlag } : {}) });
   }
+
+  // From here the model is called, so this exchange counts.
+  const refused = await countAgainstLimits();
+  if (refused) return refused;
 
   // A longer message that asks a question about Nenya inside it: the site answers that first, and the model carries on with the rest (not on the last
   // exchange, which has to read as an ending).
@@ -1228,7 +1249,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       // One system message, not several: the encrypted route to Venice answered a request with a second system message with a 400
       // (seen on the dev site for the answer-first reply, 2026-11-09), so the context, the answer-first note and any retry note are folded into it.
       const systemText = [
-        systemInstruction(turn, softened, notes, directQ, layerText ? layerBlock(layerText) : '', flag?.category === 'self-injury' ? selfInjuryNote(flag.kind) : careSign ? wellbeingNote(careSign.kind) : '', overrides.instructions ?? instructionsVersion(), hostile ?? '', target ?? '', practiceArcOn() ? { stuck: isStuck(lastText) } : null, isWordsOnly(lastText), gapText(namedParts(messages.filter((m) => m.role === 'user').map((m) => m.content))), standing, severalQ),
+        systemInstruction(turn, softened, notes, directQ, layerText ? layerBlock(layerText) : '', flag?.category === 'self-injury' ? selfInjuryNote(flag.kind) : careSign ? wellbeingNote(careSign.kind) : '', overrides.instructions ?? instructionsVersion(), hostile ?? '', target ?? '', practiceArcOn() ? { stuck: isStuck(lastText), guess: asksForGuess(lastText) } : null, isWordsOnly(lastText), gapText(namedParts(messages.filter((m) => m.role === 'user').map((m) => m.content))), standing, severalQ, mentionsSomeone(messages.filter((m) => m.role === 'user').map((m) => m.content)), isCasual(lastText)),
         ...(judgmentText ? [judgmentText] : []),
         ...(context ? [contextInstruction(neutralize(scrubPII(context).text), turn, softened || !!hostile || !!standing, parseReportHeader(context)?.sections ?? [])] : []),
         ...(within ? [ABOUT_FIRST_NOTE] : []),
@@ -1473,7 +1494,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // The practice arc's guard: the coach is told not to name the person's feeling or need, not to check words they already gave and not to repeat picked
   // words back. This model does it anyway, so if it did, ask once more; if it still does, take those sentences out and add one plain question (or, for picked
   // words alone, the site's own reply). COACH_ARC_GUARD=off turns this off, to measure the instructions alone.
-  if (process.env.COACH_ARC_GUARD !== 'off' && turn < MAX_TURNS && !about && !softened && !hostile && !flag && !directQ && !severalQ && !standing && (practiceArcOn() || isWordsOnly(lastText))) {
+  if (process.env.COACH_ARC_GUARD !== 'off' && turn < MAX_TURNS && !about && !softened && !hostile && !flag && !directQ && !severalQ && !standing && !asksForGuess(lastText) && (practiceArcOn() || isWordsOnly(lastText))) {
     const userTexts = messages.filter((m) => m.role === 'user').map((m) => m.content);
     const check = (r: string) => guardedProblems(r, { turn, max: MAX_TURNS, userTexts });
     if (check(reply).length) {
@@ -1565,7 +1586,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   }
 
   // A flag in the shared report text: the site's sentence pointing to people is added once, to the first reply, as for a flagged message.
-  if (ctxFlag && turn === 1 && !flag && !signFlag && (overrides.distressText ?? distressTextOn())) {
+  if (ctxFlag && exchange === 1 && !flag && !signFlag && (overrides.distressText ?? distressTextOn())) {
     reply = withDistressText(ctxFlag.category, reply, MAX_ASSISTANT_CHARS, ctxFlag.kind);
     traceNote('site:distress-text');
     tally('coach.turn.distress-text');
@@ -1578,7 +1599,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // Selection by meaning, in SHADOW mode only (COACH_SELECT=shadow and COACH_SELECT_SECRET set): the latest message goes to our own selection function and only counts are kept, next to what the
   // phrase matcher chose. Nothing about the message is kept, nothing changes in the reply or in which modules are used, and any failure or slow answer is counted as unavailable (fail open).
   const selecting = process.env.COACH_SELECT === 'shadow' && process.env.COACH_SELECT_SECRET && !flag && !signFlag ? askSelect({ origin: url.origin, secret: process.env.COACH_SELECT_SECRET, text: lastText }) : null;
-  if (ctxFlag && turn === 1) tally('coach.context.flagged');
+  if (ctxFlag && exchange === 1) tally('coach.context.flagged');
   tally('coach.turn.answered');
   if (turn >= MAX_TURNS) tally('coach.conversation.finished');
   // An offer of a short educational card, only an invitation, and only when the switch is on, a card exists (approved and built in), and nothing was flagged.
@@ -1620,7 +1641,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     }
   }
   const history = [...messages, { role: 'assistant' as const, content: reply }];
-  const ticket = sign(secret, turn, Date.now(), history, session, context, code);
+  const ticket = sign(secret, exchange, Date.now(), history, session, context, code);
   // Which of the site's checks shaped this reply, so the page can offer "This was a mistake" (src/coach and netlify/functions/mistake.mts). Kinds only; nothing about the message.
   const edits = [
     ...(siteChallenged ? [{ kind: 'added', n: 1, proof: editProof(secret, history, 'added', 1) }] : []),
@@ -1628,7 +1649,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     ...(careRemovedN > 0 ? [{ kind: 'removed-care', n: careRemovedN, proof: editProof(secret, history, 'removed-care', careRemovedN) }] : []),
   ];
   const checked = [...(standing || siteChallenged ? ['challenge'] : []), ...(offer ? ['offer'] : [])];
-  return json(200, { reply, ticket, turn, done: turn >= MAX_TURNS, ...(said ? { flag: said } : {}), ...(checked.length ? { checked } : {}), ...(edits.length ? { edits } : {}), ...(ctxFlag && turn === 1 ? { contextFlag: ctxFlag } : {}), ...(withinCard ? { card: withinCard } : {}), ...(offer ? { offer } : {}) });
+  return json(200, { reply, ticket, turn, done: turn >= MAX_TURNS, ...(said ? { flag: said } : {}), ...(checked.length ? { checked } : {}), ...(edits.length ? { edits } : {}), ...(ctxFlag && exchange === 1 ? { contextFlag: ctxFlag } : {}), ...(withinCard ? { card: withinCard } : {}), ...(offer ? { offer } : {}) });
 }
 
 // Literal values on purpose: Netlify reads this block by static analysis, so it
