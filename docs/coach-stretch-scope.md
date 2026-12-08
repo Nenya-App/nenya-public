@@ -22,6 +22,21 @@ Decisions of 2026-12-08 (question card):
 
 **The "feels like" card:** offered when the person asks about it (for example "what do you mean it's a thought?"), not cued by the pattern alone. It has no Wikipedia source; its text is the owner's to write or approve.
 
+## Build status, 2026-12-08 (branch claude/stretch, not on dev or staging yet)
+
+Built and tested: the Stretch wording (`STRETCH_LAYER`, builder's wording for the owner to read), the switches (`COACH_STANCES` contains `stretch`; `VITE_COACH_STANCES` for the page), the softening rules with the "Soften?" question and the set-aside line, the Stretch judgment note, Learn's "Switch to Stretch" offer, the third choice on the page, the 130 fallacy cards (drafts in the owner's private folder) and the card path: the selection model proposes up to three patterns, the coach's own model confirms one or none, and that card is offered under the usual limits (`COACH_STRETCH_CARDS`).
+
+**Noticing does not work yet.** Measured with `scripts/eval-stretch-detect.mts` on invented messages (six examples per pattern to compare against, two held out, 129 everyday messages with no pattern):
+
+| Patterns | Right pattern first | In the top three | Everyday messages given a candidate (threshold 0.45) |
+| --- | --- | --- | --- |
+| All 130 | 6% | 18% | 79% |
+| 20 everyday ones | 20% | 40% | 31% |
+
+The ten-pattern trial that led to the choice (8 in 10) was flattering: its test messages were close in topic to the examples. The small model matches topic, not the shape of the reasoning. The owner decides what to do next; until then the card path stays behind `COACH_STRETCH_CARDS`, which is unset everywhere.
+
+Not done: the comparison of the same messages in Reflect, Learn and Stretch (needs a model run), and the "feels like" card (the owner's to write).
+
 ## Intent
 A third choice beside Reflect and Learn. It does what Reflect does and gently challenges **the thought pattern, never the person** (owner, 2026-12-03). It works on the thought; the person's worth and character are left alone.
 
