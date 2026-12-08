@@ -43,7 +43,7 @@ import { blockedCardFor } from '../../src/lib/blockedCard.ts';
 import { BOUNDARY_GUARDS, boundaryGuardOn, rewritePresence, withNoMemory, withNotDiagnosis } from '../../src/lib/boundaryGuard.ts';
 import { allCards, registerExtraCards } from '../../src/lib/learningCards.ts';
 import { shownCardIds, shownCardTexts } from '../../src/lib/shownCards.ts';
-import { OFFER_MAP, historyHits, offerFor } from '../../src/lib/learningOffer.ts';
+import { MAX_OFFERS, OFFER_MAP, historyHits, offerFor } from '../../src/lib/learningOffer.ts';
 import { askScreen } from '../../src/lib/screenClient.ts';
 import { askSelect } from '../../src/lib/selectClient.ts';
 import type { Band } from '../../src/lib/screenModel.ts';
@@ -82,7 +82,7 @@ import { addressGuardOn, repairAddresses } from '../../src/lib/addressGuard.ts';
 import { FEEL_LIKE_NOTE, feelLikeGuardOn, usesFeelLike } from '../../src/lib/feelLikeGuard.ts';
 import { ARC_CLOSE, ARC_CORE, ARC_INVITE, ARC_MENU_NOTE, ARC_NOTE, CASUAL_RULE, GUESS_NOTE, OPENING_RULE, asksForGuess, isCasual, mentionsSomeone, wordsOnlyNote, WORDS_POINTER, guardedProblems, repairArc, arcTurnLine, gapText, isStuck, isWordsOnly, namedParts, practiceArcOn } from '../../src/lib/practiceArc.ts';
 import { effectiveStance, entitledStances, layerBlock, parseStance, stanceLayers } from '../../src/lib/stances.ts';
-import { STRETCH_SET_ASIDE, asksForChallenge, bodyTalk, confirmInstruction, parseConfirm, stretchOffer, stretchSoftening } from '../../src/lib/stretchStance.ts';
+import { ALL_FALLACY_IDS, STRETCH_SET_ASIDE, asksForChallenge, bodyTalk, confirmInstruction, parseConfirm, stretchOffer, stretchSoftening } from '../../src/lib/stretchStance.ts';
 import { detectSensitiveTopics } from '../../src/lib/sensitiveTopics.ts';
 import type { ModuleGroup } from '../../src/lib/coachModules.ts';
 import { WORKERS_AI_STYLE_NOTE, coachModel, coachProvider, readWorkersAi, workersAiBody, workersAiUrl } from '../../src/lib/coachProvider.ts';
@@ -1634,21 +1634,19 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       if (o) { offer = { id: o.id, proof: offerProof(secret, [...messages, { role: 'assistant' as const, content: reply }], o.id) }; tally(`coach.offer.${o.because}`); }
     } catch { /* an offer is a courtesy: never let it break a reply */ }
   }
-  // Stretch's cards (docs/coach-stretch-scope.md): the selection model proposes up to three patterns from the stored examples, the coach's own model confirms one or none, and the card for it
-  // is offered under the usual limits. Only while Stretch runs, with COACH_STRETCH_CARDS=on beside the card offers and the selection secret. Any failure means no card (fail closed).
-  if (!offer && stretchRuns && process.env.COACH_STRETCH_CARDS === 'on' && process.env.COACH_LEARNING_OFFERS === 'on' && process.env.COACH_SELECT_SECRET && !flag && !signFlag) {
+  // Stretch's cards (docs/coach-stretch-scope.md; owner's choice of 2026-12-08: the coach's own model picks from all the patterns, since the small selection model matched topic, not the
+  // shape of the reasoning). The model is sent only the latest message and the names and descriptions of all the informal fallacies, and names one or none; that pattern's card is offered
+  // under the usual limits. Only while Stretch runs, with COACH_STRETCH_CARDS=on beside the card offers. Any failure means no card (fail closed). No call once two cards were offered.
+  if (!offer && stretchRuns && process.env.COACH_STRETCH_CARDS === 'on' && process.env.COACH_LEARNING_OFFERS === 'on' && !flag && !signFlag) {
     try {
       await ensureDraftCards();
       const known = new Set(allCards().map((c) => c.id));
       const sentShown = (body as { shown?: unknown }).shown;
       const shown = Array.isArray(sentShown) ? sentShown.filter((x): x is string => typeof x === 'string' && known.has(x)).slice(0, 4) : [];
-      const sel = await askSelect({ origin: url.origin, secret: process.env.COACH_SELECT_SECRET, text: lastText, kind: 'fallacy' });
-      const cands = sel?.ids.filter((id) => id.startsWith('fallacy-')) ?? [];
-      if (!sel) tally('coach.stretch.select.unavailable');
-      if (cands.length) {
-        const c = await generate(undefined, 8000, { system: confirmInstruction(cands), messages: [{ role: 'user', content: neutralize(scrubPII(lastText).text) }] });
-        const fallacy = 'reply' in c ? parseConfirm(c.reply, cands) : null;
-        tally(`coach.stretch.confirm.${fallacy ? 'one' : 'none'}`);
+      if (shown.length < MAX_OFFERS) {
+        const c = await generate(undefined, 8000, { system: confirmInstruction(ALL_FALLACY_IDS), messages: [{ role: 'user', content: neutralize(scrubPII(lastText).text) }] });
+        const fallacy = 'reply' in c ? parseConfirm(c.reply, ALL_FALLACY_IDS) : null;
+        tally(`coach.stretch.notice.${fallacy ? 'one' : 'none'}`);
         const o = stretchOffer({ fallacy, shown, available: [...known], flagged: false });
         if (o) { offer = { id: o.id, proof: offerProof(secret, [...messages, { role: 'assistant' as const, content: reply }], o.id) }; tally('coach.offer.stretch'); }
       }

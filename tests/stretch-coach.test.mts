@@ -7,11 +7,10 @@ Object.assign(process.env, { COACH_ENABLED: 'true', VENICE_API_KEY: 'k', COACH_P
 for (const k of ['COACH_IP_SECRET', 'COACH_SIGNING_KEY', 'COACH_INSTRUCTIONS', 'COACH_ARC', 'COACH_JUDGMENT', 'COACH_LEARNING_OFFERS', 'COACH_SELECT_SECRET', 'COACH_STRETCH_CARDS']) delete process.env[k];
 let systems: string[] = [];
 let selectAsked: { text: string; kind?: string }[] = [];
-let selectIds: string[] = [];
 let confirmAnswer = 'none';
 (globalThis as any).fetch = async (u: unknown, init?: { body?: string }) => {
   const b = JSON.parse(init?.body ?? '{}');
-  if (String(u).includes('/api/select')) { selectAsked.push(b); return new Response(JSON.stringify({ ids: b.kind === 'fallacy' ? selectIds : [] }), { status: 200 }); }
+  if (String(u).includes('/api/select')) { selectAsked.push(b); return new Response(JSON.stringify({ ids: [] }), { status: 200 }); }
   const sys = b.messages?.[0]?.content ?? '';
   systems.push(sys);
   const content = sys.startsWith('You read one message') ? confirmAnswer : 'That deadline clearly stung. The thought seems to be that one miss means you are stupid. What counts for or against that?';
@@ -52,35 +51,40 @@ j = await post("My test results came back today and I can't stop thinking it wil
 ok('with Stretch switched off, a Stretch request gets the base and no question', !stretched() && !j.ask && typeof j.reply === 'string');
 process.env.COACH_STANCES = 'stretch';
 
-// Cards: only with COACH_STRETCH_CARDS=on, card offers on, and the selection secret; the selection model proposes, the coach's own model confirms.
+// Cards (owner's choice, 2026-12-08: the coach's own model picks from all the patterns): only with COACH_STRETCH_CARDS=on beside the card offers. The model is sent only
+// the latest message and the list of all 130 names and descriptions, names one or none, and that card is offered under the usual limits. The selection model is not asked.
 const { registerExtraCards } = await import('../src/lib/learningCards.ts');
 const { cardIdForFallacy } = await import('../src/lib/stretchCards.ts');
-const { FALLACY_SOURCES } = await import('../src/lib/fallacyDescriptions.ts');
+const { FALLACY_SOURCES, FALLACIES } = await import('../src/lib/fallacyDescriptions.ts');
 const fd = cardIdForFallacy('fallacy-false-dilemma')!;
 registerExtraCards([{ id: fd, series: 'fallacies', order: 21, title: 'False dilemma', contentNote: 'none', key: 'A false dilemma offers two options as if they were the only ones.', body: 'It squeezes a wide set of choices into a pair, usually the best case and the worst. In a hard moment it can sound like either I quit tomorrow or I stay miserable forever. Real choices often sit in between, or off to the side, and naming the squeeze can make room to look for them without deciding anything yet.', tryIt: 'Next time you notice an either or, try listing one more option, even a silly one.', where: 'Wikipedia, "List of fallacies", archived copy. Paraphrased and adapted under CC BY-SA 4.0.', more: '', url: FALLACY_SOURCES.list, license: 'CC BY-SA 4.0' }]);
 const DILEMMA = 'Either I quit my job tomorrow or I stay miserable there forever.';
-Object.assign(process.env, { COACH_LEARNING_OFFERS: 'on', COACH_SELECT_SECRET: 's'.repeat(32) });
-selectIds = ['fallacy-false-dilemma', 'fallacy-nirvana']; confirmAnswer = 'fallacy-false-dilemma';
+const confirmCalls = () => systems.filter((s) => s.startsWith('You read one message'));
+process.env.COACH_LEARNING_OFFERS = 'on';
+confirmAnswer = 'fallacy-false-dilemma';
 j = await post(DILEMMA);
-ok('without COACH_STRETCH_CARDS no pattern is looked for', !selectAsked.some((a) => a.kind === 'fallacy') && !j.offer);
+ok('without COACH_STRETCH_CARDS no pattern is looked for', confirmCalls().length === 0 && !j.offer);
 process.env.COACH_STRETCH_CARDS = 'on';
 j = await post(DILEMMA);
-ok('a pattern the model confirms becomes its card offer', j.offer?.id === fd && typeof j.offer?.proof === 'string' && selectAsked.some((a) => a.kind === 'fallacy'));
-ok('the confirm call lists the candidates and sends only the latest message', systems.some((s) => s.startsWith('You read one message') && s.includes('fallacy-false-dilemma') && s.includes('fallacy-nirvana')));
+ok('a pattern the model names becomes its card offer', j.offer?.id === fd && typeof j.offer?.proof === 'string');
+ok('the model is given every pattern, and the selection model is not asked', confirmCalls().length === 1 && FALLACIES.every((f) => confirmCalls()[0].includes(f.id)) && !selectAsked.length);
 confirmAnswer = 'none';
 j = await post(DILEMMA);
 ok('"none" from the model: no card', !j.offer);
 confirmAnswer = 'fallacy-false-dilemma';
 j = await post(DILEMMA, { shown: [fd] });
 ok('a card already offered is not offered again', !j.offer);
-selectIds = [];
-j = await post(DILEMMA);
-ok('no candidates: no confirm call and no card', !j.offer && !systems.some((s) => s.startsWith('You read one message')));
-selectIds = ['fallacy-false-dilemma'];
+const { allCards } = await import('../src/lib/learningCards.ts');
+j = await post(DILEMMA, { shown: allCards().filter((c) => c.id !== fd).slice(0, 2).map((c) => c.id) });
+ok('after two offers, no third, and the model is not asked', !j.offer && confirmCalls().length === 0);
 j = await post(DILEMMA, { stance: 'nenya' });
-ok('Reflect never looks for patterns', !selectAsked.some((a) => a.kind === 'fallacy') && !j.offer);
+ok('Reflect never looks for patterns', confirmCalls().length === 0 && !j.offer);
 j = await post('My mother died last week. Either I go to the funeral or I am a terrible daughter.');
-ok('when Stretch is set aside, no pattern card', !j.offer && !selectAsked.some((a) => a.kind === 'fallacy'));
+ok('when Stretch is set aside, no pattern card', !j.offer && confirmCalls().length === 0);
+process.env.COACH_LEARNING_OFFERS = '';
+j = await post(DILEMMA);
+ok('without card offers on, no pattern is looked for', confirmCalls().length === 0 && !j.offer);
+process.env.COACH_LEARNING_OFFERS = 'on';
 
 // Learn: a person who asks to be challenged gets a "Switch to Stretch" offer with the reply, never where Stretch would always soften, never in Reflect.
 process.env.COACH_STANCES = 'learn,stretch';
