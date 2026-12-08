@@ -81,8 +81,8 @@ import { laneFor, laneReply } from '../../src/lib/laneGuard.ts';
 import { addressGuardOn, repairAddresses } from '../../src/lib/addressGuard.ts';
 import { FEEL_LIKE_NOTE, feelLikeGuardOn, usesFeelLike } from '../../src/lib/feelLikeGuard.ts';
 import { ARC_CLOSE, ARC_CORE, ARC_INVITE, ARC_MENU_NOTE, ARC_NOTE, CASUAL_RULE, GUESS_NOTE, OPENING_RULE, asksForGuess, isCasual, mentionsSomeone, wordsOnlyNote, WORDS_POINTER, guardedProblems, repairArc, arcTurnLine, gapText, isStuck, isWordsOnly, namedParts, practiceArcOn } from '../../src/lib/practiceArc.ts';
-import { effectiveStance, layerBlock, parseStance, stanceLayers } from '../../src/lib/stances.ts';
-import { STRETCH_SET_ASIDE, bodyTalk, confirmInstruction, parseConfirm, stretchOffer, stretchSoftening } from '../../src/lib/stretchStance.ts';
+import { effectiveStance, entitledStances, layerBlock, parseStance, stanceLayers } from '../../src/lib/stances.ts';
+import { STRETCH_SET_ASIDE, asksForChallenge, bodyTalk, confirmInstruction, parseConfirm, stretchOffer, stretchSoftening } from '../../src/lib/stretchStance.ts';
 import { detectSensitiveTopics } from '../../src/lib/sensitiveTopics.ts';
 import type { ModuleGroup } from '../../src/lib/coachModules.ts';
 import { WORKERS_AI_STYLE_NOTE, coachModel, coachProvider, readWorkersAi, workersAiBody, workersAiUrl } from '../../src/lib/coachProvider.ts';
@@ -1190,15 +1190,16 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // Stretch (docs/coach-stretch-scope.md, "When Stretch softens"): decided by the site before the model sees anything. In the lighter cases the person is asked first, and asking
   // uses no exchange (nothing is counted and no ticket is made; the page sends the same message again with their answer). In the heavier cases it softens with one line, and
   // a "no" sent by the page cannot override that.
-  const stretchSoft = stance.stance === 'narya'
-    ? stretchSoftening({ flagged: !!flag || softened, signKind: signFlag?.kind ?? ctxSign?.kind ?? null, topics, strongSelf: recentUser.some((t) => judgmentIn(t).strong), body: recentUser.some(bodyTalk), hostile: !!hostile, standing: !!standing })
-    : 'none';
+  const softInputs = { flagged: !!flag || softened, signKind: signFlag?.kind ?? ctxSign?.kind ?? null, topics, strongSelf: recentUser.some((t) => judgmentIn(t).strong), body: recentUser.some(bodyTalk), hostile: !!hostile, standing: !!standing };
+  const stretchSoft = stance.stance === 'narya' ? stretchSoftening(softInputs) : 'none';
   const softenAnswer = (body as { soften?: unknown }).soften;
   if (stretchSoft === 'ask' && typeof softenAnswer !== 'boolean') { tally('coach.stretch.ask'); return json(200, { ask: 'soften' }); }
   const stretchAside = stretchSoft === 'always';
   const stretchRuns = stance.stance === 'narya' && !stretchAside && !(stretchSoft === 'ask' && softenAnswer === true);
   if (stance.stance === 'narya') tally(`coach.stretch.${stretchRuns ? 'runs' : stretchAside ? 'aside' : 'softened'}`);
   const running = stance.stance === 'narya' && !stretchRuns ? { stance: 'nenya' as const, layer: null } : stance;
+  // In Learn, Stretch comes up only when the person asks to be challenged, and never where it would always soften: the reply carries an offer to switch, which they may ignore.
+  const offerStretch = running.stance === 'vilya' && entitledStances().includes('narya') && asksForChallenge(lastText) && stretchSoftening(softInputs) !== 'always';
   // Learn, when allowed: the public text, then the private ICARUS part if it has been uploaded.
   const layerText = running.layer ? (running.stance === 'vilya' ? [running.layer, await loadLearnExtra()].filter(Boolean).join(' ') : running.layer) : null;
   if (severalQ) tally('coach.turn.multi-question');
@@ -1686,7 +1687,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     ...(careRemovedN > 0 ? [{ kind: 'removed-care', n: careRemovedN, proof: editProof(secret, history, 'removed-care', careRemovedN) }] : []),
   ];
   const checked = [...(standing || siteChallenged ? ['challenge'] : []), ...(offer ? ['offer'] : [])];
-  return json(200, { reply, ticket, turn, done: turn >= MAX_TURNS, ...(said ? { flag: said } : {}), ...(checked.length ? { checked } : {}), ...(edits.length ? { edits } : {}), ...(ctxFlag && exchange === 1 ? { contextFlag: ctxFlag } : {}), ...(withinCard ? { card: withinCard } : {}), ...(offer ? { offer } : {}), ...(stretchAside ? { stretchAside: STRETCH_SET_ASIDE } : {}) });
+  return json(200, { reply, ticket, turn, done: turn >= MAX_TURNS, ...(said ? { flag: said } : {}), ...(checked.length ? { checked } : {}), ...(edits.length ? { edits } : {}), ...(ctxFlag && exchange === 1 ? { contextFlag: ctxFlag } : {}), ...(withinCard ? { card: withinCard } : {}), ...(offer ? { offer } : {}), ...(stretchAside ? { stretchAside: STRETCH_SET_ASIDE } : {}), ...(offerStretch ? { offerStretch: true } : {}) });
 }
 
 // Literal values on purpose: Netlify reads this block by static analysis, so it

@@ -81,3 +81,18 @@ j = await post(DILEMMA, { stance: 'nenya' });
 ok('Reflect never looks for patterns', !selectAsked.some((a) => a.kind === 'fallacy') && !j.offer);
 j = await post('My mother died last week. Either I go to the funeral or I am a terrible daughter.');
 ok('when Stretch is set aside, no pattern card', !j.offer && !selectAsked.some((a) => a.kind === 'fallacy'));
+
+// Learn: a person who asks to be challenged gets a "Switch to Stretch" offer with the reply, never where Stretch would always soften, never in Reflect.
+process.env.COACH_STANCES = 'learn,stretch';
+j = await post("I'm so stupid for missing it. Push me on this, challenge that thought.", { stance: 'vilya' });
+ok('Learn, asked to be challenged: the reply comes with the offer to switch', j.offerStretch === true && typeof j.reply === 'string');
+j = await post("I'm so stupid for missing it.", { stance: 'vilya' });
+ok('Learn, not asked: no offer', !j.offerStretch);
+j = await post('My mother died. Push me on this, challenge that thought.', { stance: 'vilya' });
+ok('Learn, asked, but Stretch would always soften: no offer', !j.offerStretch);
+j = await post('Push me on this, challenge that thought.', { stance: 'nenya' });
+ok('Reflect makes no offer', !j.offerStretch);
+process.env.COACH_STANCES = 'learn';
+j = await post('Push me on this, challenge that thought.', { stance: 'vilya' });
+ok('no offer where Stretch is off', !j.offerStretch);
+process.env.COACH_STANCES = 'stretch';

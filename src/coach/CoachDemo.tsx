@@ -136,6 +136,8 @@ interface Msg {
   edits?: { kind: 'added' | 'removed' | 'removed-care'; n: number; proof: string }[];
   /** The site's one line when it set Stretch aside for this reply (docs/coach-stretch-scope.md). */
   aside?: string;
+  /** Learn, and the person asked to be challenged: a button to switch to Stretch, which they may ignore. */
+  offerStretch?: boolean;
 }
 
 const toWire = (ms: Msg[]) => ms.map((m) => ({ role: m.role, content: m.content }));
@@ -400,6 +402,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
         free?: boolean;
         ask?: string;
         stretchAside?: string;
+        offerStretch?: boolean;
       };
       // Stretch asks first in the lighter cases (no reply, nothing counted): the message stays in the box until the person answers.
       if (data.ask === 'soften') {
@@ -427,7 +430,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
         return;
       }
       if (data.contextFlag) setContextFlag(data.contextFlag);
-      setMessages(data.reply ? [...next, { role: 'assistant', content: data.reply, ...(data.free ? { free: true } : {}), ...(data.card ? { card: data.card } : {}), ...(data.offer ? { offer: data.offer } : {}), ...(data.checked?.length ? { checked: data.checked } : {}), ...(data.edits?.length ? { edits: data.edits } : {}), ...(data.stretchAside ? { aside: data.stretchAside } : {}) }] : next);
+      setMessages(data.reply ? [...next, { role: 'assistant', content: data.reply, ...(data.free ? { free: true } : {}), ...(data.card ? { card: data.card } : {}), ...(data.offer ? { offer: data.offer } : {}), ...(data.checked?.length ? { checked: data.checked } : {}), ...(data.edits?.length ? { edits: data.edits } : {}), ...(data.stretchAside ? { aside: data.stretchAside } : {}), ...(data.offerStretch && stretchAvailable ? { offerStretch: true } : {}) }] : next);
       setTicket(data.ticket);
       touch();
       setDraft('');
@@ -827,6 +830,13 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                   )}
                   {m.card && <AnswerCard card={m.card} />}
                   {m.offer && <LearningOffer cardId={m.offer.id} />}
+                  {m.offerStretch && stance === 'vilya' && i === messages.length - 1 && (
+                    <div className="ml-9 text-sm">
+                      <button type="button" onClick={() => setStance('narya')} className={`${linkClass} min-h-11`}>
+                        Switch to Stretch
+                      </button>
+                    </div>
+                  )}
                   {m.checked && m.checked.length > 0 && <MistakeButton kind={m.checked.includes('challenge') ? 'challenge' : 'offer'} />}
                   </Fragment>
                 ))}

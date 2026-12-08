@@ -53,3 +53,10 @@ export function stretchOffer(o: { fallacy: string | null; shown: string[]; avail
   const id = cardIdForFallacy(o.fallacy);
   return id && o.available.includes(id) && !o.shown.includes(id) ? { id } : null;
 }
+
+/** The person asks to be challenged ("push me", "challenge that thought"): in Learn, the reply then comes with an offer to switch to Stretch, which they may ignore. */
+const CHALLENGE = /\b(?:push me(?! around)(?:\s+(?:on|harder|a bit|a little))?|challenge (?:me|that|this|my)\b(?! to)|be harder on (?:me|my)|question my (?:thinking|thoughts?|reasoning)|poke holes in|call me on (?:it|this|that))/i;
+export const asksForChallenge = (text: string): boolean => {
+  const t = text.replace(/[‘’]/g, "'");
+  return CHALLENGE.test(t) && !/\b(?:stop|don'?t|do not|quit)\s+(?:pushing|challenging)\b/i.test(t);
+};
