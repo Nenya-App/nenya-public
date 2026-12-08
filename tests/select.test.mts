@@ -71,3 +71,27 @@ if (existsSync(join(dir, 'model_quantized.onnx'))) {
   const [w] = await emb.embed(['what is the capital of France']);
   ok('the real model selects nothing for an unrelated question', pick(rank(w, vecs), SELECT_THRESHOLD, 3).length === 0);
 }
+
+// Stretch's patterns (src/lib/stretchDetect.ts): the same function, asked with kind "fallacy", compares the message with the stored example vectors instead of the topics.
+{
+  const { __useAnchorsForTests } = (await import('../netlify/functions/select.mts')) as any;
+  const { encodeAnchors, decodeAnchors } = await import('../src/lib/stretchDetect.ts');
+  const { SELECT_MODEL_ID } = await import('../src/lib/selectModel.ts');
+  __useEmbedderForTests(lexicalEmbedder);
+  const vec = async (ts: string[]) => lexicalEmbedder.embed(ts);
+  __useAnchorsForTests(decodeAnchors(encodeAnchors({
+    'fallacy-sunk-cost': await vec(['I spent so much money on this car I cannot sell it now', 'we have been together ten years I cannot leave after all that time']),
+    'fallacy-false-dilemma': await vec(['either he loves me completely or he does not care at all']),
+  }, SELECT_MODEL_ID)));
+  const callKind = (text: string, kind?: string) => { const b = JSON.stringify({ text, ...(kind ? { kind } : {}) }); return select(new Request('https://nenya.biz/api/select', { method: 'POST', headers: { 'content-type': 'application/json', [SCREEN_HEADER]: signScreenCall(secret, b) }, body: b })); };
+  const fj = (await (await callKind('I spent so much money on this car, I cannot sell it now', 'fallacy')).json()) as any;
+  ok('kind "fallacy" answers with pattern ids from the stored examples, and nothing else', Array.isArray(fj.ids) && fj.ids[0] === 'fallacy-sunk-cost' && fj.ids.every((x: string) => x.startsWith('fallacy-')) && !('scores' in fj));
+  const tj = (await (await callKind(TOPICS.find((t) => t.id === 'reserves')!.description)).json()) as any;
+  ok('without a kind it still answers with topics', tj.ids.includes('reserves') && !tj.ids.some((x: string) => x.startsWith('fallacy-')));
+  ok('an unknown kind is a bad request', (await callKind('hello', 'other')).status === 400);
+  __useAnchorsForTests(decodeAnchors(encodeAnchors({ 'fallacy-sunk-cost': await vec(['x']) }, 'another model')));
+  ok('examples made with another model are refused (unavailable)', (await callKind('I spent so much on this car', 'fallacy')).status === 503);
+  __useAnchorsForTests(null);
+  ok('the client sends the kind', (await askSelect({ origin: 'https://x', secret, text: 'hi', kind: 'fallacy', fetchImpl: async (_u: any, init: any) => jsonRes({ ids: JSON.parse(init.body).kind === 'fallacy' ? ['fallacy-sunk-cost'] : [] }) }))?.ids[0] === 'fallacy-sunk-cost');
+  __useEmbedderForTests(null);
+}

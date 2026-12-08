@@ -1,12 +1,15 @@
 // Stretch's noticing (docs/coach-stretch-scope.md; owner's choice of 2026-12-08: "Examples, then the coach confirms"). The small embedding model (src/lib/selectModel.ts)
 // compares the person's message with invented example messages for each informal fallacy (the "anchors"), not with the definitions: on 2026-12-08 the definitions
-// put the right pattern first for 1 everyday message in 20, the examples for 8 in 10. A pattern's score is its closest anchor. The best few above a threshold are only
+// put the right pattern first for 1 everyday message in 20, the examples for 8 in 10 on a ten-pattern trial (but for 6 in 100 across all 130 patterns, measured
+// the same day with scripts/eval-stretch-detect.mts). A pattern's score is its closest anchor. The best few above a threshold are only
 // candidates: the coach's own model is asked to confirm one or none before any card is offered (netlify/functions/coach.mts).
 // The anchors are vectors only. The example messages themselves are invented, kept in the owner's private folder, and turned into vectors offline by
 // scripts/eval-stretch-detect.mts; the vectors go to the site's private store (key STRETCH_ANCHORS_KEY) and hold no text.
 import { cosine, type Candidate } from './semanticSelect.ts';
 
 export const STRETCH_DETECT_MAX = 3;
+/** A starting point only: at 0.45 on the first measurement (2026-12-08) everyday messages got a candidate 79% of the time, and each candidate costs one confirm call. The owner decides. */
+export const STRETCH_DETECT_THRESHOLD = 0.45;
 export const STRETCH_ANCHORS_KEY = 'stretch/anchors.json';
 
 const isFallacyId = (id: string): boolean => id.startsWith('fallacy-');
