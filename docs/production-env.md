@@ -42,7 +42,8 @@ Turn these on one at a time, in the order in the PR description, after the match
 | `COACH_SELECT_SECRET` | fresh secret | Creates `/api/select`; production's own value |
 | `COACH_SELECT` | `shadow` only (for now) | Selection by meaning: counts only, next to what the phrase matcher chose; never changes a reply or which modules are used |
 | `COACH_ARC` | `practice` | The practice arc (later) |
-| `COACH_STANCES` | includes `learn` | The Learn stance (later) |
+| `COACH_STANCES` | includes `learn` | The Learn stance (later). `stretch` adds the Stretch stance: dev and staging only until the owner says otherwise |
+| `COACH_STRETCH_CARDS` | leave unset | Stretch's pattern cards (selection model proposes, coach model confirms); dev and staging only, needs `COACH_LEARNING_OFFERS=on`, `COACH_SELECT_SECRET` and the stored examples |
 | `COACH_SEALED` | `on` | Sealed mode (later; needs an `e2ee-` model) |
 | `COACH_MODULES` | `on` | The private module set (method notes in parts: the ICARUS lenses and the coaching moves, chosen per reply). Off: the single `method-notes` text is used. Upload the set to production's store first. |
 | `CELL_ENABLED` | `true` | Partner cells (not built for visitors yet). **Set together with the build switch `VITE_CELL_ENABLED=on`** (below): the Terms describe cells (Section 22, new effective date November 23, 2026) only in a build with that switch, and the page opens only while this server variable is `true` |

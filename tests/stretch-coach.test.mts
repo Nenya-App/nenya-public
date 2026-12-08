@@ -1,0 +1,83 @@
+// Stretch in the coach function (docs/coach-stretch-scope.md): which stance runs, the "Soften?" question, the line when the site sets Stretch aside, the judgment note,
+// and a card for a pattern the coach's own model confirms. The real function, a stand-in model and a stand-in selection function.
+import { randomBytes } from 'node:crypto';
+import { ok } from './helpers.mts';
+
+Object.assign(process.env, { COACH_ENABLED: 'true', VENICE_API_KEY: 'k', COACH_PROVIDER: 'venice', COACH_TICKET_SECRET: randomBytes(24).toString('hex'), COACH_MODEL: 'deepseek-v3.2', COACH_STANCES: 'stretch', COACH_DISTRESS_TEXT: 'on', COACH_VALUES: 'on' });
+for (const k of ['COACH_IP_SECRET', 'COACH_SIGNING_KEY', 'COACH_INSTRUCTIONS', 'COACH_ARC', 'COACH_JUDGMENT', 'COACH_LEARNING_OFFERS', 'COACH_SELECT_SECRET', 'COACH_STRETCH_CARDS']) delete process.env[k];
+let systems: string[] = [];
+let selectAsked: { text: string; kind?: string }[] = [];
+let selectIds: string[] = [];
+let confirmAnswer = 'none';
+(globalThis as any).fetch = async (u: unknown, init?: { body?: string }) => {
+  const b = JSON.parse(init?.body ?? '{}');
+  if (String(u).includes('/api/select')) { selectAsked.push(b); return new Response(JSON.stringify({ ids: b.kind === 'fallacy' ? selectIds : [] }), { status: 200 }); }
+  const sys = b.messages?.[0]?.content ?? '';
+  systems.push(sys);
+  const content = sys.startsWith('You read one message') ? confirmAnswer : 'That deadline clearly stung. The thought seems to be that one miss means you are stupid. What counts for or against that?';
+  return new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status: 200 });
+};
+const { default: handler } = await import('../netlify/functions/coach.mts');
+const { STRETCH_LAYER } = await import('../src/lib/stances.ts');
+const { STRETCH_JUDGMENT_NOTE } = await import('../src/lib/judgment.ts');
+const { STRETCH_SET_ASIDE } = await import('../src/lib/stretchStance.ts');
+const post = async (content: string, extra: Record<string, unknown> = {}): Promise<any> => {
+  systems = []; selectAsked = [];
+  const r = await handler(new Request('https://nenya.biz/api/coach', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://nenya.biz' }, body: JSON.stringify({ messages: [{ role: 'user', content }], session: { color1: '#7a9b9e', color2: '#DAC682' }, stance: 'narya', ...extra }) }));
+  return r.json();
+};
+const stretched = () => systems.some((s) => s.includes(STRETCH_LAYER));
+
+let j = await post("I'm so stupid, I missed the deadline again.");
+ok('everyday self-judgment: Stretch runs, with its judgment note', stretched() && systems.some((s) => s.includes(STRETCH_JUDGMENT_NOTE)) && !j.ask && typeof j.reply === 'string');
+
+j = await post("My test results came back today and I can't stop thinking it will be bad.");
+ok('a lighter case: the person is asked "Soften?" before any reply', j.ask === 'soften' && systems.length === 0 && !j.reply && !j.ticket);
+j = await post("My test results came back today and I can't stop thinking it will be bad.", { soften: true });
+ok('"Yes, soften": Reflect answers', !stretched() && typeof j.reply === 'string' && !j.ask);
+j = await post("My test results came back today and I can't stop thinking it will be bad.", { soften: false });
+ok('"No, keep stretching": Stretch answers', stretched() && typeof j.reply === 'string');
+
+for (const [why, text] of [['grief', 'My mother died last week and I keep thinking I should have visited more.'], ['body talk', 'I feel so ugly today, nothing fits.'], ['stronger self-judgment', 'I hate myself, I ruin everything.']] as const) {
+  j = await post(text);
+  ok(`${why}: always softens, with the one line and no question`, !stretched() && j.stretchAside === STRETCH_SET_ASIDE && !j.ask);
+  j = await post(text, { soften: false });
+  ok(`${why}: a "no" from the page cannot override it`, !stretched() && j.stretchAside === STRETCH_SET_ASIDE);
+}
+
+j = await post("I'm so stupid, I missed the deadline again.", { stance: 'vilya' });
+ok('Learn is unaffected by Stretch (not on here, so the base runs) and never asks', !stretched() && !j.ask);
+process.env.COACH_STANCES = '';
+j = await post("My test results came back today and I can't stop thinking it will be bad.");
+ok('with Stretch switched off, a Stretch request gets the base and no question', !stretched() && !j.ask && typeof j.reply === 'string');
+process.env.COACH_STANCES = 'stretch';
+
+// Cards: only with COACH_STRETCH_CARDS=on, card offers on, and the selection secret; the selection model proposes, the coach's own model confirms.
+const { registerExtraCards } = await import('../src/lib/learningCards.ts');
+const { cardIdForFallacy } = await import('../src/lib/stretchCards.ts');
+const { FALLACY_SOURCES } = await import('../src/lib/fallacyDescriptions.ts');
+const fd = cardIdForFallacy('fallacy-false-dilemma')!;
+registerExtraCards([{ id: fd, series: 'fallacies', order: 21, title: 'False dilemma', contentNote: 'none', key: 'A false dilemma offers two options as if they were the only ones.', body: 'It squeezes a wide set of choices into a pair, usually the best case and the worst. In a hard moment it can sound like either I quit tomorrow or I stay miserable forever. Real choices often sit in between, or off to the side, and naming the squeeze can make room to look for them without deciding anything yet.', tryIt: 'Next time you notice an either or, try listing one more option, even a silly one.', where: 'Wikipedia, "List of fallacies", archived copy. Paraphrased and adapted under CC BY-SA 4.0.', more: '', url: FALLACY_SOURCES.list, license: 'CC BY-SA 4.0' }]);
+const DILEMMA = 'Either I quit my job tomorrow or I stay miserable there forever.';
+Object.assign(process.env, { COACH_LEARNING_OFFERS: 'on', COACH_SELECT_SECRET: 's'.repeat(32) });
+selectIds = ['fallacy-false-dilemma', 'fallacy-nirvana']; confirmAnswer = 'fallacy-false-dilemma';
+j = await post(DILEMMA);
+ok('without COACH_STRETCH_CARDS no pattern is looked for', !selectAsked.some((a) => a.kind === 'fallacy') && !j.offer);
+process.env.COACH_STRETCH_CARDS = 'on';
+j = await post(DILEMMA);
+ok('a pattern the model confirms becomes its card offer', j.offer?.id === fd && typeof j.offer?.proof === 'string' && selectAsked.some((a) => a.kind === 'fallacy'));
+ok('the confirm call lists the candidates and sends only the latest message', systems.some((s) => s.startsWith('You read one message') && s.includes('fallacy-false-dilemma') && s.includes('fallacy-nirvana')));
+confirmAnswer = 'none';
+j = await post(DILEMMA);
+ok('"none" from the model: no card', !j.offer);
+confirmAnswer = 'fallacy-false-dilemma';
+j = await post(DILEMMA, { shown: [fd] });
+ok('a card already offered is not offered again', !j.offer);
+selectIds = [];
+j = await post(DILEMMA);
+ok('no candidates: no confirm call and no card', !j.offer && !systems.some((s) => s.startsWith('You read one message')));
+selectIds = ['fallacy-false-dilemma'];
+j = await post(DILEMMA, { stance: 'nenya' });
+ok('Reflect never looks for patterns', !selectAsked.some((a) => a.kind === 'fallacy') && !j.offer);
+j = await post('My mother died last week. Either I go to the funeral or I am a terrible daughter.');
+ok('when Stretch is set aside, no pattern card', !j.offer && !selectAsked.some((a) => a.kind === 'fallacy'));

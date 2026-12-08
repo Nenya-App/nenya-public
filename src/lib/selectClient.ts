@@ -4,9 +4,9 @@ import { SCREEN_HEADER, signScreenCall } from './screenAuth.ts';
 
 export const SELECT_BUDGET_MS = 400;
 
-export async function askSelect(opts: { origin: string; secret: string; text: string; fetchImpl?: typeof fetch; budgetMs?: number; now?: () => number }): Promise<{ ids: string[] } | null> {
+export async function askSelect(opts: { origin: string; secret: string; text: string; kind?: 'fallacy'; fetchImpl?: typeof fetch; budgetMs?: number; now?: () => number }): Promise<{ ids: string[] } | null> {
   const f = opts.fetchImpl ?? fetch;
-  const body = JSON.stringify({ text: opts.text.slice(0, 2000) });
+  const body = JSON.stringify({ text: opts.text.slice(0, 2000), ...(opts.kind ? { kind: opts.kind } : {}) });
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), opts.budgetMs ?? SELECT_BUDGET_MS);
   try {
