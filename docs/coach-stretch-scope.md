@@ -1,11 +1,31 @@
 # Design: the Stretch stance (Narya, Fire)
 
-Status: **design, waiting for the owner's approval; nothing built.** Written 2026-12-03. It builds on `docs/coach-lenses-scope.md` and replaces that document's rule that Narya never challenges everyday self-blame.
+Status: **being built on dev/staging (2026-12-08), from the owner's direction below.** First written 2026-12-03. It builds on `docs/coach-lenses-scope.md` and replaces that document's rule that Narya never challenges everyday self-blame.
+
+## Owner's direction, 2026-12-07 and 2026-12-08 (governs where it differs from the rest of this document)
+
+The owner, 2026-12-07, in their words:
+
+> "Stretch mode still isn't built, right? I'm thinking that would be the module to focus on 'thought-terminating cliches' and other fallacies - with cued educational cards that are provided based on the user's input - these cards would still use NVC-adjacent terminology (focused on Yvette's approach and our holistic voice and approach throughout the coach over 'classical' NVC, though that could also be offered as a frame) - these could also invite more metaphorical explorations (our coach currently treats 'feels like' as it should, a thought, belief, metaphor, or story, rather than a direct expression of a feeling - I haven't seen it offer any kind of learning card about that, which it could if users ask."
+
+Later the same day: "We're going to use the Wikipedia definitions and cite it instead." "You can rough paraphrase it. Include the 'in politics' and 'in religion' sections. It isn't satire and if religious people don't like that they use thought terminating cliches, they don't have to use them." "Use all the informal fallacies for the descriptions and find definitions for the other two entries."
+
+Decisions of 2026-12-08 (question card):
+- **Card text:** each card shows the pattern's name and the cited Wikipedia paraphrase (archive.org copy, CC BY-SA 4.0), plus an invitation line. Claude drafts the invitation lines; the owner approves or edits them.
+- **Noticing:** the selection-by-meaning model (MiniLM), on staging only until the owner approves its Terms wording for the live site.
+- **Scope:** all 130 informal fallacies at once (the thought-terminating cliché among them).
+- **This document:** the owner's words are recorded here and the lines they reverse are marked; the build goes on from them.
+
+**Reversed by this direction** (struck through below, kept for the record): "a course in thinking errors" is no longer a not-goal, since the cards teach the patterns; and the approach "Name the pattern" is now part of Stretch, through the cards (the reply itself still questions the thought, never the person).
+
+**Unchanged:** the thought pattern is questioned, never the person; Stretch has failed if a person feels corrected, told they are wrong, or pushed; the softening rules; dev and staging only until the owner says otherwise; no clinician has reviewed it.
+
+**The "feels like" card:** offered when the person asks about it (for example "what do you mean it's a thought?"), not cued by the pattern alone. It has no Wikipedia source; its text is the owner's to write or approve.
 
 ## Intent
 A third choice beside Reflect and Learn. It does what Reflect does and gently challenges **the thought pattern, never the person** (owner, 2026-12-03). It works on the thought; the person's worth and character are left alone.
 
-**Not goals:** advice, diagnosis, arguing someone out of what they feel, tough love, naming what kind of person someone is, a course in thinking errors, or fixing Learn's repeated sentence (separate).
+**Not goals:** advice, diagnosis, arguing someone out of what they feel, tough love, naming what kind of person someone is, ~~a course in thinking errors~~ *(reversed 2026-12-07: the cards teach the patterns)*, or fixing Learn's repeated sentence (separate).
 
 **It has failed if** a person feels corrected, told they are wrong, or pushed.
 
@@ -14,7 +34,7 @@ A third choice beside Reflect and Learn. It does what Reflect does and gently ch
 | --- | --- |
 | **Question the thought, then offer one small step (chosen by the owner)** | Matches the original "one small stretch". Takes two exchanges to feel complete. |
 | Question only | Gentlest and simplest; may read much like Reflect. |
-| Name the pattern ("all-or-nothing") | Most distinct; can sound like a lecture or a diagnosis. |
+| ~~Name the pattern ("all-or-nothing")~~ *(now part of Stretch, through the cards: owner, 2026-12-07)* | Most distinct; can sound like a lecture or a diagnosis. |
 
 ## How a reply goes
 1. **First:** warmth about their own situation; then the thought said back **as a thought**, tentatively; then one open question that tests it. No step yet. Example: "That missed deadline clearly stung. The thought seems to be that one miss means you're stupid. What counts for or against that, would you say?"
