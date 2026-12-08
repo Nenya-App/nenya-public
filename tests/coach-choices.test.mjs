@@ -60,6 +60,34 @@ await withEnv({}, async (load) => {
   ok('where Learn is off, no choice of style is offered and the model is still named', !screen.includes('How would you like the coach to be?') && screen.includes('Which model writes the replies'));
 });
 
+// Stretch, where the build turns it on (VITE_COACH_STANCES contains "stretch"; docs/coach-stretch-scope.md).
+await withEnv({ VITE_COACH_STANCES: 'learn,stretch' }, async (load) => {
+  const { StancePicker, COACH_CHOICES } = await load('/src/coach/StancePicker.tsx');
+  const { default: CoachDemo } = await load('/src/coach/CoachDemo.tsx');
+  const { gradeLevel } = await load('/src/lib/readingLevel.ts');
+  const h = render(StancePicker, { value: 'nenya', onChange() {}, stretch: true });
+  const t = text(h);
+  ok('with Stretch on, three choices: Reflect, Learn, Stretch (Fire)', (h.match(/type="radio"/g) ?? []).length === 3 && t.indexOf('Learn (Air)') < t.indexOf('Stretch (Fire)') && !/Not available yet/.test(t));
+  ok('Stretch says it questions a thought, never you, and never pushes', /question/i.test(t) && /never you|not you/i.test(t) && /never push/i.test(t));
+  ok('Stretch is a full-size target too', (h.match(/<label[^>]*min-h-11/g) ?? []).length === 3);
+  ok('the Stretch text reads at grade 8 or below', gradeLevel(COACH_CHOICES.items.find((i) => i.id === 'narya').text) <= 8);
+  const compact = text(render(StancePicker, { value: 'narya', onChange() {}, compact: true, stretch: true }));
+  ok('in a conversation the small choice shows all three by name', /Reflect/.test(compact) && /Learn/.test(compact) && /Stretch/.test(compact));
+  const only = render(StancePicker, { value: 'nenya', onChange() {}, stretch: true, learn: false });
+  ok('Stretch without Learn: Reflect and Stretch only', (only.match(/type="radio"/g) ?? []).length === 2 && !/Learn \(Air\)/.test(text(only)) && !/I feel ignored/.test(text(only)));
+  const screen = text(render(CoachDemo, { colors, onBack() {} }));
+  ok('the opening screen offers Stretch', screen.includes('Stretch (Fire)') && !/Not available yet/.test(screen));
+});
+await withEnv({ VITE_COACH_STANCES: 'stretch' }, async (load) => {
+  const { default: CoachDemo } = await load('/src/coach/CoachDemo.tsx');
+  const screen = text(render(CoachDemo, { colors, onBack() {} }));
+  ok('Stretch alone still shows the choice', screen.includes('How would you like the coach to be?') && screen.includes('Stretch (Fire)') && !screen.includes('Learn (Air)'));
+});
+const demo = (await import('node:fs')).readFileSync(new URL('../src/coach/CoachDemo.tsx', import.meta.url), 'utf8');
+ok('the page asks "Soften?" with the two answers the scope names, and sends the answer back with the same message', /Soften\?/.test(demo) && /Yes, soften/.test(demo) && /No, keep stretching/.test(demo) && /soften:/.test(demo));
+ok('the answer is kept for the conversation and cleared when the stance changes', /setSoftenChoice\(null\)/.test(demo));
+ok('the line that Stretch was set aside is shown with the reply', /stretchAside/.test(demo));
+
 await withEnv({ VITE_COACH_PROVIDER: 'workers-ai' }, async (load) => {
   const { CoachModels, COACH_MODELS } = await load('/src/coach/CoachModels.tsx');
   const { MODEL_NAMES } = await load('/src/lib/aboutNenya.ts');
