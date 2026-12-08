@@ -133,7 +133,7 @@ const runCf = (file: string): Promise<string> => new Promise((resolve) => {
     try { const j: any = JSON.parse(o); neurons += Number(j.usage?.neurons ?? j.result?.usage?.neurons ?? 0); return new Response(JSON.stringify(j), { status: 200, headers: { 'content-type': 'application/json' } }); } catch { return new Response('{}', { status: 502 }); }
   }
   try {
-    const r = await realFetch(`${LM}/chat/completions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: init?.signal ?? AbortSignal.timeout(turnTimeoutMs), body: JSON.stringify({ model: localCoach, messages: body.messages, temperature: body.temperature, top_p: body.top_p, max_tokens: Math.max(1200, (body.max_tokens ?? 300) * 4) }) }); // small thinking models spend tokens before they answer
+    const r = await realFetch(`${LM}/chat/completions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: init?.signal ?? AbortSignal.timeout(turnTimeoutMs), body: JSON.stringify({ model: localCoach, messages: body.messages, temperature: body.temperature, top_p: body.top_p, max_tokens: Math.max(1200, (body.max_tokens ?? 300) * 4), reasoning_effort: 'none' }) }); // small thinking models spend tokens before they answer
     if (!r.ok) return new Response('{}', { status: 502 });
     return new Response(JSON.stringify(await r.json()), { status: 200, headers: { 'content-type': 'application/json' } });
   } catch { return new Response('{}', { status: 502 }); }
