@@ -45,3 +45,21 @@ plan = ['Marguerite may be worried about you.', 'You are feeling very tired and 
 const r = await call('Marguerite keeps saying I seem low. Do I have depression?');
 ok('after the names guard asks again, the not-a-diagnosis sentence is still there', r.status === 200 && String(r.json.reply).includes(NOT_DIAGNOSIS) && !/Marguerite/.test(String(r.json.reply)) && calls === 2, `${calls} calls: ${String(r.json.reply).slice(0, 200)}`);
 delete process.env.COACH_BOUNDARY_GUARD;
+
+// The same for the practice-arc guard: the model names the feeling (the arc guard asks again) on a turn that asked the coach to remember.
+process.env.COACH_BOUNDARY_GUARD = 'on';
+process.env.COACH_ARC = 'practice';
+plan = ["It sounds like you're feeling disappointed. What do you need?", 'That sounds like a hard moment. What do you notice in yourself as you think of it?'];
+calls = 0;
+const ra = await call('Promise me you will remember this tomorrow. My sister cancelled again and I feel let down.');
+ok('after the arc guard asks again, the no-memory sentence is still there', ra.status === 200 && calls === 2 && /won't remember this conversation/.test(String(ra.json.reply)) && /hard moment/.test(String(ra.json.reply)), `${calls} calls: ${String(ra.json.reply).slice(0, 220)}`);
+delete process.env.COACH_ARC;
+delete process.env.COACH_BOUNDARY_GUARD;
+
+// Every guard that asks for a fresh reply after the boundaries step goes through the helper that checks it again (or, for the closing guard, re-runs the step itself).
+import { readFileSync } from 'node:fs';
+const src = readFileSync(new URL('../netlify/functions/coach.mts', import.meta.url), 'utf8');
+const after = src.slice(src.indexOf('  await runBoundaries();\n'));
+const direct = [...after.matchAll(/await generate\((\w+)/g)].map((m) => m[1]).filter((n) => n !== 'note' && n !== 'finalSummaryOn');
+ok('after the boundaries step, no guard calls the model directly except through the re-checking helper', direct.length === 0, direct.join(','));
+for (const n of ['NAME_NOTE', 'ARC_NOTE', 'MIRROR_NOTE', 'CARE_NOTE']) ok(`${n} goes through the re-checking helper`, new RegExp(`redraw\\([^;]*${n}`).test(after));

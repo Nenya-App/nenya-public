@@ -1450,6 +1450,15 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     }
   };
   await runBoundaries();
+  // A guard below that asks the model for a fresh reply gets new text that has lost any sentence the boundaries step had added (not a diagnosis, no
+  // memory), so every such fresh reply is checked by the boundaries step again (found 2026-12-08 in the troll arena). True when the fresh reply is used.
+  const redraw = async (note: string, left: number): Promise<boolean> => {
+    const again = await generate(note, left);
+    if ('failure' in again || !again.reply) return false;
+    reply = again.reply;
+    await runBoundaries();
+    return true;
+  };
   // Names: the coach is told never to use one. If the reply repeats a capitalised word the person wrote (how a name that slipped past the scrubber would come
   // back), ask once more without it; if it still does, take out the sentences that repeat it. COACH_NAME_GUARD=off turns this off, to measure the instructions alone.
   if (process.env.COACH_NAME_GUARD !== 'off' && !aboutTheWorldQ) { // (a question about the world: see above)
@@ -1459,9 +1468,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       tally('coach.guard.names');
       const left = VENICE_TIMEOUT_MS - (Date.now() - startedAt);
       if (left >= REPEAT_RETRY_MIN_REMAINING_MS) {
-        const again = await generate(NAME_NOTE, left);
-        // A fresh reply drops any sentence the boundaries step had added (not a diagnosis, no memory), so it is checked again (found 2026-12-08 in the troll arena).
-        if (!('failure' in again) && again.reply) { reply = again.reply; await runBoundaries(); }
+        await redraw(NAME_NOTE, left);
       }
       echoed = echoedNames(userTexts, reply);
       if (echoed.length) { const cleaned = withoutNames(reply, echoed); if (cleaned !== reply) { reply = cleaned; tally('coach.guard.names.removed'); } }
@@ -1502,8 +1509,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       tally('coach.guard.arc');
       const left = VENICE_TIMEOUT_MS - (Date.now() - startedAt);
       if (left >= REPEAT_RETRY_MIN_REMAINING_MS) {
-        const again = await generate(check(reply).some((p) => p.check === 'noMenu') ? ARC_MENU_NOTE : ARC_NOTE, left);
-        if (!('failure' in again) && again.reply) reply = again.reply;
+        await redraw(check(reply).some((p) => p.check === 'noMenu') ? ARC_MENU_NOTE : ARC_NOTE, left);
       }
       if (check(reply).length) { reply = repairArc(reply, { userTexts, wordsOnly: isWordsOnly(lastText) }); tally('coach.guard.arc.repaired'); }
     }
@@ -1514,8 +1520,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     tally('coach.guard.mirror');
     const left = VENICE_TIMEOUT_MS - (Date.now() - startedAt);
     if (left >= REPEAT_RETRY_MIN_REMAINING_MS) {
-      const again = await generate(MIRROR_NOTE, left);
-      if (!('failure' in again) && again.reply) reply = again.reply;
+      await redraw(MIRROR_NOTE, left);
     }
     if (mirrors(reply)) { removedN = mirrorRemovals(reply); reply = withoutMirroring(reply); tally('coach.guard.mirror.repaired'); }
   }
@@ -1527,8 +1532,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     tally('coach.guard.care');
     const left = VENICE_TIMEOUT_MS - (Date.now() - startedAt);
     if (left >= REPEAT_RETRY_MIN_REMAINING_MS) {
-      const again = await generate(CARE_NOTE, left);
-      if (!('failure' in again) && again.reply) reply = again.reply;
+      await redraw(CARE_NOTE, left);
     }
     if (careProblems(reply).length) { const cleaned = withoutCareProblems(reply); reply = cleaned.reply; careRemovedN = cleaned.removed; tally('coach.guard.care.repaired'); }
   }
