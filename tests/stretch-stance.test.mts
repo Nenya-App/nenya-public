@@ -71,3 +71,10 @@ ok('the Stretch judgment note lets it ask whether the judgment holds', /whether 
 ok('Stretch gets that note, not Learn\'s', judgmentNote('self', false, true).includes(STRETCH_JUDGMENT_NOTE) && !judgmentNote('self', false, true).includes(LEARN_JUDGMENT_NOTE));
 ok('the base and Learn notes are unchanged', !judgmentNote('self', false).includes(STRETCH_JUDGMENT_NOTE) && judgmentNote('others', true).includes(LEARN_JUDGMENT_NOTE));
 ok('the Stretch judgment note passes the layer lint', layerProblems(STRETCH_JUDGMENT_NOTE).length === 0, layerProblems(STRETCH_JUDGMENT_NOTE).join('; '));
+
+// In Learn, Stretch is brought up only when the person asks to be challenged (scope doc, "Reflect and Learn").
+import { asksForChallenge } from '../src/lib/stretchStance.ts';
+for (const t of ['push me on this', 'Challenge that thought', 'can you challenge me?', 'be harder on my thinking', 'question my thinking please', 'poke holes in this'])
+  ok(`asks to be challenged: "${t}"`, asksForChallenge(t));
+for (const t of ['my boss keeps pushing me around', 'this is a real challenge for me', 'he challenged me to a race', 'I have a question about my thinking', 'stop pushing me'])
+  ok(`does not: "${t}"`, !asksForChallenge(t));

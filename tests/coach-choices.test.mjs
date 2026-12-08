@@ -87,6 +87,7 @@ const demo = (await import('node:fs')).readFileSync(new URL('../src/coach/CoachD
 ok('the page asks "Soften?" with the two answers the scope names, and sends the answer back with the same message', /Soften\?/.test(demo) && /Yes, soften/.test(demo) && /No, keep stretching/.test(demo) && /soften:/.test(demo));
 ok('the answer is kept for the conversation and cleared when the stance changes', /setSoftenChoice\(null\)/.test(demo));
 ok('the line that Stretch was set aside is shown with the reply', /stretchAside/.test(demo));
+ok('in Learn, a "Switch to Stretch" button under a reply the server marks, which only changes the choice', /Switch to Stretch/.test(demo) && /offerStretch/.test(demo) && /setStance\('narya'\)/.test(demo));
 
 await withEnv({ VITE_COACH_PROVIDER: 'workers-ai' }, async (load) => {
   const { CoachModels, COACH_MODELS } = await load('/src/coach/CoachModels.tsx');
