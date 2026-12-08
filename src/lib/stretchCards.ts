@@ -41,7 +41,8 @@ export function fallacyCardWhere(f: Fallacy): string {
 export const FALLACY_CARD_LICENSE = 'CC BY-SA 4.0';
 
 /** The drafted text of one card: the key idea (the paraphrased definition, one sentence), the plain-words body (40 to 80 words) and the invitation ("something to try"). */
-export interface FallacyCardDraft { key: string; body: string; tryIt: string; more?: string }
+/** `title` replaces the list's name only where the name itself breaks a card rule ("p-hacking" holds a banned word; the card uses its other name, data dredging). */
+export interface FallacyCardDraft { key: string; body: string; tryIt: string; more?: string; title?: string }
 
 /** One card file (the learning-card Markdown shape), marked draft-v1 for the owner's approval. */
 export function fallacyCardMarkdown(f: Fallacy, d: FallacyCardDraft): string {
@@ -55,7 +56,7 @@ type: card
 order: ${order}
 fallacy: ${f.id}
 shown-when: Stretch, when the selector reads this pattern in the person's message
-title: ${f.name}
+title: ${d.title?.trim() || f.name}
 content-note: none
 sources:
   - person-or-org: Wikipedia contributors

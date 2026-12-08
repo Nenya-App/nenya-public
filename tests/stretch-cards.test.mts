@@ -29,3 +29,12 @@ ok('it cites the archive.org copy and the license', !!parsed && parsed.card.url 
 ok('the title is the fallacy\'s name', !!parsed && parsed.card.title === f.name);
 const bad: LearningCard = { ...(parsed as { card: LearningCard }).card, url: 'https://en.wikipedia.org/wiki/List_of_fallacies' };
 ok('a fallacy card that links to live Wikipedia is refused', cardProblems(bad).some((p) => /archive/.test(p)));
+
+// A drafted title replaces the list's name only where the name breaks a card rule ("p-hacking" holds the banned word "hack").
+const titled = parseCard(fallacyCardMarkdown(f, {
+  key: 'Argument from incredulity treats "I cannot picture it" as "it is false".',
+  body: 'It sounds like a conclusion, but it is a report about what someone can imagine right now. Not being able to picture how something works says more about the edge of what we know than about the thing itself. In a hard moment it can show up as "I cannot imagine this getting better", which is a feeling about now.',
+  tryIt: 'When you notice "I cannot imagine it", try adding "yet" and see what changes.',
+  title: 'Another name',
+}));
+ok('a drafted title replaces the name', !!titled && titled.card.title === 'Another name');
