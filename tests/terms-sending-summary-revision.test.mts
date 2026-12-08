@@ -23,6 +23,6 @@ ok('the summary-button sentences are in the source, behind the switch, in the ap
   'If any message in the conversation was flagged by these checks, no summary is written: the page shows a short sentence of ours and the same pointers to people.',
   ' (or after a summary you ask for)',
   'If you asked for a summary, a signed copy includes it, marked as the AI’s reading and not a record; our server includes it only if it can prove it wrote that text for that conversation. A signed copy without a summary is unchanged.',
-  'A request for a summary counts as one message in that daily total. A request stopped by a limit is not passed to Venice AI and is not kept.',
+  'A request for a summary counts as one message in that daily total. A request stopped by a limit is not passed to ', // then Venice AI, or the AI service with VITE_COACH_PROVIDER=workers-ai (tests/terms-workers-ai-2026-12-08.test.mts)
   ', and a summary of it if you ask for one',
 ].every((t) => src.includes(t.replace(/'/g, "\\'"))) && !src.includes('how many summaries are asked for'));

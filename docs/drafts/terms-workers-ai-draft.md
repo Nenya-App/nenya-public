@@ -1,4 +1,4 @@
-# Terms revision for the coach on Cloudflare Workers AI (2026-11-15). APPLIED 2026-11-16: now in `src/lib/legalDocument.ts` (effective November 16, 2026); the outgoing text is archived. Kept as a record of the decisions.
+# Terms revision for the coach on Cloudflare Workers AI (2026-11-15). APPLIED 2026-11-16: now in `src/lib/legalDocument.ts` (effective November 16, 2026); the outgoing text is archived. Kept as a record of the decisions. REAPPLIED 2026-12-08 behind the build switch `VITE_COACH_PROVIDER=workers-ai` (date December 8, 2026), so the Terms follow whichever service is live; the Venice text stays the default. Re-read on 2026-12-08 (archive.org copy of the data usage page, last updated Oct 16, 2026): the same facts, plus an exception: Cloudflare may keep content it must keep to meet a legal obligation, and does not use it to train or improve products. The Terms now say so.
 
 **What this is.** The changes to the Terms of Use & Privacy Policy (`src/lib/legalDocument.ts`) for the day the coach moves from Venice AI to Gemma 4 on Cloudflare Workers AI (`COACH_PROVIDER=workers-ai`; docs/hosted-model-swap-scope.md).
 
