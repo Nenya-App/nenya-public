@@ -1266,6 +1266,7 @@ Software, data, pictures and documents the project credits. Their licences and t
 - The Color API (optional palettes in the Sight gateway): <https://www.thecolorapi.com>
 - The selection model (all-MiniLM-L6-v2): <https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2>, <https://huggingface.co/Xenova/all-MiniLM-L6-v2>
 - Touch gateway surfaces: <https://ambientcg.com>, <https://polyhaven.com>
+- Wikipedia: informal fallacies: <https://web.archive.org/web/20261202172720/https://en.wikipedia.org/wiki/List_of_fallacies>, <https://web.archive.org/web/20261203181050/https://en.wikipedia.org/wiki/Correlation_does_not_imply_causation>, <https://creativecommons.org/licenses/by-sa/4.0/>
 - Wiktionary (detection list): <https://en.wiktionary.org>, <https://creativecommons.org/licenses/by-sa/4.0/>
 
 ## Live service and learn-more links
