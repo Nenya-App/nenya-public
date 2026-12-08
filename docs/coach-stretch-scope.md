@@ -24,7 +24,7 @@ Decisions of 2026-12-08 (question card):
 
 ## Build status, 2026-12-08 (branch claude/stretch, not on dev or staging yet)
 
-Built and tested: the Stretch wording (`STRETCH_LAYER`, builder's wording for the owner to read), the switches (`COACH_STANCES` contains `stretch`; `VITE_COACH_STANCES` for the page), the softening rules with the "Soften?" question and the set-aside line, the Stretch judgment note, Learn's "Switch to Stretch" offer, the third choice on the page, the 130 fallacy cards (drafts in the owner's private folder) and the card path: the selection model proposes up to three patterns, the coach's own model confirms one or none, and that card is offered under the usual limits (`COACH_STRETCH_CARDS`).
+Built and tested: the Stretch wording (`STRETCH_LAYER`, builder's wording for the owner to read), the switches (`COACH_STANCES` contains `stretch`; `VITE_COACH_STANCES` for the page), the softening rules with the "Soften?" question and the set-aside line, the Stretch judgment note, Learn's "Switch to Stretch" offer, the third choice on the page, the 130 fallacy cards (drafts in the owner's private folder) and the card path (`COACH_STRETCH_CARDS`, below).
 
 **Noticing does not work yet.** Measured with `scripts/eval-stretch-detect.mts` on invented messages (six examples per pattern to compare against, two held out, 129 everyday messages with no pattern):
 
@@ -33,7 +33,9 @@ Built and tested: the Stretch wording (`STRETCH_LAYER`, builder's wording for th
 | All 130 | 6% | 18% | 79% |
 | 20 everyday ones | 20% | 40% | 31% |
 
-The ten-pattern trial that led to the choice (8 in 10) was flattering: its test messages were close in topic to the examples. The small model matches topic, not the shape of the reasoning. The owner decides what to do next; until then the card path stays behind `COACH_STRETCH_CARDS`, which is unset everywhere.
+The ten-pattern trial that led to the choice (8 in 10) was flattering: its test messages were close in topic to the examples. The small model matches topic, not the shape of the reasoning.
+
+**Owner's decision, 2026-12-08 (question card): "Coach model picks from all."** On a Stretch turn with `COACH_STRETCH_CARDS=on`, the coach's own model is sent only the latest message and the names and descriptions of all 130 patterns, and names one or none; that card is offered under the usual limits (at most two in a conversation; no call once two were offered). The small model is not used for Stretch. This is to be measured on the same invented messages (`scripts/eval-stretch-notice.mts`) before the switch is turned on anywhere.
 
 Not done: the comparison of the same messages in Reflect, Learn and Stretch (needs a model run), and the "feels like" card (the owner's to write).
 

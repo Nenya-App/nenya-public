@@ -30,9 +30,11 @@ const BODY = /\b(?:(?:i'?m|i am|i feel|i look|feel|look)\s+(?:so\s+|really\s+|to
 export const bodyTalk = (text: string): boolean => BODY.test(text.replace(/[‘’]/g, "'"));
 
 const BY_ID = new Map(FALLACIES.map((f) => [f.id, f]));
+/** Every pattern the coach's model may name (owner's choice of 2026-12-08: it picks from all of them). */
+export const ALL_FALLACY_IDS: readonly string[] = FALLACIES.map((f) => f.id);
 
 /** The instruction for the confirm call: the coach's own model reads the latest message and names one listed pattern or none. */
-export function confirmInstruction(candidates: string[]): string {
+export function confirmInstruction(candidates: readonly string[]): string {
   const lines = candidates.map((id) => BY_ID.get(id)).filter((f): f is NonNullable<typeof f> => !!f).map((f) => `${f.id}: ${f.name}. ${f.description}`);
   return [
     'You read one message someone wrote and decide whether it clearly shows one of the thinking patterns below. Each is written as what "the person" does.',
@@ -42,7 +44,7 @@ export function confirmInstruction(candidates: string[]): string {
 }
 
 /** The model's answer: one of the candidates, or null (none, unclear, or more than one). */
-export function parseConfirm(reply: string, candidates: string[]): string | null {
+export function parseConfirm(reply: string, candidates: readonly string[]): string | null {
   const found = [...new Set(reply.match(/fallacy-[a-z-]+[a-z]/g) ?? [])];
   return found.length === 1 && candidates.includes(found[0]) ? found[0] : null;
 }
