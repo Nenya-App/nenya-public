@@ -7,6 +7,7 @@
 // just relabeling the old bar-graph buttons. Frequencies are computed from
 // the standard 12-tone equal-temperament formula (A4 = 440Hz) rather than
 // hand-typed, so they're exact.
+import { wake } from './soundWake.ts';
 const NOTE_LETTERS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const FIRST_MIDI = 60; // C4 ("middle C")
 const LAST_MIDI = 84; // C6
@@ -349,7 +350,9 @@ export function isValidHex(hex: string): boolean {
 
 function getAudioContext(): AudioContext {
   const Ctor = window.AudioContext || (window as any).webkitAudioContext;
-  return new Ctor();
+  const ctx: AudioContext = new Ctor();
+  wake(ctx);
+  return ctx;
 }
 
 let currentTimbre: Timbre = 'soft';
