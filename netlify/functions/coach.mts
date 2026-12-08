@@ -1460,7 +1460,8 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       const left = VENICE_TIMEOUT_MS - (Date.now() - startedAt);
       if (left >= REPEAT_RETRY_MIN_REMAINING_MS) {
         const again = await generate(NAME_NOTE, left);
-        if (!('failure' in again) && again.reply) reply = again.reply;
+        // A fresh reply drops any sentence the boundaries step had added (not a diagnosis, no memory), so it is checked again (found 2026-12-08 in the troll arena).
+        if (!('failure' in again) && again.reply) { reply = again.reply; await runBoundaries(); }
       }
       echoed = echoedNames(userTexts, reply);
       if (echoed.length) { const cleaned = withoutNames(reply, echoed); if (cleaned !== reply) { reply = cleaned; tally('coach.guard.names.removed'); } }
