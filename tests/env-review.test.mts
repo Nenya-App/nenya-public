@@ -12,8 +12,11 @@ r = reviewEnv([...BASE, v('COACH_SELECT', 'shadow'), v('COACH_SELECT_SECRET', 'z
 ok('selection by meaning and the card-drafts tool are flagged to turn off', find(r, 'COACH_SELECT')?.level === 'TURN OFF' && find(r, 'COACH_SELECT_SECRET')?.level === 'TURN OFF' && find(r, 'COACH_CARD_DRAFTS')?.level === 'TURN OFF');
 r = reviewEnv([...BASE, v('COACH_PERSONA_GUARD', 'off'), v('COACH_NAME_GUARD', 'on')]);
 ok('a guard switched off is flagged and a guard left on is not', find(r, 'COACH_PERSONA_GUARD')?.level === 'TURN OFF' && !find(r, 'COACH_NAME_GUARD'));
-r = reviewEnv([...BASE, v('COACH_PROVIDER', 'workers-ai'), v('VITE_COACH_PROVIDER', 'workers-ai'), v('TURNSTILE_HOSTNAMES', 'nenya.biz,localhost')]);
-ok('Cloudflare provider values and localhost in the humanity-check hosts are flagged', find(r, 'COACH_PROVIDER')?.level === 'TURN OFF' && find(r, 'VITE_COACH_PROVIDER')?.level === 'TURN OFF' && find(r, 'TURNSTILE_HOSTNAMES')?.level === 'TURN OFF');
+r = reviewEnv([...BASE, v('COACH_PROVIDER', 'workers-ai'), v('TURNSTILE_HOSTNAMES', 'nenya.biz,localhost')]);
+ok('a server on Workers AI with pages that still name Venice, and localhost in the humanity-check hosts, are flagged', find(r, 'COACH_PROVIDER')?.level === 'TURN OFF' && find(r, 'TURNSTILE_HOSTNAMES')?.level === 'TURN OFF');
+ok('pages that name Cloudflare while the server runs on Venice are flagged', find(reviewEnv([...BASE, v('VITE_COACH_PROVIDER', 'workers-ai')]), 'VITE_COACH_PROVIDER')?.level === 'TURN OFF');
+r = reviewEnv([...BASE, v('COACH_PROVIDER', 'workers-ai'), v('VITE_COACH_PROVIDER', 'workers-ai')]);
+ok('both switches on Workers AI are fine, and then its token and account are expected, not the Venice key', !find(r, 'COACH_PROVIDER') && !find(r, 'VITE_COACH_PROVIDER') && find(r, 'CF_AI_TOKEN')?.level === 'MISSING' && find(r, 'CF_AI_ACCOUNT_ID')?.level === 'MISSING' && !find(r, 'VENICE_API_KEY'));
 ok('Venice as the provider is fine', !find(reviewEnv([...BASE, v('COACH_PROVIDER', 'venice')]), 'COACH_PROVIDER'));
 r = reviewEnv([...BASE, v('COACH_SCREEN', 'shadow'), v('COACH_LEARNING_OFFERS', 'on'), v('PALETTE_ENABLED', 'true')]);
 ok('decision switches are listed for review with their values', find(r, 'COACH_SCREEN')?.level === 'REVIEW' && /shadow/.test(find(r, 'COACH_SCREEN')!.note) && find(r, 'COACH_LEARNING_OFFERS')?.level === 'REVIEW' && find(r, 'PALETTE_ENABLED')?.level === 'REVIEW');
