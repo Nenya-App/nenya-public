@@ -186,6 +186,9 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
   const onGradient = getReadableTextColor(getGradientMidpoint(color1, color2));
 
   const [stage, setStage] = useState<Stage>('consent');
+  // Back from the consent screen, after a choice, goes to the choice screen with the same colors (they live in the parent), not to the color picker. Only when there was a choice to go back to.
+  const backToChoice = onPicker() && stage === 'consent' && !!provider && (modes?.providers.length ?? 0) > 1;
+  const goBack = backToChoice ? () => { setChosenService(null); setProvider(null); } : onBack;
   // Parts of a report the visitor chose to bring (null: none). Sent with every request once chosen, because the conversation's ticket is bound to it.
   const [shared, setShared] = useState<SharedText | null>(null);
   const [contextFlag, setContextFlag] = useState<SafetyFlag | null>(null);
@@ -320,6 +323,15 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
     return () => clearTimeout(later);
   }, [stage]);
 
+
+  // The choice screen (provider picker) and the consent screen swap in place, so the page would keep the earlier position: the choice screen opens partway down, and the
+  // consent screen after it opens at the bottom of a long page. Go back to the top whenever the visitor reaches the choice screen or makes the choice.
+  useEffect(() => {
+    if (!onPicker() || modes === null) return;
+    resetScroll();
+    const later = setTimeout(resetScroll, 120);
+    return () => clearTimeout(later);
+  }, [choosing, provider, modes === null]);
 
   const send = async () => {
     const text = draft.trim();
@@ -519,10 +531,10 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
         className="flex shrink-0 items-center justify-between gap-2 border-b bg-background-secondary px-4 py-3 md:px-6"
         style={{ borderBottomColor: `${color2}40` }}
       >
-        {onBack ? (
+        {goBack ? (
           <button
             type="button"
-            onClick={onBack}
+            onClick={goBack}
             className="whitespace-nowrap text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             ← Back
@@ -575,10 +587,10 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
             <p className="rounded-xl border border-border bg-card/50 px-3 py-2 text-sm" data-testid="service-line">
               <span className="font-medium">{headerLine(provider).on}</span>{' '}
               <span className="text-muted-foreground">{headerLine(provider).other}</span>
-              {onBack && (
+              {goBack && (
                 <>
                   {' '}
-                  <button type="button" onClick={onBack} className={linkClass}>Start a new conversation</button>
+                  <button type="button" onClick={goBack} className={linkClass}>Start a new conversation</button>
                 </>
               )}
             </p>
@@ -762,8 +774,8 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                   I understand, start
                   <ArrowRight className="size-4" />
                 </Button>
-                {onBack ? (
-                  <button type="button" onClick={onBack} className={linkClass}>
+                {goBack ? (
+                  <button type="button" onClick={goBack} className={linkClass}>
                     Not now
                   </button>
                 ) : (
