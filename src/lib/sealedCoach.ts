@@ -167,7 +167,7 @@ export interface SealedTurn {
 }
 
 export interface SealedCoachOptions {
-  session: { color1: string; color2: string };
+  session: { color1: string; color2: string; provider?: 'venice' | 'workers-ai' };
   endpoint?: string;
   fetchImpl?: typeof fetch;
   /** Check the hardware evidence on this device (default true). Only tests against a fake enclave turn it off. */

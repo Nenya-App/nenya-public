@@ -9,7 +9,7 @@ import { ReturnToTop } from '../ReturnToTop';
 import { ScrollIndicator } from '../ScrollIndicator';
 import { AppFooter } from '../AppFooter';
 import { Cite, ReferenceList, type AboutReference } from './AboutReferences';
-import { onWorkersAi } from '../../../lib/coachService';
+import { onPicker, onWorkersAi } from '../../../lib/coachService';
 import { saveReflectionOn } from '../../../lib/savedReflection';
 
 interface EvolvedLeadershipProps {
@@ -91,7 +91,7 @@ export default function EvolvedLeadership({ onBack }: EvolvedLeadershipProps) {
   };
 
   // The outside AI service named on this build (the same switch the Privacy Promise page reads).
-  const aiService = onWorkersAi() ? 'Cloudflare’s Workers AI service' : 'Venice AI';
+  const aiService = onPicker() ? 'the outside service you choose, Venice AI or Cloudflare’s Workers AI' : onWorkersAi() ? 'Cloudflare’s Workers AI service' : 'Venice AI';
   const saveOn = saveReflectionOn();
 
   return (

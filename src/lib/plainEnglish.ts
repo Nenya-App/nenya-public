@@ -2,6 +2,8 @@
 // Terms of Use and Privacy Policy (src/lib/legalDocument.ts) are the binding text, and this page says so. Approved by the owner 2026-11-18 ("approve all"). Every line carries the Terms section
 // it was written from (`from`), so a change to the Terms shows which lines to check. The words are the owner's to approve; it follows the Terms' archive and effective-date practice.
 
+import { onPicker, onWorkersAi } from './coachService.ts';
+
 export interface PlainItem { heading: string; text: string; from: string }
 
 export const PLAIN_INTRO = 'This is a short summary. The full Terms of Use and Privacy Policy are the binding text, and you can read them any time.';
@@ -22,7 +24,11 @@ export const PLAIN_ENGLISH: PlainItem[] = [
   { heading: 'What leaves your device', from: 'The short version; Sections 14, 15 and 16',
     text: 'Only what you choose to send: a report or message, a color palette from The Color API, the signed note when you agree, and the coach conversation.' },
   { heading: 'The coach', from: 'Section 15',
-    text: 'The coach is an AI. Your messages go through our server to Venice AI, which writes the replies. We do not store them. Venice AI handles them under its own terms. For now the coach is open only to connections in the United States.' },
+    text: onPicker()
+      ? 'The coach is an AI. At the start of a conversation you choose which service runs it, Venice AI or Cloudflare’s Workers AI. Your messages go through our server to the one you chose, which writes the replies. We do not store them. That service handles them under its own terms. For now the coach is open only to connections in the United States.'
+      : onWorkersAi()
+      ? 'The coach is an AI. Your messages go through our server to Cloudflare’s Workers AI service, which runs the model that writes the replies. We do not store them. Cloudflare handles them under its own terms. For now the coach is open only to connections in the United States.'
+      : 'The coach is an AI. Your messages go through our server to Venice AI, which writes the replies. We do not store them. Venice AI handles them under its own terms. For now the coach is open only to connections in the United States.' },
   { heading: 'If you agree', from: 'Section 16 (the signed note); “Your session colors” in Section 15',
     text: 'We sign a short note that you agreed. Your visit gets a random pair of colors as its working name, which you can change. It is not an account, and we do not store it.' },
   { heading: 'If you decline', from: 'Section 13 (host logs)',
