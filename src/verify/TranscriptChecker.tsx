@@ -107,7 +107,7 @@ export default function TranscriptChecker({ lookup }: { lookup?: (hash: string) 
                   </>
                 )}
                 <dt className="text-muted-foreground">Produced by</dt>
-                <dd className="break-words">build {o.details.meta.build}, model {o.details.meta.model}, instructions {o.details.meta.instructions}</dd>
+                <dd className="break-words">build {o.details.meta.build}, model {o.details.meta.model}{o.details.meta.provider ? ` (${o.details.meta.provider === 'venice' ? 'Venice AI' : 'Cloudflare Workers AI'}, chosen by the visitor)` : ''}, instructions {o.details.meta.instructions}</dd>
               </>
             )}
           </dl>

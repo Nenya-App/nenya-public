@@ -9,7 +9,10 @@ import { checkMessageForm, SHORT_NOTICE, UNCLEAR_NOTICE, type FormProblem } from
 import { scrubPII, describeScrub } from '../lib/piiScrub';
 import { playSignature, signatureNotes } from '../lib/sessionSound';
 import { NO_SOUND_HINT } from '../lib/soundWake';
-import { COACH_SERVICE } from '../lib/coachService';
+import { currentService, onPicker, setChosenService, type ServiceId } from '../lib/coachService';
+import { useCoachModes } from '../lib/coachModes';
+import { headerLine } from '../lib/providerChoice';
+import ProviderChoice from './ProviderChoice';
 import { waitingShown, waitingText } from '../lib/waitingMessage';
 import { looksLikeManipulation, MANIPULATION_NOTICE } from '../lib/promptGuard';
 import { blockedCardFor, type BlockedCard } from '../lib/blockedCard';
@@ -168,7 +171,16 @@ interface CoachDemoProps {
 export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, onPartnerPractice, report, onGuestbook }: CoachDemoProps) {
   const color1 = norm(colors.color1, '#7A9B9E');
   const color2 = norm(colors.color2, '#DAC682');
-  const session = { color1, color2 };
+  // The provider picker (docs/provider-picker-scope.md): with it on, the visitor chooses the service before anything else, and the choice rides in the session every request
+  // carries, so the server binds it into the conversation's ticket. It is for the whole conversation; another service is a new conversation (the page is left and entered again).
+  const modes = useCoachModes(onPicker());
+  const [provider, setProvider] = useState<ServiceId | null>(null);
+  const choose = (p: ServiceId) => { setChosenService(p); setProvider(p); };
+  useEffect(() => () => setChosenService(null), []);
+  useEffect(() => { if (modes?.picker && modes.providers.length === 1 && !provider) choose(modes.providers[0]); }, [modes, provider]);
+  const choosing = onPicker() && !!modes?.picker && !provider;
+  const svc = currentService();
+  const session = provider ? { color1, color2, provider } : { color1, color2 };
   const hexCode = `${color1}.${color2}`;
   const gradient = `linear-gradient(135deg, ${color1}, ${color2})`;
   const onGradient = getReadableTextColor(getGradientMidpoint(color1, color2));
@@ -557,7 +569,20 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
       </header>
 
       <main id="main-content" tabIndex={-1} className="scroll-container flex-1 overflow-y-auto px-4 py-6 outline-none md:px-6">
-        <div className="mx-auto w-full max-w-xl space-y-5">
+        <div className={`mx-auto w-full space-y-5 ${choosing ? 'max-w-4xl' : 'max-w-xl'}`}>
+          {/* From the moment the service is chosen to the end, the page says which one this conversation is on, and how to use the other. */}
+          {provider && (
+            <p className="rounded-xl border border-border bg-card/50 px-3 py-2 text-sm" data-testid="service-line">
+              <span className="font-medium">{headerLine(provider).on}</span>{' '}
+              <span className="text-muted-foreground">{headerLine(provider).other}</span>
+              {onBack && (
+                <>
+                  {' '}
+                  <button type="button" onClick={onBack} className={linkClass}>Start a new conversation</button>
+                </>
+              )}
+            </p>
+          )}
           {stage === 'consent' && pauseEnds > 0 && <PauseScreen ends={pauseEnds} onReturn={() => setPauseEnds(0)} breatheButton={breatheButton} />}
 
           {stage === 'consent' && pauseEnds === 0 && restEnds > 0 && (
@@ -585,7 +610,13 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
             </section>
           )}
 
-          {stage === 'consent' && pauseEnds === 0 && restEnds === 0 && (
+          {stage === 'consent' && pauseEnds === 0 && restEnds === 0 && onPicker() && modes === null && (
+            <p role="status" className="text-muted-foreground">Checking which services are available…</p>
+          )}
+          {stage === 'consent' && pauseEnds === 0 && restEnds === 0 && choosing && (
+            <ProviderChoice offered={modes!.providers} onChoose={choose} onBack={onBack} />
+          )}
+          {stage === 'consent' && pauseEnds === 0 && restEnds === 0 && !choosing && !(onPicker() && modes === null) && (
             <section className="space-y-5" aria-labelledby="coach-title">
               <h1 id="coach-title" ref={headingRef} tabIndex={-1} className="text-2xl outline-none md:text-3xl">
                 A short conversation with the Nenya coach
@@ -686,8 +717,8 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                   stored.
                 </li>
                 <li>
-                  Your messages pass through Nenya&rsquo;s server to {COACH_SERVICE.runs}. Nenya does
-                  not store them, and they disappear when you close this tab. {COACH_SERVICE.name}&rsquo;s own policies apply to
+                  Your messages pass through Nenya&rsquo;s server to {svc.runs}. Nenya does
+                  not store them, and they disappear when you close this tab. {svc.name}&rsquo;s own policies apply to
                   what it receives.
                 </li>
                 <li>
@@ -705,10 +736,10 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                   with a parent&rsquo;s or guardian&rsquo;s consent.
                 </li>
                 <li>
-                  The replies are written by an AI model run by {COACH_SERVICE.name}. They can be wrong, incomplete or offensive, and
-                  they are not medical, legal, financial or mental health advice. {COACH_SERVICE.name}&rsquo;s own{' '}
-                  <ExternalLink href={COACH_SERVICE.termsUrl} className={linkClass}>terms</ExternalLink> and{' '}
-                  <ExternalLink href={COACH_SERVICE.privacyUrl} className={linkClass}>privacy policy</ExternalLink>{' '}
+                  The replies are written by an AI model run by {svc.name}. They can be wrong, incomplete or offensive, and
+                  they are not medical, legal, financial or mental health advice. {svc.name}&rsquo;s own{' '}
+                  <ExternalLink href={svc.termsUrl} className={linkClass}>terms</ExternalLink> and{' '}
+                  <ExternalLink href={svc.privacyUrl} className={linkClass}>privacy policy</ExternalLink>{' '}
                   apply to what it receives.
                 </li>
                 <li>
@@ -884,7 +915,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                     {capped === 'ip'
                       ? 'Shared networks count together. '
                       : 'This demo is free, and each reply costs real money, so Nenya can only offer a set number of conversations a day. Today\u2019s are taken. '}
-                    Your message was not passed on to {COACH_SERVICE.name} and was not kept. It opens again tomorrow. Until then, the breathing tool is here.
+                    Your message was not passed on to {svc.name} and was not kept. It opens again tomorrow. Until then, the breathing tool is here.
                   </p>
                   <div className="flex flex-wrap items-center gap-4">
                     {breatheButton}

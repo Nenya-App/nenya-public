@@ -2,6 +2,7 @@ import { Eye, Lock } from 'lucide-react';
 import { Button } from '../app/components/ui/button';
 import { Card } from '../app/components/ui/card';
 import { MODES, type ModeId } from '../lib/privacyModes';
+import { onPicker } from '../lib/coachService';
 
 // The choice between a witnessed and a sealed conversation (docs/ghost-footprint-stack.md). Shown only when the server
 // has sealed mode switched on; otherwise the coach opens witnessed, as it always has. All wording comes from
@@ -21,6 +22,11 @@ export default function ModeChooser({ onChoose, onBack }: { onChoose: (m: Extrac
           Both are the same coach, with the same five exchanges. They differ in who can read your words, where the safety checks run, and whether Nenya can
           sign a record of the conversation. You choose once, for this conversation.
         </p>
+        {onPicker() && (
+          <p className="text-sm text-muted-foreground">
+            Sealed runs on Venice AI only. If you choose Witnessed, the next screen lets you pick between Venice AI and Cloudflare Workers AI.
+          </p>
+        )}
       </header>
       <div className="grid gap-4 md:grid-cols-2">
         {options.map(({ mode, icon }) => (
