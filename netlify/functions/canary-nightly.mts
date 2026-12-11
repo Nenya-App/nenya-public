@@ -55,8 +55,8 @@ export default async (): Promise<Response> => {
 
     if (!state) {
       // The start of the night. Visitor turns today are a bare number (the daily counter's "day:count"); Minnesota's day lags the UTC day, so the evening before is allowed for with 20.
-      const counted = /^\d{4}-\d{2}-\d{2}:(\d+)$/.exec((await store.get('daily-count', { type: 'text' })) ?? '')?.[1];
-      // Visitors on THIS site only (its daily count). Production runs on Venice now, so no part of this allowance is held back for it (owner, 2026-11-19).
+      const counted = /^\d{4}-\d{2}-\d{2}:(\d+)$/.exec((await store.get(process.env.COACH_PICKER === 'on' ? 'daily-count-workers-ai' : 'daily-count', { type: 'text' })) ?? '')?.[1];
+      // Visitors on THIS site only (its daily count; with the provider picker on, the Workers AI count, because the night's allowance is Cloudflare's). Production runs on Venice now, so no part of this allowance is held back for it (owner, 2026-11-19).
       const visitorTurns = counted ? Number(counted) : 0;
       // What the owner spent by hand today (scripts/record-neurons.mts): the free allowance is shared by every use of the account.
       const manual = (JSON.parse((await store.get('canary/manual', { type: 'text' })) ?? '{}') as Record<string, number>)[day] ?? 0;

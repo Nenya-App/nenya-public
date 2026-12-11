@@ -4,22 +4,60 @@
 
 export const onWorkersAi = (): boolean => import.meta.env?.VITE_COACH_PROVIDER === 'workers-ai';
 
-export const COACH_SERVICE = onWorkersAi()
+/** The provider picker is on in this build (VITE_COACH_PICKER=on, with the server's COACH_PICKER=on): the visitor chooses the service, and the pages name both. */
+export const onPicker = (): boolean => import.meta.env?.VITE_COACH_PICKER === 'on';
+
+export type ServiceId = 'venice' | 'workers-ai';
+
+export interface ServiceInfo {
+  name: string;
+  /** "…to <service>, which writes the replies" */
+  runs: string;
+  termsUrl: string;
+  privacyUrl: string;
+}
+
+export const SERVICES: Record<ServiceId, ServiceInfo> = {
+  venice: {
+    name: 'Venice AI',
+    runs: 'Venice AI, which writes the replies',
+    termsUrl: 'https://venice.ai/legal/tos',
+    privacyUrl: 'https://venice.ai/legal/privacy-policy',
+  },
+  'workers-ai': {
+    name: 'Cloudflare',
+    runs: 'Cloudflare’s Workers AI service, which runs the model that writes the replies',
+    termsUrl: 'https://www.cloudflare.com/website-terms/',
+    privacyUrl: 'https://www.cloudflare.com/privacypolicy/',
+  },
+};
+
+/**
+ * What a page that is not inside a conversation says. With the picker off it is the site's one service. With it on there is no one service, so the pages
+ * say so: the links are Venice's, because a page has room for one, and the Terms (Section 15) give both.
+ */
+export const COACH_SERVICE: ServiceInfo = onPicker()
   ? {
-      name: 'Cloudflare',
-      /** "…to <service>, which writes the replies" */
-      runs: 'Cloudflare’s Workers AI service, which runs the model that writes the replies',
-      termsUrl: 'https://www.cloudflare.com/website-terms/',
-      privacyUrl: 'https://www.cloudflare.com/privacypolicy/',
+      name: 'Venice AI or Cloudflare’s Workers AI, whichever you choose',
+      runs: 'the service you choose at the start, Venice AI or Cloudflare’s Workers AI, which writes the replies',
+      termsUrl: SERVICES.venice.termsUrl,
+      privacyUrl: SERVICES.venice.privacyUrl,
     }
-  : {
-      name: 'Venice AI',
-      runs: 'Venice AI, which writes the replies',
-      termsUrl: 'https://venice.ai/legal/tos',
-      privacyUrl: 'https://venice.ai/legal/privacy-policy',
-    };
+  : onWorkersAi()
+    ? SERVICES['workers-ai']
+    : SERVICES.venice;
+
+// The service the visitor chose for the conversation on screen (picker builds only). Set once, before the conversation's pages mount, and cleared when a
+// new conversation begins; it is not React state because it never changes while a conversation is open.
+let chosen: ServiceId | null = null;
+export const setChosenService = (p: ServiceId | null): void => { chosen = p; };
+export const chosenService = (): ServiceId | null => (onPicker() ? chosen : null);
+/** The service a conversation page should name: the visitor's choice in a picker build, otherwise the site's one service. */
+export const currentService = (): ServiceInfo => (chosen && onPicker() ? SERVICES[chosen] : COACH_SERVICE);
 
 /** Why the coach is US-only, in a clause that follows "…people located in the United States" style sentences. */
-export const REGION_REASON = onWorkersAi()
+export const REGION_REASON = onPicker()
+  ? 'For now the coach is open only in the United States. Venice AI says its service is intended for people located there, and our own terms promise to respect theirs. We keep the same limit on both services while we work out what offering the coach elsewhere would require.'
+  : onWorkersAi()
   ? 'For now the coach is open only in the United States, while we work out what offering it elsewhere would require.'
   : 'Venice AI, which runs the model, says its service is intended for people located in the United States. Our own terms promise to respect theirs, so until we have a way to offer the coach elsewhere, it is closed outside the US.';

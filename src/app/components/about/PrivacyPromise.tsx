@@ -1,5 +1,5 @@
 import React from 'react';
-import { onWorkersAi } from '../../../lib/coachService';
+import { onPicker, onWorkersAi } from '../../../lib/coachService';
 import { ArrowLeft, Shield, Brain, AlertTriangle, BookOpen, Users, TrendingDown, Eye } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -141,10 +141,12 @@ export default function PrivacyPromise({ onBack, onNavigateToNamePhilosophy }: P
                       We are not there yet. The core reflection tools run entirely in your browser.
                     </p>
                     <p className="text-sm text-emerald-800/80 dark:text-emerald-200/80">
-                      The optional coach demo sends your messages through our server to {onWorkersAi() ? 'Cloudflare’s Workers AI service, an outside service' : 'Venice AI, an outside service'}. We do not store them. If you choose to send a conversation to us as a separate step, we keep it as the terms describe (Section 15, “Transcripts”).
+                      The optional coach demo sends your messages through our server to {onPicker() ? 'the outside service you choose at the start of a conversation, Venice AI or Cloudflare’s Workers AI' : onWorkersAi() ? 'Cloudflare’s Workers AI service, an outside service' : 'Venice AI, an outside service'}. We do not store them. If you choose to send a conversation to us as a separate step, we keep it as the terms describe (Section 15, “Transcripts”).
                     </p>
                     <p className="text-sm text-emerald-800/80 dark:text-emerald-200/80">
-                      {onWorkersAi()
+                      {onPicker()
+                        ? 'On Venice AI, our server encrypts them before they go on, and Venice says it relays only encrypted data. On Cloudflare Workers AI, Cloudflare reads them in order to answer, so they are not encrypted from Cloudflare. On either, our server also reads them briefly in memory to check them first, so this is not encryption all the way from your device.'
+                        : onWorkersAi()
                         ? 'Cloudflare reads them in order to answer, so they are not encrypted from Cloudflare, and our server also reads them briefly in memory to check them first, so this is not encryption all the way from your device.'
                         : 'Our server encrypts them before they go on to Venice. Venice says it relays only encrypted data. Our server reads them briefly in memory to check them first, so this is not encryption all the way from your device.'}
                     </p>
