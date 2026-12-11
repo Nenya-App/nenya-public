@@ -11,7 +11,7 @@ export default function ProviderChoice({ offered, onChoose, onBack }: { offered:
   return (
     <section className="space-y-6" aria-labelledby="provider-choice-title">
       <header className="space-y-3">
-        <h1 id="provider-choice-title" tabIndex={-1} className="text-2xl outline-none md:text-3xl">{CHOICE_HEADING}</h1>
+        <h1 id="provider-choice-title" tabIndex={-1} ref={(el) => el?.focus({ preventScroll: true })} className="text-2xl outline-none md:text-3xl">{CHOICE_HEADING}</h1>
         {CHOICE_INTRO.map((t) => <p key={t} className="text-muted-foreground">{t}</p>)}
       </header>
       <div className={`grid gap-4 ${shown.length > 1 ? 'md:grid-cols-2' : ''}`}>
