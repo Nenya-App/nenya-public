@@ -1,3 +1,4 @@
+import { onPicker } from '../lib/coachService';
 import { NeedTally } from './NeedTally';
 import { needTallyOn } from '../lib/needTallyView';
 import { useEffect, useRef, useState } from 'react';
@@ -32,7 +33,7 @@ const failureText = (e: unknown): string => {
 
 export default function SealedChat({ colors, onBack }: { colors: { color1: string; color2: string }; onBack: () => void }) {
   const coach = useRef<SealedCoach | null>(null);
-  if (!coach.current) coach.current = new SealedCoach({ session: colors });
+  if (!coach.current) coach.current = new SealedCoach({ session: onPicker() ? { ...colors, provider: 'venice' } : colors });
   const [lines, setLines] = useState<Line[]>([{ role: 'site', text: 'This conversation is sealed. Your device checks your enclave key first, then encrypts each message before it leaves.' }]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);

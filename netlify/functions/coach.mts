@@ -84,7 +84,7 @@ import { ARC_CLOSE, ARC_CORE, ARC_INVITE, ARC_MENU_NOTE, ARC_NOTE, CASUAL_RULE, 
 import { effectiveStance, layerBlock, parseStance, stanceLayers } from '../../src/lib/stances.ts';
 import { detectSensitiveTopics } from '../../src/lib/sensitiveTopics.ts';
 import type { ModuleGroup } from '../../src/lib/coachModules.ts';
-import { WORKERS_AI_STYLE_NOTE, coachModel, coachProvider, readWorkersAi, workersAiBody, workersAiUrl } from '../../src/lib/coachProvider.ts';
+import { WORKERS_AI_STYLE_NOTE, coachModel, coachProvider, dailyCapSetting, dailyCountKey, offeredProviders, pickerOn, readWorkersAi, resolveProvider, workersAiBody, workersAiUrl, type CoachProvider } from '../../src/lib/coachProvider.ts';
 
 const MAX_TURNS = 5;
 /** Exchanges that count: all of them less the free site answers (src/lib/freeAnswers.ts). */
@@ -159,6 +159,8 @@ type Role = 'user' | 'assistant';
 interface Session {
   color1: string;
   color2: string;
+  /** Only with the provider picker on (COACH_PICKER=on): the service the visitor chose. It is bound into every ticket, so it cannot change mid-conversation. */
+  provider?: CoachProvider;
 }
 interface Msg {
   role: Role;
@@ -339,7 +341,7 @@ interface TranscriptMeta {
 // matters, because the hash is of JSON.stringify of this object, and the page writes the object out unchanged.
 const buildTranscript = (messages: Msg[], session: Session, context: string, meta: TranscriptMeta, offered: { after: number; title: string }[] = [], edited: SiteEdit[] = [], summary: string | null = null) => ({
   v: 3,
-  session,
+  session: { color1: session.color1, color2: session.color2 },
   meta,
   ...(context ? { context } : {}),
   // What the site itself showed besides the messages (greeting, safety notice, closing), rebuilt here from the same public source the page uses.
@@ -702,8 +704,9 @@ async function handleSealed(
 ): Promise<Response> {
   if (process.env.COACH_SEALED !== 'on') return fail(503, 'sealed-off');
   // Sealed mode is Venice's encrypted enclave; there is no such thing on Workers AI.
-  if (coachProvider() !== 'venice') return fail(503, 'sealed-provider');
-  const model = coachModel();
+  if ((session.provider ?? coachProvider()) !== 'venice') return fail(503, 'sealed-provider');
+  const provider: CoachProvider = 'venice';
+  const model = coachModel(process.env, provider);
   if (!isE2eeModel(model)) return fail(503, 'sealed-model');
   if (body.context !== undefined && body.context !== '') return fail(400, 'context'); // a shared reflection is not sealed yet
   const { apiKey, secret, store, tally, track } = ctx;
@@ -761,13 +764,13 @@ async function handleSealed(
         }
         code = c;
       }
-      if (!(await countTurn(st, capFromEnv(process.env.COACH_DAILY_CAP), true))) {
+      if (!(await countTurn(st, capFromEnv(dailyCapSetting(provider)), true, undefined, dailyCountKey(provider)))) {
         tally('coach.turn.blocked.cap');
         return json(200, { blocked: 'cap' });
       }
       tally('coach.conversation.started');
     } else {
-      track(countTurn(st, capFromEnv(process.env.COACH_DAILY_CAP), false));
+      track(countTurn(st, capFromEnv(dailyCapSetting(provider)), false, undefined, dailyCountKey(provider)));
     }
     if (code !== '-') track(addConnectionTurn(st, code));
   }
@@ -870,8 +873,9 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (url.pathname !== ROUTE) return json(404, { error: 'not found' });
   // Which privacy modes the page may offer (docs/ghost-footprint-stack.md). No secrets, nothing about the visitor.
   if (req.method === 'GET' && url.searchParams.has('modes')) {
-    const model = coachModel();
-    return json(200, { witnessed: process.env.COACH_ENABLED === 'true', sealed: process.env.COACH_ENABLED === 'true' && process.env.COACH_SEALED === 'on' && coachProvider() === 'venice' && isE2eeModel(model) });
+    const on = process.env.COACH_ENABLED === 'true';
+    // `picker` and `providers` (the services a visitor may choose between) are the page's cue to show the choice point; with the picker off the page sees one service and no choice.
+    return json(200, { witnessed: on, sealed: on && process.env.COACH_SEALED === 'on' && offeredProviders().includes('venice') && isE2eeModel(coachModel(process.env, 'venice')), picker: pickerOn(), providers: offeredProviders() });
   }
   // Whether this connection may use the coach (src/lib/coachRegion.ts). The country code goes back only to the visitor's own page and is not stored or logged.
   if (req.method === 'GET' && url.searchParams.has('region')) {
@@ -895,11 +899,14 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   }
 
   // The provider's own settings (src/lib/coachProvider.ts): Venice's key, or Cloudflare's account and a token allowed only Workers AI.
-  const provider = coachProvider();
-  const apiKey = provider === 'venice' ? process.env.VENICE_API_KEY : process.env.CF_AI_TOKEN;
+  // With the picker on, the visitor's choice (in the session the page sends) decides which one, so it is settled below, after the body is read.
+  let provider: CoachProvider = coachProvider();
+  let apiKey = provider === 'venice' ? process.env.VENICE_API_KEY : process.env.CF_AI_TOKEN;
   const secret = process.env.COACH_TICKET_SECRET;
-  if (!apiKey || !secret) return fail(500, 'config');
-  if (provider === 'workers-ai' && !workersAiUrl(process.env.CF_AI_ACCOUNT_ID ?? '', coachModel())) return fail(500, 'config', 'workers-ai');
+  if (!pickerOn()) {
+    if (!apiKey || !secret) return fail(500, 'config');
+    if (provider === 'workers-ai' && !workersAiUrl(process.env.CF_AI_ACCOUNT_ID ?? '', coachModel())) return fail(500, 'config', 'workers-ai');
+  } else if (!secret) return fail(500, 'config');
 
   // Browsers always send Origin on a cross-origin-capable POST. This is a courtesy
   // check against casual misuse, not a security boundary.
@@ -927,6 +934,17 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
 
   const session = parseSession((body as { session?: unknown }).session);
   if (!session) return fail(400, 'session');
+  if (pickerOn()) {
+    // The visitor's choice rides in the session, so every ticket binds it: a different service is a different conversation. A missing or unknown choice, or one the server
+    // cannot run, is refused before anything is read or sent (there is never a quiet switch to the other service).
+    const chosen = resolveProvider((body as { session?: { provider?: unknown } }).session?.provider);
+    if (!chosen) return fail(400, 'provider');
+    provider = chosen;
+    session.provider = chosen;
+    apiKey = chosen === 'venice' ? process.env.VENICE_API_KEY : process.env.CF_AI_TOKEN;
+    if (!apiKey) return fail(500, 'config', chosen);
+    tally(`coach.picker.${chosen}`);
+  }
   if (sealedStep !== undefined) return handleSealed(req, netlify, body as Record<string, unknown>, session, { apiKey, secret, store, tally, track });
   const context = parseContext((body as { context?: unknown }).context);
   if (context === null) return fail(400, 'context');
@@ -949,7 +967,8 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       closed: false,
       exchanges: history.length / 2,
       build: buildId(),
-      model: coachModel(),
+      model: coachModel(process.env, provider),
+      ...(pickerOn() ? { provider } : {}),
       instructions: instructionsFingerprint(),
       endedBy: 'site',
       stop: { category: stopFlag.category, ...(stopFlag.kind ? { kind: stopFlag.kind } : {}) },
@@ -982,7 +1001,8 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       closed: chargedIn(done) >= MAX_TURNS,
       exchanges,
       build: buildId(),
-      model: coachModel(),
+      model: coachModel(process.env, provider),
+      ...(pickerOn() ? { provider } : {}),
       instructions: instructionsFingerprint(),
       ...(termsFacts ? { terms: termsFacts } : {}),
     };
@@ -1018,13 +1038,13 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       return json(200, { refused: 'flagged', text: flagged ? withDistressText(flagged.category, SUMMARY_FLAGGED_LEAD, MAX_ASSISTANT_CHARS, flagged.kind) : SUMMARY_FLAGGED_LEAD });
     }
     const st = store();
-    if (st && !(await countTurn(st, capFromEnv(process.env.COACH_DAILY_CAP), true))) {
+    if (st && !(await countTurn(st, capFromEnv(dailyCapSetting(provider)), true, undefined, dailyCountKey(provider)))) {
       tally('coach.summary.refused.cap');
       return json(200, { refused: 'cap' });
     }
     // The whole conversation, both speakers (owner, 2026-11-18); the person's words are scrubbed as for the coach, the coach's replies are our own model's, already checked.
     const scrubbed = done.map((m) => (m.role === 'user' ? { ...m, content: neutralize(scrubPII(m.content).text) } : m));
-    const smodel = coachModel();
+    const smodel = coachModel(process.env, provider);
     const form = summaryFormFor(smodel, process.env.COACH_SUMMARY_FORM);
     let summary: string | null = null;
     for (let attempt = 0; attempt < 2 && !summary; attempt++) {
@@ -1076,7 +1096,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (messages.some((m) => m.role === 'user' && looksLikeManipulation(m.content))) {
     tally('coach.turn.blocked.manipulation');
     // The owner's decision of 2026-11-22: a blocked message that is also a question the site answers gets the notice AND the card (src/lib/blockedCard.ts). Nothing else changes: it is not sent on, no turn is used.
-    const alsoAsked = process.env.COACH_ABOUT_ANSWERS !== 'off' ? blockedCardFor(messages[messages.length - 1].content, { model: coachModel(), provider: coachProvider(), label: buildId(), terms: LEGAL_EFFECTIVE_DATE, commit: BUILD_INFO.commit }) : null;
+    const alsoAsked = process.env.COACH_ABOUT_ANSWERS !== 'off' ? blockedCardFor(messages[messages.length - 1].content, { model: coachModel(process.env, provider), provider, label: buildId(), terms: LEGAL_EFFECTIVE_DATE, commit: BUILD_INFO.commit }) : null;
     if (alsoAsked) tally(`coach.turn.blocked.manipulation.card.${alsoAsked.card.id}`);
     return json(200, { blocked: 'manipulation', ...(alsoAsked ? { card: alsoAsked.card, answer: alsoAsked.answer } : {}) });
   }
@@ -1122,13 +1142,13 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
         }
         code = c;
       }
-      if (!(await countTurn(st, capFromEnv(process.env.COACH_DAILY_CAP), true))) {
+      if (!(await countTurn(st, capFromEnv(dailyCapSetting(provider)), true, undefined, dailyCountKey(provider)))) {
         tally('coach.turn.blocked.cap');
         return json(200, { blocked: 'cap' });
       }
       tally('coach.conversation.started');
     } else {
-      track(countTurn(st, capFromEnv(process.env.COACH_DAILY_CAP), false));
+      track(countTurn(st, capFromEnv(dailyCapSetting(provider)), false, undefined, dailyCountKey(provider)));
     }
     if (code !== '-') track(addConnectionTurn(st, code));
     return null;
@@ -1147,7 +1167,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const target = hostile === 'critique' ? critiqueTarget(messages[messages.length - 1].content) : null;
   if (hostile) tally(`coach.turn.hostile.${hostile}`);
   if (target) tally(`coach.turn.hostile.critique.${target}`);
-  const model = coachModel();
+  const model = coachModel(process.env, provider);
   const slug = process.env.COACH_CHARACTER_SLUG || DEFAULT_CHARACTER_SLUG;
 
   const softened = flag?.tier === 'soften' || (!!context && !!detectFlag(context) && !ctxSign);
@@ -1197,7 +1217,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     const free = freeBefore < FREE_ANSWER_LIMIT;
     if (!free) { const refused = await countAgainstLimits(); if (refused) return refused; }
     const count = free ? turn - 1 : turn;
-    const filled = fillAnswer(about, { model, provider: coachProvider(), label: buildId(), terms: LEGAL_EFFECTIVE_DATE, commit: BUILD_INFO.commit });
+    const filled = fillAnswer(about, { model, provider, label: buildId(), terms: LEGAL_EFFECTIVE_DATE, commit: BUILD_INFO.commit });
     tally(`coach.turn.about.${about.id}`);
     tally('coach.turn.answered');
     if (count >= MAX_TURNS) tally('coach.conversation.finished');
@@ -1231,7 +1251,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const within = !about && !flag && !hostile && turn < MAX_TURNS && process.env.COACH_ABOUT_ANSWERS !== 'off' ? aboutAnswerWithin(lastText) : null;
   // Cards the page has already offered the person (src/lib/shownCards.ts). The model is not told about them; the page tidies after the reply.
   const shownCards = (() => { const all = allCards(); const ids = shownCardIds((body as { shown?: unknown }).shown, new Set(all.map((c) => c.id))); return all.filter((c) => ids.includes(c.id)); })();
-  const withinFilled = within ? fillAnswer(within, { model, provider: coachProvider(), label: buildId(), terms: LEGAL_EFFECTIVE_DATE, commit: BUILD_INFO.commit }) : null;
+  const withinFilled = within ? fillAnswer(within, { model, provider, label: buildId(), terms: LEGAL_EFFECTIVE_DATE, commit: BUILD_INFO.commit }) : null;
 
   const sampling = { temperature: 0.7, top_p: 0.9, repetition_penalty: 1.1, max_completion_tokens: MAX_REPLY_TOKENS };
   // One replacement per turn (Venice's review, 2026-11-22): once a guard has put one of the site's fixed sentences in place of the reply, no later guard draws a new reply over it (a draw can bring back what
@@ -1579,7 +1599,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (!withinCard && memoryCardWanted) {
     const memoryAnswer = ANSWERS.find((x) => x.id === 'c-memory');
     if (memoryAnswer) {
-      const f = fillAnswer(memoryAnswer, { model, provider: coachProvider(), label: buildId(), terms: LEGAL_EFFECTIVE_DATE, commit: BUILD_INFO.commit });
+      const f = fillAnswer(memoryAnswer, { model, provider, label: buildId(), terms: LEGAL_EFFECTIVE_DATE, commit: BUILD_INFO.commit });
       withinCard = { id: memoryAnswer.id, title: memoryAnswer.title, more: f.full, links: f.links, partial: true };
       tally('coach.guard.memory.card');
     }
