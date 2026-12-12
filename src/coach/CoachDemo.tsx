@@ -168,7 +168,14 @@ interface CoachDemoProps {
 
 // The conversation lives in this component's memory and closing the tab ends it. The only thing
 // written to browser storage is the finish time described above.
-export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, onPartnerPractice, report, onGuestbook }: CoachDemoProps) {
+// With the provider picker on, "Start a new conversation" ends this conversation and returns to the choice screen with the same colors: the conversation lives in the inner
+// component's memory, so a new key starts it afresh (nothing is kept, the same as closing the tab). Without the picker it is just the inner component.
+export default function CoachDemo(props: CoachDemoProps) {
+  const [epoch, setEpoch] = useState(0);
+  return <CoachConversation key={epoch} {...props} onRestart={() => setEpoch((n) => n + 1)} />;
+}
+
+function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartnerPractice, report, onGuestbook, onRestart }: CoachDemoProps & { onRestart: () => void }) {
   const color1 = norm(colors.color1, '#7A9B9E');
   const color2 = norm(colors.color2, '#DAC682');
   // The provider picker (docs/provider-picker-scope.md): with it on, the visitor chooses the service before anything else, and the choice rides in the session every request
@@ -587,10 +594,10 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
             <p className="rounded-xl border border-border bg-card/50 px-3 py-2 text-sm" data-testid="service-line">
               <span className="font-medium">{headerLine(provider).on}</span>{' '}
               <span className="text-muted-foreground">{headerLine(provider).other}</span>
-              {goBack && (
+              {(goBack || (modes?.providers.length ?? 0) > 1) && (
                 <>
                   {' '}
-                  <button type="button" onClick={goBack} className={linkClass}>Start a new conversation</button>
+                  <button type="button" onClick={backToChoice ? goBack : (modes?.providers.length ?? 0) > 1 ? onRestart : onBack} className={linkClass}>Start a new conversation</button>
                 </>
               )}
             </p>
