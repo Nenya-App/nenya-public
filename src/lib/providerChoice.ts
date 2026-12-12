@@ -22,12 +22,12 @@ export const SERVICE_ORDER: ServiceId[] = ['venice', 'workers-ai'];
 export const CHOICE_HEADING = 'Which service should run this conversation?';
 
 export const CHOICE_INTRO = [
-  'The coach can run on one of two outside services. Nenya’s own rules and checks are the same on both. The replies are not: each service runs its own copy of a model, so the two can read differently.',
+  'The coach can run on one of two outside services. Each service runs its own model, named on its card, so the replies can read differently. Nenya’s own checks are the same on both.',
   'The services also differ in who receives your words and what they say they do with them. They are set out below. You choose once, for this conversation. To use the other one, start a new conversation.',
 ];
 
 export const CHOICE_FOOTER = [
-  'On either service, Nenya does not store your messages, and the page and our server take out names and numbers before anything is sent. The coach is for people in the United States. It is an AI, not therapy, and it cannot help in a crisis. In the US, call or text 988.',
+  'On either service, Nenya does not store your messages. The page and our server try to take out names and numbers before anything is sent, but most names get through, so please leave them out. The coach is for people in the United States. It is an AI, not therapy, and it cannot help in a crisis. In the US, call or text 988.',
 ];
 
 export const SERVICE_FACTS: Record<ServiceId, ServiceFacts> = {
@@ -39,9 +39,9 @@ export const SERVICE_FACTS: Record<ServiceId, ServiceFacts> = {
     modelNote: 'An open model. “Uncensored” is Venice’s word for a model that refuses little on its own, so the limits on what the coach says come from Nenya’s own checks, which are simple and can miss things.',
     rows: [
       { label: 'Who receives your words', text: 'Venice AI, after our server has read and checked them.' },
-      { label: 'Encryption', text: 'Our server encrypts your message before it goes to Venice, and Venice passes on only encrypted data. It is not encrypted from your device: our server reads your message first, in memory, to take out names and check for crisis. We do not store it.' },
+      { label: 'Encryption', text: 'Our server encrypts your message before it goes to Venice, and Venice passes on only encrypted data. Venice calls this its “Private” mode. We check the proof Venice gives for that environment, but if one part of that check fails, your message still goes. It is not encrypted from your device: our server reads your message first, in memory, to take out names and check for crisis. We do not store it.' },
       { label: 'What the service says it does', text: 'Venice’s terms say it does not use what it receives to train AI models.' },
-      { label: 'Limits', text: 'It has its own daily limit, so it can close for the day while the other service stays open.' },
+      { label: 'Limits', text: 'It has its own daily limit, so it can close for the day while the other service stays open. Once it is closed for the day, it takes no new conversations; our limit does not cut off one already under way. If the service stops answering during your conversation, your words are not sent to the other service. You can start a new conversation there.' },
     ],
   },
   'workers-ai': {
@@ -54,7 +54,7 @@ export const SERVICE_FACTS: Record<ServiceId, ServiceFacts> = {
       { label: 'Who receives your words', text: 'Cloudflare, after our server has read and checked them. The model runs on Cloudflare’s own computers, and Google, who made it, does not receive your messages.' },
       { label: 'Encryption', text: 'Cloudflare reads your message to answer it, so it is not encrypted from Cloudflare. There is no “Private” mode on this service. Our server reads your message first, in memory, to take out names and check for crisis. We do not store it.' },
       { label: 'What the service says it does', text: 'Cloudflare says it does not use what Workers AI processes to train AI models, and does not keep the text of a request or its reply once the request is done, unless it must keep it to meet a legal obligation. It keeps records such as the time, the model and how much it used.' },
-      { label: 'Limits', text: 'It runs on a free daily allowance, so it can close for the day while the other service stays open.' },
+      { label: 'Limits', text: 'It runs on a free daily allowance, so it can close for the day while the other service stays open. Once it is closed for the day, it takes no new conversations; our limit does not cut off one already under way. If the service stops answering during your conversation, your words are not sent to the other service. You can start a new conversation there.' },
     ],
   },
 };
