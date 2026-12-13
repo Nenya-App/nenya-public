@@ -1,6 +1,6 @@
 # Scope: a spoken voice for the coach
 
-Status (2026-12-12): **the free device voice is built, on staging only** (`VITE_COACH_VOICE=on`; `src/lib/readAloud.ts`, `src/coach/ReadAloud.tsx`), not yet tried by ear. The paid voice is not built. The choice screen and the opening notes have a "Read this page to me" button (owner, 2026-12-12). The rest and pause screens do not.
+Status (2026-12-12): **the free device voice is built, on staging only** (`VITE_COACH_VOICE=on`; `src/lib/readAloud.ts`, `src/coach/ReadAloud.tsx`), not yet tried by ear. The AI voice is built without any payment step (`/api/speak`, `COACH_AI_VOICE`): `on` for testing on staging; on production the owner's plan is `owner` (their token only). Charging for it is still not designed. The choice screen and the opening notes have a "Read this page to me" button (owner, 2026-12-12). The rest and pause screens do not.
 
 ## Who it is for
 A person who cannot easily type, or cannot easily read the screen. Nothing else is being solved here: this is not a spoken conversation and not a voice companion. It should be as simple as possible and sound good.

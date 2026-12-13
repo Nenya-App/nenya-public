@@ -39,31 +39,43 @@ export function createReader(synth: SynthLike, make: (text: string) => Utterance
   let waiting = 0;
   let round = 0; // a stopped round's late "ended" events are ignored
   const once = new Set<string>();
-  const say = (text: string, voice: VoiceLike) => {
-    const parts = chunks(text);
-    for (const p of parts) {
-      const u = make(p);
-      u.voice = voice;
-      u.lang = voice.lang.replace('_', '-');
-      const mine = round;
-      u.onend = u.onerror = () => { if (mine === round && --waiting === 0) onSpeaking(false); };
-      waiting++;
-      synth.speak(u);
-    }
-    onSpeaking(waiting > 0);
-  };
+  const finished = new Set<() => void>();
+  /** Resolves when this text has been spoken, or when reading is stopped. */
+  const say = (text: string, voice: VoiceLike): Promise<void> =>
+    new Promise<void>((resolve) => {
+      const parts = chunks(text);
+      let left = parts.length;
+      const done = () => { finished.delete(done); resolve(); };
+      if (!left) resolve();
+      else finished.add(done);
+      for (const p of parts) {
+        const u = make(p);
+        u.voice = voice;
+        u.lang = voice.lang.replace('_', '-');
+        const mine = round;
+        u.onend = u.onerror = () => {
+          if (mine !== round) return;
+          if (--left === 0) done();
+          if (--waiting === 0) onSpeaking(false);
+        };
+        waiting++;
+        synth.speak(u);
+      }
+      onSpeaking(waiting > 0);
+    });
   return {
     say,
     /** Says an item the first time it appears, and never again by itself. */
     sayOnce(key: string, text: string, voice: VoiceLike) {
       if (once.has(key)) return;
       once.add(key);
-      say(text, voice);
+      void say(text, voice);
     },
     stop() {
       round++;
       waiting = 0;
       synth.cancel();
+      for (const done of [...finished]) done();
       onSpeaking(false);
     },
   };

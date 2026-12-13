@@ -59,6 +59,7 @@ import { tokenMatches } from '../../src/lib/ownerAuth.ts';
 import { recordReceipt } from '../../src/lib/receiptLog.ts';
 import { addConnectionTurn, allowanceReached, connectionCode, turnsFromEnv } from '../../src/lib/connectionLimit.ts';
 import { hostAllowed, originHint, storeNameFrom } from '../../src/lib/originHosts.ts';
+import { speakable, voiceProof } from '../../src/lib/voiceProof.ts';
 import { checkTurnstile, turnstileHosts, turnstileMode } from '../../src/lib/turnstileCheck.ts';
 import { MODULE_IDS, buildNotes, selectModules, type ModuleSet } from '../../src/lib/coachModules.ts';
 import { E2eeError, MAX_SEALED_HEX, attestationFor, e2eeChat, isE2eeModel, sealedChat } from '../../src/lib/veniceE2ee.ts';
@@ -657,7 +658,7 @@ function systemInstruction(turn: number, softened: boolean, notes: string, direc
   return parts.join(' ');
 }
 
-export default async (req: Request, netlify?: { ip?: string; geo?: HostGeo }): Promise<Response> => {
+const serveCoach = async (req: Request, netlify?: { ip?: string; geo?: HostGeo }): Promise<Response> => {
   // Counts are written alongside the work, and all awaited before the function returns, so none is lost.
   const pending: Promise<unknown>[] = [];
   const track = (p: Promise<unknown>): void => void pending.push(p.catch(() => undefined));
@@ -1679,6 +1680,25 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
 // while a script is cut off. Netlify takes up to ~10 seconds
 // to start enforcing, and invalid rules do not fail the deploy, so check the
 // deploy log's post-processing step after changing this.
+// With the AI voice on (COACH_AI_VOICE=on, staging only), each reply carries a proof that the coach wrote it, which /api/speak requires (src/lib/voiceProof.ts).
+export default async (req: Request, netlify?: { ip?: string; geo?: HostGeo }): Promise<Response> => {
+  const mode = process.env.COACH_AI_VOICE;
+  if (req.method !== 'POST' || (mode !== 'on' && !(mode === 'owner' && isOwner(req)))) return serveCoach(req, netlify);
+  const asked = req.clone();
+  const res = await serveCoach(req, netlify);
+  const secret = process.env.COACH_TICKET_SECRET;
+  if (!secret || res.status !== 200) return res;
+  try {
+    const answer = (await res.clone().json()) as { reply?: unknown };
+    if (!speakable(answer.reply)) return res;
+    const sent = (await asked.json()) as { session?: { provider?: unknown } };
+    const provider = pickerOn() ? (sent.session?.provider as CoachProvider) : coachProvider();
+    return json(200, { ...answer, voiceProof: voiceProof(secret, provider, answer.reply) });
+  } catch {
+    return res; // without a proof the page uses the device voice
+  }
+};
+
 export const config = {
   path: '/api/coach',
   rateLimit: {
