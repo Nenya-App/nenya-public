@@ -85,6 +85,7 @@ Two things to know when reading "shipped":
 | [report-to-coach-scope.md](report-to-coach-scope.md) | Bringing parts of a reflection report to the coach | Built (`reportFragments.ts`, `reportShare.ts`). The status line is stale; see "Progress (2026-11-09)". |
 | [sound-from-colors-scope.md](sound-from-colors-scope.md) | Longer melodies from a whole palette | Built (`longMelody.ts`). The status line is stale; see "Progress (2026-11-10)". |
 | [accessibility-audio-scope.md](accessibility-audio-scope.md) | Audio cues and screen-reader support | Alt text and breathing tones are built (a visitor turns the tones on). Spoken phases, haptics, the audit and voice recordings are not. |
+| [coach-voice-scope.md](coach-voice-scope.md) | A spoken voice for the coach: a free device voice and a paid AI voice | Scope only (2026-12-12); nothing built. |
 | [data-hygiene-scope.md](data-hygiene-scope.md) | Data hygiene practice | Reports and messages moved to the private store with 90-day deletion (`submit.mts`); dev only, after #22. The rest is open. |
 
 ## Built, switched off
