@@ -54,7 +54,7 @@ import { describeFailure, type FailureInfo } from '../lib/coachErrors';
 import { DEFAULT_TIMEOUT, quietState, type TimeoutChoice } from '../lib/chatTimeout';
 import { QuietNotice, QuietTimeoutPicker } from './QuietTimeout';
 import { useHumanCheck } from './useHumanCheck';
-import { useReadAloud, ReadAloudSwitch, Spoken } from './ReadAloud';
+import { useReadAloud, ReadAloudSwitch, ReadPageButton, Spoken } from './ReadAloud';
 
 const MAX_TURNS = 5;
 const MAX_CHARS = 500;
@@ -636,13 +636,14 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
             <p role="status" className="text-muted-foreground">Checking which services are available…</p>
           )}
           {stage === 'consent' && pauseEnds === 0 && restEnds === 0 && choosing && (
-            <ProviderChoice offered={modes!.providers} onChoose={choose} onBack={onBack} />
+            <ProviderChoice offered={modes!.providers} onChoose={choose} onBack={onBack} pageReader={<ReadPageButton voice={voice} />} />
           )}
           {stage === 'consent' && pauseEnds === 0 && restEnds === 0 && !choosing && !(onPicker() && modes === null) && (
-            <section className="space-y-5" aria-labelledby="coach-title">
+            <section className="space-y-5" aria-labelledby="coach-title" data-read-page>
               <h1 id="coach-title" ref={headingRef} tabIndex={-1} className="text-2xl outline-none md:text-3xl">
                 A short conversation with the Nenya coach
               </h1>
+              <ReadPageButton voice={voice} />
               <p className="text-muted-foreground">
                 {/* Arrived through the gateways (a report is in memory): they have breathed and reflected already, so the opening says so instead of offering it. */}
                 {report ? 'You have already taken time with your reflection, so this can start right here; below, you can choose to bring parts of it. ' : ''}
@@ -778,7 +779,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
               {!breathingShareOn() && reportPicker}
               {learnAvailable && <StancePicker value={stance} onChange={setStance} />}
               <CoachModels />
-              <ReadAloudSwitch voice={voice} explain />
+              <ReadAloudSwitch voice={voice} explain stopButton={false} />
               <QuietTimeoutPicker id="coach-quiet-start" value={timeoutChoice} onChange={setTimeoutChoice} />
               <div className="flex flex-wrap items-center gap-3">
                 <Button size="lg" onClick={() => setStage('chat')} className="gap-2" style={gradientButton}>
