@@ -58,6 +58,13 @@ export function reviewEnv(vars: EnvVar[]): Finding[] {
   const prod = new Map(vars.filter((v) => v.inProduction).map((v) => [v.key, v]));
   const out: Finding[] = [];
   for (const [key, why] of Object.entries(MUST_BE_UNSET)) if (prod.has(key)) out.push({ level: 'TURN OFF', key, note: `set on production: ${why}` });
+  // The AI voice has no payment step: on production it may only be open to the owner (the owner's plan of 2026-12-12).
+  for (const key of ['COACH_AI_VOICE', 'VITE_COACH_AI_VOICE']) {
+    const v = prod.get(key);
+    if (!v) continue;
+    const ownerOnly = showsValue(v) && String(v.value).trim() === 'owner';
+    out.push(ownerOnly ? { level: 'REVIEW', key, note: 'the AI voice, for the owner\'s token only' } : { level: 'TURN OFF', key, note: 'nothing charges for the AI voice yet: on production set it to owner, or leave it unset' });
+  }
   for (const [key, v] of prod) {
     const val = showsValue(v) ? String(v.value).trim().toLowerCase() : null;
     if (/_GUARD$/.test(key) && key !== 'COACH_BOUNDARY_GUARD' && key !== 'VITE_BOUNDARY_GUARD' && key !== 'COACH_ADDRESS_GUARD' && key !== 'VITE_ADDRESS_GUARD' && key !== 'COACH_FEEL_LIKE_GUARD' && val === 'off') out.push({ level: 'TURN OFF', key, note: 'a guard switched off: for measuring or an emergency only, not production' });

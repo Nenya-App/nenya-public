@@ -128,6 +128,8 @@ interface Msg {
   role: 'user' | 'assistant';
   free?: boolean; // a site-written answer that used no exchange
   content: string;
+  /** With the AI voice on: the server's proof that it wrote this reply. */
+  voiceProof?: string;
   /** Page-only note, never sent anywhere. */
   note?: string;
   /** Set when the site wrote this reply itself as a pre-written answer: the card shown beneath it. */
@@ -250,7 +252,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
     return () => window.clearInterval(id);
   }, [sending]);
   const [failure, setFailure] = useState<FailureInfo | null>(null);
-  const voice = useReadAloud(); // "Read replies aloud" (VITE_COACH_VOICE); a voice on the device, nothing sent
+  const voice = useReadAloud({ provider: provider ?? undefined, name: svc.name }); // "Read replies aloud" (VITE_COACH_VOICE); a voice on the device, nothing sent
   const [blocked, setBlocked] = useState(false);
   // A blocked message that is also a question the site answers shows the notice AND the pre-written answer (the owner's decision of 2026-11-22; src/lib/blockedCard.ts).
   const [blockedCard, setBlockedCard] = useState<BlockedCard | null>(null);
@@ -421,6 +423,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
         edits?: { kind: 'added' | 'removed' | 'removed-care'; n: number; proof: string }[];
         problem?: string;
         free?: boolean;
+        voiceProof?: string;
       };
       // The server screens too. A blocked message is not part of the conversation.
       if (data.blocked === 'cap' || data.blocked === 'ip') {
@@ -443,7 +446,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
         return;
       }
       if (data.contextFlag) setContextFlag(data.contextFlag);
-      setMessages(data.reply ? [...next, { role: 'assistant', content: data.reply, ...(data.free ? { free: true } : {}), ...(data.card ? { card: data.card } : {}), ...(data.offer ? { offer: data.offer } : {}), ...(data.checked?.length ? { checked: data.checked } : {}), ...(data.edits?.length ? { edits: data.edits } : {}) }] : next);
+      setMessages(data.reply ? [...next, { role: 'assistant', content: data.reply, ...(data.free ? { free: true } : {}), ...(data.voiceProof ? { voiceProof: data.voiceProof } : {}), ...(data.card ? { card: data.card } : {}), ...(data.offer ? { offer: data.offer } : {}), ...(data.checked?.length ? { checked: data.checked } : {}), ...(data.edits?.length ? { edits: data.edits } : {}) }] : next);
       setTicket(data.ticket);
       touch();
       setDraft('');
@@ -503,7 +506,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
         style={{ borderColor: `${color2}66` }}
       >
         <span className="mb-1 block text-xs text-muted-foreground">Coach</span>
-        <Spoken voice={voice}><LinkedText text={text} /></Spoken>
+        <Spoken voice={voice} ai={{ text }}><LinkedText text={text} /></Spoken>
       </div>
     </div>
   );
@@ -852,7 +855,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                       <span className="mb-1 block text-xs text-muted-foreground">
                         {m.role === 'user' ? 'You' : 'Coach'}
                       </span>
-                      {m.role === 'assistant' ? <Spoken voice={voice}><LinkedText text={m.content} /></Spoken> : m.content}
+                      {m.role === 'assistant' ? <Spoken voice={voice} ai={{ text: m.content, proof: m.voiceProof }}><LinkedText text={m.content} /></Spoken> : m.content}
                       {m.note && <span className="mt-2 block text-xs italic text-muted-foreground">{m.note}</span>}
                     </div>
                   </div>
