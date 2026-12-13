@@ -51,3 +51,14 @@ for (const f of ['src/coach/CoachDemo.tsx', 'src/coach/SealedChat.tsx']) {
 }
 const { reviewEnv } = await import('../src/lib/envReview.ts');
 ok('the switch is listed for review if it appears on production', reviewEnv([{ key: 'VITE_COACH_VOICE', value: 'on', inProduction: true }]).some((f) => f.key === 'VITE_COACH_VOICE' && f.level === 'REVIEW'));
+
+// The choice screen and the opening notes can be heard before anything is agreed to (owner, 2026-12-12).
+{
+  const demoSrc = readFileSync('src/coach/CoachDemo.tsx', 'utf8');
+  const choiceSrc = readFileSync('src/coach/ProviderChoice.tsx', 'utf8');
+  ok('the choice screen is marked as readable and carries the button near its heading', /<section [^>]*data-read-page/.test(choiceSrc) && choiceSrc.indexOf('{pageReader}') > -1 && choiceSrc.indexOf('{pageReader}') < choiceSrc.indexOf('<div className={`grid'));
+  ok('the coach passes the button to the choice screen', /<ProviderChoice [^>]*pageReader=\{<ReadPageButton voice=\{voice\} \/>\}/.test(demoSrc));
+  ok('the opening notes are marked as readable and carry the button before them', /<section [^>]*aria-labelledby="coach-title" data-read-page>/.test(demoSrc) && demoSrc.indexOf('<ReadPageButton voice={voice} />', demoSrc.indexOf('A short conversation with the Nenya coach')) > -1);
+  const uiSrc = readFileSync('src/coach/ReadAloud.tsx', 'utf8');
+  ok('the button reads its own screen, can stop, and goes quiet when the screen is left', /closest(<HTMLElement>)?\('\[data-read-page\]'\)/.test(uiSrc) && /Read this page to me/.test(uiSrc) && /useEffect\(\(\) => \(\) => voice\.stop\(\), \[\]\)/.test(uiSrc));
+}

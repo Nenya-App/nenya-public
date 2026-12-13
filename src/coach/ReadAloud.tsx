@@ -50,7 +50,24 @@ export function useReadAloud() {
 
 export type ReadAloud = ReturnType<typeof useReadAloud>;
 
-export function ReadAloudSwitch({ voice, explain = false }: { voice: ReadAloud; explain?: boolean }) {
+/** Reads the screen it sits on (the nearest data-read-page), for the choice screen and the opening notes: a person can hear them before agreeing to anything. */
+export function ReadPageButton({ voice }: { voice: ReadAloud }) {
+  useEffect(() => () => voice.stop(), []); // leaving the screen ends the reading
+  if (!voice.offered || !voice.available) return null;
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      className="gap-2"
+      onClick={(e) => (voice.speaking ? voice.stop() : voice.say(e.currentTarget.closest<HTMLElement>('[data-read-page]')?.innerText ?? ''))}
+    >
+      <Volume2 className="size-4" aria-hidden="true" />
+      {voice.speaking ? 'Stop reading' : 'Read this page to me'}
+    </Button>
+  );
+}
+
+export function ReadAloudSwitch({ voice, explain = false, stopButton = true }: { voice: ReadAloud; explain?: boolean; stopButton?: boolean }) {
   if (!voice.offered) return null;
   return (
     <div className="space-y-1">
@@ -59,7 +76,7 @@ export function ReadAloudSwitch({ voice, explain = false }: { voice: ReadAloud; 
           <Volume2 className="size-4" aria-hidden="true" />
           Read replies aloud: {voice.on ? 'on' : 'off'}
         </Button>
-        {voice.speaking && (
+        {stopButton && voice.speaking && (
           <Button type="button" variant="outline" size="sm" onClick={voice.stop}>
             Stop reading
           </Button>
