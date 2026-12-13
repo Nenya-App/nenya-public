@@ -44,6 +44,7 @@ const REVIEW_IF_SET: Record<string, string> = {
   COACH_SUMMARY_REQUEST: 'the requested summary',
   VITE_SUMMARY_REQUEST: 'the summary button',
   COACH_PICKER: 'the provider picker (the visitor chooses Venice or Workers AI at the start of a conversation); staging first, production only after the owner approves the choice screen and the Terms wording',
+  VITE_COACH_VOICE: 'the coach\'s "Read replies aloud" switch (a build switch); staging first, production only after the owner has tried it',
   VITE_COACH_PICKER: 'the provider picker\'s choice screen and Terms wording (a build switch)',
   COACH_TURNSTILE: 'the humanity check (`shadow` counts; `on` refuses a failed first message)',
   WORD_HELP_ENABLED: 'the online word look-up through our server',

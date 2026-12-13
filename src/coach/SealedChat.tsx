@@ -10,6 +10,7 @@ import { SealedCoach, SealedError, MAX_SEALED_USER_CHARS } from '../lib/sealedCo
 import { RELIES_ON_VENICE } from '../lib/enclaveCheck';
 import type { SafetyFlag } from '../lib/safetyFlags';
 import { MODES } from '../lib/privacyModes';
+import { useReadAloud, ReadAloudSwitch, Spoken } from './ReadAloud';
 
 // A sealed conversation with the coach (src/lib/sealedCoach.ts): every message is checked and encrypted on this device,
 // and only the AI model's enclave can read it. The conversation lives only in this component's memory. There is no
@@ -61,10 +62,12 @@ export default function SealedChat({ colors, onBack }: { colors: { color1: strin
   }, []);
 
   const turns = lines.filter((l) => l.role === 'user').length;
+  const voice = useReadAloud(); // a voice on the device: nothing leaves it, so the sealing is unchanged
 
   const send = async () => {
     const text = draft.trim();
     if (!text || busy || done) return;
+    voice.stop();
     setBusy(true);
     setError('');
     setNotice('');
@@ -121,21 +124,23 @@ export default function SealedChat({ colors, onBack }: { colors: { color1: strin
         )}
       </Card>
 
+      <ReadAloudSwitch voice={voice} explain={lines.length === 0} />
+
       <ol className="flex-1 space-y-3" aria-label="Conversation" aria-live="polite">
         {lines.map((l, i) => (
           <li key={i} className={l.role === 'user' ? 'ml-auto max-w-[85%] rounded-lg p-3 text-sm' : l.role === 'assistant' ? 'max-w-[85%] rounded-lg border border-border p-3 text-sm' : 'rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground'} style={l.role === 'user' ? { background: `linear-gradient(135deg, ${colors.color1}33, ${colors.color2}33)` } : undefined}>
             <p className="sr-only">{l.role === 'user' ? 'You' : l.role === 'assistant' ? 'The AI' : 'The site'}:</p>
-            <p className="whitespace-pre-wrap">{l.text}</p>
+            {l.role === 'user' ? <p className="whitespace-pre-wrap">{l.text}</p> : <Spoken voice={voice}><p className="whitespace-pre-wrap">{l.text}</p></Spoken>}
           </li>
         ))}
       </ol>
 
       {/* VITE_NEED_TALLY: computed here from the messages in this tab; never stored or sent, so it works on the sealed route too. */}
       {needTallyOn() && !flag && <NeedTally userTexts={lines.filter((l) => l.role === 'user').map((l) => l.text)} />}
-      {flag && <FlagNotice flag={flag.flag} flaggedMessage={flag.text} />}
-      {error && <p role="alert" className="text-sm">{error}</p>}
+      {flag && <Spoken voice={voice}><FlagNotice flag={flag.flag} flaggedMessage={flag.text} /></Spoken>}
+      {error && <Spoken voice={voice}><p role="alert" className="text-sm">{error}</p></Spoken>}
       {notice && <p role="status" className="text-sm">{notice}</p>}
-      {blockedNote && <p role="status" className="text-sm">{blockedNote}</p>}
+      {blockedNote && <Spoken voice={voice}><p role="status" className="text-sm">{blockedNote}</p></Spoken>}
 
       {done ? (
         <Card className="space-y-2 p-4 text-sm">
@@ -153,7 +158,7 @@ export default function SealedChat({ colors, onBack }: { colors: { color1: strin
           <label htmlFor="sealed-draft" className="text-xs text-muted-foreground">
             Exchange {Math.min(turns + 1, TURNS)} of {TURNS}. Please keep names out: the checks on your device catch some, not all.
           </label>
-          <textarea id="sealed-draft" className="min-h-24 w-full rounded-md border border-border bg-background p-3 text-sm" maxLength={MAX_SEALED_USER_CHARS} value={draft} onChange={(e) => setDraft(e.target.value)} disabled={busy || checked !== 'ok'} />
+          <textarea id="sealed-draft" className="min-h-24 w-full rounded-md border border-border bg-background p-3 text-sm" maxLength={MAX_SEALED_USER_CHARS} value={draft} onChange={(e) => { setDraft(e.target.value); voice.stop(); }} disabled={busy || checked !== 'ok'} />
           <div className="flex items-center justify-between">
             <span className="text-xs text-muted-foreground">{draft.length}/{MAX_SEALED_USER_CHARS}</span>
             <Button type="submit" disabled={busy || !draft.trim() || checked !== 'ok'}>{busy ? 'Sending…' : 'Seal and send'}</Button>

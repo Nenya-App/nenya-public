@@ -1,0 +1,53 @@
+// The free read-aloud voice for the coach (docs/coach-voice-scope.md): only voices that run on the device, off until asked, silenced on exit. A switch, VITE_COACH_VOICE=on (staging first).
+import { ok } from './helpers.mts';
+import { readFileSync } from 'node:fs';
+import { onDeviceVoices, pickVoice, sentences, createReader, type VoiceLike } from '../src/lib/readAloud.ts';
+
+const voice = (name: string, localService: boolean, lang = 'en-US', extra: Partial<VoiceLike> = {}): VoiceLike => ({ name, localService, lang, default: false, ...extra });
+
+const list = [voice('Google US English', false), voice('Zarvox', true), voice('Samantha', true), voice('Amelie', true, 'fr-CA'), voice('Aria Online (Natural)', false)];
+ok('voices that send the text elsewhere are never offered, and only English ones', onDeviceVoices(list).map((v) => v.name).join() === 'Zarvox,Samantha');
+ok('underscored language tags (Android) count as English', onDeviceVoices([voice('A', true, 'en_US')]).length === 1);
+ok('a novelty voice is not picked when an ordinary one exists', pickVoice(list)?.name === 'Samantha');
+ok('a premium or enhanced voice is preferred over the plain default', pickVoice([voice('Samantha', true, 'en-US', { default: true }), voice('Ava (Enhanced)', true), voice('Zoe (Premium)', true)])?.name === 'Zoe (Premium)');
+ok('with no quality marking the device default is used', pickVoice([voice('Daniel', true, 'en-GB'), voice('Karen', true, 'en-AU', { default: true })])?.name === 'Karen');
+ok('no on-device English voice means no voice at all, not a remote one', pickVoice([voice('Google US English', false), voice('Amelie', true, 'fr-CA')]) === null);
+
+ok('long text is split at sentence ends so a browser does not cut it off', sentences('One. Two? Three!\n\nFour').join('|') === 'One.|Two?|Three!|Four');
+ok('a very long sentence is split into pieces of at most 200 characters, losing no words', (() => { const s = 'word '.repeat(100).trim(); const p = sentences(s); return p.length > 1 && p.every((x) => x.length <= 200) && p.join(' ') === s; })());
+ok('empty text gives nothing to say', sentences('  \n ').length === 0);
+
+const said: string[] = [];
+let cancels = 0;
+const queue: { onend: (() => void) | null }[] = [];
+const synth = { speak: (u: any) => { said.push(u.text); queue.push(u); }, cancel: () => { cancels++; } };
+class U { text: string; voice: unknown = null; lang = ''; onend: (() => void) | null = null; onerror: (() => void) | null = null; constructor(t: string) { this.text = t; } }
+const states: boolean[] = [];
+const reader = createReader(synth, (t) => new U(t), (speaking) => states.push(speaking));
+reader.say('Hello there. How are you?', voice('Samantha', true));
+ok('each sentence is queued and the page is told it is speaking', said.join('|') === 'Hello there.|How are you?' && states.at(-1) === true);
+queue[0].onend?.();
+ok('it is still speaking while sentences remain', states.at(-1) === true);
+queue[1].onend?.();
+ok('it is done when the last sentence ends', states.at(-1) === false);
+reader.sayOnce('a', 'Once.', voice('Samantha', true));
+reader.sayOnce('a', 'Once.', voice('Samantha', true));
+ok('the same item is not read twice by itself', said.filter((t) => t === 'Once.').length === 1);
+reader.stop();
+ok('stop cancels and says it is not speaking', cancels === 1 && states.at(-1) === false);
+reader.say('', voice('Samantha', true));
+ok('nothing to say leaves it silent', states.at(-1) === false);
+
+const exit = readFileSync('src/lib/emergencyExit.ts', 'utf8');
+ok('Emergency Exit silences the voice before leaving', exit.indexOf('speechSynthesis') > -1 && exit.indexOf('speechSynthesis') < exit.indexOf('window.location.replace(EXIT_URL)'));
+const ui = readFileSync('src/coach/ReadAloud.tsx', 'utf8');
+ok('the switch starts off and is not saved on the device', /useState\(false\)/.test(ui) && !/localStorage|sessionStorage/.test(ui));
+ok('the voice is silenced when the tab is hidden or the page is left', /visibilitychange/.test(ui) && /pagehide/.test(ui));
+ok('the page says it can talk over a screen reader, and what dictation involves', /screen reader/.test(ui) && /dictation/.test(ui) && /maker/.test(ui));
+ok('it exists only in builds with the switch on', /VITE_COACH_VOICE === 'on'/.test(ui));
+for (const f of ['src/coach/CoachDemo.tsx', 'src/coach/SealedChat.tsx']) {
+  const src = readFileSync(f, 'utf8');
+  ok(`${f}: has the switch, reads replies and the safety notice`, /<ReadAloudSwitch/.test(src) && /<Spoken /.test(src) && /<Spoken [^>]*>\s*(?:\{\/\*[^*]*\*\/\}\s*)?<FlagNotice/.test(src));
+}
+const { reviewEnv } = await import('../src/lib/envReview.ts');
+ok('the switch is listed for review if it appears on production', reviewEnv([{ key: 'VITE_COACH_VOICE', value: 'on', inProduction: true }]).some((f) => f.key === 'VITE_COACH_VOICE' && f.level === 'REVIEW'));

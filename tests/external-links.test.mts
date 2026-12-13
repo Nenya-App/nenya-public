@@ -65,7 +65,7 @@ ok('the external link opens in a new tab with noopener noreferrer, is underlined
 ok('an unsafe address is shown as text, not a link', /safeExternalHref\(href\)/.test(ext) && /if \(!safe\) return/.test(ext));
 for (const f of ['src/app/components/ExternalLink.tsx', 'src/app/components/AboutPageLink.tsx', 'src/coach/AnswerCard.tsx', 'src/coach/CoachDemo.tsx', 'src/coach/FlagNotice.tsx']) ok(`${f} never sets HTML from text`, !/dangerouslySetInnerHTML|innerHTML/.test(rd(f)));
 const demo = rd('src/coach/CoachDemo.tsx');
-ok('the coach replies and the page-written lines go through the linkifier', /m\.role === 'assistant' \? <LinkedText text=\{m\.content\} \/>/.test(demo) && /<LinkedText text=\{text\} \/>/.test(demo));
+ok('the coach replies and the page-written lines go through the linkifier', /m\.role === 'assistant' \? (?:<Spoken voice=\{voice\}>)?<LinkedText text=\{m\.content\} \/>/.test(demo) && /<LinkedText text=\{text\} \/>/.test(demo));
 ok('the visitor\'s own messages are not linkified', !/m\.role === 'user' \? <LinkedText/.test(demo));
 ok('the safety notice resources and the emergency exit use the linkifier', /LinkedText/.test(rd('src/coach/FlagNotice.tsx')) && /LinkedText/.test(rd('src/app/components/EmergencyExit.tsx')));
 ok('the pre-written answers\' links use the About page words, and other sites use the external link', /AboutPageLink/.test(rd('src/coach/AnswerCard.tsx')) && /<ExternalLink href=\{l\.href\}/.test(rd('src/coach/AnswerCard.tsx')));

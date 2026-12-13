@@ -1,6 +1,6 @@
 # Scope: a spoken voice for the coach
 
-Status (2026-12-12): **scope only, nothing built.** Waiting for the owner's approval.
+Status (2026-12-12): **the free device voice is built, on staging only** (`VITE_COACH_VOICE=on`; `src/lib/readAloud.ts`, `src/coach/ReadAloud.tsx`), not yet tried by ear. The paid voice is not built. The choice screen and the opening notes are not read aloud.
 
 ## Who it is for
 A person who cannot easily type, or cannot easily read the screen. Nothing else is being solved here: this is not a spoken conversation and not a voice companion. It should be as simple as possible and sound good.
