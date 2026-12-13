@@ -54,6 +54,7 @@ import { describeFailure, type FailureInfo } from '../lib/coachErrors';
 import { DEFAULT_TIMEOUT, quietState, type TimeoutChoice } from '../lib/chatTimeout';
 import { QuietNotice, QuietTimeoutPicker } from './QuietTimeout';
 import { useHumanCheck } from './useHumanCheck';
+import { useReadAloud, ReadAloudSwitch, Spoken } from './ReadAloud';
 
 const MAX_TURNS = 5;
 const MAX_CHARS = 500;
@@ -249,6 +250,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
     return () => window.clearInterval(id);
   }, [sending]);
   const [failure, setFailure] = useState<FailureInfo | null>(null);
+  const voice = useReadAloud(); // "Read replies aloud" (VITE_COACH_VOICE); a voice on the device, nothing sent
   const [blocked, setBlocked] = useState(false);
   // A blocked message that is also a question the site answers shows the notice AND the pre-written answer (the owner's decision of 2026-11-22; src/lib/blockedCard.ts).
   const [blockedCard, setBlockedCard] = useState<BlockedCard | null>(null);
@@ -343,6 +345,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
   const send = async () => {
     const text = draft.trim();
     if (!text || sending) return;
+    voice.stop();
     setBlocked(false);
     setBlockedCard(null);
     setFormProblem(null);
@@ -500,7 +503,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
         style={{ borderColor: `${color2}66` }}
       >
         <span className="mb-1 block text-xs text-muted-foreground">Coach</span>
-        <LinkedText text={text} />
+        <Spoken voice={voice}><LinkedText text={text} /></Spoken>
       </div>
     </div>
   );
@@ -775,6 +778,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
               {!breathingShareOn() && reportPicker}
               {learnAvailable && <StancePicker value={stance} onChange={setStance} />}
               <CoachModels />
+              <ReadAloudSwitch voice={voice} explain />
               <QuietTimeoutPicker id="coach-quiet-start" value={timeoutChoice} onChange={setTimeoutChoice} />
               <div className="flex flex-wrap items-center gap-3">
                 <Button size="lg" onClick={() => setStage('chat')} className="gap-2" style={gradientButton}>
@@ -818,6 +822,8 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                 </div>
               )}
 
+              <ReadAloudSwitch voice={voice} />
+
               <div className="space-y-4" role="log" aria-live="polite" aria-label="Conversation">
                 {pageBubble(shared ? openingText(shared.meta) : GREETING)}
                 {messages.map((m, i) => (
@@ -845,7 +851,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                       <span className="mb-1 block text-xs text-muted-foreground">
                         {m.role === 'user' ? 'You' : 'Coach'}
                       </span>
-                      {m.role === 'assistant' ? <LinkedText text={m.content} /> : m.content}
+                      {m.role === 'assistant' ? <Spoken voice={voice}><LinkedText text={m.content} /></Spoken> : m.content}
                       {m.note && <span className="mt-2 block text-xs italic text-muted-foreground">{m.note}</span>}
                     </div>
                   </div>
@@ -897,8 +903,8 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
 
               {/* VITE_NEED_TALLY: the person's own feelings and needs so far; quiet, optional, page state only. Not shown after a safety notice. */}
               {needTallyOn() && !flag && <NeedTally userTexts={messages.filter((m) => m.role === 'user').map((m) => m.content)} />}
-              {flag && <FlagNotice flag={flag} flaggedMessage={flaggedText} />}
-              {contextFlag && (!flag || outrankedBy(flag, contextFlag)) && <FlagNotice flag={contextFlag} flaggedMessage="" source="report" />}
+              {flag && <Spoken voice={voice}><FlagNotice flag={flag} flaggedMessage={flaggedText} /></Spoken>}
+              {contextFlag && (!flag || outrankedBy(flag, contextFlag)) && <Spoken voice={voice}><FlagNotice flag={contextFlag} flaggedMessage="" source="report" /></Spoken>}
               {sharedDropped && !shared && (
                 <p role="status" className="rounded-xl border border-border bg-card/50 p-3 text-xs text-muted-foreground">
                   Part of what you shared reads like instructions to the coach, so it was left out. You can send your message again without it.
@@ -926,6 +932,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
               )}
 
               {stage === 'chat' && capped && (
+                <Spoken voice={voice}>
                 <section className="space-y-4 rounded-2xl border bg-card p-5" style={{ borderColor: `${color2}80` }}>
                   <h2 className="text-xl">
                     {capped === 'ip' ? 'This connection has used its free conversations for today' : 'The free conversations for today are used up'}
@@ -942,6 +949,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                     <ShareNenya />
                   </div>
                 </section>
+                </Spoken>
               )}
 
               {stage === 'chat' && !capped && timedOut && (
@@ -979,6 +987,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                     value={draft}
                     onChange={(e) => {
                       setDraft(e.target.value);
+                      voice.stop();
                       touch();
                       if (blocked) { setBlocked(false); setBlockedCard(null); }
                       if (formProblem) setFormProblem(null);
@@ -1045,24 +1054,30 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                   />
                   )}
                   {blocked && (
+                    <Spoken voice={voice}>
                     <p role="alert" className="rounded-lg border border-amber-500/60 p-3 text-sm">
                       {MANIPULATION_NOTICE}
                     </p>
+                    </Spoken>
                   )}
                   {blocked && blockedCard && (
+                    <Spoken voice={voice}>
                     <div className="space-y-2">
                       <p className="text-sm leading-relaxed">{blockedCard.answer}</p>
                       <AnswerCard card={blockedCard.card} />
                     </div>
+                    </Spoken>
                   )}
                   {formProblem && (
+                    <Spoken voice={voice}>
                     <p role="status" className="rounded-lg border border-border p-3 text-sm">
                       {formProblem === 'short' ? SHORT_NOTICE : UNCLEAR_NOTICE}
                       {' '}
                       <MistakeButton kind="form" />
                     </p>
+                    </Spoken>
                   )}
-                  {failure && (failure.code === 'region' ? <RegionNotice inline country={null} /> : <FailureNotice info={failure} turn={turn} />)}
+                  {failure && <Spoken voice={voice}>{failure.code === 'region' ? <RegionNotice inline country={null} /> : <FailureNotice info={failure} turn={turn} />}</Spoken>}
                 </form>
               )}
 
