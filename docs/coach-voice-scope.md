@@ -15,7 +15,7 @@ A person who cannot easily type, or cannot easily read the screen. Nothing else 
 ## Owner's decisions (2026-12-12)
 - Approach B.
 - Two voices are offered: the **device's voice, free**, and an **AI voice, paid**.
-- Paid revenue is acceptable. It is not nonprofit-eligible under the Fractured Atlas agreement, so it needs its own payment processor, outside this repo.
+- Paid revenue is acceptable. It is not nonprofit-eligible under the Fractured Atlas agreement, so it needs its own payment processor, outside this repo. **Which one, and how it sells access, is not settled.**
 - The older Aura voice (Aura-1) may be used for the paid voice.
 - The breathing tool keeps the human-recordings stance (accessibility-audio-scope.md). The coach's voice is AI, because the words are generated.
 
@@ -26,10 +26,10 @@ A person who cannot easily type, or cannot easily read the screen. Nothing else 
 - Speaking in: the person uses their device's dictation key. We build nothing, and the microphone stays blocked for the site. The help text says that the device's maker may process that audio, under the person's own device settings.
 - Silenced at once when switched off, on Emergency Exit and when the tab is hidden.
 
-## The paid voice (needs the payment side first)
+## The paid voice (on hold until the payment side is settled)
 - The audio comes from **the same service the person chose**, so "your words are not sent to the other service" stays true: Venice for a Venice conversation (Kokoro, listed as Private), Cloudflare for a Workers AI conversation (Aura-1).
 - Not offered in sealed mode: neither service documents end-to-end encrypted audio.
-- Proposed (Claude's proposal, not decided): the payment processor issues a **prepaid voice code** with a character balance. The person pastes it into the coach. Nenya keeps only the code and what is left on it: no account, no name, nothing tying it to what was said. Refunds and receipts stay on the payment side.
+- One possible shape (Claude's proposal; nobody has agreed to provide it): a **prepaid voice code** with a character balance. The person pastes it into the coach. Nenya keeps only the code and what is left on it: no account, no name, nothing tying it to what was said. Refunds and receipts stay on the payment side.
 - Only the replies are spoken, so only text the coach generated is sent for audio.
 
 ## Costs (provider list prices read 2026-12-12; a 500-character reply)
