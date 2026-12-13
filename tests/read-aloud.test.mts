@@ -1,7 +1,7 @@
 // The free read-aloud voice for the coach (docs/coach-voice-scope.md): only voices that run on the device, off until asked, silenced on exit. A switch, VITE_COACH_VOICE=on (staging first).
 import { ok } from './helpers.mts';
 import { readFileSync } from 'node:fs';
-import { onDeviceVoices, pickVoice, sentences, createReader, type VoiceLike } from '../src/lib/readAloud.ts';
+import { onDeviceVoices, pickVoice, chunks, createReader, type VoiceLike } from '../src/lib/readAloud.ts';
 
 const voice = (name: string, localService: boolean, lang = 'en-US', extra: Partial<VoiceLike> = {}): VoiceLike => ({ name, localService, lang, default: false, ...extra });
 
@@ -13,9 +13,13 @@ ok('a premium or enhanced voice is preferred over the plain default', pickVoice(
 ok('with no quality marking the device default is used', pickVoice([voice('Daniel', true, 'en-GB'), voice('Karen', true, 'en-AU', { default: true })])?.name === 'Karen');
 ok('no on-device English voice means no voice at all, not a remote one', pickVoice([voice('Google US English', false), voice('Amelie', true, 'fr-CA')]) === null);
 
-ok('long text is split at sentence ends so a browser does not cut it off', sentences('One. Two? Three!\n\nFour').join('|') === 'One.|Two?|Three!|Four');
-ok('a very long sentence is split into pieces of at most 200 characters, losing no words', (() => { const s = 'word '.repeat(100).trim(); const p = sentences(s); return p.length > 1 && p.every((x) => x.length <= 200) && p.join(' ') === s; })());
-ok('empty text gives nothing to say', sentences('  \n ').length === 0);
+// One utterance for a whole reply or screen: a new utterance at every sentence made a loud click at each period (owner, on staging, 2026-12-12).
+ok('a reply of several sentences is one piece', chunks('One. Two? Three!').join('|') === 'One. Two? Three!');
+ok('lines without punctuation still get a pause between them', chunks('A heading\n\nThe text under it.').join('|') === 'A heading. The text under it.');
+ok('a whole screen of a few thousand characters is still one piece', chunks('This is a sentence. '.repeat(150)).length === 1);
+ok('only very long text is split, at sentence ends, losing no words', (() => { const s = 'This is a sentence. '.repeat(500).trim(); const p = chunks(s); return p.length === 3 && p.every((x) => x.length <= 4000 && x.endsWith('.')) && p.join(' ') === s; })());
+ok('one enormous sentence is split at spaces', (() => { const s = 'word '.repeat(1000).trim(); const p = chunks(s); return p.length > 1 && p.every((x) => x.length <= 4000) && p.join(' ').replace(/\./g, '') === s; })());
+ok('empty text gives nothing to say', chunks('  \n ').length === 0);
 
 const said: string[] = [];
 let cancels = 0;
@@ -25,11 +29,12 @@ class U { text: string; voice: unknown = null; lang = ''; onend: (() => void) | 
 const states: boolean[] = [];
 const reader = createReader(synth, (t) => new U(t), (speaking) => states.push(speaking));
 reader.say('Hello there. How are you?', voice('Samantha', true));
-ok('each sentence is queued and the page is told it is speaking', said.join('|') === 'Hello there.|How are you?' && states.at(-1) === true);
+ok('a reply is queued once and the page is told it is speaking', said.join('|') === 'Hello there. How are you?' && states.at(-1) === true);
+reader.say('And another.', voice('Samantha', true));
 queue[0].onend?.();
-ok('it is still speaking while sentences remain', states.at(-1) === true);
+ok('it is still speaking while something is waiting', states.at(-1) === true);
 queue[1].onend?.();
-ok('it is done when the last sentence ends', states.at(-1) === false);
+ok('it is done when the last one ends', states.at(-1) === false);
 reader.sayOnce('a', 'Once.', voice('Samantha', true));
 reader.sayOnce('a', 'Once.', voice('Samantha', true));
 ok('the same item is not read twice by itself', said.filter((t) => t === 'Once.').length === 1);

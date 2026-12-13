@@ -15,20 +15,23 @@ export function pickVoice<V extends VoiceLike>(voices: V[]): V | null {
   return onDeviceVoices(voices).map((v, i) => ({ v, i, s: score(v) })).sort((a, b) => b.s - a.s || a.i - b.i)[0]?.v ?? null;
 }
 
-const LONGEST = 200; // characters; long single utterances are cut off in some browsers
+// Each new utterance can start with a loud click, so a reply or a screen is spoken as one. Only very long text is split.
+const LONGEST = 4000; // characters
 
-export function sentences(text: string): string[] {
+export function chunks(text: string): string[] {
+  // Headings, labels and list items often have no full stop; one is added so the voice still pauses between lines.
+  const whole = text.split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l, i, all) => (i < all.length - 1 && !/[.!?…:;,]$/.test(l) ? `${l}.` : l)).join(' ');
   const out: string[] = [];
-  for (const part of text.split(/(?<=[.!?…])\s+|\n+/)) {
-    let rest = part.trim();
-    while (rest.length > LONGEST) {
-      const space = rest.lastIndexOf(' ', LONGEST);
-      const cut = space > 0 ? space : LONGEST;
-      out.push(rest.slice(0, cut).trim());
-      rest = rest.slice(cut).trim();
-    }
-    if (rest) out.push(rest);
+  let rest = whole;
+  while (rest.length > LONGEST) {
+    const head = rest.slice(0, LONGEST);
+    const sentence = Math.max(head.lastIndexOf('. '), head.lastIndexOf('? '), head.lastIndexOf('! '));
+    const space = head.lastIndexOf(' ');
+    const cut = sentence > 0 ? sentence + 1 : space > 0 ? space : LONGEST;
+    out.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
   }
+  if (rest) out.push(rest);
   return out;
 }
 
@@ -37,7 +40,7 @@ export function createReader(synth: SynthLike, make: (text: string) => Utterance
   let round = 0; // a stopped round's late "ended" events are ignored
   const once = new Set<string>();
   const say = (text: string, voice: VoiceLike) => {
-    const parts = sentences(text);
+    const parts = chunks(text);
     for (const p of parts) {
       const u = make(p);
       u.voice = voice;
