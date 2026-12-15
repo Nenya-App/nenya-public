@@ -5,13 +5,20 @@
 # Uses the Netlify CLI if installed, otherwise npx netlify-cli; either needs you logged in (`netlify login`).
 set -euo pipefail
 case "${1:-}" in
-  staging) SITE=97904664-55f7-489a-8d5d-8fefcbba44f0; CTX=all ;;
-  production) SITE=f9765260-cdc6-4ec4-8960-3fb6684a2df0; CTX=production ;;
+  staging) SITE=97904664-55f7-489a-8d5d-8fefcbba44f0; CTX=(production deploy-preview branch-deploy) ;;
+  production) SITE=f9765260-cdc6-4ec4-8960-3fb6684a2df0; CTX=(production) ;;
   *) echo "Usage: bash scripts/set-greenpt-key.sh staging|production"; exit 2 ;;
 esac
 if command -v netlify >/dev/null; then NF=(netlify); else NF=(npx --yes netlify-cli); echo "Using npx netlify-cli (not installed globally). If it asks you to log in, run: ${NF[*]} login"; fi
 read -rsp "GreenPT API key for $1 (hidden): " K; echo
 [ -n "$K" ] || { echo "Nothing entered."; exit 1; }
 trap 'unset K' EXIT
-"${NF[@]}" env:set GREENPT_API_KEY "$K" --secret --context "$CTX" --scope functions --site "$SITE" >/dev/null
-echo "GREENPT_API_KEY set on $1 (secret, Functions scope). Redeploy for it to take effect."
+# Names only: values go through the pipe and are never printed.
+has_key() { "${NF[@]}" env:list --json --site "$SITE" </dev/null 2>/dev/null | grep -q '"GREENPT_API_KEY"'; }
+# A secret must name its deploy contexts (not "all" or "dev"). The CLI refuses context and scope together on a variable that already exists.
+if has_key; then SCOPE=(); else SCOPE=(--scope functions); fi
+if ! "${NF[@]}" env:set GREENPT_API_KEY "$K" --secret --force --context "${CTX[@]}" ${SCOPE[@]+"${SCOPE[@]}"} --site "$SITE" >/dev/null; then
+  echo "Netlify did not accept it; the message above says why. Nothing was set."; exit 1
+fi
+if has_key; then echo "Checked: GREENPT_API_KEY is on $1 (secret). Redeploy for it to take effect."
+else echo "The command finished, but GREENPT_API_KEY is not in $1's list. Do not rely on it."; exit 1; fi
