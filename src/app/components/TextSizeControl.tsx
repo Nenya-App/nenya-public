@@ -24,7 +24,7 @@ export function TextSizeControl({ size, onChange, className = '' }: TextSizeCont
   };
 
   return (
-    <div role="group" aria-label="Text size" className={`flex flex-wrap items-center gap-2 ${className}`}>
+    <div role="group" aria-label="Text size" data-read-skip="" className={`flex flex-wrap items-center gap-2 ${className}`}>
       <span className="text-sm text-muted-foreground">
         Text size <span role="status">{textSizeLabel(size)}</span>
       </span>
