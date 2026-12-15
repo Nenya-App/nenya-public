@@ -95,4 +95,5 @@ export async function handleSpeak(req: Request, netlify: { geo?: HostGeo } | und
 export default (req: Request, netlify?: { geo?: HostGeo }): Promise<Response> =>
   handleSpeak(req, netlify, { fetch, store: getStore(storeNameFrom(process.env.COACH_STORE_NAME)) as unknown as CounterStore });
 
-export const config = { path: ROUTE, rateLimit: { windowLimit: 15, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
+// Spelled out, not ROUTE: Netlify reads this without running the file (tests/function-routes.test.mts).
+export const config = { path: '/api/speak', rateLimit: { windowLimit: 15, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
