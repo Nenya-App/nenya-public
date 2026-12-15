@@ -87,7 +87,7 @@ import { effectiveStance, entitledStances, layerBlock, parseStance, stanceLayers
 import { ALL_FALLACY_IDS, STRETCH_SET_ASIDE, asksForChallenge, bodyTalk, confirmInstruction, parseConfirm, stretchOffer, stretchSoftening } from '../../src/lib/stretchStance.ts';
 import { detectSensitiveTopics } from '../../src/lib/sensitiveTopics.ts';
 import type { ModuleGroup } from '../../src/lib/coachModules.ts';
-import { WORKERS_AI_STYLE_NOTE, coachModel, coachProvider, dailyCapSetting, dailyCountKey, offeredProviders, pickerOn, readWorkersAi, resolveProvider, workersAiBody, workersAiUrl, type CoachProvider } from '../../src/lib/coachProvider.ts';
+import { WORKERS_AI_STYLE_NOTE, GREENPT_URL, greenptBody, readGreenpt, providerKey, coachModel, coachProvider, dailyCapSetting, dailyCountKey, offeredProviders, pickerOn, readWorkersAi, resolveProvider, workersAiBody, workersAiUrl, type CoachProvider } from '../../src/lib/coachProvider.ts';
 
 const MAX_TURNS = 5;
 /** Exchanges that count: all of them less the free site answers (src/lib/freeAnswers.ts). */
@@ -822,7 +822,14 @@ async function summaryModelCall(args: { provider: string; apiKey: string; model:
   try {
     let raw = '';
     let finish: string | undefined;
-    if (provider === 'workers-ai') {
+    if (provider === 'greenpt') {
+      const res = await fetch(GREENPT_URL, { method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` }, body: JSON.stringify(greenptBody(model, chatMessages, params)) });
+      if (!res.ok) return null;
+      const out = readGreenpt(await res.json());
+      raw = out.content;
+      finish = out.finish;
+      tally('coach.model.greenpt');
+    } else if (provider === 'workers-ai') {
       const res = await fetch(workersAiUrl(process.env.CF_AI_ACCOUNT_ID ?? '', model)!, { method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` }, body: JSON.stringify(workersAiBody(chatMessages, params)) });
       if (!res.ok) return null;
       const out = readWorkersAi(await res.json());
@@ -904,7 +911,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // The provider's own settings (src/lib/coachProvider.ts): Venice's key, or Cloudflare's account and a token allowed only Workers AI.
   // With the picker on, the visitor's choice (in the session the page sends) decides which one, so it is settled below, after the body is read.
   let provider: CoachProvider = coachProvider();
-  let apiKey = provider === 'venice' ? process.env.VENICE_API_KEY : process.env.CF_AI_TOKEN;
+  let apiKey = providerKey(provider);
   const secret = process.env.COACH_TICKET_SECRET;
   if (!pickerOn()) {
     if (!apiKey || !secret) return fail(500, 'config');
@@ -944,7 +951,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     if (!chosen) return fail(400, 'provider');
     provider = chosen;
     session.provider = chosen;
-    apiKey = chosen === 'venice' ? process.env.VENICE_API_KEY : process.env.CF_AI_TOKEN;
+    apiKey = providerKey(chosen);
     if (!apiKey) return fail(500, 'config', chosen);
     tally(`coach.picker.${chosen}`);
   }
@@ -1314,7 +1321,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
         ...(judgmentText ? [judgmentText] : []),
         ...(context ? [contextInstruction(neutralize(scrubPII(context).text), turn, softened || !!hostile || !!standing, parseReportHeader(context)?.sections ?? [])] : []),
         ...(within ? [ABOUT_FIRST_NOTE] : []),
-        ...(provider === 'workers-ai' ? [WORKERS_AI_STYLE_NOTE] : []),
+        ...(provider === 'workers-ai' || provider === 'greenpt' ? [WORKERS_AI_STYLE_NOTE] : []),
         ...(extra ? [extra] : []),
       ].join('\n\n');
       const chatMessages = only ? [{ role: 'system' as const, content: only.system }, ...only.messages] : [
@@ -1324,7 +1331,22 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       ];
       let raw = '';
       let finish: string | undefined;
-      if (provider === 'workers-ai') {
+      if (provider === 'greenpt') {
+        // GreenPT (owner, 2026-12-16): the same prompt, guards and checks; only where the model runs changes. No fallback to another service if it fails: the person
+        // sees the ordinary failure notice.
+        const res = await fetch(GREENPT_URL, {
+          method: 'POST',
+          signal: ctrl.signal,
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify(greenptBody(model, chatMessages, sampling)),
+        });
+        clearTimeout(timer);
+        if (!res.ok) return { failure: () => fail(502, 'upstream', `status-${res.status}`) }; // the status only, never content
+        const out = readGreenpt(await res.json());
+        raw = out.content;
+        finish = out.finish;
+        tally('coach.model.greenpt');
+      } else if (provider === 'workers-ai') {
         // Cloudflare Workers AI (docs/hosted-model-swap-scope.md): the same prompt, guards and checks; only where the model runs changes. No fallback to
         // Venice if it fails: the person sees the ordinary failure notice.
         const res = await fetch(workersAiUrl(process.env.CF_AI_ACCOUNT_ID ?? '', model)!, {

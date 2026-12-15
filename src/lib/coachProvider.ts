@@ -9,7 +9,7 @@
 export type CoachProvider = 'venice' | 'workers-ai' | 'greenpt';
 
 export const coachProvider = (env: Record<string, string | undefined> = process.env): CoachProvider =>
-  env.COACH_PROVIDER === 'workers-ai' ? 'workers-ai' : env.COACH_PROVIDER === 'greenpt' ? 'greenpt' : 'venice';
+  env.COACH_PROVIDER === 'greenpt' ? 'greenpt' : env.COACH_PROVIDER === 'workers-ai' ? 'workers-ai' : 'venice';
 
 /** Gemma 4 26B-A4B (Apache 2.0): the 2026-11-15 bake-off leader. */
 export const WORKERS_AI_DEFAULT_MODEL = '@cf/google/gemma-4-26b-a4b-it';
@@ -49,9 +49,9 @@ export const pickerOn = (env: Env = process.env): boolean => env.COACH_PICKER ==
 /** A provider named in a request, or null when it is not one of ours. */
 export const parseProviderChoice = (raw: unknown): CoachProvider | null => (raw === 'venice' || raw === 'workers-ai' || raw === 'greenpt' ? raw : null);
 
-/** Whether the server holds what a provider needs: Venice's key, GreenPT's key, or Cloudflare's account id and token. */
+/** Whether the server holds what a provider needs: Venice's key, GreenPT's key (and the switch that makes the Terms name GreenPT), or Cloudflare's account id and token. */
 export function providerConfigured(provider: CoachProvider, env: Env = process.env): boolean {
-  if (provider === 'greenpt') return !!env.GREENPT_API_KEY;
+  if (provider === 'greenpt') return !!env.GREENPT_API_KEY && env.VITE_COACH_GREENPT === 'on';
   return provider === 'venice' ? !!env.VENICE_API_KEY : !!env.CF_AI_TOKEN && workersAiUrl(env.CF_AI_ACCOUNT_ID ?? '', coachModel(env, 'workers-ai')) !== null;
 }
 
@@ -127,6 +127,10 @@ export function readWorkersAi(j: unknown): { content: string; finish?: string; n
   const neurons = Number(r.usage?.neurons ?? root.usage?.neurons);
   return { content, finish: r.choices?.[0]?.finish_reason, ...(Number.isFinite(neurons) ? { neurons } : {}) };
 }
+
+/** The secret a provider is called with: Venice's key, GreenPT's key, or Cloudflare's Workers AI token. */
+export const providerKey = (provider: CoachProvider, env: Env = process.env): string | undefined =>
+  provider === 'venice' ? env.VENICE_API_KEY : provider === 'greenpt' ? env.GREENPT_API_KEY : env.CF_AI_TOKEN;
 
 /** A GreenPT model id as `GET /v1/models` lists them: letters, digits and . _ - only. */
 export const isGreenptModel = (model: string): boolean => /^[a-z0-9][a-z0-9._-]{0,80}$/i.test(model);
