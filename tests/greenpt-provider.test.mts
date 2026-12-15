@@ -17,3 +17,6 @@ ok('it has its own daily counter and cap', dailyCountKey('greenpt', on) === 'dai
 const body = greenptBody('gemma4', [{ role: 'user', content: 'hi' }], { temperature: 0.7, top_p: 0.9, max_completion_tokens: 600 });
 ok('the body is a plain chat request: model, messages, sampling, no streaming', body.model === 'gemma4' && body.max_tokens === 600 && body.temperature === 0.7 && body.top_p === 0.9 && body.stream === false && Array.isArray(body.messages));
 ok('the reply is read from choices, and anything else is empty', readGreenpt({ choices: [{ message: { content: 'a' }, finish_reason: 'stop' }] }).content === 'a' && readGreenpt({ choices: [{ message: { content: 'a' }, finish_reason: 'length' }] }).finish === 'length' && readGreenpt(null).content === '' && readGreenpt({}).content === '');
+
+// gemma4 thinks by default on GreenPT (their docs; seen 2026-12-15 on staging as an empty reply): the thinking uses up the reply's length limit.
+ok('GreenPT is asked not to think before answering, on every call', greenptBody('gemma4', [], { temperature: 0.5, top_p: 0.9, max_completion_tokens: 400 }).reasoning_effort === 'none');

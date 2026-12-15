@@ -142,6 +142,8 @@ export const greenptBody = (model: string, messages: { role: string; content: st
   temperature: s.temperature,
   top_p: s.top_p,
   max_tokens: s.max_completion_tokens,
+  // Thinking off, as on Workers AI: gemma4 thinks by default, and the thinking used up the reply's limit, leaving no reply (staging, 2026-12-15).
+  reasoning_effort: 'none',
   stream: false,
 });
 
