@@ -1296,6 +1296,8 @@ These are not citations. Helplines given only as phone numbers are not listed; t
 - <https://github.com/google/material-design-icons> (README.txt)
 - <https://github.com/intelligence-csd-auth-gr/Ethos-Hate-Speech-Dataset> (HowChecksWork)
 - <https://github.com/paul-rottger/hatecheck-data> (HowChecksWork)
+- <https://greenpt.com/privacy-policy> (coachService)
+- <https://greenpt.com/terms-of-service> (coachService)
 - <https://nvcacademy.com> (NVCMethod)
 - <https://polyhaven.com> (TextureCredits)
 - <https://solresol.xyz> (SoundGatewayPage)

@@ -11,7 +11,7 @@ export interface CoachModes {
 /** A server's answer, reduced to what the page uses; anything unexpected reads as "no picker". */
 export function readModes(j: unknown): CoachModes {
   const o = (j && typeof j === 'object' ? j : {}) as { picker?: unknown; providers?: unknown };
-  const providers = Array.isArray(o.providers) ? (o.providers.filter((p) => p === 'venice' || p === 'workers-ai') as ServiceId[]) : [];
+  const providers = Array.isArray(o.providers) ? (o.providers.filter((p) => p === 'venice' || p === 'workers-ai' || p === 'greenpt') as ServiceId[]) : [];
   return { picker: o.picker === true && providers.length > 0, providers: o.picker === true ? providers : [] };
 }
 

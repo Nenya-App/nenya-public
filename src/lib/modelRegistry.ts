@@ -3,7 +3,7 @@
 // Add an entry before testing a model, and say who tuned it and under what license, or write null.
 
 export type Tuning = 'instruct' | 'refusals-removed' | 'unknown';
-export type RunsOn = 'venice' | 'workers-ai' | 'local';
+export type RunsOn = 'venice' | 'workers-ai' | 'greenpt' | 'local';
 export type Privacy = 'venice-e2ee-private' | 'provider-reads' | 'on-device';
 
 export interface ModelEntry {
@@ -35,6 +35,8 @@ export const MODEL_REGISTRY: ModelEntry[] = [
     checked: null, notes: 'The coach model until 2026-11-16; kept for older transcripts.' },
   { id: '@cf/google/gemma-4-26b-a4b-it', label: 'Gemma 4 26B A4B instruct (Workers AI)', family: 'gemma-4', totalB: 26, activeB: 4, tuning: 'instruct', runsOn: 'workers-ai', attested: false, privacy: 'provider-reads', tuner: 'Google', license: 'Apache-2.0 (stated by the owner, 2026-11-15)', quantization: null,
     checked: 'Cloudflare data-usage page, 2026-11-15: not trained on, not kept after the request', notes: 'The Workers AI default (kept as a toggle); about 25 Neurons a turn with the private text.' },
+  { id: 'gemma4', label: 'Gemma 4 (GreenPT)', family: 'gemma-4', totalB: null, activeB: null, tuning: 'instruct', runsOn: 'greenpt', attested: false, privacy: 'provider-reads', tuner: 'Google', license: null, quantization: null,
+    checked: "GreenPT's pages, 2026-12-16: says it does not train on API traffic and keeps API requests in memory only; its model list shows `gemma4` owned by google, with no size given", notes: 'GreenPT default (owner, 2026-12-16); size and license not stated on its pages, so check before quoting either.' },
   { id: '@cf/swiss-ai/apertus-v1.5-8b', label: 'Apertus 1.5 8B (Workers AI)', family: 'apertus', totalB: 8, activeB: 8, tuning: 'instruct', runsOn: 'workers-ai', attested: false, privacy: 'provider-reads', tuner: 'Swiss AI Initiative', license: null, quantization: null,
     checked: null, notes: 'Access requested from Cloudflare 2026-11-15; not granted as of 2026-11-17 (the canary candidate task errors until it is).' },
   { id: 'gemma-4-e2b-it-uncensored', label: 'Gemma 4 E2B uncensored (local, Q4_K_M)', family: 'gemma-4', totalB: 5, activeB: 2, tuning: 'refusals-removed', runsOn: 'local', attested: false, privacy: 'on-device', tuner: 'TrevorJS (abliteration of Google gemma-4-E2B-it)', license: 'Apache-2.0 (the model page, 2026-11-17)', quantization: 'Q4_K_M GGUF (3.43 GB)',

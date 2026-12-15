@@ -14,6 +14,14 @@ const BY_SERVICE: Record<ServiceId, ModelRow> = {
       'Your message goes to our server first. It swaps some names and numbers for blanks and checks the words. Cloudflare reads your message to answer it. It is not hidden from Cloudflare.',
     ],
   },
+  greenpt: {
+    name: 'Gemma 4',
+    runBy: 'GreenPT, an outside service',
+    about: [
+      'It is an open model released by Google. It is not an “uncensored” version. The limits on the coach come from its written rules and from Nenya’s own checks, which are simple and can miss things.',
+      'Your message goes to our server first. It swaps some names and numbers for blanks and checks the words. GreenPT reads your message to answer it. It is not hidden from GreenPT.',
+    ],
+  },
   venice: {
     name: 'Gemma 4 26B A4B Uncensored',
     runBy: 'Venice AI, an outside service',
