@@ -28,6 +28,8 @@ import { breathingShareOn } from '../lib/breathingShare';
 import type { SharedText } from '../lib/reportFragments';
 import { LearningOffer } from './LearningCard';
 import { WordPanel, type Picked } from './WordPanel';
+import { SentenceBuilder } from './SentenceBuilder';
+import { addSentenceToDraft } from '../lib/sentenceBuilder';
 import { StancePicker, type StanceChoice } from './StancePicker';
 import { CoachModels } from './CoachModels';
 import { addWordToDraft } from '../lib/feelingsNeeds';
@@ -1020,7 +1022,20 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                     </p>
                   )}
                   {/* From the second exchange on: the first one is in their own words, to show they can do it without an aid. */}
-                  {messages.length >= 2 && (
+                  {messages.length >= 2 && stretchAvailable && stance === 'narya' && (
+                    <SentenceBuilder
+                      open={wordsOpen}
+                      onToggle={rememberWordsOpen}
+                      accent={color1}
+                      onUse={(sentence) => {
+                        const next = addSentenceToDraft(draft, sentence, MAX_CHARS);
+                        if (next === null) return false;
+                        setDraft(next);
+                        return true;
+                      }}
+                    />
+                  )}
+                  {messages.length >= 2 && !(stretchAvailable && stance === 'narya') && (
                   <WordPanel
                     open={wordsOpen}
                     onToggle={rememberWordsOpen}
