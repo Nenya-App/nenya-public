@@ -23,6 +23,8 @@ import {
   type TranscriptMsg,
 } from '../lib/transcript';
 
+import { consentField } from '../lib/healthConsent';
+
 const ENDPOINT = '/api/coach';
 const MAX_SHARE_CHARS = 19000; // the report form's limit is 20,000
 
@@ -89,7 +91,7 @@ export function TranscriptTools({ messages, session, context = '', ticket, stopp
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'receipt', messages, session, ...(termsReceiptForRequest() ? { terms: termsReceiptForRequest() } : {}), ...(offers.length ? { offers } : {}), ...(edits.length ? { edits } : {}), ...(summary ? { summary: { text: summary.text, proof: summary.proof } } : {}), ...(context ? { context } : {}), ticket, ...(stopped ? { stopped: true } : {}) }),
+        body: JSON.stringify({ action: 'receipt', ...consentField(), messages, session, ...(termsReceiptForRequest() ? { terms: termsReceiptForRequest() } : {}), ...(offers.length ? { offers } : {}), ...(edits.length ? { edits } : {}), ...(summary ? { summary: { text: summary.text, proof: summary.proof } } : {}), ...(context ? { context } : {}), ticket, ...(stopped ? { stopped: true } : {}) }),
       });
       if (!res.ok) throw new Error(String(res.status));
       const data = (await res.json()) as { receipt: Receipt; transcript: SignedTranscript };

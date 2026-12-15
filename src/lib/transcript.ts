@@ -26,6 +26,8 @@ export interface TranscriptMeta {
   stop?: { category: string; kind?: string };
   /** Present when the visitor agreed to the Terms during this visit and the site signed that agreement: the Terms' effective date, the site's time and the build. */
   terms?: { terms: string; agreedAt: string; build: string };
+  /** Present when the separate consent for health information was required and given: the date of its wording. */
+  healthConsent?: string;
 }
 
 /** The transcript object exactly as the server hashed and signed it (version 3 has `meta`; older files, version 2, do not). */
