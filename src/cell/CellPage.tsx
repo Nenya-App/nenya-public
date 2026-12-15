@@ -8,7 +8,7 @@ import { FlagNotice } from '../coach/FlagNotice';
 import { CellClient, type ShareState } from '../lib/cellClient';
 import { normalizeCode, type Opened } from '../lib/cellCrypto';
 import type { SafetyFlag } from '../lib/safetyFlags';
-import { termsAcceptedFor } from '../lib/deviceMemory';
+import { termsAcceptedFor, useTextSize } from '../lib/deviceMemory';
 import { MinimalFooter } from '../app/components/MinimalFooter';
 import { LEGAL_EFFECTIVE_DATE } from '../lib/legalDocument';
 import { MODES } from '../lib/privacyModes';
@@ -67,6 +67,7 @@ export function SharePanel({ share, shared, busy, canAsk, onAsk, onAnswer }: { s
 
 export default function CellPage() {
   const [agreed, setAgreed] = useState(() => termsAcceptedFor(LEGAL_EFFECTIVE_DATE));
+  useTextSize(); // a remembered size applies here too, when the Terms panel is not shown
   const [stage, setStage] = useState<Stage>('loading');
   const [code, setCode] = useState('');
   const [joinCode, setJoinCode] = useState('');
