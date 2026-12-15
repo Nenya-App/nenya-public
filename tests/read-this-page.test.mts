@@ -96,3 +96,4 @@ ok('the build runs that step', JSON.parse(readFileSync('package.json', 'utf8')).
 ok('dev branch builds have it on', /VITE_PAGE_VOICE = "on"/.test(readFileSync('netlify.toml', 'utf8')));
 const { reviewEnv } = await import('../src/lib/envReview.ts');
 ok('the switch is listed for review if it appears on production', reviewEnv([{ key: 'VITE_PAGE_VOICE', value: 'on', inProduction: true }]).some((f) => f.key === 'VITE_PAGE_VOICE' && f.level === 'REVIEW'));
+ok('the Text size row is not read out', /<div role="group" aria-label="Text size" data-read-skip/.test(readFileSync('src/app/components/TextSizeControl.tsx', 'utf8')));
