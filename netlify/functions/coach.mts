@@ -84,6 +84,7 @@ import { addressGuardOn, repairAddresses } from '../../src/lib/addressGuard.ts';
 import { FEEL_LIKE_NOTE, feelLikeGuardOn, usesFeelLike } from '../../src/lib/feelLikeGuard.ts';
 import { ARC_CLOSE, ARC_CORE, ARC_INVITE, ARC_MENU_NOTE, ARC_NOTE, CASUAL_RULE, GUESS_NOTE, OPENING_RULE, asksForGuess, isCasual, mentionsSomeone, wordsOnlyNote, WORDS_POINTER, guardedProblems, repairArc, arcTurnLine, gapText, isStuck, isWordsOnly, namedParts, practiceArcOn } from '../../src/lib/practiceArc.ts';
 import { effectiveStance, entitledStances, layerBlock, parseStance, stanceLayers } from '../../src/lib/stances.ts';
+import { consentOk, healthConsentOn, HEALTH_CONSENT_VERSION } from '../../src/lib/healthConsent.ts';
 import { offersTheirSide } from '../../src/lib/theirSide.ts';
 import { ALL_FALLACY_IDS, STRETCH_SET_ASIDE, asksForChallenge, bodyTalk, confirmInstruction, parseConfirm, stretchOffer, stretchSoftening } from '../../src/lib/stretchStance.ts';
 import { detectSensitiveTopics } from '../../src/lib/sensitiveTopics.ts';
@@ -956,6 +957,9 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     if (!apiKey) return fail(500, 'config', chosen);
     tally(`coach.picker.${chosen}`);
   }
+  // The separate consent for health information (docs/coach-health-consent-design.md): refused before the message is looked at or passed on.
+  const consentNeeded = healthConsentOn(process.env.VITE_HEALTH_CONSENT ?? '');
+  if (consentNeeded && !consentOk(body, provider)) return fail(403, 'consent');
   if (sealedStep !== undefined) return handleSealed(req, netlify, body as Record<string, unknown>, session, { apiKey, secret, store, tally, track });
   const context = parseContext((body as { context?: unknown }).context);
   if (context === null) return fail(400, 'context');
@@ -984,6 +988,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       endedBy: 'site',
       stop: { category: stopFlag.category, ...(stopFlag.kind ? { kind: stopFlag.kind } : {}) },
       ...(termsFacts ? { terms: termsFacts } : {}),
+      ...(consentNeeded ? { healthConsent: HEALTH_CONSENT_VERSION } : {}),
     };
     const transcript = buildTranscript(withStop, session, context, meta);
     const hash = sha256(JSON.stringify(transcript));
@@ -1016,6 +1021,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       ...(pickerOn() ? { provider } : {}),
       instructions: instructionsFingerprint(),
       ...(termsFacts ? { terms: termsFacts } : {}),
+      ...(consentNeeded ? { healthConsent: HEALTH_CONSENT_VERSION } : {}),
     };
     const transcript = buildTranscript(done, session, context, meta, provenOffers(secret, (body as { offers?: unknown }).offers, done), provenEdits(secret, (body as { edits?: unknown }).edits, done), provenSummary(secret, (body as { summary?: unknown }).summary, done));
     const hash = sha256(JSON.stringify(transcript));

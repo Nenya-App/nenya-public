@@ -34,6 +34,8 @@ import { LearningOffer } from './LearningCard';
 import { WordPanel, type Picked } from './WordPanel';
 import { SentenceBuilder } from './SentenceBuilder';
 import { TheirSide } from './TheirSide';
+import { HealthConsent } from './HealthConsent';
+import { consentField, giveConsent, healthConsentOn } from '../lib/healthConsent';
 import { addSentenceToDraft } from '../lib/sentenceBuilder';
 import { StancePicker, type StanceChoice } from './StancePicker';
 import { CoachModels } from './CoachModels';
@@ -195,6 +197,18 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
   // carries, so the server binds it into the conversation's ticket. It is for the whole conversation; another service is a new conversation (the page is left and entered again).
   const modes = useCoachModes(onPicker());
   const [provider, setProvider] = useState<ServiceId | null>(null);
+  // The consent box for health information: the service it was ticked for (a change of service clears it), and whether Start was pressed without it.
+  const [healthTick, setHealthTick] = useState<string | null>(null);
+  const [healthAsked, setHealthAsked] = useState(false);
+  const healthService: string = provider ?? (import.meta.env?.VITE_COACH_PROVIDER === 'workers-ai' ? 'workers-ai' : 'venice');
+  const healthTicked = healthTick === healthService;
+  const startChat = () => {
+    if (healthConsentOn()) {
+      if (!healthTicked) { setHealthAsked(true); return; }
+      giveConsent(healthService);
+    }
+    setStage('chat');
+  };
   const choose = (p: ServiceId) => { setChosenService(p); setProvider(p); };
   useEffect(() => () => setChosenService(null), []);
   useEffect(() => { if (modes?.picker && modes.providers.length === 1 && !provider) choose(modes.providers[0]); }, [modes, provider]);
@@ -423,7 +437,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...ownerHeader() },
-        body: JSON.stringify({ messages: toWire(next), session, ticket, ...(humanToken ? { human: humanToken } : {}), shown: messages.flatMap((m) => (m.offer ? [m.offer.id] : [])), ...(shared ? { context: shared.text } : {}), ...(languageAck || ackNow ? { languageAck: true } : {}), ...(stanceToSend ? { stance: stanceToSend } : {}), ...(stanceToSend === 'narya' && soften !== null ? { soften } : {}), ...overridesForRequest() }),
+        body: JSON.stringify({ messages: toWire(next), session, ticket, ...(humanToken ? { human: humanToken } : {}), shown: messages.flatMap((m) => (m.offer ? [m.offer.id] : [])), ...(shared ? { context: shared.text } : {}), ...(languageAck || ackNow ? { languageAck: true } : {}), ...(stanceToSend ? { stance: stanceToSend } : {}), ...(stanceToSend === 'narya' && soften !== null ? { soften } : {}), ...overridesForRequest(), ...consentField() }),
       });
       if (!res.ok) {
         // Say what went wrong instead of a bare "failed". The server's answer carries a code, a reason and a reference.
@@ -824,8 +838,10 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
               <CoachModels />
               <ReadAloudSwitch voice={voice} explain stopButton={false} />
               <QuietTimeoutPicker id="coach-quiet-start" value={timeoutChoice} onChange={setTimeoutChoice} />
+              {healthConsentOn() && <HealthConsent service={svc.name} ticked={healthTicked} onChange={(on) => { setHealthTick(on ? healthService : null); setHealthAsked(false); }} />}
+              {healthAsked && !healthTicked && <p role="alert" className="text-sm">Tick the box above to start.</p>}
               <div className="flex flex-wrap items-center gap-3">
-                <Button size="lg" onClick={() => setStage('chat')} className="gap-2" style={gradientButton}>
+                <Button size="lg" onClick={startChat} className="gap-2" style={gradientButton}>
                   I understand, start
                   <ArrowRight className="size-4" />
                 </Button>
@@ -1048,6 +1064,11 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                 </div>
               )}
 
+              {stage === 'chat' && healthConsentOn() && !sending && (
+                <button type="button" className={`${linkClass} min-h-11 text-left text-sm`} onClick={() => { if (messages.length > 0) markFinished(); window.location.assign('/coach'); }}>
+                  Stop, withdraw my agreement and clear this conversation
+                </button>
+              )}
               {stage === 'chat' && !capped && !timedOut && (
                 <form
                   onSubmit={(e) => {

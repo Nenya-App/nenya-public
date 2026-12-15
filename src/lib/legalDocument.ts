@@ -33,7 +33,9 @@ export interface LegalPart {
 export const LEGAL_TITLE = 'Terms of Use & Privacy Policy';
 
 /** The effective date for a given set of switches. A function declaration, so it can be used above and by src/lib/termsDate.ts. */
-export function termsDateFor(on: { picker: boolean; workersAi: boolean; cells: boolean; greenpt?: boolean }): string {
+export function termsDateFor(on: { picker: boolean; workersAi: boolean; cells: boolean; greenpt?: boolean; healthConsent?: boolean }): string {
+  // December 17, 2026, in a build with the separate consent box for health information (VITE_HEALTH_CONSENT=on; docs/coach-health-consent-design.md): everyone is asked to agree again.
+  if (on.healthConsent) return 'December 17, 2026';
   // December 16, 2026, in a build that offers GreenPT as a third service (owner, 2026-12-16; VITE_COACH_GREENPT=on with the picker): GreenPT is a new company that receives people's words, so everyone is asked to agree again. Without it the date is unchanged.
   if (on.greenpt && on.picker) return 'December 16, 2026';
   // December 15, 2026, whatever the switches (owner, 2026-12-15): the text about messages in other languages is in every build, so everyone is asked to agree again. The earlier per-switch dates are kept below for the record.
@@ -70,11 +72,12 @@ const WORKERS_AI = import.meta.env?.VITE_COACH_PROVIDER === 'workers-ai';
 // VITE_COACH_PICKER=on, which is set together with the server's COACH_PICKER=on. With it on the date is December 14, 2026, so everyone is asked to agree again; with it off the text and the date are as before.
 // The outgoing text is the December 8 text, archived in docs/legal/archive/terms-and-privacy-until-2026-12-14.md.
 const PICKER = import.meta.env?.VITE_COACH_PICKER === 'on';
+const HEALTH_CONSENT = import.meta.env?.VITE_HEALTH_CONSENT === 'on';
 /** GreenPT is offered as a third service (VITE_COACH_GREENPT=on, with the picker, set together with the server's GREENPT_API_KEY). */
 const GREENPT = PICKER && import.meta.env?.VITE_COACH_GREENPT === 'on';
 const SERVICES_OR = GREENPT ? 'Venice AI, Cloudflare’s Workers AI or GreenPT' : 'Venice AI or Cloudflare’s Workers AI';
 // The date is December 15, 2026 in every build (see termsDateFor above): the text about messages in other languages is unconditional. The functions work out the same date (src/lib/termsDate.ts).
-export const LEGAL_EFFECTIVE_DATE = termsDateFor({ picker: PICKER, workersAi: WORKERS_AI, cells: CELLS, greenpt: GREENPT });
+export const LEGAL_EFFECTIVE_DATE = termsDateFor({ picker: PICKER, workersAi: WORKERS_AI, cells: CELLS, greenpt: GREENPT, healthConsent: HEALTH_CONSENT });
 // November 28, 2026 (owner approved the sentence): Section 15 says breathing and look choices can be sent with a shared report, shown only in a build with VITE_BREATHING_SHARE=on, which today is
 // the dev preview alone. The date is not moved by the switch (the function that signs agreements cannot see page switches). BEFORE it is turned on for the live site, move the effective date for
 // everyone, archive the outgoing text, and add the row in docs/legal/README.md.
@@ -257,6 +260,7 @@ export const LEGAL_PARTS: LegalPart[] = [
               ...(GREENPT ? ['If you choose GreenPT. ' + WHERE_GREENPT] : []),
             ] : WORKERS_AI ? [WHERE_WORKERS_AI] : [WHERE_VENICE]),
           ] },
+          ...(HEALTH_CONSENT ? [{ heading: 'Health information', paragraphs: ['What you type may include information about your health, including your mental health. Before a conversation starts, a separate box asks you to agree that Nenya may send what you type to the service that runs it, to write replies and to check for danger. It is not ticked for you, and agreeing to these Terms does not tick it. The coach cannot run without it. You can stop at any time and withdraw your agreement, which ends and clears the conversation; what has already been sent cannot be called back.'] }] : []),
           { heading: 'Removing identifiers', paragraphs: [
             'Before a message is sent, the page replaces some common identifiers (email addresses, phone numbers, street addresses, some names) with placeholders, and our server does it again. This is not a guarantee, and most names are not caught, so please leave out names, contact details and anything else identifying.',
           ] },

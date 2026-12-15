@@ -1,6 +1,6 @@
 # Design: a separate consent box for health information
 
-**Draft, 2026-12-15. Not built. Waiting for the owner's approval.** This is not legal advice, and no lawyer has reviewed the wording.
+**Approved by the owner 2026-12-15 and built on dev behind `VITE_HEALTH_CONSENT=on`.** As built, withdrawing reloads the coach page, which clears the conversation. This is not legal advice, and no lawyer has reviewed the wording.
 
 ## Why
 People tell the coach about their health and state of mind. Agreeing to the Terms is not explicit consent to that being processed ([GDPR Art. 9(2)(a)](https://gdpr-info.eu/art-9-gdpr/)). A box of its own is needed before opening in the EU, and it is good practice everywhere.

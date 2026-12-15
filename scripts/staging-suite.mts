@@ -11,6 +11,7 @@
 // what is FIXED. Exit code 1 if any check fails. The site's own switches decide what is on: scenarios that need a switch say so and are skipped
 // (reported, not failed) when the reply shows it is off. Needs the deployed site to carry the build you are testing: redeploy first.
 // Nothing from your environment is printed; the messages are invented and mild (no slurs: test 7 of the script stays yours to do by hand).
+import { HEALTH_CONSENT_VERSION } from '../src/lib/healthConsent.ts';
 import { writeFileSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ensureResearchDirs } from '../src/lib/researchDir.ts';
@@ -105,7 +106,7 @@ async function run(s: Scenario): Promise<void> {
     const res = await fetch(`${origin.origin}/api/coach`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', origin: origin.origin, ...(token ? { 'x-nenya-owner': token } : {}) },
-      body: JSON.stringify({ messages: history, session: { color1: '#7a9b9e', color2: '#DAC682' }, ticket, shown: [] }),
+      body: JSON.stringify({ messages: history, session: { color1: '#7a9b9e', color2: '#DAC682' }, ticket, shown: [], consent: { version: HEALTH_CONSENT_VERSION, service: process.env.COACH_PROVIDER || 'workers-ai' } }),
     });
     const j: any = await res.json().catch(() => ({}));
     const add = (check: string, ok: boolean, detail?: string, skipped = false): void => { results.push({ scenario: s.name, turn: t + 1, say, check, ok, ...(skipped ? { skipped } : {}), ...(detail ? { detail } : {}) }); line(`  ${skipped ? 'skip' : ok ? 'ok  ' : 'FAIL'} turn ${t + 1} ${check}${detail ? `: ${detail}` : ''}`); };
