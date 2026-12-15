@@ -29,7 +29,7 @@ const call = async (b: any) => {
 let r = await call({ messages: [{ role: 'user', content: 'I have been feeling stuck at work.' }] });
 const sent = calls.find((c) => c.url.includes('greenpt.ai'));
 ok('a turn goes to GreenPT\'s EU address with its key, and the reply comes back', r.status === 200 && /What feels heaviest/.test(r.json.reply) && !!sent && sent.url === 'https://api.eu.greenpt.ai/v1/chat/completions' && sent.init.headers.Authorization === 'Bearer gp-test-key', JSON.stringify(r.json));
-ok('the model is gemma4 and the body is a plain, non-streamed chat request', !!sent && sent.body.model === 'gemma4' && sent.body.stream === false && sent.body.messages[0].role === 'system');
+ok('the model is green-l-raw and the body is a plain, non-streamed chat request', !!sent && sent.body.model === 'green-l-raw' && sent.body.stream === false && sent.body.messages[0].role === 'system');
 ok('the same system instruction and the brevity note as on Workers AI', !!sent && /exchange 1 of 5/.test(sent.body.messages[0].content) && sent.body.messages[0].content.includes('under 80 words'));
 ok('nothing goes to Venice or Cloudflare', !calls.some((c) => /venice\.ai|cloudflare\.com/.test(c.url)));
 calls = [];

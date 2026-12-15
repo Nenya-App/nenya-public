@@ -37,3 +37,5 @@ const withG = ANSWERS.filter((a: any) => a.greenpt);
 ok('five answers have a GreenPT version, and none of them names Cloudflare or Venice', withG.length === 5 && withG.every((a: any) => !/Cloudflare|Workers AI|Venice/.test(JSON.stringify(a.greenpt))), String(withG.length));
 const model = ANSWERS.find((a: any) => a.id === 'n-howworks' || a.greenpt?.short?.includes('{model_clause}'));
 ok('the model answer, read for GreenPT, names GreenPT and not Cloudflare', !!model && /GreenPT/.test(forProvider(model, 'greenpt').short) && !/Cloudflare/.test(forProvider(model, 'greenpt').short));
+
+ok('the Terms, the card and the answer name green-l-raw, say what GreenPT lists it as, and do not still say Gemma or Google', [para, JSON.stringify(SERVICE_FACTS.greenpt), JSON.stringify(forProvider(model, 'greenpt').full)].every((t) => /Mistral Small 3\.2/.test(t) && !/Gemma|Google|gemma4/.test(t)) && /green-l-raw/.test(para) && /without GreenPT’s own added instructions/.test(para));

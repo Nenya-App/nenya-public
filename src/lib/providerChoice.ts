@@ -62,10 +62,10 @@ export const SERVICE_FACTS: Record<ServiceId, ServiceFacts> = {
     id: 'greenpt',
     name: 'GreenPT',
     runBy: 'GreenPT, an outside company in the Netherlands',
-    model: 'Gemma 4',
-    modelNote: 'An open model released by Google, offered by GreenPT as “gemma4”. It is not an “uncensored” version. The limits on what the coach says come from the model’s own written rules and from Nenya’s own checks, which are simple and can miss things.',
+    model: 'green-l-raw',
+    modelNote: 'GreenPT’s model, without GreenPT’s own added instructions. GreenPT’s website lists it as based on Mistral Small 3.2, from the French company Mistral AI. It is not an “uncensored” version. The limits on what the coach says come from the model’s own written rules and from Nenya’s own checks, which are simple and can miss things.',
     rows: [
-      { label: 'Who receives your words', text: 'GreenPT, after our server has read and checked them. We use its European address, not its separate United States one. Google, who made the model, does not receive your messages.' },
+      { label: 'Who receives your words', text: 'GreenPT, after our server has read and checked them. We use its European address, not its separate United States one. Mistral AI does not receive your messages.' },
       { label: 'Encryption', text: 'GreenPT reads your message to answer it, so it is not encrypted from GreenPT. There is no “Private” mode on this service. Our server reads your message first, in memory, to take out names and check for crisis. We do not store it.' },
       { label: 'What the service says it does', text: 'GreenPT says it does not use what you send through its API to train AI models, and keeps requests only in memory, with error logs and usage records that hold no message text. It does not say how long backups are kept. We cannot check any of this ourselves.' },
       { label: 'Limits', text: 'It has its own daily limit, so it can close for the day while the others stay open. Once it is closed for the day, it takes no new conversations; our limit does not cut off one already under way. If the service stops answering during your conversation, your words are not sent to the other services. You can start a new conversation there.' },

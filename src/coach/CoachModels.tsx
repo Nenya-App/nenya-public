@@ -15,10 +15,10 @@ const BY_SERVICE: Record<ServiceId, ModelRow> = {
     ],
   },
   greenpt: {
-    name: 'Gemma 4',
+    name: 'green-l-raw',
     runBy: 'GreenPT, an outside service',
     about: [
-      'It is an open model released by Google. It is not an “uncensored” version. The limits on the coach come from its written rules and from Nenya’s own checks, which are simple and can miss things.',
+      'GreenPT’s website lists it as based on Mistral Small 3.2, from the French company Mistral AI. It is used without GreenPT’s own added instructions. It is not an “uncensored” version. The limits on the coach come from its written rules and from Nenya’s own checks, which are simple and can miss things.',
       'Your message goes to our server first. It swaps some names and numbers for blanks and checks the words. GreenPT reads your message to answer it. It is not hidden from GreenPT.',
     ],
   },
