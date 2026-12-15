@@ -34,7 +34,10 @@ export const LEGAL_TITLE = 'Terms of Use & Privacy Policy';
 
 /** The effective date for a given set of switches. A function declaration, so it can be used above and by src/lib/termsDate.ts. */
 export function termsDateFor(on: { picker: boolean; workersAi: boolean; cells: boolean }): string {
-  return on.picker ? 'December 14, 2026' : on.workersAi ? 'December 8, 2026' : on.cells ? 'November 28, 2026' : 'November 27, 2026';
+  // December 15, 2026, whatever the switches (owner, 2026-12-15): the text about messages in other languages is in every build, so everyone is asked to agree again. The earlier per-switch dates are kept below for the record.
+  // Before this: picker December 14, Workers AI December 8, cells November 28, otherwise November 27.
+  void on;
+  return 'December 15, 2026';
 }
 // The November 20, 2026 revision (docs/drafts/terms-screening-classifier-draft.md): the small hate-speech classifier, described in Sections 3, 13 and 15. Its sentences appear only in a build with
 // VITE_SCREEN_MODEL=on, turned on together with COACH_SCREEN on the live site, so these Terms are true whichever switches are live. With it off the text is the November 19 text, and so is the date;
@@ -65,7 +68,7 @@ const WORKERS_AI = import.meta.env?.VITE_COACH_PROVIDER === 'workers-ai';
 // VITE_COACH_PICKER=on, which is set together with the server's COACH_PICKER=on. With it on the date is December 14, 2026, so everyone is asked to agree again; with it off the text and the date are as before.
 // The outgoing text is the December 8 text, archived in docs/legal/archive/terms-and-privacy-until-2026-12-14.md.
 const PICKER = import.meta.env?.VITE_COACH_PICKER === 'on';
-// The picker went live on December 14, 2026, so that is its date. The functions work out the same date from their own settings (src/lib/termsDate.ts).
+// The date is December 15, 2026 in every build (see termsDateFor above): the text about messages in other languages is unconditional. The functions work out the same date (src/lib/termsDate.ts).
 export const LEGAL_EFFECTIVE_DATE = termsDateFor({ picker: PICKER, workersAi: WORKERS_AI, cells: CELLS });
 // November 28, 2026 (owner approved the sentence): Section 15 says breathing and look choices can be sent with a shared report, shown only in a build with VITE_BREATHING_SHARE=on, which today is
 // the dev preview alone. The date is not moved by the switch (the function that signs agreements cannot see page switches). BEFORE it is turned on for the live site, move the effective date for
