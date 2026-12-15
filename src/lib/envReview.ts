@@ -46,6 +46,7 @@ const REVIEW_IF_SET: Record<string, string> = {
   VITE_SUMMARY_REQUEST: 'the summary button',
   COACH_PICKER: 'the provider picker (the visitor chooses Venice or Workers AI at the start of a conversation); staging first, production only after the owner approves the choice screen and the Terms wording',
   VITE_COACH_VOICE: 'the coach\'s "Read replies aloud" switch (a build switch); staging first, production only after the owner has tried it',
+  VITE_PAGE_VOICE: '"Read this page" on the About pages and Why Nenya (a build switch); staging first, production only after the owner has tried it by ear',
   VITE_COACH_PICKER: 'the provider picker\'s choice screen and Terms wording (a build switch)',
   VITE_COACH_GREENPT: 'GreenPT as a third service on the picker, with its Terms wording and new Terms date (a build switch); needs the picker and GREENPT_API_KEY',
   COACH_TURNSTILE: 'the humanity check (`shadow` counts; `on` refuses a failed first message)',
