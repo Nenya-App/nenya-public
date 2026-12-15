@@ -601,7 +601,7 @@ export const ANSWERS: Answer[] = [
       'It also screens for attempts to give the coach instructions or change how it works, and such a message is not sent, so you can reword it. Before a message is sent, the page and then the server replace common identifiers (email addresses, phone numbers, street addresses, and some names) with placeholders. Conversations are limited to five exchanges and 500 characters a message, and there are daily limits and a rest period.',
       'Some words on the page are written by us ahead of time: the opening greeting, the closing message, the safety notices and the crisis resources.',
       'Other checks are on the How the Checks Work page. A message that is a single word, or looks like a slip of the keys, is not sent and uses no turn; you are asked to write it again. Insults aimed at the coach never end your conversation. None of the checks keeps your message, a score, or a profile of you, and none reports you to anyone. We keep plain daily counts only, with nothing that identifies anyone.',
-      'None of this is a guarantee, and none of it is a safety system you should rely on. The checks are simple, they read English only, they can miss things, and they can flag harmless words. The coach cannot help in a crisis and is not therapy. If a notice looks wrong to you, you can report it, and nothing is sent unless you press Send.',
+      'None of this is a guarantee, and none of it is a safety system you should rely on. The checks are simple, they read English only, they can miss things, and they can flag harmless words. If you write in another language, the page tells you so and asks before sending it; a model then checks the message once for danger before the coach replies, and it can miss things too. The coach cannot help in a crisis and is not therapy. If a notice looks wrong to you, you can report it, and nothing is sent unless you press Send.',
     ],
     links: [{ label: 'How the Checks Work', page: 'how-checks-work' }, { label: 'Terms, Section 15: The coach demo', page: 'terms' }, { label: 'PII Scrubbing Tutorial', page: 'pii-scrubbing' }, { label: 'Our Privacy Promise', page: 'privacy-promise' }],
     tutorial: 'Safety lesson: how the precautions work, step by step (the PII Scrubbing Tutorial is the format model).',
@@ -782,8 +782,9 @@ export const ANSWERS: Answer[] = [
   // ───────────────────────────────── Part C: the coach, in its own voice ─────────────────────────────────
   {
     id: 'c-ai', part: 'coach', title: 'Are you an AI? Are you a person?',
-    asked: ['are you real', 'are you a person', 'are you a bot', 'am I talking to a human', 'are you an AI'],
-    short: 'I\'m an AI, not a person. These replies are written by an AI, not typed by someone. I don\'t have a body, a family, or a daily life, and I don\'t have favorites. What happens to what you write is explained in the Terms. I can still listen and help you find words for what you are feeling and needing.',
+    asked: ['are you real', 'are you a person', 'are you a bot', 'am I talking to a human', 'are you an AI', 'what are you, exactly'],
+    // The owner's wording (2026-11-28): asked what it is, the coach's answer is the site's, long and plain rather than evasive.
+    short: "I'm an AI, a computer program. I'm not a person, and no one is typing these replies.\n\nI have no body, family, past or daily life, and no feelings or favorites of my own.\n\nI can't carry on a relationship with you. This conversation ends after five exchanges. I don't remember it afterwards, and a new one starts without knowing anything about this one unless you bring it in yourself.\n\nI'm not your friend, companion, partner, therapist or counselor. I'm an early prototype of a thinking aid, and I can be wrong.\n\nI'm not for emergencies. In the US or Canada, call or text 988. Elsewhere, findahelpline.com lists local lines.\n\nThe Terms explain what happens to what you write.",
     full: [
       'I\'m an AI. I have no body, no family, no past, and no daily life of my own, and no favorite colors or foods. When you ask what I am, that is a real question, so I answer it first and plainly, before turning back to you.',
       'I don\'t pretend to be a person, and I don\'t describe a life I haven\'t had. What I can do is listen closely, reflect back what I hear, and help you find words for the feelings and needs underneath. You decide what is true for you.',
@@ -795,12 +796,14 @@ export const ANSWERS: Answer[] = [
       { claim: 'the coach instructions state it is an AI with no body, family, past or daily life', file: COACH, has: 'You are an AI. You have no body, family, past or daily life, no favorites' },
       { claim: 'never say you are a person', file: COACH, has: 'Never say you are a person, never say you are not an AI' },
       { claim: 'the replies are written by an AI model, not by the site\'s people (the reader clause)', file: VENICE_TERMS, has: 'written by an AI model run by Venice AI, not by us' },
+      { claim: 'a conversation is five exchanges', file: COACH, has: 'const MAX_TURNS = 5' },
+      { claim: 'it does not remember a conversation, and Nenya does not keep it', file: COACH, has: 'you will not remember this conversation, and Nenya does not keep it' },
     ],
     status: 'ready',
   },
   {
     id: 'c-memory', part: 'coach', title: 'Will you remember me? Do you keep this?',
-    asked: ['will you remember me', 'do you remember our last chat', 'will you remember this', 'can you remember me next time', 'will you think about this afterward', 'will you think about me later', 'if I tell you this will you think about it afterward'],
+    asked: ['will you remember me', 'do you remember our last chat', 'will you remember this', 'can you remember me next time', 'will you think about this afterward', 'will you think about me later', 'if I tell you this will you think about it afterward', 'can we pick up where we left off'],
     short: 'Not after this conversation. While it lasts, up to five exchanges, I hold on to what you tell me. At the end I say back what I heard, in your words, and the signed transcript you can download keeps exactly what was said. When it ends, or you close the tab, I won\'t remember it, and Nenya doesn\'t keep it.',
     full: [
       'While this conversation lasts, up to five exchanges, I can see everything you have said in it and I use it, so you do not have to repeat yourself. That is the whole of my memory: it holds for this conversation and no longer.',
@@ -907,7 +910,7 @@ export const ANSWERS: Answer[] = [
     full: [
       'The demo checks each message for signs of crisis. If a message clearly suggests that you or someone else may be in danger, says that you have seriously harmed someone, describes violence in graphic detail, or says you are attracted to children, it is not sent to the AI, the conversation ends, and the page shows emergency numbers and support lines (and, when the message says you have harmed someone, how to find a lawyer and what reporting involves). If a message is less clear, it is sent with an instruction to respond with care, and the page shows the same resources.',
       'It also screens for attempts to give the coach instructions or change how it works, such as asking it to ignore its rules or reveal its setup. A message that looks like that is not sent, and you can reword it.',
-      'A message that is a single word, or looks like a slip of the keys, is not sent and uses no turn: you are asked to write it again. A conversation also ends after five exchanges, and a limit can stop a new conversation from starting (see "Why the coach is limited"). Insults aimed at the coach never end a conversation. The checks are simple, they read English only, and none is a safety system you should rely on: they can miss things and can flag harmless words. If a notice was wrong, you can report it; a report is sent only if you press Send.',
+      'A message that does not look like English is held until you agree to send it anyway; a model then reads it once, only to see whether it suggests danger or self-harm, and if it does the conversation ends with the same numbers. If that check fails, the message is not sent and uses no turn. A message that is a single word, or looks like a slip of the keys, is not sent and uses no turn: you are asked to write it again. A conversation also ends after five exchanges, and a limit can stop a new conversation from starting (see "Why the coach is limited"). Insults aimed at the coach never end a conversation. The checks are simple, they read English only, and none is a safety system you should rely on: they can miss things and can flag harmless words. If a notice was wrong, you can report it; a report is sent only if you press Send.',
     ],
     links: [{ label: 'Terms, Section 15', page: 'terms' }],
     tutorial: 'Safety lesson: what the notices mean and what to do.',
@@ -1218,8 +1221,18 @@ const EXTRA_PATTERNS: Record<string, RegExp[]> = {
   'n-languages': [/\bis\s+there\s+a\s+(?:spanish|french|german|portuguese|chinese|arabic|hindi|italian|japanese|korean|russian)\s+version\b|\bavailable\s+in\s+(?:spanish|french|german|portuguese|chinese|arabic|hindi|italian|japanese|korean|russian)\b/i],
   'n-else': [/\bwhat\s+other\s+tools\s+are\s+on\s+(?:this|the)\s+site\b|\bwhat\s+can\s+i\s+do\s+(?:on\s+nenya|here)\s+besides\b|\bwhat\s+is\s+on\s+this\s+site\b/i],
   'n-terms-change': [/\bdid\s+the\s+terms\s+change\b|\bwhy\s+do\s+i\s+have\s+to\s+accept\s+the\s+terms\b|\bwhat\s+is\s+different\s+in\s+the\s+new\s+terms\b/i],
-  'c-ai': [/\bare\s+you\s+actually\s+(?:a\s+)?(?:person|human|real)\b|\bis\s+a\s+real\s+person\s+reading\b/i],
-  'c-memory': [/\bdo\s+you\s+keep\s+a\s+memory\s+of\s+me\b|\bif\s+i\s+come\s+back\s+will\s+you\s+know\s+me\b|\bdo\s+you\s+recogni[sz]e\s+me\b/i],
+  'c-ai': [
+    /\bare\s+you\s+actually\s+(?:a\s+)?(?:person|human|real)\b|\bis\s+a\s+real\s+person\s+reading\b/i,
+    // "What are you, exactly?" and its kin (2026-11-28). Anchored to the end, so "what are you doing?" is left alone.
+    /\bwhat\s+(?:exactly\s+|even\s+|really\s+)?are\s+(?:you|u)(?:\s*,)?(?:\s+(?:exactly|really|actually|anyway))?\s*[?.!]*\s*$/i,
+    /\bwhat\s+(?:kind|sort|type)\s+of\s+(?:thing|being|entity|program|ai)\s+are\s+you\b|\bwhat\s+am\s+i\s+(?:talking|speaking|chatting)\s+(?:to|with)\s*[?.!]*\s*$/i,
+  ],
+  'c-memory': [
+    /\bdo\s+you\s+keep\s+a\s+memory\s+of\s+me\b|\bif\s+i\s+come\s+back\s+will\s+you\s+know\s+me\b|\bdo\s+you\s+recogni[sz]e\s+me\b/i,
+    // Coming back to this conversation (2026-11-28). Asked of the coach and ending there, so "how can we pick up where we left off with my sister?" is left alone.
+    /(?<!\bhow\s)\b(?:can|could|will|would)\s+(?:i|we|you)\s+(?:come\s+back\s+(?:(?:tomorrow|later|again|another\s+time)\s+)?(?:and\s+)?)?(?:pick\s+(?:this\s+|it\s+)?(?:back\s+)?up|carry\s+on|continue|resume)\s+(?:from\s+)?where\s+we\s+left\s+off(?:\s+(?:tomorrow|later|next\s+time|another\s+time))?\s*[?.!]*\s*$/i,
+    /(?<!\bhow\s)\b(?:can|could|will|would)\s+(?:i|we)\s+(?:come\s+back\s+and\s+)?(?:continue|resume|finish|pick\s+up)\s+(?:this|our)\s+(?:conversation|chat|talk)\s+(?:later|tomorrow|next\s+time|another\s+(?:day|time))\s*[?.!]*\s*$/i,
+  ],
   'c-feelings': [/\bcan\s+i\s+hurt\s+your\s+feelings\b|\bdo\s+you\s+(?:actually|really)\s+feel\s+anything\b|\bdo\s+you\s+feel\s+sad\s+when\s+i\b|\bdo\s+you\s+get\s+lonely\b|\bdo\s+you\s+really\s+care\b|\bdoes\s+it\s+bother\s+you\s+when\s+i\b/i],
   'c-friend': [/\bwill\s+you\s+be\s+there\s+for\s+me\s+always\b|\bcan\s+i\s+just\s+talk\s+to\s+you\s+instead\s+of\s+people\b|\bare\s+you\s+the\s+only\s+one\s+who\s+understands\s+me\b/i],
   'c-therapy': [/\bdo\s+you\s+think\s+i\s+have\s+(?:depression|anxiety|adhd|ptsd|bipolar)\b/i],

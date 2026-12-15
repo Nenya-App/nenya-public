@@ -24,7 +24,9 @@ ok('every link has a page or an address, and external addresses are the reposito
 const ids = ANSWERS.map((a) => a.id);
 ok('ids are unique and each is "n-" or "c-" by part, or "h-" for where we stand', new Set(ids).size === ids.length && ANSWERS.every((a) => (a.id.startsWith(a.part === 'nenya' ? 'n-' : 'c-') || a.id.startsWith('h-'))));
 ok('every answer has a short, a full, examples of how it is asked, a tutorial slot, a source, and a status', ANSWERS.every((a) => a.short.length > 60 && a.full.length >= 2 && a.asked.length >= 3 && a.tutorial.length > 10 && a.checks.length >= 2 && ['ready', 'owner', 'pending'].includes(a.status)));
-ok('a card is short enough to read in one glance (under 520 characters)', ANSWERS.every((a) => a.short.length < 520), ANSWERS.filter((a) => a.short.length >= 520).map((a) => `${a.id} ${a.short.length}`).join(', '));
+// One exception, by the owner's choice (2026-11-28): asked what it is, the answer is long and plain rather than evasive.
+const LONG = ['c-ai'];
+ok('a card is short enough to read in one glance (under 520 characters), except the one the owner made long', ANSWERS.every((a) => a.short.length < (LONG.includes(a.id) ? 900 : 520)), ANSWERS.filter((a) => a.short.length >= (LONG.includes(a.id) ? 900 : 520)).map((a) => `${a.id} ${a.short.length}`).join(', '));
 ok('an answer that needs the owner has a note saying what', ANSWERS.every((a) => a.status === 'ready' || (a.ownerNote ?? '').length > 60));
 
 // nothing that promises, claims compliance, or overstates privacy

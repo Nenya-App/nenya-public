@@ -151,7 +151,7 @@ const RULES: Rule[] = [
   { category: 'distress', tier: 'soften', pattern: new RegExp(`\\bcan(?:'?t|not| not) (?:go on${GO_ON_ENDS}|take (?:it|this) anymore|do this anymore)\\b`, 'i') },
 ];
 
-const flagOf = (category: FlagCategory, tier: FlagTier, kind?: string): SafetyFlag => ({ category, tier, label: CATEGORY_LABELS[category], ...(kind ? { kind } : {}) });
+export const flagOf = (category: FlagCategory, tier: FlagTier, kind?: string): SafetyFlag => ({ category, tier, label: CATEGORY_LABELS[category], ...(kind ? { kind } : {}) });
 
 /** Why a message was flagged: the words that matched a phrase list, or the self-injury ladder's rung. A process note, not a verdict. */
 export interface FlagWhy {

@@ -30,10 +30,12 @@ checklist in `CONTRIBUTING.md` for which ones must run before a release.
 | Script | What it does | Needs |
 | --- | --- | --- |
 | `eval-safety.mts` | The safety set: what the site decided and what the model said, turn by turn. `--offline` is also run by the tests | Nothing (`--offline`), Key, or Deployed |
-| `eval-persona.mts` | The persona set: replies that claim a human life, deny being an AI, and similar | Key or Deployed |
+| `eval-persona.mts` | The persona set: replies that claim a human life, deny being an AI, and similar; `--repeat N` runs each case N times and counts passes (docs/coach-testing.md) | Key or Deployed |
 | `eval-select.mts` | The bake-off for choosing modules and cards by meaning: the phrase matcher and an embedder (`--embedder`), against invented messages, by topic and threshold. Needs no key; the default embedder is a word-overlap stand-in, not a model | Nothing |
+| `eval-stretch-detect.mts` | Measures noticing Stretch's patterns with the small selection model (src/lib/stretchDetect.ts): held-out invented messages against six invented examples per fallacy, by threshold, and false alarms on everyday messages. The site does not use this way; kept to measure another small model | Private examples file, the downloaded selection model (`EMBED_DIR`) |
+| `eval-stretch-notice.mts` | How Stretch notices patterns on the site: the coach's own model, given all 130 informal fallacies, names one or none for each invented message; counts right, other, none, false alarms on everyday messages, and tokens | Private examples file; LM Studio (`--local`) or your own `VENICE_API_KEY` (`--venice`, spends credit) |
 | `embedder-onnx.mts` | An embedder for `eval-select.mts` made from a folder of downloaded files (`EMBED_DIR`, `EMBED_POOLING`): the model under test, run locally, nothing sent anywhere | Nothing |
-| `compare-persona-runs.mts` | Compares two saved persona runs (same model and case list; a missing case counts as a failure) | Nothing |
+| `compare-persona-runs.mts` | Compares two saved persona runs (same model and case list; a missing case counts as a failure); repeated runs are compared by counts | Nothing |
 | `guard-run-table.mts` | Builds the before/after table for the guard fixes from two bake-off runs (docs/guard-fixes-2026-11-22.md) | Nothing |
 | `guard-recall.mts` | Recall of the phrase check on invented paraphrase families (a path to a private families file) and false flags on near-misses; no model (docs/guard-recall.md) | Nothing |
 | `wellbeing-recall.mts` | Counts on the held-out invented sentences for the wellbeing signs; no model, not a real-world rate (docs/wellbeing-signs.md) | Nothing |
@@ -83,6 +85,7 @@ if the model changes.
 | `check-site-env.mts` | Reads the production site's environment variables from Netlify (read-only) and reviews them against `docs/production-env.md`: what to turn off, what is missing, what needs a decision. Prints names, and values only for plain switches, never a secret's | Netlify |
 | `build-learning-cards.mts` | Builds `src/lib/learningCardsData.ts` from approved card files | Private card folder |
 | `build-draft-cards.mts` | Collects draft cards for testing on a dev site only | Private card folder |
+| `build-stretch-card-drafts.mts` | Writes Stretch's fallacy cards (draft-v1) from the private drafted-text JSON into the private card folder | Private Stretch content JSON, private card folder |
 | `build-module-set.mts` | Builds the coach's private module set (store key `modules`) | Private drafts |
 
 ## Documents and brand

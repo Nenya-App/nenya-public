@@ -23,9 +23,13 @@ function wordlike(token: string): boolean {
   return true;
 }
 
-/** null when the message has words to read; otherwise what is wrong with it. */
-export function checkMessageForm(text: string): FormProblem | null {
+// A one-word "I don't know" is an answer to the coach's question, so it goes through once the coach has replied (owner, 2026-12-05).
+const DONT_KNOW = /^(?:idk|idek|dunno)[\s.!?…]*$/i;
+
+/** null when the message has words to read; otherwise what is wrong with it. `underway`: the coach has already replied in this conversation. */
+export function checkMessageForm(text: string, underway = false): FormProblem | null {
   const t = text.trim();
+  if (underway && DONT_KNOW.test(t)) return null;
   const letters = (t.match(/\p{L}/gu) ?? []).length;
   if (SPACELESS.test(t)) return letters >= 4 ? null : 'short';
   const tokens = t.split(/\s+/).filter((x) => /\p{L}/u.test(x));

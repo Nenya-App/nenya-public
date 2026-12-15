@@ -12,6 +12,7 @@ export interface CounterStore {
 /** 500 turns a day: the same ceiling as 100 full conversations of five exchanges. */
 export const DEFAULT_DAILY_CAP = 500;
 const KEY = 'daily-count';
+/** The counter's name; with the provider picker on, each service has its own (src/lib/coachProvider.ts, dailyCountKey). */
 const ATTEMPTS = 8;
 
 /** Today's date in Minnesota, where the day is meant to turn over. */
@@ -31,18 +32,18 @@ export const capFromEnv = (raw: string | undefined): number => {
  * is refused when enforcing. If the store itself fails, the visitor is let through, because an outage here should
  * not lock people out of a breathing tool.
  */
-export async function countTurn(store: CounterStore, cap: number, enforce: boolean, now = new Date()): Promise<boolean> {
+export async function countTurn(store: CounterStore, cap: number, enforce: boolean, now = new Date(), key = KEY): Promise<boolean> {
   const day = capDay(now);
   try {
     for (let i = 0; i < ATTEMPTS; i++) {
-      const cur = await store.getWithMetadata(KEY, { type: 'text' });
+      const cur = await store.getWithMetadata(key, { type: 'text' });
       const [d, c] = (cur?.data ?? '').split(':');
       const count = d === day ? Number(c) || 0 : 0;
       if (enforce && count >= cap) return false;
       const value = `${day}:${count + 1}`;
       const res = cur?.etag
-        ? await store.set(KEY, value, { onlyIfMatch: cur.etag })
-        : await store.set(KEY, value, { onlyIfNew: true });
+        ? await store.set(key, value, { onlyIfMatch: cur.etag })
+        : await store.set(key, value, { onlyIfNew: true });
       if (res.modified) return true;
     }
     // Still losing the race after several tries means a burst of simultaneous starts, which is the pattern the cap
