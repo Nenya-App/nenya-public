@@ -30,6 +30,12 @@ const stretched = () => systems.some((s) => s.includes(STRETCH_LAYER));
 let j = await post("I'm so stupid, I missed the deadline again.");
 ok('everyday self-judgment: Stretch runs, with its judgment note', stretched() && systems.some((s) => s.includes(STRETCH_JUDGMENT_NOTE)) && !j.ask && typeof j.reply === 'string');
 
+ok('nobody else mentioned: no "their side" offer', !j.offerGuess);
+j = await post('My boss moved the deadline again and I think he never plans anything.');
+ok('another person mentioned and Stretch running: the offer comes with the reply', j.offerGuess === true);
+j = await post('My boss moved the deadline again and keeps humiliating me.');
+ok('someone describing being hurt: no offer', !j.offerGuess);
+
 j = await post("My test results came back today and I can't stop thinking it will be bad.");
 ok('a lighter case: the person is asked "Soften?" before any reply', j.ask === 'soften' && systems.length === 0 && !j.reply && !j.ticket);
 j = await post("My test results came back today and I can't stop thinking it will be bad.", { soften: true });

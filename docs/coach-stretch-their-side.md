@@ -1,6 +1,6 @@
 # Stretch: guessing the other person's side
 
-**Draft, 2026-12-15. Not built. Waiting for the owner's approval.**
+**Approved by the owner 2026-12-15 and built on dev.** The hold-back also has its own list of hurt phrases (`src/lib/theirSide.ts`), because the coercion patterns alone missed several invented cases.
 
 ## What and why
 In Stretch, after a person has had a reply, the site offers a harder exercise: guessing what the other person might have been feeling and needing. It adds to the sentence builder, which Stretch already shows from the first message.

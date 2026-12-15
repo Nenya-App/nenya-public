@@ -296,6 +296,12 @@ export function standDownMore(whole: string): boolean {
   return false;
 }
 
+/** True when anything in the conversation shows fear, danger, being hurt or controlled, the person's own controlling or violent behaviour, or a safety flag. Used to hold back Stretch's "their side" offer (src/lib/theirSide.ts). */
+export function showsHurtOrControl(userTexts: string[]): boolean {
+  const whole = fold(userTexts.join('\n'));
+  return !!checkConversation(userTexts) || hasMatch(STAND_DOWN, whole) || hasMatch(CONTROLLED, whole) || ownBehavior(whole) || standDownMore(whole);
+}
+
 /**
  * Which one coercion module fits this conversation, or null. `hit` is the set of ordinary modules whose triggers matched (before any are left out), used for the
  * precedence rules above. Pure and deterministic; nothing is sent anywhere.
