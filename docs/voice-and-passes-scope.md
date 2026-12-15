@@ -24,10 +24,26 @@ A conversation's words go only to the service the person chose, as now.
 | Service | AI voice reads replies | Speak a message |
 |---|---|---|
 | Venice AI | yes (Kokoro) | device dictation only |
-| Cloudflare | yes (Aura-1) | device dictation only |
+| Cloudflare | yes (Aura-2 proposed) | device dictation only |
 | GreenPT | no model for it | yes (GreenPT's speech-to-text) |
 
 Sealed mode has neither. Adding transcription on Venice or Cloudflare is a later question.
+
+## Choosing a voice (owner, 2026-12-15)
+A buyer picks from the best voices available. Proposed: a short list per service, not every voice a provider has, chosen by the owner by ear.
+
+| Conversation | Model | Candidates to listen to | List price per 500-character reply |
+|---|---|---|---|
+| Venice | Kokoro (labelled Private) | `af_heart`, `af_bella`, `af_nicole`, `bf_emma`, `am_fenrir`, `am_michael` | about $0.002 |
+| Cloudflare | Aura-2 (zero data retention, partner model) | from its 40 speakers, such as `thalia`, `andromeda`, `helena`, `apollo`, `arcas`, `luna` | about $0.015 (Aura-1, the earlier choice, is about $0.008) |
+
+The first four Kokoro voices are the English ones its model card grades B- or better; the two male voices are graded C+. The Aura-2 names are only a place to start: none has been heard. Whether Venice offers each Kokoro voice by these names must be checked. Prices and labels were read on 2026-12-15.
+
+- **Venice has costlier models too** (xAI, Orpheus, Chatterbox, Qwen; about $19 to $113 per million characters, against $3.50 for Kokoro), labelled Private. Worth a listen if Kokoro is not good enough. Models it labels **Anonymized** are left out: the provider may see the text.
+- **Hearing before paying:** one fixed sample sentence per voice, made once and served as a file, so a preview costs no pass and sends nothing. Check that the providers' terms allow this.
+- **One pass, one price:** keep the list to voices of similar cost, or a pass buys a different number of characters for each.
+- The server accepts only voices on the list. The choice is sent with each request and not stored by us.
+- GreenPT has no voice model, so a GreenPT conversation has the device voice.
 
 ## Speaking a message
 1. The person presses "Record", speaks, presses "Stop". Nothing records before the press, and a visible sign shows while it does. A recording stops by itself at 60 seconds.
