@@ -41,3 +41,6 @@ GreenPT's [terms](https://docs.greenpt.ai/privacy/terms) (section 4) and [privac
 
 ## The trial script
 `bash scripts/try-greenpt-tools.sh` asks for the key at a hidden prompt and runs all the models on invented messages, printing scores. It changes nothing.
+
+## Where GreenPT stands (owner, 2026-12-15)
+A written agreement for special-category data needs spending of at least 500 euros a month with GreenPT, which Nenya does not do. So GreenPT waits: testing with invented messages and energy readings only, not offered to real visitors. The trial script now also compares chat models and prints GreenPT's own energy and emissions estimates.
