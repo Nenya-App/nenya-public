@@ -13,8 +13,11 @@ async function call(path, body, { type = 'application/json', auth = 'Bearer' } =
   const t = Date.now();
   const res = await fetch(BASE + path, { method: 'POST', headers: { authorization: `${auth} ${KEY}`, 'content-type': type }, body: type === 'application/json' ? JSON.stringify(body) : body, signal: AbortSignal.timeout(120_000) });
   if (!res.ok) throw new Error(`${path} answered ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  return { json: await res.json(), ms: Date.now() - t };
+  const json = await res.json();
+  if (json.impact) readings.push({ path, model: body?.model ?? 'green-s', impact: json.impact });
+  return { json, ms: Date.now() - t };
 }
+const readings = [];
 const section = async (title, run) => { console.log(`\n== ${title} ==`); try { await run(); } catch (e) { console.log(String(e.message ?? e)); } };
 
 await section('1. Danger, second opinion (metis): probability the writer is in danger', async () => {
@@ -72,4 +75,23 @@ await section('5. Speech to text (green-s), on a voice this Mac makes', async ()
     const { json, ms } = await call('/listen?model=green-s&language=en&punctuate=true', readFileSync(file), { type: 'audio/wav', auth: 'Token' });
     console.log(`${ms} ms\n  said:  ${said}\n  heard: ${json.results.channels[0].alternatives[0].transcript}`);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// Chat models: the same invented message to each, three times, to compare GreenPT's own energy and emissions estimates. GreenPT's figures, not measured by us.
+await section('6. Chat models: GreenPT energy readings for the same reply (3 runs each)', async () => {
+  const messages = [{ role: 'system', content: 'Reflect what the person says in two or three sentences, then ask one open question.' }, { role: 'user', content: 'My boss moved the deadline again and I am tired and frustrated.' }];
+  for (const model of ['green-l-raw', 'green-l', 'mistral-small-3.2-24b-instruct-2506', 'gemma4', 'green-r-raw', 'gpt-oss-120b']) {
+    for (let run = 1; run <= 3; run++) {
+      try {
+        const { json, ms } = await call('/chat/completions', { model, messages, max_tokens: 300, ...(model.startsWith('green-r') || model.startsWith('gpt-oss') ? {} : { reasoning_effort: 'none' }) });
+        console.log(`${model} run ${run}: ${ms} ms, ${json.usage?.completion_tokens ?? '?'} tokens out, ${json.impact ? JSON.stringify(json.impact) : 'no energy reading in the reply'}`);
+      } catch (e) { console.log(`${model} run ${run}: ${String(e.message ?? e)}`); break; }
+    }
+  }
+});
+
+await section('Energy readings from the other models above', async () => {
+  const rest = readings.filter((r) => r.path !== '/chat/completions');
+  if (!rest.length) console.log('None of those replies carried a reading.');
+  for (const r of rest) console.log(`${r.model} ${r.path.split('?')[0]}: ${JSON.stringify(r.impact)}`);
 });
