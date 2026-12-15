@@ -20,6 +20,7 @@ import PartnerPractice from './about/PartnerPractice';
 import PIIScrubbingDemo from './PIIScrubbingDemo';
 import { ErrorBoundary } from './ErrorBoundary';
 import { AppFooter } from './AppFooter';
+import PageVoice from './PageVoice';
 
 interface AboutNenyaProps {
   onBack: () => void;
@@ -108,6 +109,7 @@ export default function AboutNenya({ onBack, onRestartDemo, initialSection, onOp
 
   return (
     <ErrorBoundary>
+      <PageVoice>
       {currentSection === 'menu' && (
         <AboutMenu 
           onBack={onBack} 
@@ -212,6 +214,7 @@ export default function AboutNenya({ onBack, onRestartDemo, initialSection, onOp
       {currentSection === 'terms' && (
         <TermsOfService onBack={handleBackToMenu} />
       )}
+      </PageVoice>
     </ErrorBoundary>
   );
 }
