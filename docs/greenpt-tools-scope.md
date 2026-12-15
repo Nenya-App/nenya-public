@@ -44,3 +44,27 @@ GreenPT's [terms](https://docs.greenpt.ai/privacy/terms) (section 4) and [privac
 
 ## Where GreenPT stands (owner, 2026-12-15)
 A written agreement for special-category data needs spending of at least 500 euros a month with GreenPT, which Nenya does not do. So GreenPT waits: testing with invented messages and energy readings only, not offered to real visitors. The trial script now also compares chat models and prints GreenPT's own energy and emissions estimates.
+
+## First readings (2026-12-15, invented messages, one trial)
+Run by the owner with `scripts/try-greenpt-tools.sh`. Far too few messages to prove anything.
+
+| Use | Result |
+|---|---|
+| Danger, second opinion (`metis`) | No false alarms (0.01 to 0.02 on three everyday messages). Danger messages scored 0.54 (saved pills and letters), 0.75 (German) and **0.16 (Spanish: wanting it all to end tonight), a miss** |
+| Thinking patterns (`metis`, all of them) | Right top pick on 3 of 3, "none" on the everyday one |
+| Matching a question (`green-embedding`) | Both real questions matched rightly (0.64, 0.59); the unrelated one scored 0.49, so the margin is thin |
+| Reordering (`green-rerank`) | Right order, scores all near zero, so no usable cut-off |
+| Speech to text (`green-s`) | Word for word, on a synthetic voice |
+
+Energy and emissions are **GreenPT's own estimates**, not measured by us. Chat figures are the average of 3 short replies to one message.
+
+| Model | Wh per reply | mg CO2e | Reply length (tokens) |
+|---|---|---|---|
+| gemma4 | 0.046 | 1.6 | 49 to 55 |
+| mistral-small-3.2-24b | 0.051 | 1.7 | 46 to 49 |
+| green-l-raw | 0.052 | 1.7 | 49 to 53 |
+| green-l | 0.074 | 2.5 | 46 to 61 |
+| green-r-raw | 0.106 | 3.6 | 102 to 170 |
+| gpt-oss-120b | 0.151 | 5.1 | 90 to 113 |
+
+Other calls, each: `metis` danger question about 0.002 Wh, `metis` all patterns 0.025 Wh, embedding batch 0.001 Wh, rerank 0.002 to 0.003 Wh, about five seconds of speech 0.001 Wh.
