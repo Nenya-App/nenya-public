@@ -35,3 +35,9 @@ Proposed: test `metis` on uses 1 and 2 with invented messages, then decide.
 
 ## Needed to start
 The GreenPT key at a hidden prompt on this Mac, to run the measuring script. Cost of these trials is well under a euro at list prices.
+
+## Before any real person's message goes to GreenPT (found 2026-12-15)
+GreenPT's [terms](https://docs.greenpt.ai/privacy/terms) (section 4) and [privacy policy](https://docs.greenpt.ai/privacy/privacy-policy) say customers must not knowingly submit special-category data (GDPR Article 9, which includes health) unless further safeguards are agreed in writing. People tell the coach about their health and state of mind. This covers GreenPT replies and checks, not only these models. Ask GreenPT for that written agreement before GreenPT goes to production.
+
+## The trial script
+`bash scripts/try-greenpt-tools.sh` asks for the key at a hidden prompt and runs all the models on invented messages, printing scores. It changes nothing.
