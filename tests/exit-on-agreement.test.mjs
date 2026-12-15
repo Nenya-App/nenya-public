@@ -36,7 +36,7 @@ try {
   const bottom = flow.slice(flow.indexOf('Agree, Enter\n'));
   ok('the plain-English text is linked again below the buttons, and opens at its top', /\{termsFirst && \([\s\S]{0,120}onClick=\{togglePlain\}/.test(bottom) && /showPlain \? 'Back to the Terms' : 'In plain English'/.test(bottom) && /const togglePlain = \(\) => \{\s*setShowPlain\(\(v\) => !v\);\s*scrollRef\.current\?\.scrollTo\(\{ top: 0 \}\);\s*\};/.test(flow));
   ok('on short screens only the bottom one shows, so the Terms keep room to be read', flow.slice(0, flow.indexOf('Agree, Enter\n')).includes('[@media(max-height:700px)]:hidden'));
-  ok('the scroll arrows stay at the foot of the reading area, not over the buttons or the Exit', /\{termsFirst && showPlain \? <PlainEnglish \/> : <LegalDocumentBody compact \/>\}\s*<\/div>\s*<ScrollIndicator containerRef=\{scrollRef\} hideThreshold=\{50\} className="absolute! bottom-1!" \/>\s*<\/div>/.test(flow));
+  ok('the scroll arrows stay at the foot of the reading area, not over the buttons or the Exit', /\{termsFirst && showPlain \? <PlainEnglish \/> : <LegalDocumentBody compact \/>\}\s*<\/div>\s*\{!flows && <ScrollIndicator containerRef=\{scrollRef\} hideThreshold=\{50\} className="absolute! bottom-1!" \/>\}\s*<\/div>/.test(flow));
   ok('the link at the top does the same', (flow.match(/onClick=\{togglePlain\}/g) ?? []).length === 2);
 
   const app = src('src/app/App.tsx');
