@@ -39,13 +39,13 @@ for (const [label, others] of [['page switches off', {}], ['page switches on', o
   const offAll = off.sections.map(textOf).join(' ');
 
   // Switch off: nothing about cells, the old date, sections 1 to 21.
-  ok(`off (${label}): the date is the base date, November 27, 2026 (the fuller list of reply changes moved it from November 24)`, off.date === 'November 27, 2026');
+  ok(`off (${label}): the date is December 15, 2026 (the language-screen revision moved it from November 27)`, off.date === 'December 15, 2026');
   ok(`off (${label}): sections 1 to 21 only`, off.sections.map((s) => s.number).join() === Array.from({ length: 21 }, (_, i) => i + 1).join());
   ok(`off (${label}): the Terms do not mention cells`, !/partner-practice|partner practice|Section 22|\bcell\b/i.test(offAll));
   ok(`off (${label}): a switch that is not "on" (such as "off" or "true") also leaves it off`, (await render({ ...others, VITE_CELL_ENABLED: 'true' })).sections.length === 21);
 
   // Switch on: only Section 22, two cross-references and the date differ.
-  ok(`on (${label}): the cells-on date is November 28, 2026, later than the base date`, on.date === 'November 28, 2026');
+  ok(`on (${label}): the cells-on date is also December 15, 2026 (the cells switch no longer moves it)`, on.date === 'December 15, 2026');
   ok(`on (${label}): sections 1 to 22 without gaps`, on.sections.map((s) => s.number).join() === Array.from({ length: 22 }, (_, i) => i + 1).join());
   const undo = (s: Sec): Sec => {
     const f = (t: string) => t.replace(' a partner-practice cell (Section 22),', '').replace('the form, The Color API, the coach demo, or a partner-practice cell (Section 22)', 'the form, The Color API, or the coach demo');
