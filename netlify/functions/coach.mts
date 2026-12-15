@@ -84,6 +84,7 @@ import { addressGuardOn, repairAddresses } from '../../src/lib/addressGuard.ts';
 import { FEEL_LIKE_NOTE, feelLikeGuardOn, usesFeelLike } from '../../src/lib/feelLikeGuard.ts';
 import { ARC_CLOSE, ARC_CORE, ARC_INVITE, ARC_MENU_NOTE, ARC_NOTE, CASUAL_RULE, GUESS_NOTE, OPENING_RULE, asksForGuess, isCasual, mentionsSomeone, wordsOnlyNote, WORDS_POINTER, guardedProblems, repairArc, arcTurnLine, gapText, isStuck, isWordsOnly, namedParts, practiceArcOn } from '../../src/lib/practiceArc.ts';
 import { effectiveStance, entitledStances, layerBlock, parseStance, stanceLayers } from '../../src/lib/stances.ts';
+import { offersTheirSide } from '../../src/lib/theirSide.ts';
 import { ALL_FALLACY_IDS, STRETCH_SET_ASIDE, asksForChallenge, bodyTalk, confirmInstruction, parseConfirm, stretchOffer, stretchSoftening } from '../../src/lib/stretchStance.ts';
 import { detectSensitiveTopics } from '../../src/lib/sensitiveTopics.ts';
 import type { ModuleGroup } from '../../src/lib/coachModules.ts';
@@ -1750,7 +1751,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     ...(careRemovedN > 0 ? [{ kind: 'removed-care', n: careRemovedN, proof: editProof(secret, history, 'removed-care', careRemovedN) }] : []),
   ];
   const checked = [...(standing || siteChallenged ? ['challenge'] : []), ...(offer ? ['offer'] : [])];
-  return json(200, { reply, ticket, turn, done: turn >= MAX_TURNS, ...(said ? { flag: said } : {}), ...(checked.length ? { checked } : {}), ...(edits.length ? { edits } : {}), ...(ctxFlag && exchange === 1 ? { contextFlag: ctxFlag } : {}), ...(withinCard ? { card: withinCard } : {}), ...(offer ? { offer } : {}), ...(stretchAside ? { stretchAside: STRETCH_SET_ASIDE } : {}), ...(offerStretch ? { offerStretch: true } : {}) });
+  return json(200, { reply, ticket, turn, done: turn >= MAX_TURNS, ...(said ? { flag: said } : {}), ...(checked.length ? { checked } : {}), ...(edits.length ? { edits } : {}), ...(ctxFlag && exchange === 1 ? { contextFlag: ctxFlag } : {}), ...(withinCard ? { card: withinCard } : {}), ...(offer ? { offer } : {}), ...(stretchAside ? { stretchAside: STRETCH_SET_ASIDE } : {}), ...(offerStretch ? { offerStretch: true } : {}), ...(stretchRuns && !said && offersTheirSide(userTexts) ? { offerGuess: true } : {}) });
 }
 
 // Literal values on purpose: Netlify reads this block by static analysis, so it
