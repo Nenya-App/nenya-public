@@ -13,8 +13,8 @@ if command -v netlify >/dev/null; then NF=(netlify); else NF=(npx --yes netlify-
 read -rsp "GreenPT API key for $1 (hidden): " K; echo
 [ -n "$K" ] || { echo "Nothing entered."; exit 1; }
 trap 'unset K' EXIT
-# Names only: values go through the pipe and are never printed.
-has_key() { "${NF[@]}" env:list --json --site "$SITE" </dev/null 2>/dev/null | grep -q '"GREENPT_API_KEY"'; }
+# Names only: values go through the pipe and are never printed. The list must name a context: it defaults to dev, where a secret has no value and is left out.
+has_key() { "${NF[@]}" env:list --json --context production --site "$SITE" </dev/null 2>/dev/null | grep -q '"GREENPT_API_KEY"'; }
 # A secret must name its deploy contexts (not "all" or "dev"). The CLI refuses context and scope together on a variable that already exists.
 if has_key; then SCOPE=(); else SCOPE=(--scope functions); fi
 if ! "${NF[@]}" env:set GREENPT_API_KEY "$K" --secret --force --context "${CTX[@]}" ${SCOPE[@]+"${SCOPE[@]}"} --site "$SITE" >/dev/null; then
