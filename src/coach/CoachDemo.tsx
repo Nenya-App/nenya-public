@@ -230,7 +230,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
   const [askSoften, setAskSoften] = useState(false);
   const setStance = (v: StanceChoice) => { setStanceRaw(v); setSoftenChoice(null); setAskSoften(false); };
   const stanceToSend = (learnAvailable && stance === 'vilya') || (stretchAvailable && stance === 'narya') ? stance : null;
-  // The word lists: open on the first exchange, on the needs list once the coach has answered once (unless the person chose a tab themselves).
+  // The word lists: there from the first message, on the needs list once the coach has answered once (unless the person chose a tab themselves).
   const [wordsOpen, setWordsOpen] = useState<boolean>(() => {
     try {
       return localStorage.getItem('nenya.words.open') !== 'no'; // a per-device convenience: folded stays folded
@@ -1097,8 +1097,8 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                         : 'Before your first message, Cloudflare checks that you are a person, not automated traffic. Usually you will not see it; sometimes it asks you to tick a box. The Terms say what Cloudflare collects for this.'}
                     </p>
                   )}
-                  {/* From the second exchange on: the first one is in their own words, to show they can do it without an aid. */}
-                  {messages.length >= 2 && stretchAvailable && stance === 'narya' && (
+                  {/* From the first message on (owner, 2026-12-15; before, they waited for the second exchange). Below the box, and folded stays folded. */}
+                  {stretchAvailable && stance === 'narya' && (
                     <SentenceBuilder
                       open={wordsOpen}
                       onToggle={rememberWordsOpen}
@@ -1111,7 +1111,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                       }}
                     />
                   )}
-                  {messages.length >= 2 && !(stretchAvailable && stance === 'narya') && (
+                  {!(stretchAvailable && stance === 'narya') && (
                   <WordPanel
                     open={wordsOpen}
                     onToggle={rememberWordsOpen}

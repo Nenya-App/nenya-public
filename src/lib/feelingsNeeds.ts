@@ -64,6 +64,14 @@ export function wordsOf(kind: WordKind): string[] {
   return [...new Set(groups.flatMap((x) => [x.family.toLowerCase(), ...x.words]))];
 }
 
+/** Each group with its own name as its first word, so "angry" or "connection" can be picked and not only opened (owner, 2026-12-15). Adds no word the inventory does not have. */
+export function withHeadingWords(groups: WordGroup[]): WordGroup[] {
+  return groups.map((x) => {
+    const own = x.family.toLowerCase();
+    return { family: x.family, words: [own, ...x.words.filter((w) => w !== own)] };
+  });
+}
+
 /** Groups narrowed to the words containing what was typed (case-insensitive). Empty groups are dropped. */
 export function filterGroups(groups: WordGroup[], query: string): WordGroup[] {
   const q = query.trim().toLowerCase();
