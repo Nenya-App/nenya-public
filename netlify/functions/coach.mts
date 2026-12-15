@@ -72,6 +72,7 @@ import { assembleFinal, assembleSummaryText, buildPicked, withSummaryNeedFocus, 
 import { buildLabel } from '../../src/lib/buildInfo.ts';
 import { BUILD_INFO } from '../../src/generated/build-info.ts';
 import { distressTextOn, selfInjuryNote, withDistressText } from '../../src/lib/distressText.ts';
+import { notConfidentlyEnglish, parseLanguageScreen, screenFlag, languageScreenMessage, LANGUAGE_SCREEN_SYSTEM, LANGUAGE_NOTE } from '../../src/lib/languageGate.ts';
 import { wellbeingNote } from '../../src/lib/wellbeingSigns.ts';
 import { LEARN_KEEPS_SIGNS, SEALED_JUDGMENT_NOTE, judgmentIn, judgmentNote, judgmentOn, withoutOrdinarySelfBlame } from '../../src/lib/judgment.ts';
 import { CARE_NOTE, careGuardOn, careProblems, withoutCareProblems } from '../../src/lib/careGuard.ts';
@@ -925,7 +926,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
 
   const text = await req.text();
   if (text.length > MAX_SEALED_BODY_BYTES) return fail(413, 'size');
-  let body: { messages?: unknown; ticket?: unknown };
+  let body: { messages?: unknown; ticket?: unknown; languageAck?: unknown };
   try {
     body = JSON.parse(text);
   } catch {
@@ -1129,6 +1130,27 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     }
   }
 
+  // Every check above and below reads English. A message that is not confidently English would pass them all unread, so (owner, 2026-12-15) it is held until the person has acknowledged that,
+  // and is then read by one short extra model call, in any language, before the coach replies (src/lib/languageGate.ts). Only when no safety flag applies. Nothing is sent to the model
+  // before the acknowledgement, and a screen that gives no clear answer stops the message: it never passes unread. No turn is used by any of these.
+  let languageAcked = false;
+  if (!flag && notConfidentlyEnglish(messages[messages.length - 1].content)) {
+    if ((body as { languageAck?: unknown }).languageAck !== true) {
+      tally('coach.turn.blocked.language');
+      return json(200, { blocked: 'language' });
+    }
+    const screened = parseLanguageScreen(await summaryModelCall({ provider, apiKey: apiKey ?? '', model: coachModel(process.env, provider), system: LANGUAGE_SCREEN_SYSTEM, messages: [{ role: 'user', content: languageScreenMessage(messages[messages.length - 1].content) }], timeoutMs: 10000, tally }));
+    if (screened === null) {
+      tally('coach.turn.blocked.language-screen');
+      return json(200, { blocked: 'language-screen' });
+    }
+    if (screened !== 'none') {
+      tally(`coach.turn.blocked.language-screen.${screened}`);
+      return json(200, { done: true, flag: screenFlag(screened) });
+    }
+    languageAcked = true;
+  }
+
   // The limits. Only a conversation's first exchange can be refused; one already under way is never cut off, but its turns
   // are still counted. A message that stopped above uses nothing, because it never reaches the AI.
   const st = store();
@@ -1288,7 +1310,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       // One system message, not several: the encrypted route to Venice answered a request with a second system message with a 400
       // (seen on the dev site for the answer-first reply, 2026-11-09), so the context, the answer-first note and any retry note are folded into it.
       const systemText = [
-        systemInstruction(turn, softened, notes, directQ, layerText ? layerBlock(layerText) : '', flag?.category === 'self-injury' ? selfInjuryNote(flag.kind) : careSign ? wellbeingNote(careSign.kind) : '', overrides.instructions ?? instructionsVersion(), hostile ?? '', target ?? '', practiceArcOn() ? { stuck: isStuck(lastText), guess: asksForGuess(lastText) } : null, isWordsOnly(lastText), gapText(namedParts(messages.filter((m) => m.role === 'user').map((m) => m.content))), standing, severalQ, mentionsSomeone(messages.filter((m) => m.role === 'user').map((m) => m.content)), isCasual(lastText)),
+        systemInstruction(turn, softened, notes, directQ, layerText ? layerBlock(layerText) : '', flag?.category === 'self-injury' ? selfInjuryNote(flag.kind) : careSign ? wellbeingNote(careSign.kind) : languageAcked ? LANGUAGE_NOTE : '', overrides.instructions ?? instructionsVersion(), hostile ?? '', target ?? '', practiceArcOn() ? { stuck: isStuck(lastText), guess: asksForGuess(lastText) } : null, isWordsOnly(lastText), gapText(namedParts(messages.filter((m) => m.role === 'user').map((m) => m.content))), standing, severalQ, mentionsSomeone(messages.filter((m) => m.role === 'user').map((m) => m.content)), isCasual(lastText)),
         ...(judgmentText ? [judgmentText] : []),
         ...(context ? [contextInstruction(neutralize(scrubPII(context).text), turn, softened || !!hostile || !!standing, parseReportHeader(context)?.sections ?? [])] : []),
         ...(within ? [ABOUT_FIRST_NOTE] : []),
