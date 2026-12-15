@@ -16,8 +16,8 @@ export const WORKERS_AI_DEFAULT_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 /** Gemma 4 26B A4B Uncensored in Venice's encrypted enclave (owner, 2026-11-16; it replaced Qwen 2.5 7B, `e2ee-qwen-2-5-7b-p`). */
 export const VENICE_DEFAULT_MODEL = 'e2ee-gemma-4-26b-a4b-uncensored-p';
 
-/** GreenPT's Gemma 4 (the id GreenPT lists is `gemma4`; the owner chose it on 2026-12-16 because both other services run the same family). */
-export const GREENPT_DEFAULT_MODEL = 'gemma4';
+/** GreenPT's `green-l-raw` (owner, 2026-12-15): `green-l` without the instructions GreenPT adds, which it does not publish and which would override ours. It replaced `gemma4`. */
+export const GREENPT_DEFAULT_MODEL = 'green-l-raw';
 /** GreenPT's chat endpoint, under its explicit EU name (the same service as api.greenpt.ai). */
 export const GREENPT_URL = 'https://api.eu.greenpt.ai/v1/chat/completions';
 
@@ -142,7 +142,7 @@ export const greenptBody = (model: string, messages: { role: string; content: st
   temperature: s.temperature,
   top_p: s.top_p,
   max_tokens: s.max_completion_tokens,
-  // Thinking off, as on Workers AI: gemma4 thinks by default, and the thinking used up the reply's limit, leaving no reply (staging, 2026-12-15).
+  // Thinking off, as on Workers AI: a thinking model can use up the reply's limit and leave no reply (gemma4 on staging, 2026-12-15).
   reasoning_effort: 'none',
   stream: false,
 });

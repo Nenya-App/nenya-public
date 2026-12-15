@@ -467,17 +467,17 @@ export const ANSWERS: Answer[] = [
       ],
     },
     greenpt: {
-      short: 'The coach\'s replies are written by an AI language model{model_clause}, an open model that runs on GreenPT\'s service. GreenPT reads your message in order to answer it; it is not encrypted from GreenPT. The site is hosted by Netlify, and the code is public so you can read how it works. The coach is a prototype, and some protections we hope to build do not exist yet.',
+      short: 'The coach\'s replies are written by an AI language model{model_clause}, which runs on GreenPT\'s service. GreenPT reads your message in order to answer it; it is not encrypted from GreenPT. The site is hosted by Netlify, and the code is public so you can read how it works. The coach is a prototype, and some protections we hope to build do not exist yet.',
       full: [
-        'The replies come from an AI language model{model_clause}, an open model released by Google, which runs on GreenPT\'s service. Your messages go from your browser to our server, hosted by Netlify, and from there to GreenPT. The company that made the model does not receive them.',
+        'The replies come from an AI language model{model_clause}, which runs on GreenPT\'s service and which GreenPT\'s website lists as based on Mistral Small 3.2. Your messages go from your browser to our server, hosted by Netlify, and from there to GreenPT. The company that made the model does not receive them.',
         'GreenPT reads your message in order to answer it; it is not encrypted from GreenPT. GreenPT says it does not train AI on what you send through its API and keeps requests only in memory. Our server also reads your message, in memory, to scrub it and screen it first, and does not store it.',
         'The page and the server also replace common identifiers with placeholders before a message is sent, check each message for signs of crisis, and screen for attempts to give the coach instructions. These checks are simple, mostly phrase matching, and can miss things or flag harmless words.',
         'The coach is an early prototype. On-device processing, where your most private reflections would never touch a server, is a goal and not something that exists yet. Nenya\'s source code is public under the GNU Affero General Public License, so you can read how the site handles data instead of taking our word for it.',
       ],
       checks: [
-        { claim: 'Gemma 4 on GreenPT, the maker does not receive messages', file: TERMS, has: 'an open model released by Google, which GreenPT offers under the name “gemma4”; Google does not receive your messages' },
+        { claim: 'what GreenPT lists the model as; its maker does not receive messages', file: TERMS, has: 'GreenPT’s website lists it as based on Mistral Small 3.2, a model from the French company Mistral AI, which does not receive your messages' },
         { claim: 'not encrypted from GreenPT', file: TERMS, has: 'it is not encrypted from GreenPT' },
-        { claim: 'the GreenPT default model', file: PROVIDER, has: "GREENPT_DEFAULT_MODEL = 'gemma4'" },
+        { claim: 'the GreenPT default model', file: PROVIDER, has: "GREENPT_DEFAULT_MODEL = 'green-l-raw'" },
         { claim: 'on-device processing is a goal, not built', file: about('PrivacyPromise'), has: 'We are not there yet' },
       ],
     },
@@ -1394,6 +1394,7 @@ export function aboutAnswerFor(text: string): Answer | null {
 // A model that is not listed here is simply not named, so a change of model can never leave a wrong name behind: add the new one here to name it.
 export const MODEL_NAMES: Record<string, string> = {
   gemma4: 'Gemma 4',
+  'green-l-raw': 'green-l-raw',
   'e2ee-gemma-4-26b-a4b-uncensored-p': 'Gemma 4 26B A4B Uncensored',
   'e2ee-qwen-2-5-7b-p': 'Qwen 2.5 7B', // the model until 2026-11-16 (still named for older transcripts)
   '@cf/google/gemma-4-26b-a4b-it': 'Gemma 4 (26B-A4B)',
