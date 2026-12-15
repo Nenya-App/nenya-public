@@ -1,7 +1,7 @@
 // The free read-aloud voice for the coach (docs/coach-voice-scope.md): only voices that run on the device, off until asked, silenced on exit. A switch, VITE_COACH_VOICE=on (staging first).
 import { ok } from './helpers.mts';
 import { readFileSync } from 'node:fs';
-import { onDeviceVoices, pickVoice, chunks, createReader, holdOutputOpen, type VoiceLike } from '../src/lib/readAloud.ts';
+import { onDeviceVoices, pickVoice, chunks, createReader, type VoiceLike } from '../src/lib/readAloud.ts';
 
 const voice = (name: string, localService: boolean, lang = 'en-US', extra: Partial<VoiceLike> = {}): VoiceLike => ({ name, localService, lang, default: false, ...extra });
 
@@ -45,22 +45,6 @@ ok('nothing to say leaves it silent', states.at(-1) === false);
 
 const exit = readFileSync('src/lib/emergencyExit.ts', 'utf8');
 ok('Emergency Exit silences the voice before leaving', exit.indexOf('speechSynthesis') > -1 && exit.indexOf('speechSynthesis') < exit.indexOf('window.location.replace(EXIT_URL)'));
-// Firefox clicks when speech ends (owner, on staging, 2026-12-14): a silent loop keeps the sound output open past the end.
-{
-  const started: { loop: boolean; buffer: any; to: unknown }[] = [];
-  const context = {
-    sampleRate: 8000,
-    destination: {},
-    createBuffer: (_c: number, length: number) => { const data = new Float32Array(length); return { getChannelData: () => data }; },
-    createBufferSource: () => { const s: any = { loop: false, buffer: null, to: null, connect: (d: unknown) => { s.to = d; }, start: () => { started.push(s); } }; return s; },
-  };
-  holdOutputOpen(context as any);
-  holdOutputOpen(context as any);
-  ok('one looping signal per audio output, however often reading starts', started.length === 1 && started[0].loop && started[0].to === context.destination);
-  const data = started[0].buffer.getChannelData(0) as Float32Array;
-  ok('the signal is far too quiet to hear, but not pure silence', data.some((v) => v !== 0) && data.every((v) => Math.abs(v) <= 0.0001));
-}
-
 const ui = readFileSync('src/coach/ReadAloud.tsx', 'utf8');
 ok('the switch starts off and is not saved on the device', /useState\(false\)/.test(ui) && !/localStorage|sessionStorage/.test(ui));
 ok('the voice is silenced when the tab is hidden or the page is left', /visibilitychange/.test(ui) && /pagehide/.test(ui));
@@ -83,4 +67,3 @@ ok('the switch is listed for review if it appears on production', reviewEnv([{ k
   const uiSrc = readFileSync('src/coach/ReadAloud.tsx', 'utf8');
   ok('the button reads its own screen, can stop, and goes quiet when the screen is left', /closest(<HTMLElement>)?\('\[data-read-page\]'\)/.test(uiSrc) && /Read this page to me/.test(uiSrc) && /useEffect\(\(\) => \(\) => voice\.stop\(\), \[\]\)/.test(uiSrc));
 }
-ok('the output is held open from each press that reads', (() => { const u = readFileSync('src/coach/ReadAloud.tsx', 'utf8'); return /holdOutputOpen\(audio\.current\.context\)/.test(u) && /say: \(text: string, line\?: AiLine\) => \{ startAudio\(\);/.test(u) && /else \{\s*startAudio\(\);/.test(u); })());

@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Volume2 } from 'lucide-react';
 import { Button } from '../app/components/ui/button';
-import { createReader, holdOutputOpen, pickVoice } from '../lib/readAloud';
+import { createReader, pickVoice } from '../lib/readAloud';
 import { aiMode, aiOffered, createQueue, ownerToken } from '../lib/aiVoice';
 
 const inBuild = (): boolean => import.meta.env?.VITE_COACH_VOICE === 'on';
@@ -94,7 +94,6 @@ export function useReadAloud(service?: { provider?: string; name: string }) {
   const startAudio = () => {
     audio.current.context ??= new AudioContext();
     void audio.current.context.resume(); // from the press itself, which browsers require before a page may play sound
-    holdOutputOpen(audio.current.context);
   };
 
   return {
@@ -111,7 +110,7 @@ export function useReadAloud(service?: { provider?: string; name: string }) {
       if (!voice && !usingAi) return;
       if (on) hush();
       else {
-        startAudio();
+        if (usingAi) startAudio();
         if (voice) void reader.current?.say('Reading replies aloud.', voice); // said from the press itself, which some phones require before a page may speak
       }
       setOn(!on);
@@ -121,11 +120,11 @@ export function useReadAloud(service?: { provider?: string; name: string }) {
       hush();
       setEngine(next);
       setAiFailed(false);
-      startAudio();
+      if (next === 'ai') startAudio();
       if (next === 'device' && voice) void reader.current?.say('Reading replies aloud.', voice);
       setOn(true);
     },
-    say: (text: string, line?: AiLine) => { startAudio(); hush(); read(text, line); },
+    say: (text: string, line?: AiLine) => { hush(); read(text, line); },
     sayOnce: (key: string, text: string, line?: AiLine) => {
       if (audio.current.once.has(key)) return;
       audio.current.once.add(key);

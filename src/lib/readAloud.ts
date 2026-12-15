@@ -35,24 +35,6 @@ export function chunks(text: string): string[] {
   return out;
 }
 
-interface OutputLike { sampleRate: number; destination: any; createBuffer: (channels: number, length: number, rate: number) => any; createBufferSource: () => any }
-const held = new WeakSet<OutputLike>();
-
-/** Keeps the sound output open with a signal too quiet to hear. Firefox clicked when speech ended and the output closed.
- *  It runs until the page closes the output, so there is no later click from stopping it. */
-export function holdOutputOpen(context: OutputLike) {
-  if (held.has(context)) return;
-  held.add(context);
-  const buffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = i % 2 ? 0.00005 : -0.00005;
-  const source = context.createBufferSource();
-  source.buffer = buffer;
-  source.loop = true;
-  source.connect(context.destination);
-  source.start();
-}
-
 export function createReader(synth: SynthLike, make: (text: string) => UtteranceLike, onSpeaking: (speaking: boolean) => void) {
   let waiting = 0;
   let round = 0; // a stopped round's late "ended" events are ignored
