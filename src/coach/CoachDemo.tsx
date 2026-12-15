@@ -6,6 +6,7 @@ import { Textarea } from '../app/components/ui/textarea';
 import { getGradientMidpoint, getReadableTextColor } from '../app/components/ColorUtils';
 import { checkConversation, outrankedBy, type SafetyFlag } from '../lib/safetyFlags';
 import { checkMessageForm, SHORT_NOTICE, UNCLEAR_NOTICE, type FormProblem } from '../lib/messageGate';
+import { notConfidentlyEnglish, LANGUAGE_NOTICE, LANGUAGE_ACK_LABEL, LANGUAGE_SCREEN_FAILED_NOTICE } from '../lib/languageGate';
 import { scrubPII, describeScrub } from '../lib/piiScrub';
 import { playSignature, signatureNotes } from '../lib/sessionSound';
 import { NO_SOUND_HINT } from '../lib/soundWake';
@@ -271,7 +272,8 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
   // A blocked message that is also a question the site answers shows the notice AND the pre-written answer (the owner's decision of 2026-11-22; src/lib/blockedCard.ts).
   const [blockedCard, setBlockedCard] = useState<BlockedCard | null>(null);
   // Too short or no words to read: not sent, no turn used, the draft stays (src/lib/messageGate.ts).
-  const [formProblem, setFormProblem] = useState<FormProblem | null>(null);
+  const [formProblem, setFormProblem] = useState<FormProblem | 'language' | 'language-screen' | null>(null);
+  const [languageAck, setLanguageAck] = useState(false); // acknowledged for this visit: the safety checks read English only (src/lib/languageGate.ts)
   // Today's free conversations are used up. Only known when a first message is sent.
   const [capped, setCapped] = useState<false | 'cap' | 'ip'>(false);
   const [signaturePlaying, setSignaturePlaying] = useState(false);
@@ -358,7 +360,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
     return () => clearTimeout(later);
   }, [choosing, provider, modes === null]);
 
-  const send = async (soften: boolean | null = softenChoice) => {
+  const send = async (soften: boolean | null = softenChoice, ackNow = false) => {
     const text = draft.trim();
     if (!text || sending) return;
     voice.stop();
@@ -373,6 +375,13 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
     if (looksLikeManipulation(text)) {
       setBlocked(true);
       setBlockedCard(blockedCardFor(text)); // nothing is sent: only an answer that needs no fill-in is shown here
+      return;
+    }
+
+    // Not confidently English: the site's safety checks read English only, so the message is held until the person has said they understand (once per visit); the server then has a model read it first.
+    // Never when a safety flag applies: the English checks have already read it.
+    if (!languageAck && !ackNow && notConfidentlyEnglish(text) && !checkConversation([...messages.filter((m) => m.role === 'user').map((m) => m.content), text])) {
+      setFormProblem('language');
       return;
     }
 
@@ -411,7 +420,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...ownerHeader() },
-        body: JSON.stringify({ messages: toWire(next), session, ticket, ...(humanToken ? { human: humanToken } : {}), shown: messages.flatMap((m) => (m.offer ? [m.offer.id] : [])), ...(shared ? { context: shared.text } : {}), ...(stanceToSend ? { stance: stanceToSend } : {}), ...(stanceToSend === 'narya' && soften !== null ? { soften } : {}), ...overridesForRequest() }),
+        body: JSON.stringify({ messages: toWire(next), session, ticket, ...(humanToken ? { human: humanToken } : {}), shown: messages.flatMap((m) => (m.offer ? [m.offer.id] : [])), ...(shared ? { context: shared.text } : {}), ...(languageAck || ackNow ? { languageAck: true } : {}), ...(stanceToSend ? { stance: stanceToSend } : {}), ...(stanceToSend === 'narya' && soften !== null ? { soften } : {}), ...overridesForRequest() }),
       });
       if (!res.ok) {
         // Say what went wrong instead of a bare "failed". The server's answer carries a code, a reason and a reference.
@@ -455,6 +464,10 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
       }
       if (data.blocked === 'form') {
         setFormProblem((data as { problem?: string }).problem === 'short' ? 'short' : 'unclear');
+        return;
+      }
+      if (data.blocked === 'language' || data.blocked === 'language-screen') {
+        setFormProblem(data.blocked);
         return;
       }
       if (data.blocked === 'context') {
@@ -1132,9 +1145,13 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                   {formProblem && (
                     <Spoken voice={voice}>
                     <p role="status" className="rounded-lg border border-border p-3 text-sm">
-                      {formProblem === 'short' ? SHORT_NOTICE : UNCLEAR_NOTICE}
+                      {formProblem === 'language' ? LANGUAGE_NOTICE : formProblem === 'language-screen' ? LANGUAGE_SCREEN_FAILED_NOTICE : formProblem === 'short' ? SHORT_NOTICE : UNCLEAR_NOTICE}
                       {' '}
-                      <MistakeButton kind="form" />
+                      {formProblem === 'language' ? (
+                        <button type="button" className="mt-2 block min-h-11 rounded-md border border-border px-3 text-sm" onClick={() => { setLanguageAck(true); setFormProblem(null); void send(softenChoice, true); }}>{LANGUAGE_ACK_LABEL}</button>
+                      ) : (
+                        <MistakeButton kind="form" />
+                      )}
                     </p>
                     </Spoken>
                   )}
