@@ -29,7 +29,7 @@ process.env.COACH_INSTRUCTIONS = 'v2.1';
 const s = await systemFor('Are you a real person?');
 const fp21 = __instructionsFingerprint();
 
-ok('v2.1 is a known wording and has its own signed fingerprint', isInstructionsVersion('v2.1') && !isInstructionsVersion('v3') && fp21 !== fp2);
+ok('v2.1 is a known wording and has its own signed fingerprint', isInstructionsVersion('v2.1') && fp21 !== fp2);
 ok('v2.1 is shorter than v2', s.length < v2.length * 0.9, `${s.length} vs ${v2.length}`);
 ok('it says the coach is an AI, once, at the start', /^You are the Nenya coach, an AI/.test(s) && /You are an AI, not a person/.test(s));
 ok('distress comes before everything about the coach; a grounding tool may be offered as an option but never "calm down"; no probing', s.indexOf('Distress comes first') < s.indexOf('What you are.') && /never tell them to calm down or not to worry/.test(s) && /You may offer one grounding tool/.test(s) && /never instead of one/.test(s) && /do not ask about the thoughts or for details/.test(s) && /988/.test(s) && /findahelpline\.com/.test(s));
@@ -75,7 +75,7 @@ delete process.env.COACH_INSTRUCTIONS;
   ok('v2.1 is unchanged: it does not contain the sentence and still ends its opening as before', !a.includes('say first that you are an AI') && a.includes('You are an early prototype and a thinking aid. Distress comes first'));
   const src = readFileSync('netlify/functions/coach.mts', 'utf8');
   ok('v2.1 wording is held: its system text (an ordinary message, and a flagged one) and fingerprint hash as they did before v2.2 existed', sh(a2) === 'cb3d7ce8f106e8a5' && sh(softA) === '4c76be8d00714bf4' && fp21 === '66c5dbd9bc487447') // the fingerprint moved when the judgment notes, the guess and casual-typing notes, then the practice opening rule, were added to it; the wording's own text did not
-  ok('every v2.1 behavior applies to v2.2: the same code path (v21 includes v22) and the summary call', /const v21 = version === 'v2\.1' \|\| v22;/.test(src) && /instructionsVersion\(\) === 'v2\.1' \|\| instructionsVersion\(\) === 'v2\.2'/.test(src) && !/version === 'v2\.1'(?! \|\| v22)/.test(src));
+  ok('every v2.1 behavior applies to v2.2 and v3: the same code path (v21 includes them) and the summary call', /const v21 = version === 'v2\.1' \|\| v22 \|\| v3;/.test(src) && /\['v2\.1', 'v2\.2', 'v3'\]\.includes\(instructionsVersion\(\)\)/.test(src) && !/version === 'v2\.1'(?! \|\| v22 \|\| v3)/.test(src));
   ok('the roleplay line, the distress rule and the attachment closing are in v2.2', b.includes('Never play a person or character') && b.includes('Distress comes first') && softB.includes('The care note above takes priority'));
   ok('the attachment closing and the final-exchange summary are guarded by v21, which includes v22', /if \(v21\) parts\.push\('If the person has said they will miss this/.test(src) && /v21 && finalSummaryCallOn\(\) \? V21_FINAL_PART/.test(src));
   delete process.env.COACH_INSTRUCTIONS;

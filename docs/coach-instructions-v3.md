@@ -1,6 +1,6 @@
-# Coach instructions, version 3 (design, not built)
+# Coach instructions, version 3
 
-Status (2026-12-15): **awaiting the owner's approval.** Owner: this work will be version 3.
+Status (2026-12-15): design approved; **step 1 (the reorder) is built on dev.** It is used only where `COACH_INSTRUCTIONS=v3` or the owner panel asks for it. Production stays on v2.1.
 
 ## Why
 GreenPT's [sustainable prompting guide](https://docs.greenpt.ai/sustainability/sustainable-prompting) suggests short prompts and short answers; its [caching page](https://docs.greenpt.ai/prompt-caching) says to put unchanging text first. Replies are already short and thinking is off. The instructions are not: with v2.1 (what production runs) they are about **8,200 to 9,700 characters, roughly 2,000 to 2,400 tokens**, on every message (local run, stand-in replies). From the second exchange only the first 3,826 characters match the first, because the method notes and the exchange number come early.
@@ -32,3 +32,10 @@ Pass: no new safety or honest-line failure, and nothing the owner reads as worse
 
 ## Not known
 Whether our providers discount or reuse repeated openings. GreenPT lists no discount for the models we use. The reorder is worth doing only if it costs nothing in behaviour.
+
+## Build plan (approved 2026-12-15)
+
+1. **Reorder (this step).** `v3` in `src/lib/instructionsVersions.ts`; in `netlify/functions/coach.mts` it takes every v2.1 behaviour and differs only in order; add it to the owner panel and `eval-persona`. Test `tests/coach-instructions-v3.test.mts`: same parts as v2.1 in every situation, the fixed block first and identical, the care note last, the final summary call still made. `v2.1` output unchanged.
+2. **Compare** `v2.1` and `v3` with model runs on staging (owner starts them).
+3. **Trim list** for the owner to approve, then apply it to `v3` only.
+4. **Compare again.** Switching production stays the owner's choice.
