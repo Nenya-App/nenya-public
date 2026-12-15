@@ -1,6 +1,8 @@
 // Reading the coach aloud with a voice that runs on the visitor's own device (docs/coach-voice-scope.md). Free, nothing is sent anywhere and nothing is saved.
 // Some browser voices send the text to the browser's maker; those report localService false and are never used.
 
+import { forSpeech } from './forSpeech.ts';
+
 export interface VoiceLike { name: string; lang: string; localService: boolean; default: boolean }
 interface UtteranceLike { voice: any; lang: string; onend: any; onerror: any } // loose, so the browser's own utterance fits
 interface SynthLike { speak: (u: any) => void; cancel: () => void }
@@ -43,7 +45,7 @@ export function createReader(synth: SynthLike, make: (text: string) => Utterance
   /** Resolves when this text has been spoken, or when reading is stopped. */
   const say = (text: string, voice: VoiceLike): Promise<void> =>
     new Promise<void>((resolve) => {
-      const parts = chunks(text);
+      const parts = chunks(forSpeech(text));
       let left = parts.length;
       const done = () => { finished.delete(done); resolve(); };
       if (!left) resolve();

@@ -8,6 +8,7 @@ import { tokenMatches } from '../../src/lib/ownerAuth.ts';
 import { checkVoiceProof, speakable } from '../../src/lib/voiceProof.ts';
 import { greetingText, CLOSING_TEXT } from '../../src/lib/siteMessages.ts';
 import { capDay, type CounterStore } from '../../src/lib/dailyCap.ts';
+import { forSpeech } from '../../src/lib/forSpeech.ts';
 
 const ROUTE = '/api/speak';
 const KEY = 'voice-chars';
@@ -75,7 +76,7 @@ export async function handleSpeak(req: Request, netlify: { geo?: HostGeo } | und
   const secret = process.env.COACH_TICKET_SECRET;
   if (!secret) return json(500, 'config');
   if (!SITE_TEXTS.includes(text) && !checkVoiceProof(secret, provider, text, body.proof)) return json(403, 'proof');
-  const call = request(provider, text);
+  const call = request(provider, forSpeech(text)); // after the proof check, which is against the text as shown
   if (!call) return json(500, 'config');
   if (!(await take(deps.store, provider, text.length))) return json(429, 'cap');
   try {
