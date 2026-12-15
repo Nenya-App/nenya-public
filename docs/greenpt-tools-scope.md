@@ -68,3 +68,19 @@ Energy and emissions are **GreenPT's own estimates**, not measured by us. Chat f
 | gpt-oss-120b | 0.151 | 5.1 | 90 to 113 |
 
 Other calls, each: `metis` danger question about 0.002 Wh, `metis` all patterns 0.025 Wh, embedding batch 0.001 Wh, rerank 0.002 to 0.003 Wh, about five seconds of speech 0.001 Wh.
+
+## Pattern noticing, the larger run (2026-12-15)
+`scripts/try-greenpt-patterns.sh`: all 130 patterns, the two held-out invented messages for each (260) and 129 everyday ones. The messages were written for this project; real ones may behave differently.
+
+Right pattern first: **131/260 (50%)**; in the top three: **186/260 (72%)**. The small in-browser model managed 6% and 18%.
+
+| Score needed to offer a card | Showing a pattern: right / another / none | Everyday messages given one |
+|---|---|---|
+| none | 50% / 49% / 0% | 43% |
+| 0.50 | 46% / 32% / 23% | 16% |
+| 0.70 | 34% / 13% / 53% | 1% (1 of 129) |
+| 0.80 | 18% / 7% / 75% | 0% |
+
+At 0.70 a card would be offered for about half of the pattern messages, roughly 7 in 10 of those cards naming the intended pattern. The cut-off was read from these same messages, so check it on new ones before relying on it.
+
+Cost per message: about 6,100 input tokens and 0.025 Wh (GreenPT's estimate). **Not usable for real visitors** while there is no amendment for health data: it would send their messages to GreenPT.

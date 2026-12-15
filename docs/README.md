@@ -99,6 +99,7 @@ Two things to know when reading "shipped":
 | [coach-screening-flow-scope.md](coach-screening-flow-scope.md) | Live screening with a small hate-speech model | `COACH_SCREEN=shadow` or `on`, with `COACH_SCREEN_SECRET`. The opening "nothing here is built" is stale; see section 14. |
 | [coach-detection-rescope-ethos.md](coach-detection-rescope-ethos.md) | Abuse detection, with ETHOS and MetaHate as test sets | Parts are built (`lexiconDecisions.ts`, `learningOffer.ts`) and act only through `COACH_LEARNING_OFFERS` and `COACH_VALUES`. The list content is private. "Nothing here is built" is stale. |
 | [coach-instructions-v2.1.md](coach-instructions-v2.1.md) | Instruction wording v2.1, with each rule said once | `COACH_INSTRUCTIONS=v2.1`. A candidate to replace v2; not yet decided. |
+| [coach-instructions-v3.md](coach-instructions-v3.md) | Design: unchanging rules first, then less repetition | Not built; awaiting approval. |
 | [ghost-footprint-stack.md](ghost-footprint-stack.md) | Light-footprint plan: live gem, device profile, sealed coach, partner practice | Sealed coach: `COACH_SEALED=on`. Partner practice: `CELL_ENABLED=true`. The live gem is now on. The on-device model is planned, not built. |
 | [color-tools-scope.md](color-tools-scope.md) | Color naming and palettes in the Sight gateway | Local naming is on. Palettes from The Color API: `PALETTE_ENABLED=true`. |
 | [start-chooser-scope.md](start-chooser-scope.md) | A first screen: breathing, reflection or the coach | `VITE_START_CHOOSER=on` (dev only, after #22) |
