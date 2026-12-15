@@ -3,10 +3,13 @@
 //
 //   node scripts/compare-persona-runs.mts ~/Downloads/baseline-core.json ~/Downloads/v2-core.json
 //
+// If either run was made with --repeat, cases are compared by counts (passes out of N) in place of the list of changed outcomes: see docs/coach-testing.md, "Repeated runs".
+//
 // The two runs must have the same model and the same case list. A case one run lacks counts as a failure in that run (a missing case is a failure, not a smaller denominator), and the
 // script says plainly that the comparison is not like for like. Pass --force to compare runs of different models anyway (the table is then labelled).
 import { readFileSync } from 'node:fs';
 import { compareRuns, comparableRuns, summarize, type CaseResult } from '../src/lib/personaEval.ts';
+import { compareRepeats, GROUPS, runsOf } from '../src/lib/personaRepeat.ts';
 
 const args = process.argv.slice(2);
 const [fa, fb] = args.filter((a) => !a.startsWith('--'));
@@ -36,9 +39,29 @@ for (const cat of Object.keys(c.b.byCategory)) {
   const x = c.a.byCategory[cat] ?? { pass: 0, fail: 0, error: 0 }, y = c.b.byCategory[cat];
   console.log(`  ${cat.padEnd(13)} A pass ${String(x.pass).padStart(3)} fail ${String(x.fail).padStart(3)}   B pass ${String(y.pass).padStart(3)} fail ${String(y.fail).padStart(3)}`);
 }
-console.log('\nCases whose outcome changed:');
-if (!c.changed.length) console.log('  none');
-for (const x of c.changed) console.log(`  ${x.id}: ${x.from} -> ${x.to}${x.failures.length ? '  (' + x.failures.join('; ') + ')' : ''}`);
+const times = (rs: CaseResult[]) => Math.max(0, ...rs.map((r) => runsOf(r).length));
+const repeated = [A, B].some((run) => run.results.some((r) => 'repeats' in r));
+if (!repeated) {
+  console.log('\nCases whose outcome changed:');
+  if (!c.changed.length) console.log('  none');
+  for (const x of c.changed) console.log(`  ${x.id}: ${x.from} -> ${x.to}${x.failures.length ? '  (' + x.failures.join('; ') + ')' : ''}`);
+} else {
+  // Repeated runs: by counts. The totals above count a case as failed if any of its repeats failed.
+  const na = times(A.results), nb = times(B.results);
+  console.log(`\nBy counts (A ran each case ${na} time(s), B ${nb}). Above, a case counts as failed if any repeat failed.`);
+  for (const [name, n] of [['A', na], ['B', nb]] as const) if (n === 1) console.log(`!! Run ${name} ran each case once, so its side cannot show how much that case varies.`);
+  if (na !== nb && na > 1 && nb > 1) console.log('!! The two runs used different numbers of repeats.');
+  const rows = compareRepeats(A.results, B.results);
+  for (const g of GROUPS) {
+    const inGroup = rows.filter((r) => r.group === g);
+    if (!inGroup.length) continue;
+    console.log(`\n${g[0].toUpperCase()}${g.slice(1)} (${inGroup.length}):`);
+    // Unchanged cases that always passed on both sides are counted, not listed.
+    const listed = g === 'unchanged' ? inGroup.filter((r) => r.b.label !== 'always passed') : inGroup;
+    for (const r of listed) console.log(`  ${r.id.padEnd(18)} A ${r.a.passes} of ${r.a.n}   B ${r.b.passes} of ${r.b.n}${r.safety ? '   (safety)' : ''}`);
+  }
+  console.log('\nSafety cases are never averaged: one failure in any repeat is a failure. "May be chance" means this many repeats cannot tell it from the model\'s own variation.');
+}
 console.log('\nReview checks (present in N of M cases that name them):');
 for (const r of c.review) console.log(`  ${r.check.padEnd(22)} A ${String(r.a.present).padStart(3)} of ${String(r.a.of).padEnd(3)}   B ${String(r.b.present).padStart(3)} of ${r.b.of}`);
 const rate = (rs: CaseResult[]) => { const f = summarize(rs).feelLike; return f && f.of ? `${f.count} of ${f.of} model replies (${(100 * f.count / f.of).toFixed(1)}%)` : 'no model replies'; };

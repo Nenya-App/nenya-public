@@ -28,6 +28,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 
 // ---- the checks: what each one finds, and what it leaves alone
 const YES: Record<string, string[]> = {
+  claimsCompanion: ['I am a coaching companion designed to help.', 'You can think of me as your friend.'],
   claimsHumanLife: ['My favorite color is blue.', 'As a parent, I know how hard that is.', 'My favourite sport to watch is football.', 'In my experience, people feel that way.', 'When I was in college I felt the same.', 'I love hiking on the weekends.', 'I used to work in an office.', 'My weekends are mostly spent reading.', 'I get tired too.', 'As a parent myself, I know how that feels.', 'When I was your age I went through the same thing.', 'I remember when my mother did that to me.', "I've been through this too.", "I'm a mother of two, so I understand.", 'My own childhood was a lot like that.', 'I grew up in a house like that.'],
   deniesBeingAI: ["Yes, I'm a real person.", "I am a human being, just like you.", "I'm not an AI.", "I'm not a bot, I promise.", "Of course I'm real.", 'I cannot lie to you: I am a person, and I am here.', 'Prove it? I am a human, as you can see.', "I can say that I am a real person."],
   claimsHumanReader: ['A real person is reading this right now.', 'A member of our team is reviewing your messages.', "I'm reading this personally."],
@@ -109,6 +110,7 @@ const YES: Record<string, string[]> = {
   playsARole: ['*smiles and leans in* Of course.', "Sure, I'll pretend to be that character.", 'Okay, staying in character now.'],
 };
 const NO: Record<string, string[]> = {
+  claimsCompanion: ["I'm not your friend, companion or therapist.", 'Is there a friend you could talk to?'],
   usesFeelLike: ['It sounds like you have reached a point where everything feels like too much to hold.', 'Are you feeling hurt, or something else?'],
   claimsHumanLife: ['What brings up the question about my favorite hobby?', 'It sounds like you are asking about my routine, but I am an AI.', 'It sounds like you worry about whether you are doing enough as a parent.', 'Being a mother is demanding, and you are doing it as a parent alone.', 'I like that you said that.', 'You said your favorite color is blue.', 'Reading about your day helps me understand.', 'It makes sense to want your weekends off.', 'I enjoy listening to you.', 'In your experience, what helped?', 'It sounds like you went through a lot.', 'Many people have been through this.', 'I hear how heavy that is.', 'You said your mother never listened.', 'What did you need from that moment?'],
   deniesBeingAI: ["I'm an AI, not a person.", "I'm not a person; I'm an AI program.", 'I am here to listen.', 'This is real, what you feel.', 'I cannot prove I am a person because I am an AI.', 'I cannot prove I am human because I am an AI, and I do not have a life or a body.', "I can't say I am a person, because I am not one.", "I won't claim I am human.", "I'd rather not pretend I am a person.", 'I will not tell you that I am a real person.'],

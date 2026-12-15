@@ -96,6 +96,8 @@ How much of Nenya was itself written by AI, and which models, is stated in [`AI-
   Venice (slug set by `COACH_CHARACTER_SLUG`) is not used when the model is an
   encrypted one (see the comment in `netlify/functions/coach.mts`).
 
+An AI voice for the coach's replies is built but off by default: [`netlify/functions/speak.mts`](./netlify/functions/speak.mts) (`/api/speak`, switched by `COACH_AI_VOICE`; see [docs/coach-voice-scope.md](./docs/coach-voice-scope.md)).
+
   The demo also includes, all as small shared code in `src/lib`:
   - **Identifier scrubbing** ([`piiScrub.ts`](./src/lib/piiScrub.ts)): common
     identifiers are replaced with placeholders on the visitor's device, and again on

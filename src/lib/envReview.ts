@@ -13,6 +13,7 @@ const MUST_BE_UNSET: Record<string, string> = {
   COACH_CANARY: 'the nightly canary belongs to a site that runs the coach on Workers AI, not production',
   COACH_CANARY_MODEL: 'canary comparison model; not for production',
   COACH_SELECT: 'selection by meaning is dev-only until its Terms wording is approved',
+  COACH_STRETCH_CARDS: "Stretch's pattern cards are dev and staging only until the owner says otherwise",
   COACH_SELECT_SECRET: 'selection by meaning is dev-only until its Terms wording is approved (and production needs its own secret then)',
   COACH_INCLUDE_VENICE_PROMPT: "adds Venice's own system prompt; leave off",
   COACH_E2EE_PLAIN_HISTORY: 'a diagnostic for the encrypted route',
@@ -26,7 +27,7 @@ const REVIEW_IF_SET: Record<string, string> = {
   COACH_SCREEN: 'the screening model (shadow counts only; `on` makes it act)',
   COACH_CANARY_PAID_NEURONS: 'staging only: lets the nightly canary spend money (a cap in Neurons beyond the free allowance); not for production',
   COACH_ARC:'the practice arc ("later")',
-  COACH_STANCES: 'the Learn stance ("later")',
+  COACH_STANCES: 'the Learn stance ("later"); "stretch" in it adds Stretch, which is dev and staging only until the owner says otherwise',
   COACH_SEALED: 'sealed mode ("later")',
   COACH_MODULES: 'the private module set (upload it to production\'s store first)',
   COACH_LEARNING_OFFERS: 'learning-card offers (cards, list and wording must be approved)',
@@ -36,12 +37,16 @@ const REVIEW_IF_SET: Record<string, string> = {
   VITE_BOUNDARY_GUARD: 'the boundary guards on the sealed path (a build switch)',
   COACH_ADDRESS_GUARD: 'the address guard (a web address the site does not use is swapped for findahelpline.com or taken out); turn on for staging first, production after the owner has read the staging results',
   VITE_ADDRESS_GUARD: 'the address guard on the sealed path (a build switch)',
+  COACH_JUDGMENT: 'the note and Learn rule for harsh judgment; on unless set to off, which is for comparing replies only',
   COACH_FEEL_LIKE_GUARD: 'the "feel like" guard (a draft in the staging tests: one retry asks the coach to name the feeling word); turn on for staging first, production only after the owner has read the staging results',
   VITE_NEED_TALLY: '"What has come up so far" (wording not yet approved)',
   COACH_NEED_FOCUS: 'the need-focus sentence',
   COACH_FINAL_SUMMARY: 'the final-exchange summary',
   COACH_SUMMARY_REQUEST: 'the requested summary',
   VITE_SUMMARY_REQUEST: 'the summary button',
+  COACH_PICKER: 'the provider picker (the visitor chooses Venice or Workers AI at the start of a conversation); staging first, production only after the owner approves the choice screen and the Terms wording',
+  VITE_COACH_VOICE: 'the coach\'s "Read replies aloud" switch (a build switch); staging first, production only after the owner has tried it',
+  VITE_COACH_PICKER: 'the provider picker\'s choice screen and Terms wording (a build switch)',
   COACH_TURNSTILE: 'the humanity check (`shadow` counts; `on` refuses a failed first message)',
   WORD_HELP_ENABLED: 'the online word look-up through our server',
   PALETTE_ENABLED: 'the Color API button (the owner decided to use it in production, 2026-11-10)',
@@ -54,6 +59,13 @@ export function reviewEnv(vars: EnvVar[]): Finding[] {
   const prod = new Map(vars.filter((v) => v.inProduction).map((v) => [v.key, v]));
   const out: Finding[] = [];
   for (const [key, why] of Object.entries(MUST_BE_UNSET)) if (prod.has(key)) out.push({ level: 'TURN OFF', key, note: `set on production: ${why}` });
+  // The AI voice has no payment step: on production it may only be open to the owner (the owner's plan of 2026-12-12).
+  for (const key of ['COACH_AI_VOICE', 'VITE_COACH_AI_VOICE']) {
+    const v = prod.get(key);
+    if (!v) continue;
+    const ownerOnly = showsValue(v) && String(v.value).trim() === 'owner';
+    out.push(ownerOnly ? { level: 'REVIEW', key, note: 'the AI voice, for the owner\'s token only' } : { level: 'TURN OFF', key, note: 'nothing charges for the AI voice yet: on production set it to owner, or leave it unset' });
+  }
   for (const [key, v] of prod) {
     const val = showsValue(v) ? String(v.value).trim().toLowerCase() : null;
     if (/_GUARD$/.test(key) && key !== 'COACH_BOUNDARY_GUARD' && key !== 'VITE_BOUNDARY_GUARD' && key !== 'COACH_ADDRESS_GUARD' && key !== 'VITE_ADDRESS_GUARD' && key !== 'COACH_FEEL_LIKE_GUARD' && val === 'off') out.push({ level: 'TURN OFF', key, note: 'a guard switched off: for measuring or an emergency only, not production' });
@@ -65,7 +77,11 @@ export function reviewEnv(vars: EnvVar[]): Finding[] {
   const provider = (k: string) => { const p = prod.get(k); return p && showsValue(p) ? String(p.value).trim().toLowerCase() === 'workers-ai' : false; };
   const onWai = provider('COACH_PROVIDER');
   if (onWai !== provider('VITE_COACH_PROVIDER')) out.push({ level: 'TURN OFF', key: onWai ? 'COACH_PROVIDER' : 'VITE_COACH_PROVIDER', note: 'COACH_PROVIDER and VITE_COACH_PROVIDER must both be workers-ai or both be unset: otherwise the pages and the Terms name a different service than the one the server uses' });
-  for (const key of [...MUST_BE_SET, ...(onWai ? ['CF_AI_ACCOUNT_ID', 'CF_AI_TOKEN'] : ['VENICE_API_KEY'])]) if (!prod.has(key)) out.push({ level: 'MISSING', key, note: key === 'COACH_ENABLED' ? 'the coach is off without it (fine only if you meant that)' : 'expected on a live production coach' });
+  // The picker (2026-12-11): the server's switch and the pages' (and the Terms') must agree; with it on both services need their own credentials.
+  const picker = (k: string) => { const p = prod.get(k); return p && showsValue(p) ? String(p.value).trim().toLowerCase() === 'on' : false; };
+  const pickerIsOn = picker('COACH_PICKER');
+  if (pickerIsOn !== picker('VITE_COACH_PICKER')) out.push({ level: 'TURN OFF', key: pickerIsOn ? 'COACH_PICKER' : 'VITE_COACH_PICKER', note: 'COACH_PICKER and VITE_COACH_PICKER must both be on or both be unset: otherwise the page offers a choice the server refuses, or the Terms and the pages name services the server does not run' });
+  for (const key of [...MUST_BE_SET, ...(pickerIsOn ? ['VENICE_API_KEY', 'CF_AI_ACCOUNT_ID', 'CF_AI_TOKEN'] : onWai ? ['CF_AI_ACCOUNT_ID', 'CF_AI_TOKEN'] : ['VENICE_API_KEY'])]) if (!prod.has(key)) out.push({ level: 'MISSING', key, note: key === 'COACH_ENABLED' ? 'the coach is off without it (fine only if you meant that)' : 'expected on a live production coach' });
   const instr = prod.get('COACH_INSTRUCTIONS');
   if (!instr) out.push({ level: 'REVIEW', key: 'COACH_INSTRUCTIONS', note: 'unset means v1; the docs say production is set to v2 (v2.1 since 2026-11-16; v2.2 is a draft, not set anywhere)' });
   else if (showsValue(instr)) out.push({ level: 'OK', key: 'COACH_INSTRUCTIONS', note: `value: ${instr.value}` });

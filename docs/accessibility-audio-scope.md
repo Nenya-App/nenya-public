@@ -228,3 +228,6 @@ Written 2026-11-08, nothing built. All four tone styles stay as choices; this ad
 
 ## Switching the tones on mid-breath (2026-11-20)
 The sample note played when the switch is pressed and the first breath's own notes used to sound together, so the start doubled up. The tones now tap in: the player plays nothing of a breath it joined part way through and begins at the next inhale (a start within 300 ms of an inhale plays that inhale). The sample note stands in for the wait. A change of pace still restarts at once. Code: `createPlanner` and `firstBreathStart` in `src/lib/breathTones.ts`, tested in `tests/breath-planner.test.mts`.
+
+## To consider later: counting recorded by the community (owner's idea, 2026-12-12)
+People could be invited to record themselves counting one of the rhythms and submit it, so the breathing tool can be paced by other people's voices. Not scoped and not promised. Before it is: a consent and release at submission (including the no-cloning clause above), a license for the files, a person listening to every recording before it is offered, a way to withdraw one, and care that a voice can identify the person who gave it.

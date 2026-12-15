@@ -5,7 +5,7 @@ import { LEARNING_CARDS_DATA } from './learningCardsData.ts';
 
 export interface LearningCard {
   id: string;
-  series: 'propaganda' | 'dehumanization' | 'connection' | 'words-aimed-at-ai' | 'nvc-ideas' | 'history' | 'thinking';
+  series: 'propaganda' | 'dehumanization' | 'connection' | 'words-aimed-at-ai' | 'nvc-ideas' | 'history' | 'thinking' | 'fallacies';
   order: number;
   title: string;
   /** One line shown first when the card discusses cruelty, or ''. */
@@ -24,7 +24,7 @@ export interface LearningCard {
   draft?: boolean;
 }
 
-export const SERIES = ['propaganda', 'dehumanization', 'connection', 'words-aimed-at-ai', 'nvc-ideas', 'history', 'thinking'] as const;
+export const SERIES = ['propaganda', 'dehumanization', 'connection', 'words-aimed-at-ai', 'nvc-ideas', 'history', 'thinking', 'fallacies'] as const;
 const BANNED = ['journey', 'unlock', 'transform', 'hack', 'optimize', 'heal', 'fix', 'wellness', 'anonymous', 'secure'];
 const words = (s: string): number => (s.match(/[A-Za-z']+/g) ?? []).length;
 
@@ -66,6 +66,8 @@ export function cardProblems(c: LearningCard): string[] {
   if (!c.tryIt) p.push('missing "something to try"');
   if (!c.where) p.push('missing the credit line');
   if (!c.url) p.push('no address for the source (a card is not shown without one)');
+  // Stretch's fallacy cards cite the archived Wikipedia page, never the live one (the project's citation rule, 2026-11-28).
+  if (c.series === 'fallacies' && c.url && !/^https:\/\/web\.archive\.org\/web\/\d{14}\//.test(c.url)) p.push('a fallacy card must cite an archive.org copy');
   const all = [c.title, c.key, c.body, c.tryIt, c.where, c.more, c.contentNote].join('\n');
   for (const b of BANNED) if (new RegExp(`\\b${b}\\w*`, 'i').test(all)) p.push(`uses the word "${b}"`);
   if (/[—–]/.test(all)) p.push('uses a dash');

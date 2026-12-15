@@ -6,10 +6,14 @@ import { Textarea } from '../app/components/ui/textarea';
 import { getGradientMidpoint, getReadableTextColor } from '../app/components/ColorUtils';
 import { checkConversation, outrankedBy, type SafetyFlag } from '../lib/safetyFlags';
 import { checkMessageForm, SHORT_NOTICE, UNCLEAR_NOTICE, type FormProblem } from '../lib/messageGate';
+import { notConfidentlyEnglish, LANGUAGE_NOTICE, LANGUAGE_ACK_LABEL, LANGUAGE_SCREEN_FAILED_NOTICE } from '../lib/languageGate';
 import { scrubPII, describeScrub } from '../lib/piiScrub';
 import { playSignature, signatureNotes } from '../lib/sessionSound';
 import { NO_SOUND_HINT } from '../lib/soundWake';
-import { COACH_SERVICE } from '../lib/coachService';
+import { currentService, onPicker, setChosenService, type ServiceId } from '../lib/coachService';
+import { useCoachModes } from '../lib/coachModes';
+import { headerLine } from '../lib/providerChoice';
+import ProviderChoice from './ProviderChoice';
 import { waitingShown, waitingText } from '../lib/waitingMessage';
 import { looksLikeManipulation, MANIPULATION_NOTICE } from '../lib/promptGuard';
 import { blockedCardFor, type BlockedCard } from '../lib/blockedCard';
@@ -22,11 +26,16 @@ import { SupportThisWork } from '../app/components/SupportThisWork';
 import { ShareNenya } from '../app/components/ShareNenya';
 import { FlagNotice } from './FlagNotice';
 import { ReportShare, type ReportInput } from './ReportShare';
+import { ReportDownloads } from '../app/components/ReportDownloads';
 import { openingText } from '../lib/reportShare';
+import { breathingShareOn } from '../lib/breathingShare';
 import type { SharedText } from '../lib/reportFragments';
 import { LearningOffer } from './LearningCard';
 import { WordPanel, type Picked } from './WordPanel';
-import { StancePicker } from './StancePicker';
+import { SentenceBuilder } from './SentenceBuilder';
+import { addSentenceToDraft } from '../lib/sentenceBuilder';
+import { StancePicker, type StanceChoice } from './StancePicker';
+import { CoachModels } from './CoachModels';
 import { addWordToDraft } from '../lib/feelingsNeeds';
 import { isStuck, namedParts } from '../lib/practiceArc';
 import { ExternalLink, LinkedText } from '../app/components/ExternalLink';
@@ -48,6 +57,7 @@ import { describeFailure, type FailureInfo } from '../lib/coachErrors';
 import { DEFAULT_TIMEOUT, quietState, type TimeoutChoice } from '../lib/chatTimeout';
 import { QuietNotice, QuietTimeoutPicker } from './QuietTimeout';
 import { useHumanCheck } from './useHumanCheck';
+import { useReadAloud, ReadAloudSwitch, ReadPageButton, Spoken } from './ReadAloud';
 
 const MAX_TURNS = 5;
 const MAX_CHARS = 500;
@@ -119,7 +129,10 @@ function MistakeButton({ kind }: { kind: 'challenge' | 'offer' | 'form' }) {
 
 interface Msg {
   role: 'user' | 'assistant';
+  free?: boolean; // a site-written answer that used no exchange
   content: string;
+  /** With the AI voice on: the server's proof that it wrote this reply. */
+  voiceProof?: string;
   /** Page-only note, never sent anywhere. */
   note?: string;
   /** Set when the site wrote this reply itself as a pre-written answer: the card shown beneath it. */
@@ -130,6 +143,10 @@ interface Msg {
   checked?: string[];
   /** Changes the site made to this reply (a sentence added, sentences removed), with the server's proof of each; sent back only with the receipt request. */
   edits?: { kind: 'added' | 'removed' | 'removed-care'; n: number; proof: string }[];
+  /** The site's one line when it set Stretch aside for this reply (docs/coach-stretch-scope.md). */
+  aside?: string;
+  /** Learn, and the person asked to be challenged: a button to switch to Stretch, which they may ignore. */
+  offerStretch?: boolean;
 }
 
 const toWire = (ms: Msg[]) => ms.map((m) => ({ role: m.role, content: m.content }));
@@ -161,15 +178,34 @@ interface CoachDemoProps {
 
 // The conversation lives in this component's memory and closing the tab ends it. The only thing
 // written to browser storage is the finish time described above.
-export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, onPartnerPractice, report, onGuestbook }: CoachDemoProps) {
+// With the provider picker on, "Start a new conversation" ends this conversation and returns to the choice screen with the same colors: the conversation lives in the inner
+// component's memory, so a new key starts it afresh (nothing is kept, the same as closing the tab). Without the picker it is just the inner component.
+export default function CoachDemo(props: CoachDemoProps) {
+  const [epoch, setEpoch] = useState(0);
+  return <CoachConversation key={epoch} {...props} onRestart={() => setEpoch((n) => n + 1)} />;
+}
+
+function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartnerPractice, report, onGuestbook, onRestart }: CoachDemoProps & { onRestart: () => void }) {
   const color1 = norm(colors.color1, '#7A9B9E');
   const color2 = norm(colors.color2, '#DAC682');
-  const session = { color1, color2 };
+  // The provider picker (docs/provider-picker-scope.md): with it on, the visitor chooses the service before anything else, and the choice rides in the session every request
+  // carries, so the server binds it into the conversation's ticket. It is for the whole conversation; another service is a new conversation (the page is left and entered again).
+  const modes = useCoachModes(onPicker());
+  const [provider, setProvider] = useState<ServiceId | null>(null);
+  const choose = (p: ServiceId) => { setChosenService(p); setProvider(p); };
+  useEffect(() => () => setChosenService(null), []);
+  useEffect(() => { if (modes?.picker && modes.providers.length === 1 && !provider) choose(modes.providers[0]); }, [modes, provider]);
+  const choosing = onPicker() && !!modes?.picker && !provider;
+  const svc = currentService();
+  const session = provider ? { color1, color2, provider } : { color1, color2 };
   const hexCode = `${color1}.${color2}`;
   const gradient = `linear-gradient(135deg, ${color1}, ${color2})`;
   const onGradient = getReadableTextColor(getGradientMidpoint(color1, color2));
 
   const [stage, setStage] = useState<Stage>('consent');
+  // Back from the consent screen, after a choice, goes to the choice screen with the same colors (they live in the parent), not to the color picker. Only when there was a choice to go back to.
+  const backToChoice = onPicker() && stage === 'consent' && !!provider && (modes?.providers.length ?? 0) > 1;
+  const goBack = backToChoice ? () => { setChosenService(null); setProvider(null); } : onBack;
   // Parts of a report the visitor chose to bring (null: none). Sent with every request once chosen, because the conversation's ticket is bound to it.
   const [shared, setShared] = useState<SharedText | null>(null);
   const [contextFlag, setContextFlag] = useState<SafetyFlag | null>(null);
@@ -185,7 +221,15 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
   // Reflect (the base) or Learn (adds a little teaching). The choice is only shown where the site has turned Learn on (VITE_COACH_STANCES=learn at build time);
   // the server decides what actually runs and falls back to Reflect when someone is in distress or on a sensitive topic.
   const learnAvailable = /\blearn\b/i.test(String((import.meta as { env?: Record<string, string> }).env?.VITE_COACH_STANCES ?? ''));
-  const [stance, setStance] = useState<'nenya' | 'vilya'>('nenya');
+  // Stretch, where the build turns it on (VITE_COACH_STANCES contains "stretch"; dev and staging only). The server decides when it softens; in the lighter cases it asks
+  // "Soften?" first, and the answer is kept for the rest of the conversation in this page's memory only, and cleared when the person switches stance.
+  const stretchAvailable = /\bstretch\b/i.test(String((import.meta as { env?: Record<string, string> }).env?.VITE_COACH_STANCES ?? ''));
+  const choiceShown = learnAvailable || stretchAvailable;
+  const [stance, setStanceRaw] = useState<StanceChoice>('nenya');
+  const [softenChoice, setSoftenChoice] = useState<boolean | null>(null);
+  const [askSoften, setAskSoften] = useState(false);
+  const setStance = (v: StanceChoice) => { setStanceRaw(v); setSoftenChoice(null); setAskSoften(false); };
+  const stanceToSend = (learnAvailable && stance === 'vilya') || (stretchAvailable && stance === 'narya') ? stance : null;
   // The word lists: open on the first exchange, on the needs list once the coach has answered once (unless the person chose a tab themselves).
   const [wordsOpen, setWordsOpen] = useState<boolean>(() => {
     try {
@@ -223,11 +267,13 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
     return () => window.clearInterval(id);
   }, [sending]);
   const [failure, setFailure] = useState<FailureInfo | null>(null);
+  const voice = useReadAloud({ provider: provider ?? undefined, name: svc.name }); // "Read replies aloud" (VITE_COACH_VOICE); a voice on the device, nothing sent
   const [blocked, setBlocked] = useState(false);
   // A blocked message that is also a question the site answers shows the notice AND the pre-written answer (the owner's decision of 2026-11-22; src/lib/blockedCard.ts).
   const [blockedCard, setBlockedCard] = useState<BlockedCard | null>(null);
   // Too short or no words to read: not sent, no turn used, the draft stays (src/lib/messageGate.ts).
-  const [formProblem, setFormProblem] = useState<FormProblem | null>(null);
+  const [formProblem, setFormProblem] = useState<FormProblem | 'language' | 'language-screen' | null>(null);
+  const [languageAck, setLanguageAck] = useState(false); // acknowledged for this visit: the safety checks read English only (src/lib/languageGate.ts)
   // Today's free conversations are used up. Only known when a first message is sent.
   const [capped, setCapped] = useState<false | 'cap' | 'ip'>(false);
   const [signaturePlaying, setSignaturePlaying] = useState(false);
@@ -273,7 +319,9 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
     if (stage === 'chat' && quiet.kind === 'closed') setTimedOut(true);
   }, [stage, quiet.kind]);
 
-  const turn = Math.min(messages.filter((m) => m.role === 'user').length + (sending ? 0 : 1), MAX_TURNS);
+  // Answers the site wrote for free use no exchange (src/lib/freeAnswers.ts); the server says which.
+  const charged = messages.filter((m) => m.role === 'user').length - messages.filter((m) => m.free).length;
+  const turn = Math.min(charged + (sending ? 0 : 1), MAX_TURNS);
 
   useEffect(() => {
     // Follow the conversation only once there is one. Without this guard the page scrolled itself to the bottom
@@ -303,9 +351,20 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
   }, [stage]);
 
 
-  const send = async () => {
+  // The choice screen (provider picker) and the consent screen swap in place, so the page would keep the earlier position: the choice screen opens partway down, and the
+  // consent screen after it opens at the bottom of a long page. Go back to the top whenever the visitor reaches the choice screen or makes the choice.
+  useEffect(() => {
+    if (!onPicker() || modes === null) return;
+    resetScroll();
+    const later = setTimeout(resetScroll, 120);
+    return () => clearTimeout(later);
+  }, [choosing, provider, modes === null]);
+
+  const send = async (soften: boolean | null = softenChoice, ackNow = false) => {
     const text = draft.trim();
     if (!text || sending) return;
+    voice.stop();
+    setAskSoften(false);
     setBlocked(false);
     setBlockedCard(null);
     setFormProblem(null);
@@ -319,8 +378,15 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
       return;
     }
 
+    // Not confidently English: the site's safety checks read English only, so the message is held until the person has said they understand (once per visit); the server then has a model read it first.
+    // Never when a safety flag applies: the English checks have already read it.
+    if (!languageAck && !ackNow && notConfidentlyEnglish(text) && !checkConversation([...messages.filter((m) => m.role === 'user').map((m) => m.content), text])) {
+      setFormProblem('language');
+      return;
+    }
+
     // Too short or no words to read: the person is asked to say it again, and nothing is sent. Never when a safety flag applies: a short or oddly spelled crisis message goes through its own checks.
-    const problem = checkMessageForm(text);
+    const problem = checkMessageForm(text, messages.some((m) => m.role === 'assistant'));
     if (problem && !checkConversation([...messages.filter((m) => m.role === 'user').map((m) => m.content), text])) {
       setFormProblem(problem);
       return;
@@ -354,7 +420,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...ownerHeader() },
-        body: JSON.stringify({ messages: toWire(next), session, ticket, ...(humanToken ? { human: humanToken } : {}), shown: messages.flatMap((m) => (m.offer ? [m.offer.id] : [])), ...(shared ? { context: shared.text } : {}), ...(learnAvailable && stance === 'vilya' ? { stance } : {}), ...overridesForRequest() }),
+        body: JSON.stringify({ messages: toWire(next), session, ticket, ...(humanToken ? { human: humanToken } : {}), shown: messages.flatMap((m) => (m.offer ? [m.offer.id] : [])), ...(shared ? { context: shared.text } : {}), ...(languageAck || ackNow ? { languageAck: true } : {}), ...(stanceToSend ? { stance: stanceToSend } : {}), ...(stanceToSend === 'narya' && soften !== null ? { soften } : {}), ...overridesForRequest() }),
       });
       if (!res.ok) {
         // Say what went wrong instead of a bare "failed". The server's answer carries a code, a reason and a reference.
@@ -380,7 +446,17 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
         checked?: string[];
         edits?: { kind: 'added' | 'removed' | 'removed-care'; n: number; proof: string }[];
         problem?: string;
+        free?: boolean;
+        voiceProof?: string;
+        ask?: string;
+        stretchAside?: string;
+        offerStretch?: boolean;
       };
+      // Stretch asks first in the lighter cases (no reply, nothing counted): the message stays in the box until the person answers.
+      if (data.ask === 'soften') {
+        setAskSoften(true);
+        return;
+      }
       // The server screens too. A blocked message is not part of the conversation.
       if (data.blocked === 'cap' || data.blocked === 'ip') {
         setCapped(data.blocked);
@@ -388,6 +464,10 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
       }
       if (data.blocked === 'form') {
         setFormProblem((data as { problem?: string }).problem === 'short' ? 'short' : 'unclear');
+        return;
+      }
+      if (data.blocked === 'language' || data.blocked === 'language-screen') {
+        setFormProblem(data.blocked);
         return;
       }
       if (data.blocked === 'context') {
@@ -402,7 +482,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
         return;
       }
       if (data.contextFlag) setContextFlag(data.contextFlag);
-      setMessages(data.reply ? [...next, { role: 'assistant', content: data.reply, ...(data.card ? { card: data.card } : {}), ...(data.offer ? { offer: data.offer } : {}), ...(data.checked?.length ? { checked: data.checked } : {}), ...(data.edits?.length ? { edits: data.edits } : {}) }] : next);
+      setMessages(data.reply ? [...next, { role: 'assistant', content: data.reply, ...(data.free ? { free: true } : {}), ...(data.voiceProof ? { voiceProof: data.voiceProof } : {}), ...(data.card ? { card: data.card } : {}), ...(data.offer ? { offer: data.offer } : {}), ...(data.checked?.length ? { checked: data.checked } : {}), ...(data.edits?.length ? { edits: data.edits } : {}), ...(data.stretchAside ? { aside: data.stretchAside } : {}), ...(data.offerStretch && stretchAvailable ? { offerStretch: true } : {}) }] : next);
       setTicket(data.ticket);
       touch();
       setDraft('');
@@ -436,6 +516,19 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
   } as const;
 
   const stopped = flag?.tier === 'stop';
+  const reportPicker = (
+    <ReportShare
+      report={report}
+      shared={shared}
+      onChange={(next) => {
+        setShared(next);
+        setSharedDropped(false);
+        // The same crisis check as for a message: a flag is shown now, before anything is sent. It never ends the conversation.
+        setContextFlag(next ? checkConversation([next.text]) : null);
+      }}
+    />
+  );
+
   useEffect(() => {
     if (stage === 'done' && !stopped) markFinished();
   }, [stage, stopped]);
@@ -449,7 +542,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
         style={{ borderColor: `${color2}66` }}
       >
         <span className="mb-1 block text-xs text-muted-foreground">Coach</span>
-        <LinkedText text={text} />
+        <Spoken voice={voice} ai={{ text }}><LinkedText text={text} /></Spoken>
       </div>
     </div>
   );
@@ -473,7 +566,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
   );
   const userCount = messages.filter((m) => m.role === 'user').length;
   const remainingNote =
-    stage !== 'chat' || sending || userCount === 0 || userCount >= MAX_TURNS
+    stage !== 'chat' || sending || userCount === 0 || charged >= MAX_TURNS
       ? ''
       : turn === MAX_TURNS
         ? 'This is your last exchange.'
@@ -487,10 +580,10 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
         className="flex shrink-0 items-center justify-between gap-2 border-b bg-background-secondary px-4 py-3 md:px-6"
         style={{ borderBottomColor: `${color2}40` }}
       >
-        {onBack ? (
+        {goBack ? (
           <button
             type="button"
-            onClick={onBack}
+            onClick={goBack}
             className="whitespace-nowrap text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             ← Back
@@ -537,7 +630,20 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
       </header>
 
       <main id="main-content" tabIndex={-1} className="scroll-container flex-1 overflow-y-auto px-4 py-6 outline-none md:px-6">
-        <div className="mx-auto w-full max-w-xl space-y-5">
+        <div className={`mx-auto w-full space-y-5 ${choosing ? 'max-w-4xl' : 'max-w-xl'}`}>
+          {/* From the moment the service is chosen to the end, the page says which one this conversation is on, and how to use the other. */}
+          {provider && (
+            <p className="rounded-xl border border-border bg-card/50 px-3 py-2 text-sm" data-testid="service-line">
+              <span className="font-medium">{headerLine(provider).on}</span>{' '}
+              <span className="text-muted-foreground">{headerLine(provider).other}</span>
+              {(goBack || (modes?.providers.length ?? 0) > 1) && (
+                <>
+                  {' '}
+                  <button type="button" onClick={backToChoice ? goBack : (modes?.providers.length ?? 0) > 1 ? onRestart : onBack} className={linkClass}>Start a new conversation</button>
+                </>
+              )}
+            </p>
+          )}
           {stage === 'consent' && pauseEnds > 0 && <PauseScreen ends={pauseEnds} onReturn={() => setPauseEnds(0)} breatheButton={breatheButton} />}
 
           {stage === 'consent' && pauseEnds === 0 && restEnds > 0 && (
@@ -565,17 +671,27 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
             </section>
           )}
 
-          {stage === 'consent' && pauseEnds === 0 && restEnds === 0 && (
-            <section className="space-y-5" aria-labelledby="coach-title">
+          {stage === 'consent' && pauseEnds === 0 && restEnds === 0 && onPicker() && modes === null && (
+            <p role="status" className="text-muted-foreground">Checking which services are available…</p>
+          )}
+          {stage === 'consent' && pauseEnds === 0 && restEnds === 0 && choosing && (
+            <ProviderChoice offered={modes!.providers} onChoose={choose} onBack={onBack} pageReader={<ReadPageButton voice={voice} />} />
+          )}
+          {stage === 'consent' && pauseEnds === 0 && restEnds === 0 && !choosing && !(onPicker() && modes === null) && (
+            <section className="space-y-5" aria-labelledby="coach-title" data-read-page>
               <h1 id="coach-title" ref={headingRef} tabIndex={-1} className="text-2xl outline-none md:text-3xl">
                 A short conversation with the Nenya coach
               </h1>
+              <ReadPageButton voice={voice} />
               <p className="text-muted-foreground">
                 {/* Arrived through the gateways (a report is in memory): they have breathed and reflected already, so the opening says so instead of offering it. */}
                 {report ? 'You have already taken time with your reflection, so this can start right here; below, you can choose to bring parts of it. ' : ''}
                 This is an early prototype. You get {MAX_TURNS} exchanges, then we breathe. It is built to help you
                 settle, not to keep you talking.
               </p>
+
+              {/* With the switch on, what the person would like to talk about comes first. */}
+              {breathingShareOn() && reportPicker}
 
               <div className="space-y-3 rounded-2xl border bg-card p-5" style={{ borderColor: `${color1}66` }}>
                 <h2 className="text-lg">How to get the most from it</h2>
@@ -663,8 +779,8 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                   stored.
                 </li>
                 <li>
-                  Your messages pass through Nenya&rsquo;s server to {COACH_SERVICE.runs}. Nenya does
-                  not store them, and they disappear when you close this tab. {COACH_SERVICE.name}&rsquo;s own policies apply to
+                  Your messages pass through Nenya&rsquo;s server to {svc.runs}. Nenya does
+                  not store them, and they disappear when you close this tab. {svc.name}&rsquo;s own policies apply to
                   what it receives.
                 </li>
                 <li>
@@ -682,10 +798,10 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                   with a parent&rsquo;s or guardian&rsquo;s consent.
                 </li>
                 <li>
-                  The replies are written by an AI model run by {COACH_SERVICE.name}. They can be wrong, incomplete or offensive, and
-                  they are not medical, legal, financial or mental health advice. {COACH_SERVICE.name}&rsquo;s own{' '}
-                  <ExternalLink href={COACH_SERVICE.termsUrl} className={linkClass}>terms</ExternalLink> and{' '}
-                  <ExternalLink href={COACH_SERVICE.privacyUrl} className={linkClass}>privacy policy</ExternalLink>{' '}
+                  The replies are written by an AI model run by {svc.name}. They can be wrong, incomplete or offensive, and
+                  they are not medical, legal, financial or mental health advice. {svc.name}&rsquo;s own{' '}
+                  <ExternalLink href={svc.termsUrl} className={linkClass}>terms</ExternalLink> and{' '}
+                  <ExternalLink href={svc.privacyUrl} className={linkClass}>privacy policy</ExternalLink>{' '}
                   apply to what it receives.
                 </li>
                 <li>
@@ -699,25 +815,18 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                 <li>The full Terms of Use and Privacy Policy are in the About menu on nenya.biz.</li>
                 <li>The coach has been tested in English only. If you read and write another language and would like to help, write to info@nenya.biz.</li>
               </ul>
-              <ReportShare
-                report={report}
-                shared={shared}
-                onChange={(next) => {
-                  setShared(next);
-                  setSharedDropped(false);
-                  // The same crisis check as for a message: a flag is shown now, before anything is sent. It never ends the conversation.
-                  setContextFlag(next ? checkConversation([next.text]) : null);
-                }}
-              />
-              {learnAvailable && <StancePicker value={stance} onChange={setStance} />}
+              {!breathingShareOn() && reportPicker}
+              {choiceShown && <StancePicker value={stance} onChange={setStance} learn={learnAvailable} stretch={stretchAvailable} />}
+              <CoachModels />
+              <ReadAloudSwitch voice={voice} explain stopButton={false} />
               <QuietTimeoutPicker id="coach-quiet-start" value={timeoutChoice} onChange={setTimeoutChoice} />
               <div className="flex flex-wrap items-center gap-3">
                 <Button size="lg" onClick={() => setStage('chat')} className="gap-2" style={gradientButton}>
                   I understand, start
                   <ArrowRight className="size-4" />
                 </Button>
-                {onBack ? (
-                  <button type="button" onClick={onBack} className={linkClass}>
+                {goBack ? (
+                  <button type="button" onClick={goBack} className={linkClass}>
                     Not now
                   </button>
                 ) : (
@@ -728,6 +837,8 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
               </div>
             </section>
           )}
+
+          {stage === 'consent' && <ReportDownloads report={report} />}
 
           {stage !== 'consent' && (
             <>
@@ -746,10 +857,12 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
               </div>
               {stage === 'chat' && !timedOut && (
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                  {learnAvailable && <StancePicker compact value={stance} onChange={setStance} />}
+                  {choiceShown && <StancePicker compact value={stance} onChange={setStance} learn={learnAvailable} stretch={stretchAvailable} />}
                   <QuietTimeoutPicker id="coach-quiet-chat" compact value={timeoutChoice} onChange={(v) => { setTimeoutChoice(v); touch(); }} />
                 </div>
               )}
+
+              <ReadAloudSwitch voice={voice} />
 
               <div className="space-y-4" role="log" aria-live="polite" aria-label="Conversation">
                 {pageBubble(shared ? openingText(shared.meta) : GREETING)}
@@ -778,7 +891,8 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                       <span className="mb-1 block text-xs text-muted-foreground">
                         {m.role === 'user' ? 'You' : 'Coach'}
                       </span>
-                      {m.role === 'assistant' ? <LinkedText text={m.content} /> : m.content}
+                      {m.aside && <span className="mb-2 block text-xs italic text-muted-foreground">{m.aside}</span>}
+                      {m.role === 'assistant' ? <Spoken voice={voice} ai={{ text: m.content, proof: m.voiceProof }}><LinkedText text={m.content} /></Spoken> : m.content}
                       {m.note && <span className="mt-2 block text-xs italic text-muted-foreground">{m.note}</span>}
                     </div>
                   </div>
@@ -791,6 +905,13 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                   )}
                   {m.card && <AnswerCard card={m.card} />}
                   {m.offer && <LearningOffer cardId={m.offer.id} />}
+                  {m.offerStretch && stance === 'vilya' && i === messages.length - 1 && (
+                    <div className="ml-9 text-sm">
+                      <button type="button" onClick={() => setStance('narya')} className={`${linkClass} min-h-11`}>
+                        Switch to Stretch
+                      </button>
+                    </div>
+                  )}
                   {m.checked && m.checked.length > 0 && <MistakeButton kind={m.checked.includes('challenge') ? 'challenge' : 'offer'} />}
                   </Fragment>
                 ))}
@@ -821,17 +942,17 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                   </p>
                 )}
                 {stage === 'done' && !flag && pageBubble(CLOSING)}
-                {stage === 'done' && !flag && summaryRequestOn() && !!ticket && messages.filter((m) => m.role === 'user').length === MAX_TURNS && (
+                {stage === 'done' && !flag && summaryRequestOn() && !!ticket && charged === MAX_TURNS && (
                   <SummaryRequest input={{ session, messages: toWire(messages), ticket, ...(shared ? { context: shared.text } : {}) }} headers={ownerHeader()} onSummary={setSummary} />
                 )}
-                {stage === 'done' && !flag && siteMessagesFor(toWire(messages), MAX_TURNS).filter((x) => x.kind === 'invitation').map((x) => <Fragment key="invitation">{pageBubble(x.text)}</Fragment>)}
+                {stage === 'done' && !flag && siteMessagesFor(toWire(messages), MAX_TURNS, messages.flatMap((m, i) => (m.card ? [{ index: i, title: m.card.title, partial: m.card.partial }] : []))).filter((x) => x.kind === 'invitation').map((x) => <Fragment key="invitation">{pageBubble(x.text)}</Fragment>)}
                 <div ref={endRef} />
               </div>
 
               {/* VITE_NEED_TALLY: the person's own feelings and needs so far; quiet, optional, page state only. Not shown after a safety notice. */}
               {needTallyOn() && !flag && <NeedTally userTexts={messages.filter((m) => m.role === 'user').map((m) => m.content)} />}
-              {flag && <FlagNotice flag={flag} flaggedMessage={flaggedText} />}
-              {contextFlag && (!flag || outrankedBy(flag, contextFlag)) && <FlagNotice flag={contextFlag} flaggedMessage="" source="report" />}
+              {flag && <Spoken voice={voice}><FlagNotice flag={flag} flaggedMessage={flaggedText} /></Spoken>}
+              {contextFlag && (!flag || outrankedBy(flag, contextFlag)) && <Spoken voice={voice}><FlagNotice flag={contextFlag} flaggedMessage="" source="report" /></Spoken>}
               {sharedDropped && !shared && (
                 <p role="status" className="rounded-xl border border-border bg-card/50 p-3 text-xs text-muted-foreground">
                   Part of what you shared reads like instructions to the coach, so it was left out. You can send your message again without it.
@@ -859,6 +980,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
               )}
 
               {stage === 'chat' && capped && (
+                <Spoken voice={voice}>
                 <section className="space-y-4 rounded-2xl border bg-card p-5" style={{ borderColor: `${color2}80` }}>
                   <h2 className="text-xl">
                     {capped === 'ip' ? 'This connection has used its free conversations for today' : 'The free conversations for today are used up'}
@@ -867,7 +989,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                     {capped === 'ip'
                       ? 'Shared networks count together. '
                       : 'This demo is free, and each reply costs real money, so Nenya can only offer a set number of conversations a day. Today\u2019s are taken. '}
-                    Your message was not passed on to {COACH_SERVICE.name} and was not kept. It opens again tomorrow. Until then, the breathing tool is here.
+                    Your message was not passed on to {svc.name} and was not kept. It opens again tomorrow. Until then, the breathing tool is here.
                   </p>
                   <div className="flex flex-wrap items-center gap-4">
                     {breatheButton}
@@ -875,6 +997,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                     <ShareNenya />
                   </div>
                 </section>
+                </Spoken>
               )}
 
               {stage === 'chat' && !capped && timedOut && (
@@ -896,6 +1019,19 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                 </section>
               )}
 
+              {stage === 'chat' && askSoften && (
+                // Stretch's question in the lighter cases (docs/coach-stretch-scope.md): the reply waits for the answer, which holds for the rest of the conversation.
+                <div role="group" aria-label="Soften?" className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card/50 p-3 text-sm">
+                  <span className="font-medium">Soften?</span>
+                  <Button type="button" size="sm" disabled={sending} onClick={() => { setSoftenChoice(true); send(true); }} className="min-h-11">
+                    Yes, soften
+                  </Button>
+                  <Button type="button" size="sm" variant="outline" disabled={sending} onClick={() => { setSoftenChoice(false); send(false); }} className="min-h-11">
+                    No, keep stretching
+                  </Button>
+                </div>
+              )}
+
               {stage === 'chat' && !capped && !timedOut && (
                 <form
                   onSubmit={(e) => {
@@ -912,6 +1048,7 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                     value={draft}
                     onChange={(e) => {
                       setDraft(e.target.value);
+                      voice.stop();
                       touch();
                       if (blocked) { setBlocked(false); setBlockedCard(null); }
                       if (formProblem) setFormProblem(null);
@@ -961,7 +1098,20 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                     </p>
                   )}
                   {/* From the second exchange on: the first one is in their own words, to show they can do it without an aid. */}
-                  {messages.length >= 2 && (
+                  {messages.length >= 2 && stretchAvailable && stance === 'narya' && (
+                    <SentenceBuilder
+                      open={wordsOpen}
+                      onToggle={rememberWordsOpen}
+                      accent={color1}
+                      onUse={(sentence) => {
+                        const next = addSentenceToDraft(draft, sentence, MAX_CHARS);
+                        if (next === null) return false;
+                        setDraft(next);
+                        return true;
+                      }}
+                    />
+                  )}
+                  {messages.length >= 2 && !(stretchAvailable && stance === 'narya') && (
                   <WordPanel
                     open={wordsOpen}
                     onToggle={rememberWordsOpen}
@@ -978,24 +1128,34 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                   />
                   )}
                   {blocked && (
+                    <Spoken voice={voice}>
                     <p role="alert" className="rounded-lg border border-amber-500/60 p-3 text-sm">
                       {MANIPULATION_NOTICE}
                     </p>
+                    </Spoken>
                   )}
                   {blocked && blockedCard && (
+                    <Spoken voice={voice}>
                     <div className="space-y-2">
                       <p className="text-sm leading-relaxed">{blockedCard.answer}</p>
                       <AnswerCard card={blockedCard.card} />
                     </div>
+                    </Spoken>
                   )}
                   {formProblem && (
+                    <Spoken voice={voice}>
                     <p role="status" className="rounded-lg border border-border p-3 text-sm">
-                      {formProblem === 'short' ? SHORT_NOTICE : UNCLEAR_NOTICE}
+                      {formProblem === 'language' ? LANGUAGE_NOTICE : formProblem === 'language-screen' ? LANGUAGE_SCREEN_FAILED_NOTICE : formProblem === 'short' ? SHORT_NOTICE : UNCLEAR_NOTICE}
                       {' '}
-                      <MistakeButton kind="form" />
+                      {formProblem === 'language' ? (
+                        <button type="button" className="mt-2 block min-h-11 rounded-md border border-border px-3 text-sm" onClick={() => { setLanguageAck(true); setFormProblem(null); void send(softenChoice, true); }}>{LANGUAGE_ACK_LABEL}</button>
+                      ) : (
+                        <MistakeButton kind="form" />
+                      )}
                     </p>
+                    </Spoken>
                   )}
-                  {failure && (failure.code === 'region' ? <RegionNotice inline country={null} /> : <FailureNotice info={failure} turn={turn} />)}
+                  {failure && <Spoken voice={voice}>{failure.code === 'region' ? <RegionNotice inline country={null} /> : <FailureNotice info={failure} turn={turn} />}</Spoken>}
                 </form>
               )}
 
@@ -1019,6 +1179,9 @@ export default function CoachDemo({ colors, onBack, onActiveChange, onBreathe, o
                   </div>
                 </section>
               )}
+
+              {/* The report again at the end, however it ended. It sits below any safety notice, whose resources stay first. */}
+              {(stage === 'done' || capped || timedOut) && <ReportDownloads report={report} />}
 
               {stage === 'done' && (
                 <TranscriptTools offers={messages.flatMap((m, i) => (m.offer ? [{ after: i, id: m.offer.id, proof: m.offer.proof }] : []))}

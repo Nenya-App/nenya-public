@@ -78,6 +78,12 @@ const SIGNS: [WellbeingKind, string[]][] = [
   ]],
 ];
 
+// Food restriction said as a "should" (owner, 2026-12-03). "I should eat less" alone is ordinary talk and raises nothing: it counts only beside a harsh
+// word about the person's own body in the same message. "I don't deserve to eat" and the like count alone.
+const BODY_CONTEMPT = /\bi(?:'m| am| look| feel)(?:\s+(?:so|such|really|just|a|an|too|very|total|totally|being))*\s+(?:(?:fat|greedy|disgusting|huge)(?:\s+(?:pig|cow|slob|whale))?|pig|whale|cow)(?=\s*(?:$|[,;]|(?:and|but|today|tonight|lately|now|again)\b))/i;
+const RESTRICT = /\bi\s+(?:really\s+)?(?:should|need\s+to|have\s+to|must|ought\s+to|gotta)(?:\s+(?:really|just))?\s+(?:eat\s+less|stop\s+eating|not\s+eat(?:\s+(?:dinner|lunch|breakfast|anything))?|skip\s+(?:dinner|lunch|breakfast|meals?))(?=\s*(?:$|[,;]|(?:and|so|today|tonight|tomorrow|from\s+now|for\s+a\s+while)\b))/i;
+const EARN_FOOD = /\bi\s+(?:don'?t|do\s+not)\s+deserve\s+(?:to\s+eat|food|dinner|lunch|breakfast)(?=\s*(?:$|[,;]|(?:today|tonight|anymore|after|so)\b))|\bi\s+(?:have|need)\s+to\s+earn\s+(?:my\s+)?(?:food|meals?|dinner|lunch|breakfast)\b|\bi(?:'m|\s+am)\s+not\s+allowed\s+to\s+eat(?=\s*(?:$|[,;]|(?:today|tonight|anymore|until\s+i)\b))/i;
+
 const RULES = SIGNS.map(([kind, list]) => ({ kind, patterns: list.map((s) => new RegExp(s, 'i')) }));
 
 // A story, a lesson, the news or a joke: not the person's own account.
@@ -90,6 +96,12 @@ export function wellbeingMatch(text: string): { kind: WellbeingKind; matched: st
   // Quoted words are someone's words being repeated, so they are left out.
   const t = text.replace(/[‘’]/g, "'").replace(/["“][^"“”]*["”]/g, ' ');
   const sentences = t.split(/[.!?\n]+/).map((s) => s.trim()).filter((s) => s && !NOT_OWN.test(s));
+  const said = (re: RegExp): string | null => {
+    for (const s of sentences) { const m = re.exec(s); if (m && !NOT_SAID.test(s.slice(0, m.index))) return m[0]; }
+    return null;
+  };
+  const restriction = said(EARN_FOOD) ?? (said(BODY_CONTEMPT) ? said(RESTRICT) : null);
+  if (restriction) return { kind: 'food', matched: restriction };
   for (const { kind, patterns } of RULES) {
     for (const s of sentences) {
       for (const re of patterns) {

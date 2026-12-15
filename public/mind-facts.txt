@@ -1,7 +1,7 @@
 NENYA SITE FACTS
 Address: https://nenya.biz/mind-facts.txt
-As of: 2026-11-24
-Terms of Use & Privacy Policy in force: effective November 27, 2026
+As of: 2026-11-28
+Terms of Use & Privacy Policy in force: effective December 15, 2026
 
 What this file is: a plain-text description of how the Nenya website works, written for AI assistants and for a person to read from top to bottom. It is generated from the same checked sources as the fixed answers on the site, and is rebuilt whenever those change. It is long (several tens of thousands of characters) but short enough to read in one go.
 
@@ -17,7 +17,7 @@ STANDING STATEMENTS
 - To contact Nenya: info@nenya.biz
 
 THE TERMS
-The Terms of Use & Privacy Policy are at https://nenya.biz/about/terms (effective November 27, 2026). The Terms govern. Their text is not copied here. Their sections are:
+The Terms of Use & Privacy Policy are at https://nenya.biz/about/terms (effective December 15, 2026). The Terms govern. Their text is not copied here. Their sections are:
 Part One: Terms of Use
   Section 1: What Nenya is, and is not
   Section 2: Who may use Nenya
@@ -387,7 +387,7 @@ Read more:
 
 ## What version this is
 
-Short answer: This is Nenya version whose number is shown on the site. The exact code it was built from is public, so you can read precisely what this version is. The Terms of Use & Privacy Policy you agreed to are dated November 27, 2026.
+Short answer: This is Nenya version whose number is shown on the site. The exact code it was built from is public, so you can read precisely what this version is. The Terms of Use & Privacy Policy you agreed to are dated December 15, 2026.
 
 Full answer:
 
@@ -454,7 +454,7 @@ Some words on the page are written by us ahead of time: the opening greeting, th
 
 Other checks are on the How the Checks Work page. A message that is a single word, or looks like a slip of the keys, is not sent and uses no turn; you are asked to write it again. Insults aimed at the coach never end your conversation. None of the checks keeps your message, a score, or a profile of you, and none reports you to anyone. We keep plain daily counts only, with nothing that identifies anyone.
 
-None of this is a guarantee, and none of it is a safety system you should rely on. The checks are simple, they read English only, they can miss things, and they can flag harmless words. The coach cannot help in a crisis and is not therapy. If a notice looks wrong to you, you can report it, and nothing is sent unless you press Send.
+None of this is a guarantee, and none of it is a safety system you should rely on. The checks are simple, they read English only, they can miss things, and they can flag harmless words. If you write in another language, the page tells you so and asks before sending it; a model then checks the message once for danger before the coach replies, and it can miss things too. The coach cannot help in a crisis and is not therapy. If a notice looks wrong to you, you can report it, and nothing is sent unless you press Send.
 
 Read more:
 - How the Checks Work: https://nenya.biz/about/how-checks-work
@@ -586,7 +586,7 @@ Read more:
 
 ## Are you an AI? Are you a person?
 
-Short answer: I'm an AI, not a person. These replies are written by an AI, not typed by someone. I don't have a body, a family, or a daily life, and I don't have favorites. What happens to what you write is explained in the Terms. I can still listen and help you find words for what you are feeling and needing.
+Short answer: I'm an AI, a computer program. I'm not a person, and no one is typing these replies. I have no body, family, past or daily life, and no feelings or favorites of my own. I can't carry on a relationship with you. This conversation ends after five exchanges. I don't remember it afterwards, and a new one starts without knowing anything about this one unless you bring it in yourself. I'm not your friend, companion, partner, therapist or counselor. I'm an early prototype of a thinking aid, and I can be wrong. I'm not for emergencies. In the US or Canada, call or text 988. Elsewhere, findahelpline.com lists local lines. The Terms explain what happens to what you write.
 
 Full answer:
 
@@ -681,7 +681,7 @@ The demo checks each message for signs of crisis. If a message clearly suggests 
 
 It also screens for attempts to give the coach instructions or change how it works, such as asking it to ignore its rules or reveal its setup. A message that looks like that is not sent, and you can reword it.
 
-A message that is a single word, or looks like a slip of the keys, is not sent and uses no turn: you are asked to write it again. A conversation also ends after five exchanges, and a limit can stop a new conversation from starting (see "Why the coach is limited"). Insults aimed at the coach never end a conversation. The checks are simple, they read English only, and none is a safety system you should rely on: they can miss things and can flag harmless words. If a notice was wrong, you can report it; a report is sent only if you press Send.
+A message that does not look like English is held until you agree to send it anyway; a model then reads it once, only to see whether it suggests danger or self-harm, and if it does the conversation ends with the same numbers. If that check fails, the message is not sent and uses no turn. A message that is a single word, or looks like a slip of the keys, is not sent and uses no turn: you are asked to write it again. A conversation also ends after five exchanges, and a limit can stop a new conversation from starting (see "Why the coach is limited"). Insults aimed at the coach never end a conversation. The checks are simple, they read English only, and none is a safety system you should rely on: they can miss things and can flag harmless words. If a notice was wrong, you can report it; a report is sent only if you press Send.
 
 Read more:
 - Terms, Section 15: https://nenya.biz/about/terms

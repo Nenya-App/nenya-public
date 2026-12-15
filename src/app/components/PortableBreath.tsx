@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { usePref } from '../../lib/deviceMemory';
+import { markChosen, noteLive } from '../../lib/chosenRecord';
 import type { BreathingTechnique } from '../../lib/breathingPresets';
 import { BreathingCounter } from './BreathingCounter';
 import { BreathTonesPlayer } from './BreathTonesSwitch';
@@ -15,7 +16,10 @@ export const STEADY: BreathingTechnique = { ih: 6000, hi: 0, ex: 6000, ho: 0 };
 
 /** The page's pace and the clock anchor every breathing thing reads, so they stay in phase. The clock restarts only when the pace changes. */
 export function useBreathRhythm() {
-  const [technique, setTechnique] = usePref('breathingTechnique', STEADY as BreathingTechnique);
+  const [technique, setStored] = usePref('breathingTechnique', STEADY as BreathingTechnique);
+  // Every caller is a control the person used, so a pace set here counts as chosen, the default included.
+  const setTechnique = useCallback((t: BreathingTechnique) => { setStored(t); markChosen('pace'); }, [setStored]);
+  useEffect(() => { noteLive({ pace: technique }); }, [technique]);
   const [cycleStart, setCycleStart] = useState(() => Date.now());
   useEffect(() => {
     setCycleStart(Date.now());

@@ -24,6 +24,7 @@ import { OuterRingControls } from './OuterRingControls';
 import type { BreathingTechnique } from '../../lib/breathingPresets';
 import { setBreathColourChoice, setOrbColourChoice, useBreathColourChoice, useOrbColourChoice } from '../../lib/deviceMemory';
 import { colourChoiceMessage } from '../../lib/logoColours';
+import { markChosen } from '../../lib/chosenRecord';
 import { INNER_ORB_MODES, innerOrbHint, innerOrbLabel, innerOrbMessage } from '../../lib/logoLook';
 import { setInnerOrbMode, useInnerOrbMode } from '../../lib/deviceMemory';
 
@@ -122,6 +123,7 @@ export function AccessibilitySettingsContent({
       onLogoVisibleToggle(pendingLogoVisible);
     }
     onStrengthChange(pendingBreathingStrength);
+    if (pendingBreathingStrength !== breathingStrength) markChosen('strength');
     if (onTextSizeChange) {
       onTextSizeChange(pendingTextSize);
     }
@@ -222,6 +224,7 @@ export function AccessibilitySettingsContent({
               <ColourChoiceGroup
                 legend="Breathing colours"
                 name="breath-colours"
+                choiceKey="breathColours"
                 choice={breathColourChoice}
                 onChoose={(c) => { setBreathColourChoice(c); setLookMessage(colourChoiceMessage('breath', c)); }}
                 help="The colour of the glow each breath. Original changes it every breath through all the palettes. Changes show at once in the logo."
@@ -231,6 +234,7 @@ export function AccessibilitySettingsContent({
               <ColourChoiceGroup
                 legend="Orb colours"
                 name="orb-colours"
+                choiceKey="orbColours"
                 choice={orbColourChoice}
                 onChoose={(c) => { setOrbColourChoice(c); setLookMessage(colourChoiceMessage('orbs', c)); }}
                 help="The colours of the sixteen orbs. Original gives each orb its own palette. Changes show at once in the logo."
@@ -243,7 +247,7 @@ export function AccessibilitySettingsContent({
                   <legend className="text-xs text-muted-foreground">Outer glow</legend>
                   {HALO_STYLES.map((st) => (
                     <label key={st} className="flex min-h-11 items-center gap-2 text-sm">
-                      <input type="radio" name="orb-halo" value={st} checked={haloStyle === st} onChange={() => { setOrbHaloStyle(st); setLookMessage(haloStyleMessage(st)); }} />
+                      <input type="radio" name="orb-halo" value={st} checked={haloStyle === st} onClick={() => markChosen('halo')} onChange={() => { setOrbHaloStyle(st); setLookMessage(haloStyleMessage(st)); }} />
                       {haloStyleLabel(st)}
                     </label>
                   ))}
@@ -391,7 +395,7 @@ export function AccessibilitySettingsContent({
                 <legend className="text-xs text-muted-foreground">Leaves</legend>
                 {LEAF_PRESETS.map((n) => (
                   <label key={n} className="flex min-h-11 items-center gap-2 text-sm">
-                    <input type="radio" name="logo-leaves" value={n} checked={leafChoice === n} onChange={() => { setLogoLeaves(n); setLookMessage(`The logo now has ${n} leaves.`); }} />
+                    <input type="radio" name="logo-leaves" value={n} checked={leafChoice === n} onClick={() => markChosen('leaves')} onChange={() => { setLogoLeaves(n); setLookMessage(`The logo now has ${n} leaves.`); }} />
                     {n} leaves
                   </label>
                 ))}
@@ -402,7 +406,7 @@ export function AccessibilitySettingsContent({
                 <legend className="text-xs text-muted-foreground">Gem</legend>
                 {(['match', ...GEM_SIDE_PRESETS] as GemSidesChoice[]).map((c) => (
                   <label key={String(c)} className="flex min-h-11 items-center gap-2 text-sm">
-                    <input type="radio" name="gem-sides" value={String(c)} checked={gemChoice === c} onChange={() => { setGemSidesChoice(c); setLookMessage(gemChoiceMessage(c)); }} />
+                    <input type="radio" name="gem-sides" value={String(c)} checked={gemChoice === c} onClick={() => markChosen('gem')} onChange={() => { setGemSidesChoice(c); setLookMessage(gemChoiceMessage(c)); }} />
                     {gemChoiceLabel(c)}
                   </label>
                 ))}

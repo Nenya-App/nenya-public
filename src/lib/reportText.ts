@@ -35,6 +35,9 @@ function shapeLine(state: 'present' | 'wish', ids: unknown): string[] {
   return found.length ? [`  Drawings chosen (${state}): ${found.map((x) => `${x.label} (${x.alt})`).join(' ')}`] : [];
 }
 
+/** The heading of the part of a downloaded report that lists the person's breathing and look choices (src/lib/breathingChoices.ts). */
+export const CHOICES_HEADING = 'Breathing and look choices';
+
 export const gatewayTitles: Record<Gateway, string> = {
   sight: 'Sight',
   sound: 'Sound - Audition',

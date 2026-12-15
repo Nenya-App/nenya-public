@@ -61,6 +61,11 @@ export function leaveNow(onLeaving?: () => void): void {
   } catch {
     // Without session storage the Back guard cannot work; the exit itself still does.
   }
+  try {
+    window.speechSynthesis?.cancel(); // a reply being read aloud would otherwise go on after the page is gone
+  } catch {
+    // Leaving matters more than silence.
+  }
   // Blank this page first, so that the browser's saved picture of it (used when Back returns here from the cache) shows nothing.
   try {
     document.documentElement.style.visibility = 'hidden';
