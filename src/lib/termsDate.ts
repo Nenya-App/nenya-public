@@ -1,0 +1,5 @@
+// The Terms date as a server function knows it: from the site's own settings, because the page's build switches do not exist there.
+import { termsDateFor } from './legalDocument.ts';
+
+export const serverTermsDate = (env: Record<string, string | undefined>): string =>
+  termsDateFor({ picker: env.COACH_PICKER === 'on', workersAi: env.COACH_PROVIDER === 'workers-ai', cells: env.CELL_ENABLED === 'true' });

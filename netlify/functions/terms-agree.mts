@@ -2,7 +2,7 @@
 // Terms' effective date, the site's time, the build, and a signature. The page keeps it for the visit.
 import { hostAllowed } from '../../src/lib/originHosts.ts';
 import { signTerms } from '../../src/lib/termsReceipt.ts';
-import { LEGAL_EFFECTIVE_DATE } from '../../src/lib/legalDocument.ts';
+import { serverTermsDate } from '../../src/lib/termsDate.ts';
 import { buildLabel } from '../../src/lib/buildInfo.ts';
 
 const ROUTE = '/api/terms-agree';
@@ -14,7 +14,7 @@ export default async (req: Request): Promise<Response> => {
   let originHost = '';
   try { const o = req.headers.get('origin'); originHost = o ? new URL(o).hostname : ''; } catch { originHost = ''; }
   if (!hostAllowed(originHost, process.env.COACH_EXTRA_HOSTS)) return json(403, { error: 'origin' });
-  const receipt = signTerms(LEGAL_EFFECTIVE_DATE, buildLabel(process.env.COACH_BUILD), new Date(), process.env.COACH_SIGNING_KEY);
+  const receipt = signTerms(serverTermsDate(process.env), buildLabel(process.env.COACH_BUILD), new Date(), process.env.COACH_SIGNING_KEY);
   // Without a signing key there is no receipt; the page carries on with an unsigned note on this device only.
   return receipt ? json(200, { receipt }) : json(503, { error: 'signing-off' });
 };
