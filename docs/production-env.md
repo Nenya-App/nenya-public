@@ -42,7 +42,7 @@ Turn these on one at a time, in the order in the PR description, after the match
 | `COACH_SELECT_SECRET` | fresh secret | Creates `/api/select`; production's own value |
 | `COACH_SELECT` | `shadow` only (for now) | Selection by meaning: counts only, next to what the phrase matcher chose; never changes a reply or which modules are used |
 | `COACH_ARC` | `practice` | The practice arc (later) |
-| `COACH_STANCES` | includes `learn` | The Learn stance (later). `stretch` adds the Stretch stance: dev and staging only until the owner says otherwise |
+| `COACH_STANCES` | includes `learn` | The Learn stance (later). `stretch` adds the Stretch stance. **Set to `learn,stretch` on production on 2026-12-15 at the owner's word** (with `VITE_COACH_STANCES` the same, a build variable: needs "Clear cache and deploy site"); it takes effect once the Stretch code is on main. Stretch is still in testing, and the pages say so |
 | `COACH_STRETCH_CARDS` | leave unset | Stretch's pattern cards (the coach's own model names one pattern from all 130, or none; one extra model call on a Stretch turn); dev and staging only, needs `COACH_LEARNING_OFFERS=on` |
 | `COACH_SEALED` | `on` | Sealed mode (later; needs an `e2ee-` model) |
 | `COACH_MODULES` | `on` | The private module set (method notes in parts: the ICARUS lenses and the coaching moves, chosen per reply). Off: the single `method-notes` text is used. Upload the set to production's store first. |
