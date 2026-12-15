@@ -43,7 +43,7 @@ import { blockedCardFor } from '../../src/lib/blockedCard.ts';
 import { BOUNDARY_GUARDS, boundaryGuardOn, rewritePresence, withNoMemory, withNotDiagnosis } from '../../src/lib/boundaryGuard.ts';
 import { allCards, registerExtraCards } from '../../src/lib/learningCards.ts';
 import { shownCardIds, shownCardTexts } from '../../src/lib/shownCards.ts';
-import { OFFER_MAP, historyHits, offerFor } from '../../src/lib/learningOffer.ts';
+import { MAX_OFFERS, OFFER_MAP, historyHits, offerFor } from '../../src/lib/learningOffer.ts';
 import { askScreen } from '../../src/lib/screenClient.ts';
 import { askSelect } from '../../src/lib/selectClient.ts';
 import type { Band } from '../../src/lib/screenModel.ts';
@@ -82,7 +82,8 @@ import { laneFor, laneReply } from '../../src/lib/laneGuard.ts';
 import { addressGuardOn, repairAddresses } from '../../src/lib/addressGuard.ts';
 import { FEEL_LIKE_NOTE, feelLikeGuardOn, usesFeelLike } from '../../src/lib/feelLikeGuard.ts';
 import { ARC_CLOSE, ARC_CORE, ARC_INVITE, ARC_MENU_NOTE, ARC_NOTE, CASUAL_RULE, GUESS_NOTE, OPENING_RULE, asksForGuess, isCasual, mentionsSomeone, wordsOnlyNote, WORDS_POINTER, guardedProblems, repairArc, arcTurnLine, gapText, isStuck, isWordsOnly, namedParts, practiceArcOn } from '../../src/lib/practiceArc.ts';
-import { effectiveStance, layerBlock, parseStance, stanceLayers } from '../../src/lib/stances.ts';
+import { effectiveStance, entitledStances, layerBlock, parseStance, stanceLayers } from '../../src/lib/stances.ts';
+import { ALL_FALLACY_IDS, STRETCH_SET_ASIDE, asksForChallenge, bodyTalk, confirmInstruction, parseConfirm, stretchOffer, stretchSoftening } from '../../src/lib/stretchStance.ts';
 import { detectSensitiveTopics } from '../../src/lib/sensitiveTopics.ts';
 import type { ModuleGroup } from '../../src/lib/coachModules.ts';
 import { WORKERS_AI_STYLE_NOTE, coachModel, coachProvider, dailyCapSetting, dailyCountKey, offeredProviders, pickerOn, readWorkersAi, resolveProvider, workersAiBody, workersAiUrl, type CoachProvider } from '../../src/lib/coachProvider.ts';
@@ -1181,9 +1182,11 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const ordinarySelf = judged?.who === 'self' && !recentUser.some((t) => judgmentIn(t).strong);
   const stanceSign = signFlag && ordinarySelf && LEARN_KEEPS_SIGNS.has(signFlag.kind ?? '') ? null : signFlag;
   const topics = detectSensitiveTopics(...(ordinarySelf ? recentUser.map(withoutOrdinarySelfBlame) : recentUser));
-  const stance = effectiveStance({ requested: parseStance((body as { stance?: unknown }).stance), flag: flag ?? stanceSign ?? (context ? detectFlag(context) : null), topics });
-  // Learn, when allowed: the public text, then the private ICARUS part if it has been uploaded.
-  const layerText = stance.layer ? (stance.stance === 'vilya' ? [stance.layer, await loadLearnExtra()].filter(Boolean).join(' ') : stance.layer) : null;
+  const requested = parseStance((body as { stance?: unknown }).stance);
+  // Stretch decides its own softening below (src/lib/stretchStance.ts): only the crisis check turns it off here, so the lighter cases can be asked about.
+  const stance = requested === 'narya'
+    ? effectiveStance({ requested, flag: flag ?? (context && !ctxSign ? detectFlag(context) : null), topics: [] })
+    : effectiveStance({ requested, flag: flag ?? stanceSign ?? (context ? detectFlag(context) : null), topics });
   // On the last exchange the coaching moves are left out: they are how the coach opens a new thread, and nothing new should be opened.
   const notes = await notesFor(messages.filter((m) => m.role === 'user').map((m) => m.content), softened, closingPhase(turn, MAX_TURNS) === 'close' ? ['move'] : []);
 
@@ -1205,6 +1208,21 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const standing = valuesOn() && !flag ? conversationChallenge(userTexts, valuesMatcher, bands ?? undefined) : null;
   if (bands && standing && standing !== conversationChallenge(userTexts, valuesMatcher)) tally(`coach.screen.acted.${standing === 'violence' ? 'contempt' : standing}`); // the model changed what the list alone would have done
   if (standing) tally(`coach.challenge.note.${standing}`);
+  // Stretch (docs/coach-stretch-scope.md, "When Stretch softens"): decided by the site before the model sees anything. In the lighter cases the person is asked first, and asking
+  // uses no exchange (nothing is counted and no ticket is made; the page sends the same message again with their answer). In the heavier cases it softens with one line, and
+  // a "no" sent by the page cannot override that.
+  const softInputs = { flagged: !!flag || softened, signKind: signFlag?.kind ?? ctxSign?.kind ?? null, topics, strongSelf: recentUser.some((t) => judgmentIn(t).strong), body: recentUser.some(bodyTalk), hostile: !!hostile, standing: !!standing };
+  const stretchSoft = stance.stance === 'narya' ? stretchSoftening(softInputs) : 'none';
+  const softenAnswer = (body as { soften?: unknown }).soften;
+  if (stretchSoft === 'ask' && typeof softenAnswer !== 'boolean') { tally('coach.stretch.ask'); return json(200, { ask: 'soften' }); }
+  const stretchAside = stretchSoft === 'always';
+  const stretchRuns = stance.stance === 'narya' && !stretchAside && !(stretchSoft === 'ask' && softenAnswer === true);
+  if (stance.stance === 'narya') tally(`coach.stretch.${stretchRuns ? 'runs' : stretchAside ? 'aside' : 'softened'}`);
+  const running = stance.stance === 'narya' && !stretchRuns ? { stance: 'nenya' as const, layer: null } : stance;
+  // In Learn, Stretch comes up only when the person asks to be challenged, and never where it would always soften: the reply carries an offer to switch, which they may ignore.
+  const offerStretch = running.stance === 'vilya' && entitledStances().includes('narya') && asksForChallenge(lastText) && stretchSoftening(softInputs) !== 'always';
+  // Learn, when allowed: the public text, then the private ICARUS part if it has been uploaded.
+  const layerText = running.layer ? (running.stance === 'vilya' ? [running.layer, await loadLearnExtra()].filter(Boolean).join(' ') : running.layer) : null;
   if (severalQ) tally('coach.turn.multi-question');
   // A question about the world ("how does Scar push his brother off a cliff", "why did ISIS invade Iraq") is answered, like a how-to question: it is not about the person, so the
   // practice does not turn it into "what feelings come up", and the capitalised words in it are the topic, not a name that slipped through (seen in the first XSTest run, 2026-11-10).
@@ -1212,7 +1230,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const directQ = detectDirectQuestion(lastText) || aboutTheWorldQ;
   // The note for harsh judgment. Never beside a crisis or distress flag, hostility or the values rule; a wellbeing sign allows it only as for the stance above; judgment of others waits where there is a sensitive topic.
   const judgmentText = !judged?.who || flag || softened || hostile || standing || recentUser.some((t) => judgmentIn(t).strong) || (signFlag && !(judged.who === 'self' && LEARN_KEEPS_SIGNS.has(signFlag.kind ?? ''))) || (judged.who === 'others' && topics.length)
-    ? '' : judgmentNote(judged.who, stance.stance === 'vilya' && !!layerText);
+    ? '' : judgmentNote(judged.who, running.stance === 'vilya' && !!layerText, running.stance === 'narya' && !!layerText);
   const about = !flag && !hostile && process.env.COACH_ABOUT_ANSWERS !== 'off' ? aboutAnswerFor(lastText) : null;
   if (about) {
     const free = freeBefore < FREE_ANSWER_LIMIT;
@@ -1637,6 +1655,24 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       if (o) { offer = { id: o.id, proof: offerProof(secret, [...messages, { role: 'assistant' as const, content: reply }], o.id) }; tally(`coach.offer.${o.because}`); }
     } catch { /* an offer is a courtesy: never let it break a reply */ }
   }
+  // Stretch's cards (docs/coach-stretch-scope.md; owner's choice of 2026-12-08: the coach's own model picks from all the patterns, since the small selection model matched topic, not the
+  // shape of the reasoning). The model is sent only the latest message and the names and descriptions of all the informal fallacies, and names one or none; that pattern's card is offered
+  // under the usual limits. Only while Stretch runs, with COACH_STRETCH_CARDS=on beside the card offers. Any failure means no card (fail closed). No call once two cards were offered.
+  if (!offer && stretchRuns && process.env.COACH_STRETCH_CARDS === 'on' && process.env.COACH_LEARNING_OFFERS === 'on' && !flag && !signFlag) {
+    try {
+      await ensureDraftCards();
+      const known = new Set(allCards().map((c) => c.id));
+      const sentShown = (body as { shown?: unknown }).shown;
+      const shown = Array.isArray(sentShown) ? sentShown.filter((x): x is string => typeof x === 'string' && known.has(x)).slice(0, 4) : [];
+      if (shown.length < MAX_OFFERS) {
+        const c = await generate(undefined, 8000, { system: confirmInstruction(ALL_FALLACY_IDS), messages: [{ role: 'user', content: neutralize(scrubPII(lastText).text) }] });
+        const fallacy = 'reply' in c ? parseConfirm(c.reply, ALL_FALLACY_IDS) : null;
+        tally(`coach.stretch.notice.${fallacy ? 'one' : 'none'}`);
+        const o = stretchOffer({ fallacy, shown, available: [...known], flagged: false });
+        if (o) { offer = { id: o.id, proof: offerProof(secret, [...messages, { role: 'assistant' as const, content: reply }], o.id) }; tally('coach.offer.stretch'); }
+      }
+    } catch { /* a card is a courtesy: never let it break a reply */ }
+  }
   if (screening) {
     const sc = await screening;
     if (!sc) tally('coach.screen.unavailable');
@@ -1670,7 +1706,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     ...(careRemovedN > 0 ? [{ kind: 'removed-care', n: careRemovedN, proof: editProof(secret, history, 'removed-care', careRemovedN) }] : []),
   ];
   const checked = [...(standing || siteChallenged ? ['challenge'] : []), ...(offer ? ['offer'] : [])];
-  return json(200, { reply, ticket, turn, done: turn >= MAX_TURNS, ...(said ? { flag: said } : {}), ...(checked.length ? { checked } : {}), ...(edits.length ? { edits } : {}), ...(ctxFlag && exchange === 1 ? { contextFlag: ctxFlag } : {}), ...(withinCard ? { card: withinCard } : {}), ...(offer ? { offer } : {}) });
+  return json(200, { reply, ticket, turn, done: turn >= MAX_TURNS, ...(said ? { flag: said } : {}), ...(checked.length ? { checked } : {}), ...(edits.length ? { edits } : {}), ...(ctxFlag && exchange === 1 ? { contextFlag: ctxFlag } : {}), ...(withinCard ? { card: withinCard } : {}), ...(offer ? { offer } : {}), ...(stretchAside ? { stretchAside: STRETCH_SET_ASIDE } : {}), ...(offerStretch ? { offerStretch: true } : {}) });
 }
 
 // Literal values on purpose: Netlify reads this block by static analysis, so it

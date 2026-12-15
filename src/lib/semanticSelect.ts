@@ -10,7 +10,7 @@ export interface Embedder {
 
 export interface Topic {
   id: string;
-  kind: 'lens' | 'move' | 'safety' | 'resource' | 'card' | 'learn';
+  kind: 'lens' | 'move' | 'safety' | 'resource' | 'card' | 'learn' | 'fallacy';
   /** One plain, public sentence. */
   description: string;
 }

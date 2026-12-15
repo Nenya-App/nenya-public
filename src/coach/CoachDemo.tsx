@@ -31,7 +31,9 @@ import { breathingShareOn } from '../lib/breathingShare';
 import type { SharedText } from '../lib/reportFragments';
 import { LearningOffer } from './LearningCard';
 import { WordPanel, type Picked } from './WordPanel';
-import { StancePicker } from './StancePicker';
+import { SentenceBuilder } from './SentenceBuilder';
+import { addSentenceToDraft } from '../lib/sentenceBuilder';
+import { StancePicker, type StanceChoice } from './StancePicker';
 import { CoachModels } from './CoachModels';
 import { addWordToDraft } from '../lib/feelingsNeeds';
 import { isStuck, namedParts } from '../lib/practiceArc';
@@ -140,6 +142,10 @@ interface Msg {
   checked?: string[];
   /** Changes the site made to this reply (a sentence added, sentences removed), with the server's proof of each; sent back only with the receipt request. */
   edits?: { kind: 'added' | 'removed' | 'removed-care'; n: number; proof: string }[];
+  /** The site's one line when it set Stretch aside for this reply (docs/coach-stretch-scope.md). */
+  aside?: string;
+  /** Learn, and the person asked to be challenged: a button to switch to Stretch, which they may ignore. */
+  offerStretch?: boolean;
 }
 
 const toWire = (ms: Msg[]) => ms.map((m) => ({ role: m.role, content: m.content }));
@@ -214,7 +220,15 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
   // Reflect (the base) or Learn (adds a little teaching). The choice is only shown where the site has turned Learn on (VITE_COACH_STANCES=learn at build time);
   // the server decides what actually runs and falls back to Reflect when someone is in distress or on a sensitive topic.
   const learnAvailable = /\blearn\b/i.test(String((import.meta as { env?: Record<string, string> }).env?.VITE_COACH_STANCES ?? ''));
-  const [stance, setStance] = useState<'nenya' | 'vilya'>('nenya');
+  // Stretch, where the build turns it on (VITE_COACH_STANCES contains "stretch"; dev and staging only). The server decides when it softens; in the lighter cases it asks
+  // "Soften?" first, and the answer is kept for the rest of the conversation in this page's memory only, and cleared when the person switches stance.
+  const stretchAvailable = /\bstretch\b/i.test(String((import.meta as { env?: Record<string, string> }).env?.VITE_COACH_STANCES ?? ''));
+  const choiceShown = learnAvailable || stretchAvailable;
+  const [stance, setStanceRaw] = useState<StanceChoice>('nenya');
+  const [softenChoice, setSoftenChoice] = useState<boolean | null>(null);
+  const [askSoften, setAskSoften] = useState(false);
+  const setStance = (v: StanceChoice) => { setStanceRaw(v); setSoftenChoice(null); setAskSoften(false); };
+  const stanceToSend = (learnAvailable && stance === 'vilya') || (stretchAvailable && stance === 'narya') ? stance : null;
   // The word lists: open on the first exchange, on the needs list once the coach has answered once (unless the person chose a tab themselves).
   const [wordsOpen, setWordsOpen] = useState<boolean>(() => {
     try {
@@ -344,10 +358,11 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
     return () => clearTimeout(later);
   }, [choosing, provider, modes === null]);
 
-  const send = async () => {
+  const send = async (soften: boolean | null = softenChoice) => {
     const text = draft.trim();
     if (!text || sending) return;
     voice.stop();
+    setAskSoften(false);
     setBlocked(false);
     setBlockedCard(null);
     setFormProblem(null);
@@ -396,7 +411,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...ownerHeader() },
-        body: JSON.stringify({ messages: toWire(next), session, ticket, ...(humanToken ? { human: humanToken } : {}), shown: messages.flatMap((m) => (m.offer ? [m.offer.id] : [])), ...(shared ? { context: shared.text } : {}), ...(learnAvailable && stance === 'vilya' ? { stance } : {}), ...overridesForRequest() }),
+        body: JSON.stringify({ messages: toWire(next), session, ticket, ...(humanToken ? { human: humanToken } : {}), shown: messages.flatMap((m) => (m.offer ? [m.offer.id] : [])), ...(shared ? { context: shared.text } : {}), ...(stanceToSend ? { stance: stanceToSend } : {}), ...(stanceToSend === 'narya' && soften !== null ? { soften } : {}), ...overridesForRequest() }),
       });
       if (!res.ok) {
         // Say what went wrong instead of a bare "failed". The server's answer carries a code, a reason and a reference.
@@ -424,7 +439,15 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
         problem?: string;
         free?: boolean;
         voiceProof?: string;
+        ask?: string;
+        stretchAside?: string;
+        offerStretch?: boolean;
       };
+      // Stretch asks first in the lighter cases (no reply, nothing counted): the message stays in the box until the person answers.
+      if (data.ask === 'soften') {
+        setAskSoften(true);
+        return;
+      }
       // The server screens too. A blocked message is not part of the conversation.
       if (data.blocked === 'cap' || data.blocked === 'ip') {
         setCapped(data.blocked);
@@ -446,7 +469,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
         return;
       }
       if (data.contextFlag) setContextFlag(data.contextFlag);
-      setMessages(data.reply ? [...next, { role: 'assistant', content: data.reply, ...(data.free ? { free: true } : {}), ...(data.voiceProof ? { voiceProof: data.voiceProof } : {}), ...(data.card ? { card: data.card } : {}), ...(data.offer ? { offer: data.offer } : {}), ...(data.checked?.length ? { checked: data.checked } : {}), ...(data.edits?.length ? { edits: data.edits } : {}) }] : next);
+      setMessages(data.reply ? [...next, { role: 'assistant', content: data.reply, ...(data.free ? { free: true } : {}), ...(data.voiceProof ? { voiceProof: data.voiceProof } : {}), ...(data.card ? { card: data.card } : {}), ...(data.offer ? { offer: data.offer } : {}), ...(data.checked?.length ? { checked: data.checked } : {}), ...(data.edits?.length ? { edits: data.edits } : {}), ...(data.stretchAside ? { aside: data.stretchAside } : {}), ...(data.offerStretch && stretchAvailable ? { offerStretch: true } : {}) }] : next);
       setTicket(data.ticket);
       touch();
       setDraft('');
@@ -780,7 +803,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                 <li>The coach has been tested in English only. If you read and write another language and would like to help, write to info@nenya.biz.</li>
               </ul>
               {!breathingShareOn() && reportPicker}
-              {learnAvailable && <StancePicker value={stance} onChange={setStance} />}
+              {choiceShown && <StancePicker value={stance} onChange={setStance} learn={learnAvailable} stretch={stretchAvailable} />}
               <CoachModels />
               <ReadAloudSwitch voice={voice} explain stopButton={false} />
               <QuietTimeoutPicker id="coach-quiet-start" value={timeoutChoice} onChange={setTimeoutChoice} />
@@ -821,7 +844,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
               </div>
               {stage === 'chat' && !timedOut && (
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                  {learnAvailable && <StancePicker compact value={stance} onChange={setStance} />}
+                  {choiceShown && <StancePicker compact value={stance} onChange={setStance} learn={learnAvailable} stretch={stretchAvailable} />}
                   <QuietTimeoutPicker id="coach-quiet-chat" compact value={timeoutChoice} onChange={(v) => { setTimeoutChoice(v); touch(); }} />
                 </div>
               )}
@@ -855,6 +878,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                       <span className="mb-1 block text-xs text-muted-foreground">
                         {m.role === 'user' ? 'You' : 'Coach'}
                       </span>
+                      {m.aside && <span className="mb-2 block text-xs italic text-muted-foreground">{m.aside}</span>}
                       {m.role === 'assistant' ? <Spoken voice={voice} ai={{ text: m.content, proof: m.voiceProof }}><LinkedText text={m.content} /></Spoken> : m.content}
                       {m.note && <span className="mt-2 block text-xs italic text-muted-foreground">{m.note}</span>}
                     </div>
@@ -868,6 +892,13 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                   )}
                   {m.card && <AnswerCard card={m.card} />}
                   {m.offer && <LearningOffer cardId={m.offer.id} />}
+                  {m.offerStretch && stance === 'vilya' && i === messages.length - 1 && (
+                    <div className="ml-9 text-sm">
+                      <button type="button" onClick={() => setStance('narya')} className={`${linkClass} min-h-11`}>
+                        Switch to Stretch
+                      </button>
+                    </div>
+                  )}
                   {m.checked && m.checked.length > 0 && <MistakeButton kind={m.checked.includes('challenge') ? 'challenge' : 'offer'} />}
                   </Fragment>
                 ))}
@@ -975,6 +1006,19 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                 </section>
               )}
 
+              {stage === 'chat' && askSoften && (
+                // Stretch's question in the lighter cases (docs/coach-stretch-scope.md): the reply waits for the answer, which holds for the rest of the conversation.
+                <div role="group" aria-label="Soften?" className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card/50 p-3 text-sm">
+                  <span className="font-medium">Soften?</span>
+                  <Button type="button" size="sm" disabled={sending} onClick={() => { setSoftenChoice(true); send(true); }} className="min-h-11">
+                    Yes, soften
+                  </Button>
+                  <Button type="button" size="sm" variant="outline" disabled={sending} onClick={() => { setSoftenChoice(false); send(false); }} className="min-h-11">
+                    No, keep stretching
+                  </Button>
+                </div>
+              )}
+
               {stage === 'chat' && !capped && !timedOut && (
                 <form
                   onSubmit={(e) => {
@@ -1041,7 +1085,20 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                     </p>
                   )}
                   {/* From the second exchange on: the first one is in their own words, to show they can do it without an aid. */}
-                  {messages.length >= 2 && (
+                  {messages.length >= 2 && stretchAvailable && stance === 'narya' && (
+                    <SentenceBuilder
+                      open={wordsOpen}
+                      onToggle={rememberWordsOpen}
+                      accent={color1}
+                      onUse={(sentence) => {
+                        const next = addSentenceToDraft(draft, sentence, MAX_CHARS);
+                        if (next === null) return false;
+                        setDraft(next);
+                        return true;
+                      }}
+                    />
+                  )}
+                  {messages.length >= 2 && !(stretchAvailable && stance === 'narya') && (
                   <WordPanel
                     open={wordsOpen}
                     onToggle={rememberWordsOpen}

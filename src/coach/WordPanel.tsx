@@ -13,9 +13,9 @@ export interface Picked {
 
 type Side = 'unmet' | 'met';
 const sorted = (groups: WordGroup[]): WordGroup[] => [...groups].sort((a, b) => a.family.localeCompare(b.family)).map((x) => ({ family: x.family, words: [...x.words].sort((a, b) => a.localeCompare(b)) }));
-const UNMET = sorted(FEELINGS_UNMET);
-const MET = sorted(FEELINGS_MET);
-const NEED_GROUPS = sorted(NEEDS);
+export const UNMET = sorted(FEELINGS_UNMET);
+export const MET = sorted(FEELINGS_MET);
+export const NEED_GROUPS = sorted(NEEDS);
 
 function WordChips({ kind, words, picked, onPick, accent }: { kind: WordKind; words: string[]; picked: Picked[]; onPick: (p: Picked) => void; accent: string }) {
   return (
@@ -40,7 +40,7 @@ function WordChips({ kind, words, picked, onPick, accent }: { kind: WordKind; wo
 }
 
 /** One kind of word: a row of group pills; the chosen group's words show beneath. Typing in the search shows matches from every group instead. */
-function Browser({ kind, groups, query, picked, onPick, accent, label }: { kind: WordKind; groups: WordGroup[]; query: string; picked: Picked[]; onPick: (p: Picked) => void; accent: string; label: string }) {
+export function Browser({ kind, groups, query, picked, onPick, accent, label }: { kind: WordKind; groups: WordGroup[]; query: string; picked: Picked[]; onPick: (p: Picked) => void; accent: string; label: string }) {
   const [open, setOpen] = useState<string | null>(null);
   if (query.trim()) {
     const hits = filterGroups(groups, query);
