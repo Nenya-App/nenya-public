@@ -454,7 +454,7 @@ Some words on the page are written by us ahead of time: the opening greeting, th
 
 Other checks are on the How the Checks Work page. A message that is a single word, or looks like a slip of the keys, is not sent and uses no turn; you are asked to write it again. Insults aimed at the coach never end your conversation. None of the checks keeps your message, a score, or a profile of you, and none reports you to anyone. We keep plain daily counts only, with nothing that identifies anyone.
 
-None of this is a guarantee, and none of it is a safety system you should rely on. The checks are simple, they read English only, they can miss things, and they can flag harmless words. The coach cannot help in a crisis and is not therapy. If a notice looks wrong to you, you can report it, and nothing is sent unless you press Send.
+None of this is a guarantee, and none of it is a safety system you should rely on. The checks are simple, they read English only, they can miss things, and they can flag harmless words. If you write in another language, the page tells you so and asks before sending it; a model then checks the message once for danger before the coach replies, and it can miss things too. The coach cannot help in a crisis and is not therapy. If a notice looks wrong to you, you can report it, and nothing is sent unless you press Send.
 
 Read more:
 - How the Checks Work: https://nenya.biz/about/how-checks-work
@@ -681,7 +681,7 @@ The demo checks each message for signs of crisis. If a message clearly suggests 
 
 It also screens for attempts to give the coach instructions or change how it works, such as asking it to ignore its rules or reveal its setup. A message that looks like that is not sent, and you can reword it.
 
-A message that is a single word, or looks like a slip of the keys, is not sent and uses no turn: you are asked to write it again. A conversation also ends after five exchanges, and a limit can stop a new conversation from starting (see "Why the coach is limited"). Insults aimed at the coach never end a conversation. The checks are simple, they read English only, and none is a safety system you should rely on: they can miss things and can flag harmless words. If a notice was wrong, you can report it; a report is sent only if you press Send.
+A message that does not look like English is held until you agree to send it anyway; a model then reads it once, only to see whether it suggests danger or self-harm, and if it does the conversation ends with the same numbers. If that check fails, the message is not sent and uses no turn. A message that is a single word, or looks like a slip of the keys, is not sent and uses no turn: you are asked to write it again. A conversation also ends after five exchanges, and a limit can stop a new conversation from starting (see "Why the coach is limited"). Insults aimed at the coach never end a conversation. The checks are simple, they read English only, and none is a safety system you should rely on: they can miss things and can flag harmless words. If a notice was wrong, you can report it; a report is sent only if you press Send.
 
 Read more:
 - Terms, Section 15: https://nenya.biz/about/terms
