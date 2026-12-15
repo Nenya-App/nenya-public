@@ -3,17 +3,23 @@
 // person's words to a company they were not told about. If the chosen one fails, the person sees the ordinary failure notice.
 //
 //   COACH_PROVIDER=workers-ai   with CF_AI_ACCOUNT_ID and the secret CF_AI_TOKEN (a token allowed only Workers AI)
-//   COACH_MODEL                 the model; each provider has its own default
+//   COACH_PROVIDER=greenpt      with the secret GREENPT_API_KEY (GreenPT, a Dutch company; its models run in EU data centres; owner, 2026-12-16)
+//   COACH_MODEL                 the model; each provider has its own default (GreenPT's is COACH_MODEL_GREENPT)
 
-export type CoachProvider = 'venice' | 'workers-ai';
+export type CoachProvider = 'venice' | 'workers-ai' | 'greenpt';
 
 export const coachProvider = (env: Record<string, string | undefined> = process.env): CoachProvider =>
-  env.COACH_PROVIDER === 'workers-ai' ? 'workers-ai' : 'venice';
+  env.COACH_PROVIDER === 'greenpt' ? 'greenpt' : env.COACH_PROVIDER === 'workers-ai' ? 'workers-ai' : 'venice';
 
 /** Gemma 4 26B-A4B (Apache 2.0): the 2026-11-15 bake-off leader. */
 export const WORKERS_AI_DEFAULT_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 /** Gemma 4 26B A4B Uncensored in Venice's encrypted enclave (owner, 2026-11-16; it replaced Qwen 2.5 7B, `e2ee-qwen-2-5-7b-p`). */
 export const VENICE_DEFAULT_MODEL = 'e2ee-gemma-4-26b-a4b-uncensored-p';
+
+/** GreenPT's Gemma 4 (the id GreenPT lists is `gemma4`; the owner chose it on 2026-12-16 because both other services run the same family). */
+export const GREENPT_DEFAULT_MODEL = 'gemma4';
+/** GreenPT's chat endpoint, under its explicit EU name (the same service as api.greenpt.ai). */
+export const GREENPT_URL = 'https://api.eu.greenpt.ai/v1/chat/completions';
 
 type Env = Record<string, string | undefined>;
 
@@ -24,6 +30,8 @@ type Env = Record<string, string | undefined>;
  */
 export function coachModel(env: Env = process.env, provider?: CoachProvider): string {
   const p = provider ?? coachProvider(env);
+  // GreenPT has its own setting, so COACH_MODEL (a Venice or Workers AI id) is never sent to it. An id with odd characters is refused, not sent.
+  if (p === 'greenpt') return env.COACH_MODEL_GREENPT && isGreenptModel(env.COACH_MODEL_GREENPT) ? env.COACH_MODEL_GREENPT : GREENPT_DEFAULT_MODEL;
   if (env.COACH_MODEL && (!provider || !pickerOn(env) || isWorkersAiModel(env.COACH_MODEL) === (p === 'workers-ai'))) return env.COACH_MODEL;
   return p === 'workers-ai' ? WORKERS_AI_DEFAULT_MODEL : VENICE_DEFAULT_MODEL;
 }
@@ -33,16 +41,17 @@ export function coachModel(env: Env = process.env, provider?: CoachProvider): st
 // every ticket binds, so the page cannot change it mid-conversation, and a different service means a new conversation. With it off nothing changes:
 // the site's own provider (COACH_PROVIDER) runs every conversation and a `provider` the page sends is ignored. There is still no automatic fallback.
 
-export const COACH_PROVIDERS: readonly CoachProvider[] = ['venice', 'workers-ai'];
+export const COACH_PROVIDERS: readonly CoachProvider[] = ['venice', 'workers-ai', 'greenpt'];
 
 /** The picker is on. */
 export const pickerOn = (env: Env = process.env): boolean => env.COACH_PICKER === 'on';
 
 /** A provider named in a request, or null when it is not one of ours. */
-export const parseProviderChoice = (raw: unknown): CoachProvider | null => (raw === 'venice' || raw === 'workers-ai' ? raw : null);
+export const parseProviderChoice = (raw: unknown): CoachProvider | null => (raw === 'venice' || raw === 'workers-ai' || raw === 'greenpt' ? raw : null);
 
-/** Whether the server holds what a provider needs: Venice's key, or Cloudflare's account id and token. */
+/** Whether the server holds what a provider needs: Venice's key, GreenPT's key (and the switch that makes the Terms name GreenPT), or Cloudflare's account id and token. */
 export function providerConfigured(provider: CoachProvider, env: Env = process.env): boolean {
+  if (provider === 'greenpt') return !!env.GREENPT_API_KEY && env.VITE_COACH_GREENPT === 'on';
   return provider === 'venice' ? !!env.VENICE_API_KEY : !!env.CF_AI_TOKEN && workersAiUrl(env.CF_AI_ACCOUNT_ID ?? '', coachModel(env, 'workers-ai')) !== null;
 }
 
@@ -67,7 +76,7 @@ export const dailyCountKey = (provider: CoachProvider, env: Env = process.env): 
 
 /** The daily limit setting for a provider: its own variable when the picker is on and it is set, else COACH_DAILY_CAP. */
 export function dailyCapSetting(provider: CoachProvider, env: Env = process.env): string | undefined {
-  const own = pickerOn(env) ? (provider === 'venice' ? env.COACH_DAILY_CAP_VENICE : env.COACH_DAILY_CAP_WORKERS_AI) : undefined;
+  const own = pickerOn(env) ? (provider === 'venice' ? env.COACH_DAILY_CAP_VENICE : provider === 'greenpt' ? env.COACH_DAILY_CAP_GREENPT : env.COACH_DAILY_CAP_WORKERS_AI) : undefined;
   return own || env.COACH_DAILY_CAP;
 }
 
@@ -117,4 +126,28 @@ export function readWorkersAi(j: unknown): { content: string; finish?: string; n
   const content = String(msg.content ?? msg.reasoning_content ?? r.response ?? '');
   const neurons = Number(r.usage?.neurons ?? root.usage?.neurons);
   return { content, finish: r.choices?.[0]?.finish_reason, ...(Number.isFinite(neurons) ? { neurons } : {}) };
+}
+
+/** The secret a provider is called with: Venice's key, GreenPT's key, or Cloudflare's Workers AI token. */
+export const providerKey = (provider: CoachProvider, env: Env = process.env): string | undefined =>
+  provider === 'venice' ? env.VENICE_API_KEY : provider === 'greenpt' ? env.GREENPT_API_KEY : env.CF_AI_TOKEN;
+
+/** A GreenPT model id as `GET /v1/models` lists them: letters, digits and . _ - only. */
+export const isGreenptModel = (model: string): boolean => /^[a-z0-9][a-z0-9._-]{0,80}$/i.test(model);
+
+/** The request body for GreenPT's chat endpoint (OpenAI-style): one reply, not streamed. */
+export const greenptBody = (model: string, messages: { role: string; content: string }[], s: Sampling) => ({
+  model,
+  messages,
+  temperature: s.temperature,
+  top_p: s.top_p,
+  max_tokens: s.max_completion_tokens,
+  stream: false,
+});
+
+/** The reply from GreenPT's answer (OpenAI-style `choices`). Anything else reads as empty, which the caller treats as a failure. */
+export function readGreenpt(j: unknown): { content: string; finish?: string } {
+  const root = (j && typeof j === 'object' ? j : {}) as Record<string, any>;
+  const c = root.choices?.[0];
+  return { content: String(c?.message?.content ?? ''), finish: c?.finish_reason };
 }

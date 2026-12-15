@@ -11,7 +11,7 @@ const BOTH = { VENICE_API_KEY: 'v-key', CF_AI_ACCOUNT_ID: ACCOUNT, CF_AI_TOKEN: 
 
 // The pure parts.
 ok('the picker is off unless COACH_PICKER is exactly "on"', !pickerOn({}) && !pickerOn({ COACH_PICKER: 'true' }) && pickerOn({ COACH_PICKER: 'on' }));
-ok('there are exactly two services', COACH_PROVIDERS.join() === 'venice,workers-ai');
+ok('there are exactly three services (GreenPT added 2026-12-16)', COACH_PROVIDERS.join() === 'venice,workers-ai,greenpt');
 ok('with the picker off only the site\'s own service is offered, and a request cannot change it', offeredProviders({ ...BOTH }).join() === 'venice' && resolveProvider('workers-ai', { ...BOTH }) === 'venice' && resolveProvider('workers-ai', { ...BOTH, COACH_PROVIDER: 'workers-ai' }) === 'workers-ai' && resolveProvider(undefined, { ...BOTH }) === 'venice');
 ok('with the picker on both are offered when each has its credentials', offeredProviders({ ...BOTH, COACH_PICKER: 'on' }).join() === 'venice,workers-ai');
 ok('a service without its credentials is not offered, and cannot be chosen', offeredProviders({ VENICE_API_KEY: 'v', COACH_PICKER: 'on' }).join() === 'venice' && resolveProvider('workers-ai', { VENICE_API_KEY: 'v', COACH_PICKER: 'on' }) === null && offeredProviders({ CF_AI_TOKEN: 'c', CF_AI_ACCOUNT_ID: 'short', COACH_PICKER: 'on' }).length === 0);

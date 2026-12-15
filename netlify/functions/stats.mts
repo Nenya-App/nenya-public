@@ -44,7 +44,7 @@ export default async (req: Request): Promise<Response> => {
     let todayTurns: number | undefined;
     try {
       // One counter, or one per service when the provider picker is on (docs/provider-picker-scope.md): today's turns are all of them added.
-      for (const key of ['daily-count', 'daily-count-venice', 'daily-count-workers-ai']) {
+      for (const key of ['daily-count', 'daily-count-venice', 'daily-count-workers-ai', 'daily-count-greenpt']) {
         const cur = await store.getWithMetadata(key, { type: 'text' });
         const [d, c] = (cur?.data ?? '').split(':');
         if (d === capDay()) todayTurns = (todayTurns ?? 0) + (Number(c) || 0);
