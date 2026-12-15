@@ -24,6 +24,7 @@ Generate a signing key: `node -e "const {generateKeyPairSync}=require('crypto');
 |---|---|---|
 | `COACH_DAILY_CAP` | e.g. `500` | Turns the whole site may use a day. Default 500. Set it to what the production Venice key's budget allows. |
 | `COACH_IP_TURNS` | leave unset | Default 10 a day per connection (two conversations). |
+| `GREENPT_API_KEY` | GreenPT API key | The third provider (2026-12-16). **Its own key for production**, not staging's: enter it through a hidden prompt in your own terminal (`scripts/set-greenpt-key.sh`), never in chat. Used only when the picker is on and `VITE_COACH_GREENPT=on`. |
 | `COACH_ENABLED` | **unset until after the merge** | `true` turns the coach on (step 3 of the switch order in the PR description). |
 
 ## 3. Switches, off until their turn (scope: Functions)
@@ -42,6 +43,8 @@ Turn these on one at a time, in the order in the PR description, after the match
 | `COACH_SELECT_SECRET` | fresh secret | Creates `/api/select`; production's own value |
 | `COACH_SELECT` | `shadow` only (for now) | Selection by meaning: counts only, next to what the phrase matcher chose; never changes a reply or which modules are used |
 | `COACH_ARC` | `practice` | The practice arc (later) |
+| `COACH_MODEL_GREENPT` | optional | GreenPT's model id; default `gemma4`. GreenPT's own models are named `green-l`, `green-r`, `green-s` and others (list them with `scripts/greenpt-models.sh`); the Terms and the choice screen name the default model, so change them together. |
+| `COACH_DAILY_CAP_GREENPT` | e.g. `40` | GreenPT's daily limit on turns when the picker is on; falls back to `COACH_DAILY_CAP`. |
 | `COACH_STANCES` | includes `learn` | The Learn stance (later). `stretch` adds the Stretch stance. **Set to `learn,stretch` on production on 2026-12-15 at the owner's word** (with `VITE_COACH_STANCES` the same, a build variable: needs "Clear cache and deploy site"); it takes effect once the Stretch code is on main. Stretch is still in testing, and the pages say so |
 | `COACH_STRETCH_CARDS` | leave unset | Stretch's pattern cards (the coach's own model names one pattern from all 130, or none; one extra model call on a Stretch turn); dev and staging only, needs `COACH_LEARNING_OFFERS=on` |
 | `COACH_SEALED` | `on` | Sealed mode (later; needs an `e2ee-` model) |
@@ -74,6 +77,7 @@ Turn these on one at a time, in the order in the PR description, after the match
 | `VITE_CELL_ENABLED` | `on` | The Terms' Section 22, "Partner-practice cells (preview)", two cross-references to it (Sections 12 and 17) and the effective date November 23, 2026, so returning visitors are asked to agree again (src/lib/legalDocument.ts, `docs/legal/README.md`). It changes nothing else: the cells themselves are opened only by the server's `CELL_ENABLED=true` (the page asks `/api/cell?status`). **Set the two together, and only after the owner approves Section 22:** with the server variable on and this one off, the cells are open but the Terms do not describe them; with this one on and the server variable off, the Terms describe a feature that is closed. Not set anywhere today |
 | `VITE_NEED_TALLY` | `on` | "What has come up so far" on the coach pages (docs/need-tally-scope.md): a quiet, optional, closed-by-default control that lists the feelings and needs the person named in their own messages (from CNVC's inventory, credited), and at four or more different needs the one-to-three recommendation. Computed in the page from the messages it holds: never stored, never sent, gone with the tab; on the sealed route too. Off by default; the wording is the owner's to approve |
 | `VITE_BREATHING_SHARE` | `on` | The coach's opening picker "I'd like to talk about…", with the person's breathing and look choices, one box each (docs/breathing-choices-share-scope.md, step 2). Off by default and not set anywhere. The Terms carry the approved sentence when it is on. **On in `netlify.toml` for the dev preview only (2026-11-28). Before setting it on the live site: it has been tried on the preview, the Terms' effective date is moved for everyone, and the outgoing text is archived** |
+| `VITE_COACH_GREENPT` | `on` | GreenPT as a third service on the picker: its card on the choice screen, its paragraph in the Terms (Sections 3, 8, 9 and 15) and the new effective date December 16, 2026, so returning visitors are asked to agree again. Needs `COACH_PICKER=on` with `VITE_COACH_PICKER=on` and `GREENPT_API_KEY`; the server also reads it, so give it Builds and Functions scopes. Staging first; production only on the owner's word. |
 | `VITE_GUESTBOOK` | `on` | "Sign Our Guestbook" at /guestbook, and its links at the end of a reflection and a coach conversation (src/lib/guestbook.ts) |
 
 **Humanity check (Cloudflare Turnstile), built 2026-11-15, off by default.** Staging first; on production only after the Terms change ships.

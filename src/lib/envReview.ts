@@ -47,6 +47,7 @@ const REVIEW_IF_SET: Record<string, string> = {
   COACH_PICKER: 'the provider picker (the visitor chooses Venice or Workers AI at the start of a conversation); staging first, production only after the owner approves the choice screen and the Terms wording',
   VITE_COACH_VOICE: 'the coach\'s "Read replies aloud" switch (a build switch); staging first, production only after the owner has tried it',
   VITE_COACH_PICKER: 'the provider picker\'s choice screen and Terms wording (a build switch)',
+  VITE_COACH_GREENPT: 'GreenPT as a third service on the picker, with its Terms wording and new Terms date (a build switch); needs the picker and GREENPT_API_KEY',
   COACH_TURNSTILE: 'the humanity check (`shadow` counts; `on` refuses a failed first message)',
   WORD_HELP_ENABLED: 'the online word look-up through our server',
   PALETTE_ENABLED: 'the Color API button (the owner decided to use it in production, 2026-11-10)',
@@ -82,6 +83,11 @@ export function reviewEnv(vars: EnvVar[]): Finding[] {
   const pickerIsOn = picker('COACH_PICKER');
   if (pickerIsOn !== picker('VITE_COACH_PICKER')) out.push({ level: 'TURN OFF', key: pickerIsOn ? 'COACH_PICKER' : 'VITE_COACH_PICKER', note: 'COACH_PICKER and VITE_COACH_PICKER must both be on or both be unset: otherwise the page offers a choice the server refuses, or the Terms and the pages name services the server does not run' });
   for (const key of [...MUST_BE_SET, ...(pickerIsOn ? ['VENICE_API_KEY', 'CF_AI_ACCOUNT_ID', 'CF_AI_TOKEN'] : onWai ? ['CF_AI_ACCOUNT_ID', 'CF_AI_TOKEN'] : ['VENICE_API_KEY'])]) if (!prod.has(key)) out.push({ level: 'MISSING', key, note: key === 'COACH_ENABLED' ? 'the coach is off without it (fine only if you meant that)' : 'expected on a live production coach' });
+  // GreenPT (2026-12-16): the build switch (the Terms and the picker's third card) and the server's key must go together, and it needs the picker.
+  const greenptSwitch = picker('VITE_COACH_GREENPT');
+  if (greenptSwitch && !pickerIsOn) out.push({ level: 'TURN OFF', key: 'VITE_COACH_GREENPT', note: 'GreenPT is offered only through the picker: turn COACH_PICKER and VITE_COACH_PICKER on, or this off' });
+  if (greenptSwitch && !prod.has('GREENPT_API_KEY')) out.push({ level: 'MISSING', key: 'GREENPT_API_KEY', note: 'VITE_COACH_GREENPT is on, so the Terms name GreenPT, but the server has no key to run it' });
+  if (!greenptSwitch && prod.has('GREENPT_API_KEY') && pickerIsOn) out.push({ level: 'REVIEW', key: 'GREENPT_API_KEY', note: 'a GreenPT key is set but VITE_COACH_GREENPT is not on, so GreenPT is not offered and the Terms do not name it' });
   const instr = prod.get('COACH_INSTRUCTIONS');
   if (!instr) out.push({ level: 'REVIEW', key: 'COACH_INSTRUCTIONS', note: 'unset means v1; the docs say production is set to v2 (v2.1 since 2026-11-16; v2.2 is a draft, not set anywhere)' });
   else if (showsValue(instr)) out.push({ level: 'OK', key: 'COACH_INSTRUCTIONS', note: `value: ${instr.value}` });
