@@ -136,3 +136,13 @@ When the selection function is on (it is off by default, and in its first stage 
 The list of constructs in this paper was used as a checklist of topics for [`src/lib/wellbeingSigns.ts`](./src/lib/wellbeingSigns.ts). The phrases are our own; none of the lexicon's data, terms or code is included. No clinician has reviewed them. The authors have not reviewed or endorsed Nenya. See [`docs/wellbeing-signs.md`](./docs/wellbeing-signs.md).
 
 - Paper: Low, D. M., Rankin, O., Coppersmith, D. D. L., Bentley, K. H., Nock, M. K., & Ghosh, S. S., "Using large language models to create lexicons for interpretable text models with high content validity: the Suicide Risk Lexicon", J Psychopathol Clin Sci (author manuscript).
+
+## Wikipedia: informal fallacies
+
+The informal-fallacy descriptions in [`src/lib/fallacyDescriptions.ts`](./src/lib/fallacyDescriptions.ts) (for the Stretch stance's selection by meaning) are rough paraphrases of the definitions on Wikipedia's "List of fallacies", put as one sentence each about what a person doing it says. "Ignoring a common cause", which the list names without a definition, takes its definition from the article the list links to.
+
+- Sources, cited by their archive.org copies:
+  - "List of fallacies", archived 2 December 2026: <https://web.archive.org/web/20261202172720/https://en.wikipedia.org/wiki/List_of_fallacies>
+  - "Correlation does not imply causation" (section on a third factor causing both), archived 3 December 2026: <https://web.archive.org/web/20261203181050/https://en.wikipedia.org/wiki/Correlation_does_not_imply_causation>
+- Authors: Wikipedia contributors (each page's history lists them).
+- Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0): <https://creativecommons.org/licenses/by-sa/4.0/>. The descriptions are adapted (paraphrased and reworded), and that file is shared under the same licence.
