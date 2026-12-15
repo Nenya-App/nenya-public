@@ -19,7 +19,7 @@ export interface TranscriptMeta {
   build: string;
   model: string;
   /** Present only when the visitor chose the service (the provider picker): which one ran the conversation. */
-  provider?: 'venice' | 'workers-ai';
+  provider?: 'venice' | 'workers-ai' | 'greenpt';
   instructions: string;
   /** Present only when the site ended the conversation by stopping the last message: the transcript then ends with that message. */
   endedBy?: 'site';

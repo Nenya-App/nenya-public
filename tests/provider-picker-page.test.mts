@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 
 const terms = readFileSync('src/lib/legalDocument.ts', 'utf8');
 
-ok('both services are listed, Venice first', SERVICE_ORDER.join() === 'venice,workers-ai');
+ok('both services are listed, Venice first', SERVICE_ORDER.join() === 'venice,workers-ai' && Object.keys(SERVICE_FACTS).join() === 'venice,workers-ai,greenpt');
 ok('each service has the same rows in the same order, so the cards read side by side', SERVICE_FACTS.venice.rows.map((r) => r.label).join('|') === SERVICE_FACTS['workers-ai'].rows.map((r) => r.label).join('|'));
 ok('the models are the ones the Terms name', terms.includes('Gemma 4 26B A4B Uncensored') && SERVICE_FACTS.venice.model === 'Gemma 4 26B A4B Uncensored' && SERVICE_FACTS['workers-ai'].model === 'Gemma 4 (26B-A4B)' && terms.includes('Gemma 4 (26B-A4B)'));
 ok('Cloudflare is not described as encrypted from Cloudflare; Venice is not described as encrypted from the device', /not encrypted from Cloudflare/.test(JSON.stringify(SERVICE_FACTS['workers-ai'])) && /not encrypted from your device/.test(JSON.stringify(SERVICE_FACTS.venice)));

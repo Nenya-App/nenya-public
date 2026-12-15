@@ -7,7 +7,10 @@ export const onWorkersAi = (): boolean => import.meta.env?.VITE_COACH_PROVIDER =
 /** The provider picker is on in this build (VITE_COACH_PICKER=on, with the server's COACH_PICKER=on): the visitor chooses the service, and the pages name both. */
 export const onPicker = (): boolean => import.meta.env?.VITE_COACH_PICKER === 'on';
 
-export type ServiceId = 'venice' | 'workers-ai';
+export type ServiceId = 'venice' | 'workers-ai' | 'greenpt';
+
+/** GreenPT is offered as a third service in this build (VITE_COACH_GREENPT=on, with the picker). */
+export const onGreenpt = (): boolean => onPicker() && import.meta.env?.VITE_COACH_GREENPT === 'on';
 
 export interface ServiceInfo {
   name: string;
@@ -30,6 +33,12 @@ export const SERVICES: Record<ServiceId, ServiceInfo> = {
     termsUrl: 'https://www.cloudflare.com/website-terms/',
     privacyUrl: 'https://www.cloudflare.com/privacypolicy/',
   },
+  greenpt: {
+    name: 'GreenPT',
+    runs: 'GreenPT, which runs the model that writes the replies',
+    termsUrl: 'https://greenpt.com/terms-of-service',
+    privacyUrl: 'https://greenpt.com/privacy-policy',
+  },
 };
 
 /**
@@ -38,8 +47,8 @@ export const SERVICES: Record<ServiceId, ServiceInfo> = {
  */
 export const COACH_SERVICE: ServiceInfo = onPicker()
   ? {
-      name: 'Venice AI or Cloudflare’s Workers AI, whichever you choose',
-      runs: 'the service you choose at the start, Venice AI or Cloudflare’s Workers AI, which writes the replies',
+      name: onGreenpt() ? 'Venice AI, Cloudflare’s Workers AI or GreenPT, whichever you choose' : 'Venice AI or Cloudflare’s Workers AI, whichever you choose',
+      runs: onGreenpt() ? 'the service you choose at the start, Venice AI, Cloudflare’s Workers AI or GreenPT, which writes the replies' : 'the service you choose at the start, Venice AI or Cloudflare’s Workers AI, which writes the replies',
       termsUrl: SERVICES.venice.termsUrl,
       privacyUrl: SERVICES.venice.privacyUrl,
     }
