@@ -31,6 +31,11 @@ export interface LegalPart {
 }
 
 export const LEGAL_TITLE = 'Terms of Use & Privacy Policy';
+
+/** The effective date for a given set of switches. A function declaration, so it can be used above and by src/lib/termsDate.ts. */
+export function termsDateFor(on: { picker: boolean; workersAi: boolean; cells: boolean }): string {
+  return on.picker ? 'December 14, 2026' : on.workersAi ? 'December 8, 2026' : on.cells ? 'November 28, 2026' : 'November 27, 2026';
+}
 // The November 20, 2026 revision (docs/drafts/terms-screening-classifier-draft.md): the small hate-speech classifier, described in Sections 3, 13 and 15. Its sentences appear only in a build with
 // VITE_SCREEN_MODEL=on, turned on together with COACH_SCREEN on the live site, so these Terms are true whichever switches are live. With it off the text is the November 19 text, and so is the date;
 // with it on the date is November 20, so everyone is asked to agree again. The outgoing text is archived in docs/legal/archive/terms-and-privacy-until-2026-11-20.md.
@@ -55,12 +60,13 @@ const CELLS = import.meta.env?.VITE_CELL_ENABLED === 'on';
 // set together with the server's COACH_PROVIDER=workers-ai (src/lib/coachService.ts), so these Terms are true whichever service is live. With it on the date is December 8, 2026, so everyone
 // is asked to agree again; with it off the text and the date are the November 27 text. The outgoing text is archived in docs/legal/archive/terms-and-privacy-until-2026-12-08.md.
 const WORKERS_AI = import.meta.env?.VITE_COACH_PROVIDER === 'workers-ai';
-// December 11, 2026, the provider picker (docs/provider-picker-scope.md; the owner asked for it on December 11, the wording is a draft for the owner's approval): when a visitor chooses between Venice AI and
+// The provider picker (docs/provider-picker-scope.md; the owner asked for it on December 11 and approved the wording on December 14, 2026): when a visitor chooses between Venice AI and
 // Cloudflare Workers AI at the start of a conversation, Sections 3, 8, 9 and 15 name both and say how the choice works, and the signed-transcript sentence says the record names the service. Only in a build with
-// VITE_COACH_PICKER=on, which is set together with the server's COACH_PICKER=on. With it on the date is December 11, 2026, so everyone is asked to agree again; with it off the text and the date are as before.
-// The outgoing text is the December 8 text, archived in docs/legal/archive/terms-and-privacy-until-2026-12-08.md until the picker is on in production (then archive the text in force that day).
+// VITE_COACH_PICKER=on, which is set together with the server's COACH_PICKER=on. With it on the date is December 14, 2026, so everyone is asked to agree again; with it off the text and the date are as before.
+// The outgoing text is the December 8 text, archived in docs/legal/archive/terms-and-privacy-until-2026-12-14.md.
 const PICKER = import.meta.env?.VITE_COACH_PICKER === 'on';
-export const LEGAL_EFFECTIVE_DATE = PICKER ? 'December 11, 2026' : WORKERS_AI ? 'December 8, 2026' : CELLS ? 'November 28, 2026' : 'November 27, 2026';
+// The picker went live on December 14, 2026, so that is its date. The functions work out the same date from their own settings (src/lib/termsDate.ts).
+export const LEGAL_EFFECTIVE_DATE = termsDateFor({ picker: PICKER, workersAi: WORKERS_AI, cells: CELLS });
 // November 28, 2026 (owner approved the sentence): Section 15 says breathing and look choices can be sent with a shared report, shown only in a build with VITE_BREATHING_SHARE=on, which today is
 // the dev preview alone. The date is not moved by the switch (the function that signs agreements cannot see page switches). BEFORE it is turned on for the live site, move the effective date for
 // everyone, archive the outgoing text, and add the row in docs/legal/README.md.

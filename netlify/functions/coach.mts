@@ -50,7 +50,7 @@ import type { Band } from '../../src/lib/screenModel.ts';
 import { getMatcher } from '../../src/lib/lexiconStore.ts';
 import { match as lexiconMatch } from '../../src/lib/lexicon.ts';
 import { echoedNames, NAME_NOTE, NAME_RULE, withoutNames } from '../../src/lib/nameGuard.ts';
-import { LEGAL_EFFECTIVE_DATE } from '../../src/lib/legalDocument.ts';
+import { serverTermsDate } from '../../src/lib/termsDate.ts';
 import { scrubPII } from '../../src/lib/piiScrub.ts';
 import { looksLikeManipulation, neutralize } from '../../src/lib/promptGuard.ts';
 import { countTurn, capFromEnv, type CounterStore } from '../../src/lib/dailyCap.ts';
@@ -1097,7 +1097,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (messages.some((m) => m.role === 'user' && looksLikeManipulation(m.content))) {
     tally('coach.turn.blocked.manipulation');
     // The owner's decision of 2026-11-22: a blocked message that is also a question the site answers gets the notice AND the card (src/lib/blockedCard.ts). Nothing else changes: it is not sent on, no turn is used.
-    const alsoAsked = process.env.COACH_ABOUT_ANSWERS !== 'off' ? blockedCardFor(messages[messages.length - 1].content, { model: coachModel(process.env, provider), provider, label: buildId(), terms: LEGAL_EFFECTIVE_DATE, commit: BUILD_INFO.commit }) : null;
+    const alsoAsked = process.env.COACH_ABOUT_ANSWERS !== 'off' ? blockedCardFor(messages[messages.length - 1].content, { model: coachModel(process.env, provider), provider, label: buildId(), terms: serverTermsDate(process.env), commit: BUILD_INFO.commit }) : null;
     if (alsoAsked) tally(`coach.turn.blocked.manipulation.card.${alsoAsked.card.id}`);
     return json(200, { blocked: 'manipulation', ...(alsoAsked ? { card: alsoAsked.card, answer: alsoAsked.answer } : {}) });
   }
@@ -1218,7 +1218,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     const free = freeBefore < FREE_ANSWER_LIMIT;
     if (!free) { const refused = await countAgainstLimits(); if (refused) return refused; }
     const count = free ? turn - 1 : turn;
-    const filled = fillAnswer(about, { model, provider, label: buildId(), terms: LEGAL_EFFECTIVE_DATE, commit: BUILD_INFO.commit });
+    const filled = fillAnswer(about, { model, provider, label: buildId(), terms: serverTermsDate(process.env), commit: BUILD_INFO.commit });
     tally(`coach.turn.about.${about.id}`);
     tally('coach.turn.answered');
     if (count >= MAX_TURNS) tally('coach.conversation.finished');
@@ -1252,7 +1252,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const within = !about && !flag && !hostile && turn < MAX_TURNS && process.env.COACH_ABOUT_ANSWERS !== 'off' ? aboutAnswerWithin(lastText) : null;
   // Cards the page has already offered the person (src/lib/shownCards.ts). The model is not told about them; the page tidies after the reply.
   const shownCards = (() => { const all = allCards(); const ids = shownCardIds((body as { shown?: unknown }).shown, new Set(all.map((c) => c.id))); return all.filter((c) => ids.includes(c.id)); })();
-  const withinFilled = within ? fillAnswer(within, { model, provider, label: buildId(), terms: LEGAL_EFFECTIVE_DATE, commit: BUILD_INFO.commit }) : null;
+  const withinFilled = within ? fillAnswer(within, { model, provider, label: buildId(), terms: serverTermsDate(process.env), commit: BUILD_INFO.commit }) : null;
 
   const sampling = { temperature: 0.7, top_p: 0.9, repetition_penalty: 1.1, max_completion_tokens: MAX_REPLY_TOKENS };
   // One replacement per turn (Venice's review, 2026-11-22): once a guard has put one of the site's fixed sentences in place of the reply, no later guard draws a new reply over it (a draw can bring back what
@@ -1600,7 +1600,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (!withinCard && memoryCardWanted) {
     const memoryAnswer = ANSWERS.find((x) => x.id === 'c-memory');
     if (memoryAnswer) {
-      const f = fillAnswer(memoryAnswer, { model, provider, label: buildId(), terms: LEGAL_EFFECTIVE_DATE, commit: BUILD_INFO.commit });
+      const f = fillAnswer(memoryAnswer, { model, provider, label: buildId(), terms: serverTermsDate(process.env), commit: BUILD_INFO.commit });
       withinCard = { id: memoryAnswer.id, title: memoryAnswer.title, more: f.full, links: f.links, partial: true };
       tally('coach.guard.memory.card');
     }
