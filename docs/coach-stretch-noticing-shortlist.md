@@ -1,6 +1,6 @@
 # Noticing clichés and fallacies: a shorter list
 
-**Draft for the owner's approval, 2026-12-16. Nothing here is built.** It would replace `coach-stretch-noticing-cloudflare.md` (also never approved).
+**Approved by the owner 2026-12-16 (lists, then Gemma 4) and built on dev, behind the existing switches.** It would replace `coach-stretch-noticing-cloudflare.md` (also never approved).
 
 ## Intent
 In Stretch, offer a learning card when a message shows a thought-terminating cliché or a reasoning pattern, and stay quiet when unsure.

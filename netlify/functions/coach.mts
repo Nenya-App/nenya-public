@@ -43,6 +43,8 @@ import { blockedCardFor } from '../../src/lib/blockedCard.ts';
 import { BOUNDARY_GUARDS, boundaryGuardOn, rewritePresence, withNoMemory, withNotDiagnosis } from '../../src/lib/boundaryGuard.ts';
 import { allCards, registerExtraCards } from '../../src/lib/learningCards.ts';
 import { shownCardIds, shownCardTexts } from '../../src/lib/shownCards.ts';
+import { saysCliche } from '../../src/lib/clicheNotice.ts';
+import { NOTICE_SHORTLIST } from '../../src/lib/noticeShortlist.ts';
 import { MAX_OFFERS, OFFER_MAP, historyHits, offerFor } from '../../src/lib/learningOffer.ts';
 import { askScreen } from '../../src/lib/screenClient.ts';
 import { askSelect } from '../../src/lib/selectClient.ts';
@@ -88,7 +90,7 @@ import { FEEL_LIKE_NOTE, feelLikeGuardOn, usesFeelLike } from '../../src/lib/fee
 import { ARC_CLOSE, ARC_CORE, ARC_INVITE, ARC_MENU_NOTE, ARC_NOTE, CASUAL_RULE, GUESS_NOTE, OPENING_RULE, asksForGuess, isCasual, mentionsSomeone, wordsOnlyNote, WORDS_POINTER, guardedProblems, repairArc, arcTurnLine, gapText, isStuck, isWordsOnly, namedParts, practiceArcOn } from '../../src/lib/practiceArc.ts';
 import { effectiveStance, entitledStances, layerBlock, parseStance, stanceLayers } from '../../src/lib/stances.ts';
 import { consentOk, healthConsentOn, HEALTH_CONSENT_VERSION } from '../../src/lib/healthConsent.ts';
-import { ALL_FALLACY_IDS, STRETCH_SET_ASIDE, asksForChallenge, bodyTalk, confirmInstruction, parseConfirm, stretchOffer, stretchSoftening, withoutChallengeAsk } from '../../src/lib/stretchStance.ts';
+import { STRETCH_SET_ASIDE, asksForChallenge, bodyTalk, confirmInstruction, parseConfirm, stretchOffer, stretchSoftening, withoutChallengeAsk } from '../../src/lib/stretchStance.ts';
 import { detectSensitiveTopics } from '../../src/lib/sensitiveTopics.ts';
 import type { ModuleGroup } from '../../src/lib/coachModules.ts';
 import { WORKERS_AI_STYLE_NOTE, GREENPT_URL, greenptBody, readGreenpt, providerKey, coachModel, coachProvider, dailyCapSetting, dailyCountKey, offeredProviders, pickerOn, readWorkersAi, resolveProvider, workersAiBody, workersAiUrl, type CoachProvider } from '../../src/lib/coachProvider.ts';
@@ -1391,7 +1393,8 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
 
   // One attempt at a reply. `extra` adds a further instruction (used to ask for different words after a repeat). A failure is
   // returned as a function so that the log line and reference are only made if that failure is actually used.
-  const generate = async (extra: string | undefined, timeoutMs: number, only?: { system: string; messages: Msg[] }): Promise<{ reply: string } | { failure: () => Response }> => {
+  const generate = async (extra: string | undefined, timeoutMs: number, only?: { system: string; messages: Msg[]; temperature?: number }): Promise<{ reply: string } | { failure: () => Response }> => {
+    const sampled = only?.temperature === undefined ? sampling : { ...sampling, temperature: only.temperature };
     if (siteReplaced && !only) return { failure: () => fail(502, 'upstream', 'site-sentence-stands') }; // see siteReplaced: nothing draws over a replacement
     if (traceOn) { traceCalls++; if (extra) traceEvents.push(`asked:${extra.slice(0, 40)}`); }
     const ctrl = new AbortController();
@@ -1422,7 +1425,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
           method: 'POST',
           signal: ctrl.signal,
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-          body: JSON.stringify(greenptBody(model, chatMessages, sampling)),
+          body: JSON.stringify(greenptBody(model, chatMessages, sampled)),
         });
         clearTimeout(timer);
         if (!res.ok) return { failure: () => fail(502, 'upstream', `status-${res.status}`) }; // the status only, never content
@@ -1437,7 +1440,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
           method: 'POST',
           signal: ctrl.signal,
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-          body: JSON.stringify(workersAiBody(chatMessages, sampling)),
+          body: JSON.stringify(workersAiBody(chatMessages, sampled)),
         });
         clearTimeout(timer);
         if (!res.ok) return { failure: () => fail(502, 'upstream', `status-${res.status}`) }; // the status only, never content
@@ -1453,7 +1456,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
         try {
           // COACH_E2EE_MINIMAL=true sends only the token ceiling and temperature on this route, to test whether Venice rejects the
           // other sampling settings (top_p, repetition_penalty).
-          const encParams = process.env.COACH_E2EE_MINIMAL === 'true' ? { temperature: sampling.temperature, max_completion_tokens: sampling.max_completion_tokens } : sampling;
+          const encParams = process.env.COACH_E2EE_MINIMAL === 'true' ? { temperature: sampled.temperature, max_completion_tokens: sampled.max_completion_tokens } : sampled;
           // COACH_E2EE_PLAIN_HISTORY=true sends the coach's earlier replies unencrypted, as Venice's guide describes.
           const out = await e2eeChat({ apiKey, model, messages: chatMessages, params: encParams, signal: ctrl.signal, encryptAssistant: process.env.COACH_E2EE_PLAIN_HISTORY !== 'true' });
           raw = out.content;
@@ -1479,7 +1482,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
           body: JSON.stringify({
             model,
             messages: chatMessages,
-            ...sampling,
+            ...sampled,
             stream: false,
             venice_parameters: {
               character_slug: slug,
@@ -1536,6 +1539,28 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
             if (__trace.text) traceNote(`site:summary-text:${r.reply.replace(/\s+/g, ' ').slice(0, 500)}`); // for measurement scripts only (the trace is off in production)
           }
           return null;
+        })()
+      : null;
+  // Stretch's cards (docs/coach-stretch-noticing-shortlist.md; owner, 2026-12-16). A stock phrase is matched by the site; otherwise the conversation's own model reads only the latest
+  // message and the twenty shortlisted patterns, at temperature 0, and names one or none. It runs beside the reply, so it adds little or no wait. Only while Stretch runs, with
+  // COACH_STRETCH_CARDS=on beside the card offers. Any failure means no card (fail closed). No call once two cards were offered.
+  const noticing: Promise<{ id: string } | null> | null =
+    stretchRuns && process.env.COACH_STRETCH_CARDS === 'on' && process.env.COACH_LEARNING_OFFERS === 'on' && !flag && !signFlag
+      ? (async () => {
+          try {
+            await ensureDraftCards();
+            const known = new Set(allCards().map((c) => c.id));
+            const sentShown = (body as { shown?: unknown }).shown;
+            const shown = Array.isArray(sentShown) ? sentShown.filter((x): x is string => typeof x === 'string' && known.has(x)).slice(0, 4) : [];
+            if (shown.length >= MAX_OFFERS) return null;
+            const card = (fallacy: string | null) => stretchOffer({ fallacy, shown, available: [...known], flagged: false });
+            const phrase = saysCliche(lastText) ? card('fallacy-thought-terminating-cliche') : null;
+            if (phrase) { tally('coach.stretch.notice.phrase'); return phrase; }
+            const c = await generate(undefined, 8000, { system: confirmInstruction(NOTICE_SHORTLIST), messages: [{ role: 'user', content: neutralize(scrubPII(lastText).text) }], temperature: 0 });
+            const fallacy = 'reply' in c ? parseConfirm(c.reply, NOTICE_SHORTLIST) : null;
+            tally(`coach.stretch.notice.${fallacy ? 'one' : 'none'}`);
+            return card(fallacy);
+          } catch { return null; /* a card is a courtesy: never let it break a reply */ }
         })()
       : null;
   const first = await generate(undefined, VENICE_TIMEOUT_MS);
@@ -1783,23 +1808,10 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       if (o) { offer = { id: o.id, proof: offerProof(secret, [...messages, { role: 'assistant' as const, content: reply }], o.id) }; tally(`coach.offer.${o.because}`); }
     } catch { /* an offer is a courtesy: never let it break a reply */ }
   }
-  // Stretch's cards (docs/coach-stretch-scope.md; owner's choice of 2026-12-08: the coach's own model picks from all the patterns, since the small selection model matched topic, not the
-  // shape of the reasoning). The model is sent only the latest message and the names and descriptions of all the informal fallacies, and names one or none; that pattern's card is offered
-  // under the usual limits. Only while Stretch runs, with COACH_STRETCH_CARDS=on beside the card offers. Any failure means no card (fail closed). No call once two cards were offered.
-  if (!offer && stretchRuns && process.env.COACH_STRETCH_CARDS === 'on' && process.env.COACH_LEARNING_OFFERS === 'on' && !flag && !signFlag) {
-    try {
-      await ensureDraftCards();
-      const known = new Set(allCards().map((c) => c.id));
-      const sentShown = (body as { shown?: unknown }).shown;
-      const shown = Array.isArray(sentShown) ? sentShown.filter((x): x is string => typeof x === 'string' && known.has(x)).slice(0, 4) : [];
-      if (shown.length < MAX_OFFERS) {
-        const c = await generate(undefined, 8000, { system: confirmInstruction(ALL_FALLACY_IDS), messages: [{ role: 'user', content: neutralize(scrubPII(lastText).text) }] });
-        const fallacy = 'reply' in c ? parseConfirm(c.reply, ALL_FALLACY_IDS) : null;
-        tally(`coach.stretch.notice.${fallacy ? 'one' : 'none'}`);
-        const o = stretchOffer({ fallacy, shown, available: [...known], flagged: false });
-        if (o) { offer = { id: o.id, proof: offerProof(secret, [...messages, { role: 'assistant' as const, content: reply }], o.id) }; tally('coach.offer.stretch'); }
-      }
-    } catch { /* a card is a courtesy: never let it break a reply */ }
+  // The card for what was noticed, if the phrase offer above gave none.
+  if (!offer && noticing) {
+    const o = await noticing;
+    if (o) { offer = { id: o.id, proof: offerProof(secret, [...messages, { role: 'assistant' as const, content: reply }], o.id) }; tally('coach.offer.stretch'); }
   }
   if (screening) {
     const sc = await screening;

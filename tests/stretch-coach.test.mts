@@ -8,11 +8,16 @@ for (const k of ['COACH_IP_SECRET', 'COACH_SIGNING_KEY', 'COACH_INSTRUCTIONS', '
 let systems: string[] = [];
 let selectAsked: { text: string; kind?: string }[] = [];
 let confirmAnswer = 'none';
+let sent: any[] = [];
+let order: string[] = [];
 (globalThis as any).fetch = async (u: unknown, init?: { body?: string }) => {
   const b = JSON.parse(init?.body ?? '{}');
   if (String(u).includes('/api/select')) { selectAsked.push(b); return new Response(JSON.stringify({ ids: [] }), { status: 200 }); }
   const sys = b.messages?.[0]?.content ?? '';
   systems.push(sys);
+  sent.push(b);
+  if (sys.startsWith('You read one message')) order.push('asked');
+  else { await new Promise((r) => setTimeout(r, 30)); order.push('replied'); }
   const content = sys.startsWith('You read one message') ? confirmAnswer : 'That deadline clearly stung. The thought seems to be that one miss means you are stupid. What counts for or against that?';
   return new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status: 200 });
 };
@@ -21,7 +26,7 @@ const { STRETCH_LAYER } = await import('../src/lib/stances.ts');
 const { STRETCH_JUDGMENT_NOTE } = await import('../src/lib/judgment.ts');
 const { STRETCH_SET_ASIDE } = await import('../src/lib/stretchStance.ts');
 const post = async (content: string, extra: Record<string, unknown> = {}): Promise<any> => {
-  systems = []; selectAsked = [];
+  systems = []; selectAsked = []; sent = []; order = [];
   const r = await handler(new Request('https://nenya.biz/api/coach', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://nenya.biz' }, body: JSON.stringify({ messages: [{ role: 'user', content }], session: { color1: '#7a9b9e', color2: '#DAC682' }, stance: 'narya', ...extra }) }));
   return r.json();
 };
@@ -65,9 +70,10 @@ j = await post("My test results came back today and I can't stop thinking it wil
 ok('with Stretch switched off, a Stretch request gets the base and no question', !stretched() && !j.ask && typeof j.reply === 'string');
 process.env.COACH_STANCES = 'stretch';
 
-// Cards (owner's choice, 2026-12-08: the coach's own model picks from all the patterns): only with COACH_STRETCH_CARDS=on beside the card offers. The model is sent only
-// the latest message and the list of all 130 names and descriptions, names one or none, and that card is offered under the usual limits. The selection model is not asked.
+// Cards (the shortlist, owner 2026-12-16: docs/coach-stretch-noticing-shortlist.md): only with COACH_STRETCH_CARDS=on beside the card offers. The model is sent only
+// the latest message and the twenty shortlisted patterns, names one or none, and that card is offered under the usual limits. Stock phrases are matched without the model.
 const { registerExtraCards } = await import('../src/lib/learningCards.ts');
+const { NOTICE_SHORTLIST } = await import('../src/lib/noticeShortlist.ts');
 const { cardIdForFallacy } = await import('../src/lib/stretchCards.ts');
 const { FALLACY_SOURCES, FALLACIES } = await import('../src/lib/fallacyDescriptions.ts');
 const fd = cardIdForFallacy('fallacy-false-dilemma')!;
@@ -81,7 +87,9 @@ ok('without COACH_STRETCH_CARDS no pattern is looked for', confirmCalls().length
 process.env.COACH_STRETCH_CARDS = 'on';
 j = await post(DILEMMA);
 ok('a pattern the model names becomes its card offer', j.offer?.id === fd && typeof j.offer?.proof === 'string');
-ok('the model is given every pattern, and the selection model is not asked', confirmCalls().length === 1 && FALLACIES.every((f) => confirmCalls()[0].includes(f.id)) && !selectAsked.length);
+ok('the model is given the twenty patterns only, and the selection model is not asked', confirmCalls().length === 1 && NOTICE_SHORTLIST.every((id) => confirmCalls()[0].includes(id)) && FALLACIES.filter((f) => !NOTICE_SHORTLIST.includes(f.id)).every((f) => !confirmCalls()[0].includes(`${f.id}:`)) && !selectAsked.length);
+ok('it is asked at no randomness, while the reply keeps its usual setting', sent.filter((b) => b.messages[0].content.startsWith('You read one message')).every((b) => b.temperature === 0) && sent.some((b) => b.temperature === 0.7));
+ok('and is asked while the reply is still being drawn', order.indexOf('asked') > -1 && order.indexOf('asked') < order.indexOf('replied'), order.join());
 confirmAnswer = 'none';
 j = await post(DILEMMA);
 ok('"none" from the model: no card', !j.offer);
@@ -101,6 +109,15 @@ process.env.COACH_LEARNING_OFFERS = '';
 j = await post(DILEMMA);
 ok('without card offers on, no pattern is looked for', confirmCalls().length === 0 && !j.offer);
 process.env.COACH_LEARNING_OFFERS = 'on';
+
+// A stock phrase is matched by the site: its card, and no model call.
+const cliche = cardIdForFallacy('fallacy-thought-terminating-cliche')!;
+registerExtraCards([...allCards().filter((c) => c.id === fd), { id: cliche, series: 'fallacies', order: 63, title: 'Thought-terminating cliche', contentNote: 'none', key: 'A stock phrase used in place of a point.', body: 'A phrase like this can offer a moment of rest when something feels too big. It can also close the subject before a feeling has been heard. If and when you have room, there may be something underneath that would like a turn.', tryIt: 'After the phrase, add and I feel, and see what comes.', where: 'Wikipedia, "List of fallacies", archived copy. Paraphrased and adapted under CC BY-SA 4.0.', more: '', url: FALLACY_SOURCES.list, license: 'CC BY-SA 4.0' }]);
+confirmAnswer = 'fallacy-false-dilemma';
+j = await post('I missed the deadline again. It is what it is.');
+ok('a stock phrase becomes its card with no model call', j.offer?.id === cliche && confirmCalls().length === 0, JSON.stringify(j.offer));
+j = await post('I missed the deadline again. It is what it is.', { shown: [cliche] });
+ok('once shown, the model is asked instead', j.offer?.id === fd && confirmCalls().length === 1);
 
 // Learn: a person who asks to be challenged gets a "Switch to Stretch" offer with the reply, never where Stretch would always soften, never in Reflect.
 process.env.COACH_STANCES = 'learn,stretch';

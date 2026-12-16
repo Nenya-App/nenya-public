@@ -55,6 +55,7 @@ export const FIXED_EVENTS = [
   'coach.stretch.softened',
   'coach.stretch.notice.one',
   'coach.stretch.notice.none',
+  'coach.stretch.notice.phrase',
   'coach.offer.stretch',
   // The harm check (docs/coach-harm-check-cloudflare.md): how often it answered yes, no, or not in time. Counts only.
   'coach.harm.yes',
