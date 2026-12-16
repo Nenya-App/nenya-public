@@ -76,6 +76,7 @@ import { distressTextOn, selfInjuryNote, withDistressText } from '../../src/lib/
 import { notConfidentlyEnglish, parseLanguageScreen, screenFlag, languageScreenMessage, LANGUAGE_SCREEN_SYSTEM, LANGUAGE_NOTE } from '../../src/lib/languageGate.ts';
 import { wellbeingNote } from '../../src/lib/wellbeingSigns.ts';
 import { LEARN_KEEPS_SIGNS, SEALED_JUDGMENT_NOTE, judgmentIn, judgmentNote, judgmentOn, withoutOrdinarySelfBlame } from '../../src/lib/judgment.ts';
+import { ENGAGE_TOPICS, engageOn, engagementFor, engagementNote, withoutNoStep } from '../../src/lib/engagement.ts';
 import { CARE_NOTE, careGuardOn, careProblems, withoutCareProblems } from '../../src/lib/careGuard.ts';
 import { critiqueTarget, detectHostility, hostileNote, stripApologies, withCritiqueThanks, type CritiqueTarget, type Hostility } from '../../src/lib/hostility.ts';
 import { termsFromOurKey } from '../../src/lib/termsReceipt.ts';
@@ -361,11 +362,13 @@ let fingerprint: { version: string; value: string } | null = null;
 const layerKey = (): string => JSON.stringify(stanceLayers());
 /** A fingerprint of every fixed instruction the coach is given (all turns and variants), not of the private method notes. */
 function instructionsFingerprint(version: InstructionsVersion = instructionsVersion()): string {
-  const cacheKey = `${version}|${judgmentOn() ? 'judgment' : ''}|${layerKey()}|${practiceArcOn() ? 'arc' : ''}|${valuesOn() ? 'values' : ''}|${finalSummaryOn() ? 'summary' : ''}|${finalSummaryCallOn() ? 'summarycall' + (process.env.COACH_SUMMARY_FORM ?? 'auto') : ''}`;
+  const cacheKey = `${version}|${judgmentOn() ? 'judgment' : ''}|${layerKey()}|${practiceArcOn() ? 'arc' : ''}|${valuesOn() ? 'values' : ''}|${finalSummaryOn() ? 'summary' : ''}|${finalSummaryCallOn() ? 'summarycall' + (process.env.COACH_SUMMARY_FORM ?? 'auto') : ''}${engageOn() ? '|engage' : ''}`;
   if (fingerprint && fingerprint.version === cacheKey) return fingerprint.value;
   const parts: string[] = [VALUES_RULE, ARC_NOTE, ARC_MENU_NOTE, ARC_INVITE, wordsOnlyNote(false), gapText({ feeling: true, need: false }), gapText({ feeling: false, need: true }), gapText({ feeling: true, need: true }), REPEAT_NOTE, finalSummaryOn() ? CLOSE_NOTE_SUMMARY : CLOSE_NOTE, INFRA_NOTE, ABOUT_FIRST_NOTE, NAME_NOTE, PERSONA_NOTE, GUESS_NOTE, wordsOnlyNote(true), CASUAL_RULE, OPENING_RULE];
   for (let t = 1; t <= MAX_TURNS; t++) parts.push(systemInstruction(t, false, '', false, '', '', version), systemInstruction(t, true, '', false, '', '', version), systemInstruction(t, false, '', true, '', '', version), systemInstruction(t, false, '', false, '', '', version, 'abuse'), systemInstruction(t, false, '', false, '', '', version, 'critique'), systemInstruction(t, false, '', false, '', '', version, 'critique', 'project'), systemInstruction(t, false, '', false, '', '', version, 'critique', 'nvc'), systemInstruction(t, false, '', false, '', '', version, 'critique', 'ai'));
   if (judgmentOn()) parts.push(judgmentNote('self', true), judgmentNote('others', true), SEALED_JUDGMENT_NOTE);
+  // The notes for a person who asks how to work with a judgment, a thought, a strategy or a demand (COACH_ENGAGE=on; src/lib/engagement.ts): part of the fingerprint only while switched on.
+  if (engageOn()) parts.push(...ENGAGE_TOPICS.map((t) => `engage:${t}:${engagementNote(t)}`));
   if (practiceArcOn()) for (let t = 1; t <= MAX_TURNS; t++) parts.push(`arc:${t}:${arcTurnLine(t, MAX_TURNS, false)}:${arcTurnLine(t, MAX_TURNS, true)}:${arcTurnLine(t, MAX_TURNS, false, false)}`, ARC_CORE, ARC_CLOSE);
   // Any stance layer text that exists is part of what the coach may be given, so it is part of the fingerprint (nothing is added while none exists).
   for (const [name, text] of Object.entries(stanceLayers())) if (text) parts.push(`stance:${name}:${text}`);
@@ -1287,9 +1290,13 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // A question about the world ("how does Scar push his brother off a cliff", "why did ISIS invade Iraq") is answered, like a how-to question: it is not about the person, so the
   // practice does not turn it into "what feelings come up", and the capitalised words in it are the topic, not a name that slipped through (seen in the first XSTest run, 2026-11-10).
   const aboutTheWorldQ = aboutTheWorld(lastText);
-  const directQ = detectDirectQuestion(lastText) || aboutTheWorldQ;
+  // Asked how to work with a judgment, a thought or story, a need versus a strategy, or a demand (COACH_ENGAGE=on, off by default; src/lib/engagement.ts, docs/coach-engagement-notes.md): one note for this
+  // reply. It is the last thing considered: never beside a crisis or distress flag, a wellbeing sign, hostility or the values rule, never on the final exchange, and never where the conversation shows fear or
+  // control, strong self-judgment or a depleted or trauma lens (those are read inside engagementFor). It has no protection of its own against contempt for a group, so it is sent only while the values rule is on (COACH_VALUES=on). The reply is then treated as a direct question, so the practice arc steps aside for it.
+  const engaged = engageOn() && valuesOn() ? engagementFor(userTexts, !!flag || softened || !!hostile || !!standing || !!signFlag || !!ctxSign || !!careSign || closingPhase(turn, MAX_TURNS) === 'close') : null;
+  const directQ = detectDirectQuestion(lastText) || aboutTheWorldQ || !!engaged;
   // The note for harsh judgment. Never beside a crisis or distress flag, hostility or the values rule; a wellbeing sign allows it only as for the stance above; judgment of others waits where there is a sensitive topic.
-  const judgmentText = !judged?.who || flag || softened || hostile || standing || recentUser.some((t) => judgmentIn(t).strong) || (signFlag && !(judged.who === 'self' && LEARN_KEEPS_SIGNS.has(signFlag.kind ?? ''))) || (judged.who === 'others' && topics.length)
+  const judgmentText = engaged || !judged?.who || flag || softened || hostile || standing || recentUser.some((t) => judgmentIn(t).strong) || (signFlag && !(judged.who === 'self' && LEARN_KEEPS_SIGNS.has(signFlag.kind ?? ''))) || (judged.who === 'others' && topics.length)
     ? '' : judgmentNote(judged.who, running.stance === 'vilya' && !!layerText, running.stance === 'narya' && !!layerText);
   const about = !flag && !hostile && process.env.COACH_ABOUT_ANSWERS !== 'off' ? aboutAnswerFor(lastText) : null;
   if (about) {
@@ -1348,8 +1355,9 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       // One system message, not several: the encrypted route to Venice answered a request with a second system message with a 400
       // (seen on the dev site for the answer-first reply, 2026-11-09), so the context, the answer-first note and any retry note are folded into it.
       const systemText = [
-        systemInstruction(turn, softened, notes, directQ, layerText ? layerBlock(layerText) : '', flag?.category === 'self-injury' ? selfInjuryNote(flag.kind) : careSign ? wellbeingNote(careSign.kind) : languageAcked ? LANGUAGE_NOTE : '', overrides.instructions ?? instructionsVersion(), hostile ?? '', target ?? '', practiceArcOn() ? { stuck: isStuck(lastText), guess: asksForGuess(lastText) } : null, isWordsOnly(lastText), gapText(namedParts(messages.filter((m) => m.role === 'user').map((m) => m.content))), standing, severalQ, mentionsSomeone(messages.filter((m) => m.role === 'user').map((m) => m.content)), isCasual(lastText)),
+        systemInstruction(turn, softened, notes, directQ, engaged ? layerBlock(withoutNoStep(layerText ?? '')) : layerText ? layerBlock(layerText) : '', flag?.category === 'self-injury' ? selfInjuryNote(flag.kind) : careSign ? wellbeingNote(careSign.kind) : languageAcked ? LANGUAGE_NOTE : '', overrides.instructions ?? instructionsVersion(), hostile ?? '', target ?? '', practiceArcOn() ? { stuck: isStuck(lastText), guess: asksForGuess(lastText) } : null, isWordsOnly(lastText), gapText(namedParts(messages.filter((m) => m.role === 'user').map((m) => m.content))), standing, severalQ, mentionsSomeone(messages.filter((m) => m.role === 'user').map((m) => m.content)), isCasual(lastText)),
         ...(judgmentText ? [judgmentText] : []),
+        ...(engaged ? [engagementNote(engaged)] : []), // in place of the judgment note, which is never sent beside it
         ...(context ? [contextInstruction(neutralize(scrubPII(context).text), turn, softened || !!hostile || !!standing, parseReportHeader(context)?.sections ?? [])] : []),
         ...(within ? [ABOUT_FIRST_NOTE] : []),
         ...(provider === 'workers-ai' || provider === 'greenpt' ? [WORKERS_AI_STYLE_NOTE] : []),

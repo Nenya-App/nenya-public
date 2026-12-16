@@ -412,6 +412,12 @@ export function selectModules(userTexts: string[], max = 3, exclude: ModuleGroup
   return dropped.size ? out.filter((id) => !dropped.has(id)) : out;
 }
 
+/** True when any of the named safety or lens modules' triggers match the conversation, whatever the caps above would then leave out. Used by src/lib/engagement.ts to stand down. */
+export function anyTriggered(userTexts: string[], ids: readonly string[]): boolean {
+  const whole = fold(userTexts.join('\n'));
+  return TRIGGERS.some(([id, group, patterns]) => ids.includes(id) && (group === 'safety' || group === 'lens') && patterns.some((p) => p.test(whole)));
+}
+
 /** Core plus the chosen modules, within a character budget. */
 export function buildNotes(set: ModuleSet, userTexts: string[], opts: { skipModules?: boolean; maxChars?: number; exclude?: ModuleGroup[] } = {}): string {
   const maxChars = opts.maxChars ?? 9000;
