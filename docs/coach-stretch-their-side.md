@@ -24,6 +24,9 @@ The hold-back is phrase matching, English only. It can miss. Someone who was hur
 2. The same two blanks always inside the builder: simpler, but shown to everyone, including people who were hurt.
 3. The coach offering it in its own words: not chosen by the owner.
 
+## Off switch (added 2026-12-16)
+`COACH_THEIR_SIDE=off` withholds the offer everywhere; unset leaves it on. It takes effect at the next deploy. It is the backstop for what phrase matching misses.
+
 ## Release
 Stretch is switched on in production, so this goes live when it reaches main. It stays on dev and staging until the owner says otherwise.
 
