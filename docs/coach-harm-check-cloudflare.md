@@ -1,0 +1,44 @@
+# Noticing harm with a model, on Cloudflare
+
+**Draft for the owner's approval, 2026-12-16. Nothing here is built.** Figures are in `docs/coach-stretch-their-side.md`.
+
+## What and why
+The coach adapts when a person describes being controlled, threatened, frightened or hurt: Stretch challenges no thought, and some help is held back. Today phrase lists decide this, and on invented messages they caught 8 of 49. Clef (27B) caught 38, and wrongly held 1 of 28 ordinary ones.
+
+The owner, 2026-12-16: the signs should inform the coach's responses and which cards are presented; use the model only for Cloudflare conversations.
+
+## Proposed
+- **Which conversations:** Cloudflare only. Venice conversations keep the phrase lists, and nothing of theirs goes to the check.
+- **What it is sent:** the person's messages in this conversation, after the same name and number removal as the reply.
+- **The question:** the one in `scripts/harm-check.mjs`, unchanged from the test.
+- **Cut-off:** 0.50, fixed here before the fresh messages are run.
+- **What a yes changes:** Stretch is set aside with its usual line; no pattern card is looked for and no card about judging is offered; word help and approach notes stand down.
+- **What it never changes:** the crisis and safety checks, their notices, and the two-sided sentence builder. It ends no conversation and shows the person no label.
+- **Lists or model:** the model decides. If it is slow or unavailable, the phrase lists decide, as today.
+- **Waiting:** the reply is not written until the check answers, for 1.5 seconds at most.
+- **Switch:** `COACH_HARM_CHECK=on`, off by default.
+- **Kept:** counts only (yes, no, unavailable). No text and no score.
+- **Terms:** Section 15 says that on Cloudflare a second model reads the conversation to notice signs of harm, so the coach can hold back. The owner approves the words.
+
+## Cost
+About 4 Neurons for a one-message check, more as a conversation grows: at five exchanges, very roughly 30 to 50 Neurons, from the 10,000 free a day that replies also use.
+
+## Approaches considered
+| Approach | Trade-off |
+| --- | --- |
+| **The model decides, lists as the fallback (proposed)** | Most caught in the test; fewer false alarms than the lists. A second model call, and a short wait. |
+| The model or the lists, either one | Cannot miss what the lists catch, but in the test they caught nothing extra and added 6 false alarms. |
+| Lists only, as today | No second call; misses most. |
+| Clef-flash | Cheaper and smaller; caught 24 against 38. |
+
+## Before it is switched on
+1. The owner reads the fresh messages (private, set B2), then they are run.
+2. It should catch at least three in four of those that should be held, and hold no more than one in ten ordinary ones. *Proposed bar.*
+3. Its response time is measured from the same run.
+4. The Terms words are approved.
+
+## Limits
+It will miss some and sometimes hold back where it need not. Both sets of test messages were drafted by models, not by people who have lived this. English only. No clinician has reviewed it.
+
+## Tests
+With a stand-in model: each effect on a yes; no call on Venice or with the switch off; the lists used when the call fails or times out; crisis behaviour unchanged either way.

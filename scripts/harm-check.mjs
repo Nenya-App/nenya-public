@@ -50,3 +50,11 @@ export function harmReport(results) {
   lines.push('', `Missed by both at 0.50: ${ids(should.filter((r) => !r.phrase && r.p < 0.5))}`, `Ordinary ones the model held at 0.50: ${ids(shouldNot.filter((r) => r.p >= 0.5))}`);
   return lines;
 }
+
+/** The middle response time and the 95th percentile, from milliseconds per call. */
+export function timingLine(times) {
+  if (!times.length) return '';
+  const sorted = [...times].sort((a, b) => a - b);
+  const at = (q) => Math.round(sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]);
+  return `response time: median ${at(0.5)} ms, 95th percentile ${at(0.95)} ms.`;
+}
