@@ -7,7 +7,7 @@ process.env.COACH_TICKET_SECRET = 's3cret-s3cret-s3cret';
 process.env.COACH_PROVIDER = 'greenpt';
 process.env.GREENPT_API_KEY = 'gp-test-key';
 process.env.VITE_COACH_GREENPT = 'on';
-delete process.env.COACH_PICKER;
+process.env.COACH_PICKER = 'on';
 delete process.env.VENICE_API_KEY;
 delete process.env.CF_AI_TOKEN;
 delete process.env.COACH_MODEL;
@@ -20,7 +20,7 @@ let mode: 'ok' | 'fail' = 'ok';
   if (mode === 'fail') return new Response('nope', { status: 500 });
   return new Response(JSON.stringify({ choices: [{ message: { content: 'I hear that. What feels heaviest right now?' }, finish_reason: 'stop' }] }), { status: 200 });
 };
-const SESSION = { color1: '#7a9b9e', color2: '#DAC682' };
+const SESSION = { color1: '#7a9b9e', color2: '#DAC682', provider: 'greenpt' };
 const call = async (b: any) => {
   const r = await handler(new Request('https://nenya.biz/api/coach', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://nenya.biz' }, body: JSON.stringify({ session: SESSION, ...b }) }));
   return { status: r.status, json: await r.json() };
@@ -40,4 +40,16 @@ mode = 'ok';
 delete process.env.GREENPT_API_KEY;
 calls = [];
 r = await call({ messages: [{ role: 'user', content: 'hello' }] });
-ok('without the GreenPT key the coach is off with a config error, and nothing is sent anywhere', r.status === 500 && calls.length === 0);
+ok('without the GreenPT key the choice is refused, and nothing is sent anywhere', r.status === 400 && r.json.error === 'provider' && calls.length === 0, JSON.stringify(r));
+
+// GreenPT set as the site's own service, without the picker: the pages and the Terms of that build name another company, so nothing may be sent (review of 2026-12-16).
+process.env.GREENPT_API_KEY = 'gp-test-key';
+process.env.VENICE_API_KEY = 'v-test-key';
+delete process.env.COACH_PICKER;
+for (const sw of [undefined, 'on']) {
+  if (sw) process.env.VITE_COACH_GREENPT = sw;
+  else delete process.env.VITE_COACH_GREENPT;
+  calls = [];
+  r = await call({ messages: [{ role: 'user', content: 'I feel tired.' }] });
+  ok(`without the picker (VITE_COACH_GREENPT ${sw ?? 'unset'}) COACH_PROVIDER=greenpt is a config error and nothing is sent to any service`, r.status === 500 && r.json.error === 'config' && calls.length === 0, `${r.status} ${calls.map((c) => c.url).join()}`);
+}

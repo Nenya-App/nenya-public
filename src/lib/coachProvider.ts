@@ -3,7 +3,8 @@
 // person's words to a company they were not told about. If the chosen one fails, the person sees the ordinary failure notice.
 //
 //   COACH_PROVIDER=workers-ai   with CF_AI_ACCOUNT_ID and the secret CF_AI_TOKEN (a token allowed only Workers AI)
-//   COACH_PROVIDER=greenpt      with the secret GREENPT_API_KEY (GreenPT, a Dutch company; its models run in EU data centres; owner, 2026-12-16)
+//   GreenPT (a Dutch company; its models run in EU data centres; owner, 2026-12-16) is offered only through the picker below, with the secret GREENPT_API_KEY and
+//   VITE_COACH_GREENPT=on. COACH_PROVIDER=greenpt without the picker is refused by the coach: the pages and the Terms would name another company.
 //   COACH_MODEL                 the model; each provider has its own default (GreenPT's is COACH_MODEL_GREENPT)
 
 export type CoachProvider = 'venice' | 'workers-ai' | 'greenpt';
