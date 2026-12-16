@@ -81,6 +81,7 @@ export function reviewEnv(vars: EnvVar[]): Finding[] {
   const provider = (k: string) => { const p = prod.get(k); return p && showsValue(p) ? String(p.value).trim().toLowerCase() === 'workers-ai' : false; };
   const onWai = provider('COACH_PROVIDER');
   if (onWai !== provider('VITE_COACH_PROVIDER')) out.push({ level: 'TURN OFF', key: onWai ? 'COACH_PROVIDER' : 'VITE_COACH_PROVIDER', note: 'COACH_PROVIDER and VITE_COACH_PROVIDER must both be workers-ai or both be unset: otherwise the pages and the Terms name a different service than the one the server uses' });
+  if (prod.get('COACH_PROVIDER')?.value?.trim().toLowerCase() === 'greenpt') out.push({ level: 'TURN OFF', key: 'COACH_PROVIDER', note: 'greenpt is not a site-wide service: the server refuses it without the picker, and the pages and Terms would name another company. Offer GreenPT through COACH_PICKER, VITE_COACH_PICKER and VITE_COACH_GREENPT instead' });
   // The picker (2026-12-11): the server's switch and the pages' (and the Terms') must agree; with it on both services need their own credentials.
   const picker = (k: string) => { const p = prod.get(k); return p && showsValue(p) ? String(p.value).trim().toLowerCase() === 'on' : false; };
   const pickerIsOn = picker('COACH_PICKER');

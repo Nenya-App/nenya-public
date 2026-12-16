@@ -969,6 +969,8 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   let apiKey = providerKey(provider);
   const secret = process.env.COACH_TICKET_SECRET;
   if (!pickerOn()) {
+    // GreenPT is offered only through the picker: without it the pages and the Terms name another company, so nothing is sent (and never to another service instead).
+    if (provider === 'greenpt') return fail(500, 'config', 'greenpt');
     if (!apiKey || !secret) return fail(500, 'config');
     if (provider === 'workers-ai' && !workersAiUrl(process.env.CF_AI_ACCOUNT_ID ?? '', coachModel())) return fail(500, 'config', 'workers-ai');
   } else if (!secret) return fail(500, 'config');
