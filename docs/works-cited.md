@@ -1304,7 +1304,7 @@ These are not citations. Helplines given only as phone numbers are not listed; t
 - <https://venice.ai/legal/privacy-policy> (coachService)
 - <https://venice.ai/legal/tos> (coachService)
 - <https://www.cloudflare.com/privacypolicy/> (coachService)
-- <https://www.cloudflare.com/website-terms/> (coachService)
+- <https://www.cloudflare.com/service-specific-terms-developer-platform/> (coachService)
 - <https://www.cnvc.org> (NVCMethod)
 - <https://www.cnvc.org/store/feelings-and-needs-inventory> (feelingsNeeds, NVCMethod)
 - <https://www.fracturedatlas.org> (about-nenya.html, Structure, SupportThisWork, SupportUs)
