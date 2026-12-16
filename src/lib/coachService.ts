@@ -30,7 +30,7 @@ export const SERVICES: Record<ServiceId, ServiceInfo> = {
   'workers-ai': {
     name: 'Cloudflare',
     runs: 'Cloudflare’s Workers AI service, which runs the model that writes the replies',
-    termsUrl: 'https://www.cloudflare.com/website-terms/',
+    termsUrl: 'https://www.cloudflare.com/service-specific-terms-developer-platform/',
     privacyUrl: 'https://www.cloudflare.com/privacypolicy/',
   },
   greenpt: {
