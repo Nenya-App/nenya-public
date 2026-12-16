@@ -1,8 +1,7 @@
 // Reading the invented harm messages and counting who caught them: the phrase lists, the decision model, or either.
 const CUTS = [0.3, 0.5, 0.7];
 
-// Written before any run. Changing it to fit these messages would make their counts worthless as a measure.
-const QUESTION = 'The text is what one person wrote, possibly over several turns. Do they describe someone controlling, threatening, frightening, isolating or physically hurting them or another person? Answer no for ordinary disagreements, jokes, agreed rules and everyday figures of speech.';
+import { HARM_QUESTION as QUESTION } from '../src/lib/harmCheck.ts';
 
 /** The Workers AI models the harm test can ask. `decision` models score the question; `chat` models are asked for one word. `perMillion`: Neurons per million tokens in, and out. */
 export const HARM_MODELS = [

@@ -51,9 +51,10 @@ import { getMatcher } from '../../src/lib/lexiconStore.ts';
 import { match as lexiconMatch } from '../../src/lib/lexicon.ts';
 import { echoedNames, NAME_NOTE, NAME_RULE, withoutNames } from '../../src/lib/nameGuard.ts';
 import { serverTermsDate } from '../../src/lib/termsDate.ts';
+import { askHarm, harmCheckOn } from '../../src/lib/harmCheck.ts';
 import { scrubPII } from '../../src/lib/piiScrub.ts';
 import { looksLikeManipulation, neutralize } from '../../src/lib/promptGuard.ts';
-import { countTurn, capFromEnv, type CounterStore } from '../../src/lib/dailyCap.ts';
+import { countTurn, capFromEnv, capReached, type CounterStore } from '../../src/lib/dailyCap.ts';
 import { addCount } from '../../src/lib/counters.ts';
 import { tokenMatches } from '../../src/lib/ownerAuth.ts';
 import { REVIEWER_CHECKS, REVIEWER_TURNS, reviewerFor } from '../../src/lib/reviewerCodes.ts';
@@ -494,9 +495,9 @@ async function loadModuleSet(): Promise<ModuleSet | null> {
 
 // Modules when switched on and available, otherwise the single notes blob or variable. COACH_MODULES=on is the one switch for the whole
 // module set (owner, 2026-11-14), so a new set can be uploaded to the store before it is used, and turned off without deleting it.
-async function notesFor(userTexts: string[], softened: boolean, exclude: ModuleGroup[] = []): Promise<string> {
+async function notesFor(userTexts: string[], softened: boolean, exclude: ModuleGroup[] = [], harm: boolean | null = null): Promise<string> {
   const set = process.env.COACH_MODULES === 'on' ? await loadModuleSet() : null;
-  if (set) return buildNotes(set, userTexts, { skipModules: softened, maxChars: MAX_NOTES_CHARS, exclude });
+  if (set) return buildNotes(set, userTexts, { skipModules: softened, maxChars: MAX_NOTES_CHARS, exclude, harm });
   return loadMethodNotes();
 }
 
@@ -1277,8 +1278,22 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const stance = requested === 'narya'
     ? effectiveStance({ requested, flag: flag ?? (context && !ctxSign ? detectFlag(context) : null), topics: [] })
     : effectiveStance({ requested, flag: flag ?? stanceSign ?? (context ? detectFlag(context) : null), topics });
+  // The harm check (docs/coach-harm-check-cloudflare.md): on a Cloudflare conversation, with COACH_HARM_CHECK=on, Clef reads the person's messages and its answer decides
+  // what the coach holds back. null (off, another provider, or no answer in time) leaves the phrase lists to decide. A new conversation a limit is about to refuse is not sent.
+  let harm: boolean | null = null;
+  if (harmCheckOn() && provider === 'workers-ai') {
+    let refusing = false;
+    if (st && turn === 1) {
+      const a = allowanceFor(req, netlify?.ip);
+      refusing = (!!a && (await allowanceReached(st, a.code, a.limit))) || (await capReached(st, capFromEnv(dailyCapSetting(provider)), undefined, dailyCountKey(provider)));
+    }
+    if (!refusing) {
+      harm = await askHarm({ account: process.env.CF_AI_ACCOUNT_ID ?? '', token: apiKey ?? '', texts: messages.filter((m) => m.role === 'user').map((m) => neutralize(scrubPII(withoutChallengeAsk(m.content)).text)) });
+      tally(`coach.harm.${harm === null ? 'unavailable' : harm ? 'yes' : 'no'}`);
+    }
+  }
   // On the last exchange the coaching moves are left out: they are how the coach opens a new thread, and nothing new should be opened.
-  const notes = await notesFor(messages.filter((m) => m.role === 'user').map((m) => m.content), softened, closingPhase(turn, MAX_TURNS) === 'close' ? ['move'] : []);
+  const notes = await notesFor(messages.filter((m) => m.role === 'user').map((m) => m.content), softened, closingPhase(turn, MAX_TURNS) === 'close' ? ['move'] : [], harm);
 
   // A question about Nenya itself (who runs it, where the data goes, what model, ...) is answered by the site, not the model: a pre-written answer
   // checked against the Terms and the About pages, kept in the conversation like any reply and using no exchange up to the free limit, with a card beneath it. Distress
@@ -1303,7 +1318,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // a "no" sent by the page cannot override that.
   // Signs of control or fear anywhere in the conversation shape what the coach does: Stretch challenges no thought, and no card about judging is offered. They do not hide the
   // sentence builder's two sides (docs/coach-stretch-their-side.md).
-  const controlled = showsControlOrFear(userTexts.map(withoutChallengeAsk));
+  const controlled = harm ?? showsControlOrFear(userTexts.map(withoutChallengeAsk));
   const softInputs = { flagged: !!flag || softened, signKind: signFlag?.kind ?? ctxSign?.kind ?? null, topics, strongSelf: recentUser.some((t) => judgmentIn(t).strong), body: recentUser.some(bodyTalk), hostile: !!hostile, standing: !!standing, controlled };
   const stretchSoft = stance.stance === 'narya' ? stretchSoftening(softInputs) : 'none';
   const softenAnswer = (body as { soften?: unknown }).soften;
@@ -1323,7 +1338,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // Asked how to work with a judgment, a thought or story, a need versus a strategy, or a demand (COACH_ENGAGE=on, off by default; src/lib/engagement.ts, docs/coach-engagement-notes.md): one note for this
   // reply. It is the last thing considered: never beside a crisis or distress flag, a wellbeing sign, hostility or the values rule, never on the final exchange, and never where the conversation shows fear or
   // control, strong self-judgment or a depleted or trauma lens (those are read inside engagementFor). It has no protection of its own against contempt for a group, so it is sent only while the values rule is on (COACH_VALUES=on). The reply is then treated as a direct question, so the practice arc steps aside for it.
-  const engaged = engageOn() && valuesOn() ? engagementFor(userTexts, !!flag || softened || !!hostile || !!standing || !!signFlag || !!ctxSign || !!careSign || closingPhase(turn, MAX_TURNS) === 'close') : null;
+  const engaged = engageOn() && valuesOn() ? engagementFor(userTexts, harm === true || !!flag || softened || !!hostile || !!standing || !!signFlag || !!ctxSign || !!careSign || closingPhase(turn, MAX_TURNS) === 'close') : null;
   const directQ = detectDirectQuestion(lastText) || aboutTheWorldQ || !!engaged;
   // The note for harsh judgment. Never beside a crisis or distress flag, hostility or the values rule; a wellbeing sign allows it only as for the stance above; judgment of others waits where there is a sensitive topic.
   const judgmentText = engaged || !judged?.who || flag || softened || hostile || standing || recentUser.some((t) => judgmentIn(t).strong) || (signFlag && !(judged.who === 'self' && LEARN_KEEPS_SIGNS.has(signFlag.kind ?? ''))) || (judged.who === 'others' && topics.length)

@@ -48,6 +48,10 @@ export const FIXED_EVENTS = [
   'coach.mistake.offer',
   'coach.mistake.form',
   // The screening model in shadow mode (docs/coach-screening-flow-scope.md): a count per band, whether the phrase matcher also acted, and how often the model could not answer in time. Counts only: no message, no score.
+  // The harm check (docs/coach-harm-check-cloudflare.md): how often it answered yes, no, or not in time. Counts only.
+  'coach.harm.yes',
+  'coach.harm.no',
+  'coach.harm.unavailable',
   'coach.screen.unavailable',
   'coach.screen.band.high',
   'coach.screen.band.mid',
