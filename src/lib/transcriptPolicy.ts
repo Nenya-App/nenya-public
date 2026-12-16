@@ -205,4 +205,6 @@ export interface InboxEntry {
   overlaps?: { hash: string; sameUpTo?: number; sameMessages?: number[] }[];
   /** Set when the overlap check could not run. */
   overlapCheck?: 'failed';
+  /** A reviewer's scores sent with it (docs/coach-review-panel-scope.md). Inside the entry on purpose: it is deleted with the transcript, however that happens. */
+  review?: import('./coachReview.ts').StoredReview;
 }

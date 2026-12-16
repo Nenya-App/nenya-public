@@ -1,6 +1,6 @@
 # Scoring panel and reviewer codes (design, not built)
 
-Status (2026-12-15): **approved; step 1 (codes and allowance) is built on dev, switched off.** Owner's choices so far: scoring goes with the transcript submission; invited reviewers first, a shorter version for everyone later.
+Status (2026-12-15): **approved; step 1 (codes and allowance) is built on dev, switched off. Steps 2 to 4 are built on the branch `review-panel`, switched off.** Owner's choices so far: scoring goes with the transcript submission; invited reviewers first, a shorter version for everyone later.
 
 ## What it is for
 A practitioner tries the coach on invented situations and sends back scores and comments with the signed transcript, so each score is tied to what the coach actually said, the model and the instructions. It is feedback, not an endorsement or a clinical review.
@@ -26,6 +26,13 @@ Each conversation is one review. The situations take one or two messages, so "en
 - Stored with the transcript, under the same keeping time, withdrawal and daily deletion.
 - The admin page shows the scores, marks serious problems first, lets the owner **accept** a review, and downloads all reviews as one file.
 - The alert email carries the choices and whether a serious problem was marked, never the text.
+
+## Built: the `review` field (step 2)
+- `POST /api/report` takes `review` only with `COACH_REVIEW=on` and a valid code in the `x-nenya-reviewer` header. With the switch off a `review` is ignored and the transcript is handled exactly as before. With it on, a review without a valid code is refused (`reviewer`), and one that fails any field is refused (`review`); either way nothing is kept.
+- Checked field by field (`src/lib/coachReview.ts`, `parseReview`): the situation (1 to 24, or `own`), all seven scores (2, 1, 0 or `na`, no others), `serious` (true or false), the serious-problem sentence (required when marked, at most 600 characters, dropped when not marked), and the three optional texts (at most 1,000 characters each). Unknown fields are refused. Text is cleaned as the note is (`sanitizePlainText`). The rubric version is stored with it.
+- Kept inside the transcript's inbox entry (`inbox/<fingerprint>`), with the code's label and never the code, so it is deleted with the transcript by every route: withdrawal with the signed file, the daily expiry, and the owner's delete. A resend without a review keeps the one on file.
+- The alert email gets one more field, `review`: the situation, the scores and whether a serious problem was marked. No reviewer text, no label.
+- Counted (numbers only): `coach.report.review`, `coach.report.review.serious`. Nothing is logged.
 
 ## Switch and order
 Off unless `VITE_COACH_REVIEW=on` and `COACH_REVIEW=on`; staging first. Terms get a short reviewer paragraph before production. Build order, each with tests: codes and allowance; the `review` field; the panel; the admin view.
