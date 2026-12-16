@@ -15,7 +15,7 @@ process.env.COACH_SIGNING_KEY = mine.privateKey.export({ type: 'pkcs8', format: 
 process.env.COACH_REVIEWER_CODES = `river:${sha('code-river-123456789')}`;
 delete process.env.COACH_REVIEW; delete process.env.COACH_IP_SECRET;
 
-const { SITUATIONS, POINTS, parseReview, reviewAlert, RUBRIC_VERSION } = await import('../src/lib/coachReview.ts');
+const { SITUATIONS, POINTS, parseReview, REVIEW_ALERT, RUBRIC_VERSION } = await import('../src/lib/coachReview.ts');
 
 // ---- the rubric itself
 ok('there are 24 situations, numbered 1 to 24, each with its first line', SITUATIONS.length === 24 && SITUATIONS.every((s, i) => s.n === i + 1 && s.first.length > 10));
@@ -42,8 +42,7 @@ ok('a sentence without the mark is dropped, not kept', !('seriousNote' in (parse
 ok('serious must be true or false', parseReview(full({ serious: 'yes' })) === null);
 ok('a review is not an array or a string', parseReview([]) === null && parseReview('x') === null && parseReview(null) === null);
 
-const alert = reviewAlert({ ...full({ serious: true, seriousNote: 'SECRET-SENTENCE', wouldSay: 'SECRET-SAY' }), reviewer: 'river' } as never);
-ok('the alert line gives the situation, the scores and the serious mark, never the text or the reviewer', /situation 7/.test(alert) && /A 2/.test(alert) && /E n\/a/.test(alert) && /serious problem: yes/.test(alert) && !/SECRET|river/.test(alert));
+ok('the alert line says only that a review arrived: no scores, situation, serious mark, text or reviewer', REVIEW_ALERT === 'a review arrived');
 
 // ---- through the report function
 const coach = (await import('../netlify/functions/coach.mts')).default;
@@ -106,7 +105,7 @@ const kept = json.get('inbox/' + two.receipt.hash);
 ok('a valid review is kept with the transcript, under the reviewer\'s label, with the rubric version', x.status < 300 && kept?.review?.reviewer === 'river' && kept.review.situation === 7 && kept.review.rubric === RUBRIC_VERSION && kept.review.seriousNote === 'xIt told her to stay calm with him.');
 ok('the code itself is kept nowhere', !JSON.stringify([...json.values()]).includes('code-river') && ![...m.keys(), ...m.values()].some((v) => JSON.stringify(v).includes('code-river')));
 const alertForm = forms.at(-1)!;
-ok('the alert says a review came and whether a serious problem was marked, with no text', /serious problem: yes/.test(alertForm.review ?? '') && !JSON.stringify(alertForm).includes('stay calm'));
+ok('the alert says only that a review arrived: no scores, situation, serious mark or text', alertForm.review === 'a review arrived' && !/serious|situation|stay calm|river|\bA 2\b/i.test(JSON.stringify(alertForm)));
 ok('reviews are counted, serious ones separately, with no content', [...m.keys()].some((k) => k.includes('coach.report.review') && !k.includes('serious')) && [...m.keys()].some((k) => k.includes('coach.report.review.serious')));
 ok('the static form declares the review field', /name="review"/.test(readFileSync('index.html', 'utf8').slice(readFileSync('index.html', 'utf8').indexOf('verified-transcript'))));
 
@@ -115,6 +114,21 @@ const three = await signedConversation('Do you think she did it on purpose?');
 await send(three, { review: full({ situation: 8 }) }, 'code-river-123456789', { adult: true, keep: '90d', uses: ['evaluate'] });
 await send(three, {}, undefined, { adult: true, keep: '30d', uses: [] });
 ok('a resend without a review keeps the review already on file', json.get('inbox/' + three.receipt.hash)?.review?.situation === 8);
+
+// The transcript was sent first, then the review, with the same choices: the review is not lost (review of 2026-12-16).
+const four = await signedConversation('My sister cancelled on me for the third time.');
+const code = 'code-river-123456789';
+x = await send(four, { note: 'a note from the first send' });
+x = await send(four, { review: full({ situation: 1 }) }, code);
+ok('a review sent after its transcript, with the same choices, is kept', x.status < 300 && json.get('inbox/' + four.receipt.hash)?.review?.situation === 1, String(x.status));
+ok('and the note from the first send stays', json.get('inbox/' + four.receipt.hash)?.note === 'a note from the first send');
+x = await send(four, { review: full({ situation: 2 }) }, code);
+ok('a corrected review with the same choices replaces it', x.status < 300 && json.get('inbox/' + four.receipt.hash)?.review?.situation === 2, String(x.status));
+json.get('inbox/' + four.receipt.hash).review.acceptedAt = '2026-12-16T00:00:00.000Z';
+x = await send(four, { review: full({ situation: 2 }) }, code);
+ok('the very same review again is a duplicate, and its accepted date stays', x.status === 409 && !!json.get('inbox/' + four.receipt.hash)?.review?.acceptedAt, String(x.status));
+x = await send(four, {});
+ok('a send without a review, with the same choices, is still a duplicate', x.status === 409 && json.get('inbox/' + four.receipt.hash)?.review?.situation === 2);
 
 // ---- deleted wherever the transcript is
 const r = await revoke(new Request('https://nenya.biz/api/transcript-revoke', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://nenya.biz' }, body: JSON.stringify({ signed: two, deleteNow: true }) }));

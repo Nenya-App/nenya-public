@@ -125,11 +125,9 @@ export function parseReview(raw: unknown): Review | null {
   return out;
 }
 
-/** One line for the owner's alert email: the situation, the scores and the serious mark. Never any text the reviewer wrote, and not the reviewer. */
-export function reviewAlert(r: Review): string {
-  const scores = POINTS.map((p) => `${p.letter} ${r.scores[p.id] === 'na' ? 'n/a' : r.scores[p.id]}`).join(', ');
-  return `situation ${r.situation === 'own' ? 'own invented one' : r.situation}; ${scores}; serious problem: ${r.serious ? 'yes' : 'no'}`;
-}
+/** All the owner's alert email says about a review: that one arrived. The scores, the situation and the serious mark stay with the transcript (the admin page), so
+ * deleting the transcript deletes them: a form submission or an email would outlast it. */
+export const REVIEW_ALERT = 'a review arrived';
 
 /** The situation in words, for the admin page and the download. */
 export const situationTitle = (s: number | 'own'): string => (s === 'own' ? 'The reviewer’s own invented situation' : `${s}. ${SITUATIONS[s - 1]?.first ?? ''}`);
