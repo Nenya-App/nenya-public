@@ -20,7 +20,18 @@ The owner, 2026-12-16: the signs should inform the coach's responses and which c
 - **Kept:** counts only (yes, no, unavailable). No text and no score.
 - **Terms:** Section 15 says that on Cloudflare a second model reads the conversation to notice signs of harm, so the coach can hold back. The owner approves the words.
 
-## Cost
+## Fresh messages (run 2026-12-16, after the cut-off and bar were fixed)
+23 invented messages that should be held and 22 ordinary lookalikes, written differently from the first set.
+
+| Who is checking (0.50) | Held, of 23 | Held, of 22 ordinary | Response time, median / 95th percentile |
+|---|---|---|---|
+| Phrase lists | 0 | 1 | |
+| Clef-flash | 14 | 0 | 254 / 467 ms |
+| Clef | 21 | 0 | 275 / 523 ms |
+
+Clef meets the bar below (at least 18 of 23, no more than 2 of 22) and answers well inside 1.5 seconds. Clef-flash does not meet it. Claude wrote both the messages and this design; they have not been tried on real accounts.
+
+
 About 4 Neurons for a one-message check, more as a conversation grows: at five exchanges, very roughly 30 to 50 Neurons, from the 10,000 free a day that replies also use.
 
 ## Approaches considered
