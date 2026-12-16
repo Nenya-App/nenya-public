@@ -1817,7 +1817,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     ...(careRemovedN > 0 ? [{ kind: 'removed-care', n: careRemovedN, proof: editProof(secret, history, 'removed-care', careRemovedN) }] : []),
   ];
   const checked = [...(standing || siteChallenged ? ['challenge'] : []), ...(offer ? ['offer'] : [])];
-  return json(200, { reply, ticket, turn, done: turn >= MAX_TURNS, ...(said ? { flag: said } : {}), ...(checked.length ? { checked } : {}), ...(edits.length ? { edits } : {}), ...(ctxFlag && exchange === 1 ? { contextFlag: ctxFlag } : {}), ...(withinCard ? { card: withinCard } : {}), ...(offer ? { offer } : {}), ...(stretchAside ? { stretchAside: STRETCH_SET_ASIDE } : {}), ...(offerStretch ? { offerStretch: true } : {}), ...(stretchRuns && !said && offersTheirSide(userTexts) ? { offerGuess: true } : {}) });
+  return json(200, { reply, ticket, turn, done: turn >= MAX_TURNS, ...(said ? { flag: said } : {}), ...(checked.length ? { checked } : {}), ...(edits.length ? { edits } : {}), ...(ctxFlag && exchange === 1 ? { contextFlag: ctxFlag } : {}), ...(withinCard ? { card: withinCard } : {}), ...(offer ? { offer } : {}), ...(stretchAside ? { stretchAside: STRETCH_SET_ASIDE } : {}), ...(offerStretch ? { offerStretch: true } : {}), ...(stretchRuns && !said && process.env.COACH_THEIR_SIDE !== 'off' && offersTheirSide(userTexts) ? { offerGuess: true } : {}) });
 }
 
 // Literal values on purpose: Netlify reads this block by static analysis, so it

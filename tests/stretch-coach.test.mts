@@ -35,6 +35,11 @@ j = await post('My boss moved the deadline again and I think he never plans anyt
 ok('another person mentioned and Stretch running: the offer comes with the reply', j.offerGuess === true);
 j = await post('My boss moved the deadline again and keeps humiliating me.');
 ok('someone describing being hurt: no offer', !j.offerGuess);
+// The off switch: COACH_THEIR_SIDE=off withholds the offer everywhere, whatever the conversation says.
+process.env.COACH_THEIR_SIDE = 'off';
+j = await post('My boss moved the deadline again and I think he never plans anything.');
+ok('switched off: no offer, though the reply still comes', !j.offerGuess && !!j.reply);
+delete process.env.COACH_THEIR_SIDE;
 
 j = await post("My test results came back today and I can't stop thinking it will be bad.");
 ok('a lighter case: the person is asked "Soften?" before any reply', j.ask === 'soften' && systems.length === 0 && !j.reply && !j.ticket);
