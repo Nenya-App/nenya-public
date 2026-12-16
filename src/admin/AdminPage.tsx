@@ -7,6 +7,10 @@ import { csvFilename, totalsCsv } from './exportCsv';
 import TranscriptChecker, { type LookupResult } from '../verify/TranscriptChecker';
 import WitnessedPanel from './WitnessedPanel';
 import SubmissionsPanel from './SubmissionsPanel';
+import ReviewsPanel from './ReviewsPanel';
+
+// Reviewers' scores (docs/coach-review-panel-scope.md): shown only in a build with the reviewer switch on.
+const REVIEWS_ON = import.meta.env?.VITE_COACH_REVIEW === 'on';
 
 // The owner's page for reading the usage totals (see docs/site-metrics-scope.md). It holds nothing but the owner's own
 // token (in this browser only) and a table of plain daily totals fetched from /api/stats. It is not linked from anywhere.
@@ -342,6 +346,7 @@ export default function AdminPage() {
 
       {(phase === 'in' || stats) && <WitnessedPanel getToken={() => token.trim() || readToken()} />}
       {(phase === 'in' || stats) && <SubmissionsPanel getToken={() => token.trim() || readToken()} />}
+      {REVIEWS_ON && (phase === 'in' || stats) && <ReviewsPanel getToken={() => token.trim() || readToken()} />}
 
       {stats && (
         <section className="space-y-8" aria-label="Totals">
