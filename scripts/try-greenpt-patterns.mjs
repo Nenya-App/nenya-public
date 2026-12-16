@@ -1,8 +1,8 @@
 // How well GreenPT's `metis` notices thinking patterns, on the private file of INVENTED messages that scripts/eval-stretch-notice.mts also reads.
 // Run with: bash scripts/try-greenpt-patterns.sh "<examples.json>" [--all] [--patterns N]
 // Sends the two held-out messages per pattern (all eight with --all) and every everyday message. Prints counts only. The key is read from the environment and never printed.
-import { readFileSync } from 'node:fs';
 import { FALLACIES } from '../src/lib/fallacyDescriptions.ts';
+import { patternMessages, patternQuestions } from './pattern-questions.mjs';
 
 const args = process.argv.slice(2);
 const path = args.find((a) => a.endsWith('.json'));
@@ -10,10 +10,7 @@ const limit = Number(args[args.indexOf('--patterns') + 1]) || FALLACIES.length;
 const KEY = process.env.GREENPT_API_KEY;
 if (!KEY || !path) { console.log('Use: bash scripts/try-greenpt-patterns.sh "<examples.json>" [--all] [--patterns N]'); process.exit(2); }
 
-const PER = 25; // metis allows 26 options a question in Europe; one is "none"
-const groups = [];
-for (let i = 0; i < FALLACIES.length; i += PER) groups.push(FALLACIES.slice(i, i + PER));
-const questions = Object.fromEntries(groups.map((g, i) => [`g${i}`, { type: 'choice', instructions: 'Which one of these thinking patterns does the message clearly show? Choose none when unsure.', criteria: { ...Object.fromEntries(g.map((f) => [f.id, `${f.name}. ${f.description}`.slice(0, 300)])), none: 'None of the patterns in this list.' } }]));
+const questions = patternQuestions();
 
 let tokens = 0, energy = 0, emissions = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -31,21 +28,16 @@ async function ask(state) {
   }
 }
 
-const raw = JSON.parse(readFileSync(path, 'utf8'));
-const shown = [], everyday = [];
-const chosen = FALLACIES.slice(0, limit).filter((f) => Array.isArray(raw[f.id.replace(/^fallacy-/, '')]));
-for (const f of chosen) {
-  const msgs = raw[f.id.replace(/^fallacy-/, '')];
-  for (const m of args.includes('--all') ? msgs : msgs.slice(6, 8)) shown.push({ want: f.id, m });
-}
-console.log(`${shown.length} messages showing a pattern, ${(raw._negatives ?? []).length} everyday ones.`);
+const { patterns, shown, everyday: negatives } = patternMessages(path, { all: args.includes('--all'), limit });
+const everyday = [];
+console.log(`${shown.length} messages showing a pattern, ${negatives.length} everyday ones.`);
 let done = 0;
 const tick = () => { if (++done % 25 === 0) console.log(`  ${done} done`); };
 for (const s of shown) { s.got = await ask(s.m); tick(); }
-for (const m of raw._negatives ?? []) { everyday.push(await ask(m)); tick(); }
+for (const m of negatives) { everyday.push(await ask(m)); tick(); }
 
 const pct = (a, b) => `${a}/${b} (${b ? Math.round((100 * a) / b) : 0}%)`;
-console.log(`\nmetis, ${chosen.length} patterns`);
+console.log(`\nmetis, ${patterns} patterns`);
 console.log(`Right pattern first: ${pct(shown.filter((s) => s.got[0]?.id === s.want).length, shown.length)}; in the top three: ${pct(shown.filter((s) => s.got.slice(0, 3).some((x) => x.id === s.want)).length, shown.length)}`);
 console.log('\nOnly counting a pick when its score reaches the cut-off:');
 console.log('cut-off | showing a pattern: right, another, none | everyday given any');

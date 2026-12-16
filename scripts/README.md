@@ -103,6 +103,7 @@ if the model changes.
 | `lib/brandedPdf.mts` | Shared by the two PDF scripts | n/a |
 | `try-greenpt-tools.sh`, `try-greenpt-tools.mjs` | Tries GreenPT's decision, matching and speech-to-text models on invented messages; the key is typed at a hidden prompt (`docs/greenpt-tools-scope.md`) | Network, a GreenPT key, macOS `say` |
 | `try-greenpt-patterns.sh`, `try-greenpt-patterns.mjs` | Measures GreenPT's pattern noticing on the private file of invented messages; counts only; the key is typed at a hidden prompt | Network, a GreenPT key, the examples file |
+| `try-clef-ovh.sh`, `clef-remote.py`, `export-pattern-test.mjs`, `pattern-questions.mjs` | The same pattern test with the open model Clef-flash (the one behind `metis`) on a GPU machine you rent, reached over SSH; counts and the card's measured power. No API key; delete the machine afterwards | An Ubuntu machine with an NVIDIA card of 24 GB or more, your SSH key, the examples file |
 | `compare-instructions.sh` | Plays the safety set with two instruction versions on Cloudflare Workers AI and lists what changed; the token is typed at a hidden prompt | Network, a Workers AI token |
 | `make-reviewer-code.mjs` | Makes one reviewer code and its `COACH_REVIEWER_CODES` entry; nothing is saved | None |
 
