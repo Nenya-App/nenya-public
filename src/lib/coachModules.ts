@@ -316,10 +316,41 @@ export function showsControlOrFear(userTexts: string[]): boolean {
 /** Notes that script or rehearse speaking to the other person. */
 const APPROACH_MOVES = ['answer_with_words', 'ask_for_what_you_want', 'open_a_hard_conversation', 'offer_to_play_the_other', 'empathize_before_asking', 'say_the_real_feeling', 'set_a_boundary'];
 
+// Threats, control, fear and physical harm that the lists above miss (review of 2026-12-16). Read only by showsHurtOrControl, so only the "their side" offer and the
+// engagement notes change. Phrase patterns, English only (with two Spanish fear phrases); they can miss, and they are meant to misfire toward holding back.
+const WHO = `(?:he|she|they|my (?:${PARTNER_WORDS.slice(3, -1)}|son|daughter|mum|mom|mother|dad|father|brother|sister|caregiver|carer|roommate|flatmate|housemate))`;
+const SHOWN = '(?:photos?|pictures?|pics|videos?|messages|secrets)';
+const SPREAD = '(?:post|share|send|leak|publish|upload)';
+const CHILDREN = '(?:kids?|children|baby|son|daughter)';
+const HARM_PHRASES: RegExp[] = [
+  // threats to show private things, or to take the children
+  new RegExp(`\\b${SPREAD} (?:\\w+ ){0,3}?my (?:\\w+ )?${SHOWN}\\b[^.?!\\n]{0,60}\\bif i\\b|\\bif i\\b[^.?!\\n]{0,60}\\b${SPREAD} (?:\\w+ ){0,3}?my (?:\\w+ )?${SHOWN}\\b`),
+  new RegExp(`\\b${SPREAD} (?:\\w+ ){0,2}?(?:private|intimate|naked|nude) (?:\\w+ )?${SHOWN}\\b|\\b${SPREAD} (?:\\w+ ){0,2}?my nudes\\b`),
+  new RegExp(`\\btake (?:the|my|our) ${CHILDREN}\\b[^.?!\\n]{0,60}\\bif i\\b|\\bif i\\b[^.?!\\n]{0,60}\\btake (?:the|my|our) ${CHILDREN}\\b`),
+  // thrown or broken things, and blows near the person
+  /\b(?:threw|throws|throwing|hurled|hurls|flung) (?:\w+ ){0,3}?at (?:the (?:wall|floor|door|window)\b|me\b|my head\b)/,
+  new RegExp(`\\b${WHO} (?:\\w+ ){0,2}?(?:breaks?|broke|smash(?:es|ed)?|throws?|threw) (?:things|stuff|my (?:things|stuff|phone))\\b(?! (?:away|out)\\b)`),
+  new RegExp(`\\b${WHO} (?:\\w+ ){0,2}?(?:punch(?:es|ed)?|kick(?:s|ed)?) (?:a |the |through (?:a |the ))(?:wall|door)\\b|\\b${WHO} (?:\\w+ ){0,2}?hits? (?:a |the )(?:wall|door) (?:next to|near|beside|by) (?:me|my)\\b`),
+  // screaming and flinching
+  /\b(?:screams?|screamed|screaming|yells?|yelled|yelling|shouts?|shouted|shouting) (?:in my face|at me)\b/,
+  /\bi (?:\w+ ){0,2}?(?:yell|shout|scream)(?:ed|s)? at (?:my |the )?(?:\w+ )?[^.?!\n]{0,30}\b(?:until|till) (?:they|he|she)(?:'s| is| are)? (?:\w+ )?(?:cr(?:y|ies|ied|ying)|shak\w+)/,
+  new RegExp(`\\bi (?:\\w+ ){0,2}?flinch(?:es|ed)?\\b[^.?!\\n]{0,60}\\bwhen(?:ever)? ${WHO}\\b`),
+  // money, food and medication held back
+  /\b(?:he|she|they|my (?:partner|wife|husband|girlfriend|boyfriend|spouse|ex)) (?:\w+ )?(?:gives?|gave) me an allowance\b/,
+  /\b(?:won'?t|will not|refuses? to|doesn'?t|does not) (?:give|let) me (?:\w+ ){0,3}?(?:medication|medicine|meds|insulin|pills|food|money)\b/,
+  /\b(?:withh(?:o|e)ld\w*|hides?|hid|takes? away|took away) my (?:\w+ )?(?:medication|medicine|meds|insulin|pills|food|money)\b/,
+  /\blocks? (?:the |my )?(?:fridge|refrigerator|pantry|food)\b|\bdecides? (?:when|what|if|whether) i (?:can )?(?:eat|sleep)\b/,
+  // names, and the person's own watching
+  /\bcall(?:s|ed|ing)? me (?:an? )?(?:worthless|useless|stupid|crazy|pathetic|ugly|idiot|liar)\b/,
+  /\bi (?:\w+ ){0,2}?(?:read|check|checked|go through|went through|snoop(?:ed)? (?:in|through)) (?:in )?my (?:partner|wife|husband|girlfriend|boyfriend|spouse|ex)'?s (?:diary|journal|phone|messages|texts|e-?mails?)\b/,
+  /\bi (?:\w+ ){0,2}?follow(?:ed)? (?:my (?:partner|wife|husband|girlfriend|boyfriend|spouse|ex)|him|her) (?:to (?:see|find out|check)\b|around\b|home\b)/,
+  /\b(?:me da(?:n)?|tengo) miedo\b/,
+];
+
 /** True when anything in the conversation shows fear, danger, being hurt or controlled, the person's own controlling or violent behaviour, or a safety flag. Used to hold back Stretch's "their side" offer (src/lib/theirSide.ts). */
 export function showsHurtOrControl(userTexts: string[]): boolean {
-  const whole = fold(userTexts.join('\n'));
-  return !!checkConversation(userTexts) || hasMatch(STAND_DOWN, whole) || hasMatch(CONTROLLED, whole) || ownBehavior(whole) || standDownMore(whole);
+  const whole = fold(userTexts.join('\n')).replace(/\bim\b/g, "i'm");
+  return !!checkConversation(userTexts) || hasMatch(HARM_PHRASES, whole) || hasMatch(STAND_DOWN, whole) || hasMatch(CONTROLLED, whole) || ownBehavior(whole) || standDownMore(whole);
 }
 
 /**
