@@ -5,6 +5,8 @@
 //   {action:'inbox'}                      the transcripts people sent us (read here, never by email), with their choices and notes
 //   {action:'inbox-delete', hash}         delete one now: every copy we hold, leaving only a marker
 //   {action:'run-deletions'}              run the nightly deletion job now
+//   {action:'reviews'}                    reviewers' scores sent with transcripts (docs/coach-review-panel-scope.md), serious problems first
+//   {action:'review-accept', hash}        accept one review (dated)
 // Approving writes the reviewed copy to the store the public page reads, and deletes the signed original from the waiting store (it is no longer needed).
 import { getStore } from '@netlify/blobs';
 import { getUser } from '@netlify/identity';
@@ -12,8 +14,10 @@ import { ownerAllowed } from '../../src/lib/ownerGate.ts';
 import { storeNameFrom } from '../../src/lib/originHosts.ts';
 import { anonymize, reviewProblem, stopLevelFlagged, type PublicItem } from '../../src/lib/publicCopy.ts';
 import { deleteEverything, expireDue } from './transcript-expiry.mts';
-import { HASH, pendingKey, publicKey, publicUntilFor, recordKey, dueForDeletion, type InboxEntry, type TranscriptRecord } from '../../src/lib/transcriptPolicy.ts';
+import { HASH, inboxKey, pendingKey, publicKey, publicUntilFor, recordKey, dueForDeletion, type InboxEntry, type TranscriptRecord } from '../../src/lib/transcriptPolicy.ts';
 import type { Receipt, SignedTranscript } from '../../src/lib/transcript.ts';
+import { sortReviews, type ReviewItem } from '../../src/lib/coachReview.ts';
+import { addCount } from '../../src/lib/counters.ts';
 
 const ROUTE = '/api/witnessed-review';
 let storeOverride: ReturnType<typeof getStore> | null = null;
@@ -58,6 +62,18 @@ export default async (req: Request): Promise<Response> => {
       items.sort((a, b) => (a.receivedAt < b.receivedAt ? 1 : -1));
       return json(200, { items });
     }
+    // Reviewers' scores, read from the inbox entries they arrived in: a transcript deleted by any route has taken its review with it.
+    if (body.action === 'reviews') {
+      const { blobs } = await s.list({ prefix: 'inbox/' });
+      const items: ReviewItem[] = [];
+      for (const { key } of blobs) {
+        const e = (await s.get(key, { type: 'json' })) as InboxEntry | null;
+        if (!e?.review) continue;
+        const meta = (e.signed?.transcript as { meta?: { model?: unknown; instructions?: unknown } } | undefined)?.meta;
+        items.push({ hash: key.slice('inbox/'.length), receivedAt: e.receivedAt, keepUntil: e.keepUntil, review: e.review, ...(typeof meta?.model === 'string' ? { model: meta.model } : {}), ...(typeof meta?.instructions === 'string' ? { instructions: meta.instructions } : {}), readable: e.readable });
+      }
+      return json(200, { items: sortReviews(items) });
+    }
     // Deletions that did not go through (the store could not be reached): due, and not yet a marker. The owner can delete them here.
     if (body.action === 'deletions') {
       const { blobs } = await s.list({ prefix: 'transcript/' });
@@ -76,6 +92,14 @@ export default async (req: Request): Promise<Response> => {
       // "mark-deleted" is for entries that are due; "inbox-delete" is the owner deleting one early, which is always allowed.
       if (body.action === 'mark-deleted' && !dueForDeletion(r, now)) return json(404, { error: 'not due' });
       return (await deleteEverything(s, r, now)) ? json(200, { status: 'deleted' }) : json(503, { error: 'store' });
+    }
+    if (body.action === 'review-accept') {
+      const e = (await s.get(inboxKey(hash), { type: 'json' })) as InboxEntry | null;
+      if (!e?.review) return json(404, { error: 'not found' });
+      const acceptedAt = now.toISOString();
+      await s.setJSON(inboxKey(hash), { ...e, review: { ...e.review, acceptedAt } });
+      try { await addCount(s as unknown as Parameters<typeof addCount>[0], 'coach.review.accepted'); } catch { /* counts are a convenience */ }
+      return json(200, { acceptedAt });
     }
     const rec = (await s.get(recordKey(hash), { type: 'json' })) as TranscriptRecord | null;
     if (!rec || rec.status !== 'active' || rec.publication !== 'pending-review') return json(404, { error: 'not waiting' });

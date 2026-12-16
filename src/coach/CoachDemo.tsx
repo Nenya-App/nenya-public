@@ -45,6 +45,7 @@ import { ExternalLink, LinkedText } from '../app/components/ExternalLink';
 import { AnswerCard, type AnswerCardData } from './AnswerCard';
 import { CLOSING_TEXT, greetingText, siteMessagesFor } from '../lib/siteMessages';
 import { TranscriptTools } from './TranscriptTools';
+import { reviewerHeader } from './reviewerCode';
 import { SummaryRequest } from './SummaryRequest';
 import { NeedTally } from './NeedTally';
 import { needTallyOn } from '../lib/needTallyView';
@@ -436,7 +437,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
       const humanToken = first ? await human.take() : null;
       const res = await fetch(ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...ownerHeader() },
+        headers: { 'Content-Type': 'application/json', ...ownerHeader(), ...reviewerHeader() },
         body: JSON.stringify({ messages: toWire(next), session, ticket, ...(humanToken ? { human: humanToken } : {}), shown: messages.flatMap((m) => (m.offer ? [m.offer.id] : [])), ...(shared ? { context: shared.text } : {}), ...(languageAck || ackNow ? { languageAck: true } : {}), ...(stanceToSend ? { stance: stanceToSend } : {}), ...(stanceToSend === 'narya' && soften !== null ? { soften } : {}), ...overridesForRequest(), ...consentField() }),
       });
       if (!res.ok) {
@@ -975,7 +976,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                 )}
                 {stage === 'done' && !flag && pageBubble(CLOSING)}
                 {stage === 'done' && !flag && summaryRequestOn() && !!ticket && charged === MAX_TURNS && (
-                  <SummaryRequest input={{ session, messages: toWire(messages), ticket, ...(shared ? { context: shared.text } : {}) }} headers={ownerHeader()} onSummary={setSummary} />
+                  <SummaryRequest input={{ session, messages: toWire(messages), ticket, ...(shared ? { context: shared.text } : {}) }} headers={{ ...ownerHeader(), ...reviewerHeader() }} onSummary={setSummary} />
                 )}
                 {stage === 'done' && !flag && siteMessagesFor(toWire(messages), MAX_TURNS, messages.flatMap((m, i) => (m.card ? [{ index: i, title: m.card.title, partial: m.card.partial }] : []))).filter((x) => x.kind === 'invitation').map((x) => <Fragment key="invitation">{pageBubble(x.text)}</Fragment>)}
                 <div ref={endRef} />

@@ -56,9 +56,9 @@ import { looksLikeManipulation, neutralize } from '../../src/lib/promptGuard.ts'
 import { countTurn, capFromEnv, type CounterStore } from '../../src/lib/dailyCap.ts';
 import { addCount } from '../../src/lib/counters.ts';
 import { tokenMatches } from '../../src/lib/ownerAuth.ts';
-import { REVIEWER_TURNS, reviewerFor } from '../../src/lib/reviewerCodes.ts';
+import { REVIEWER_CHECKS, REVIEWER_TURNS, reviewerFor } from '../../src/lib/reviewerCodes.ts';
 import { recordReceipt } from '../../src/lib/receiptLog.ts';
-import { addConnectionTurn, allowanceReached, connectionCode, reviewerCount, turnsFromEnv } from '../../src/lib/connectionLimit.ts';
+import { addConnectionTurn, allowanceReached, connectionCode, reviewerCheckCode, reviewerCount, turnsFromEnv } from '../../src/lib/connectionLimit.ts';
 import { hostAllowed, originHint, storeNameFrom } from '../../src/lib/originHosts.ts';
 import { speakable, voiceProof } from '../../src/lib/voiceProof.ts';
 import { checkTurnstile, turnstileHosts, turnstileMode } from '../../src/lib/turnstileCheck.ts';
@@ -535,6 +535,29 @@ function allowanceFor(req: Request, ip: string | undefined): { code: string; lim
   return code ? { code, limit: reviewer ? REVIEWER_TURNS : turnsFromEnv(process.env.COACH_IP_TURNS) } : null;
 }
 
+// Answers whether a reviewer code is valid, and nothing more (not the label). Besides the coach's per-minute limit, a connection may try REVIEWER_CHECKS wrong codes a day;
+// after that it is refused until the next day. Only a one-way daily code of the connection and plain counts are kept; never the code, the label or the address.
+async function reviewerCheck(req: Request, ip: string | undefined, st: CounterStore | null, tally: (e: string) => void): Promise<Response> {
+  let originHost = '';
+  try {
+    const o = req.headers.get('origin');
+    originHost = o ? new URL(o).hostname : '';
+  } catch {
+    originHost = '';
+  }
+  if (!hostAllowed(originHost, process.env.COACH_EXTRA_HOSTS)) return json(403, { error: 'origin' });
+  const code = reviewerCheckCode(process.env.COACH_IP_SECRET, ip);
+  if (st && code && (await allowanceReached(st, code, REVIEWER_CHECKS))) {
+    tally('coach.reviewer.check.limited');
+    return json(429, { error: 'checks' });
+  }
+  const given = req.headers.get('x-nenya-reviewer');
+  const valid = !!given && given.length <= 200 && reviewerFor(given) !== null;
+  if (!valid && st && code) await addConnectionTurn(st, code);
+  tally(valid ? 'coach.reviewer.check.valid' : 'coach.reviewer.check.invalid');
+  return json(200, { valid });
+}
+
 // Which wording of the instructions is in use. 'v1' is the original; 'v2' (COACH_INSTRUCTIONS=v2) is the draft that puts a question about the
 // coach first, states the honest facts plainly, adds examples, and treats indirect distress as distress. The default stays 'v1' until
 // the persona evaluation shows v2 is better (see docs/coach-instructions-v2.md). The transcript's instructions fingerprint follows the version.
@@ -929,6 +952,9 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       : json(404, { error: 'signing-off' });
   }
   if (req.method !== 'POST') return json(405, { error: 'method' });
+  // The coach page's check of a reviewer code (docs/coach-review-panel-scope.md): valid or not, nothing else. The code rides in a header, never the address.
+  // With COACH_REVIEW off the request is handled as any other, as before.
+  if (url.searchParams.has('reviewer') && process.env.COACH_REVIEW === 'on') return reviewerCheck(req, netlify?.ip, store(), tally);
   if (process.env.COACH_ENABLED !== 'true') return fail(503, 'off');
   // United States only for now (Venice AI's terms, section 20.9). Refused before anything is read: the message is not parsed, passed on, or kept,
   // and nothing about the connection is logged; only a plain count. The owner's token passes, for testing from anywhere.
