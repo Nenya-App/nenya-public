@@ -56,8 +56,9 @@ import { looksLikeManipulation, neutralize } from '../../src/lib/promptGuard.ts'
 import { countTurn, capFromEnv, type CounterStore } from '../../src/lib/dailyCap.ts';
 import { addCount } from '../../src/lib/counters.ts';
 import { tokenMatches } from '../../src/lib/ownerAuth.ts';
+import { REVIEWER_TURNS, reviewerFor } from '../../src/lib/reviewerCodes.ts';
 import { recordReceipt } from '../../src/lib/receiptLog.ts';
-import { addConnectionTurn, allowanceReached, connectionCode, turnsFromEnv } from '../../src/lib/connectionLimit.ts';
+import { addConnectionTurn, allowanceReached, connectionCode, reviewerCount, turnsFromEnv } from '../../src/lib/connectionLimit.ts';
 import { hostAllowed, originHint, storeNameFrom } from '../../src/lib/originHosts.ts';
 import { speakable, voiceProof } from '../../src/lib/voiceProof.ts';
 import { checkTurnstile, turnstileHosts, turnstileMode } from '../../src/lib/turnstileCheck.ts';
@@ -522,6 +523,15 @@ function isOwner(req: Request): boolean {
   return tokenMatches(req.headers.get('x-nenya-owner'), process.env.COACH_OWNER_TOKEN_HASH);
 }
 
+// Whose daily allowance this request draws on. A reviewer code (src/lib/reviewerCodes.ts) has its own count and limit; anyone else is counted by
+// connection. The owner is not counted. No usable address or no secret means nothing is counted, as before.
+function allowanceFor(req: Request, ip: string | undefined): { code: string; limit: number } | null {
+  if (isOwner(req)) return null;
+  const reviewer = reviewerFor(req.headers.get('x-nenya-reviewer'));
+  const code = reviewer ? reviewerCount(process.env.COACH_IP_SECRET, reviewer) : connectionCode(process.env.COACH_IP_SECRET, ip);
+  return code ? { code, limit: reviewer ? REVIEWER_TURNS : turnsFromEnv(process.env.COACH_IP_TURNS) } : null;
+}
+
 // Which wording of the instructions is in use. 'v1' is the original; 'v2' (COACH_INSTRUCTIONS=v2) is the draft that puts a question about the
 // coach first, states the honest facts plainly, adds examples, and treats indirect distress as distress. The default stays 'v1' until
 // the persona evaluation shows v2 is better (see docs/coach-instructions-v2.md). The transcript's instructions fingerprint follows the version.
@@ -775,13 +785,13 @@ async function handleSealed(
   const st = store();
   if (st) {
     if (turn === 1) {
-      const c = isOwner(req) ? null : connectionCode(process.env.COACH_IP_SECRET, netlify?.ip);
-      if (c) {
-        if (await allowanceReached(st, c, turnsFromEnv(process.env.COACH_IP_TURNS))) {
+      const a = allowanceFor(req, netlify?.ip);
+      if (a) {
+        if (await allowanceReached(st, a.code, a.limit)) {
           tally('coach.turn.blocked.ip');
           return json(200, { blocked: 'ip' });
         }
-        code = c;
+        code = a.code;
       }
       if (!(await countTurn(st, capFromEnv(dailyCapSetting(provider)), true, undefined, dailyCountKey(provider)))) {
         tally('coach.turn.blocked.cap');
@@ -1186,13 +1196,13 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const countAgainstLimits = async (): Promise<Response | null> => {
     if (!st) return null;
     if (turn === 1) {
-      const c = isOwner(req) ? null : connectionCode(process.env.COACH_IP_SECRET, netlify?.ip);
-      if (c) {
-        if (await allowanceReached(st, c, turnsFromEnv(process.env.COACH_IP_TURNS))) {
+      const a = allowanceFor(req, netlify?.ip);
+      if (a) {
+        if (await allowanceReached(st, a.code, a.limit)) {
           tally('coach.turn.blocked.ip');
           return json(200, { blocked: 'ip' });
         }
-        code = c;
+        code = a.code;
       }
       if (!(await countTurn(st, capFromEnv(dailyCapSetting(provider)), true, undefined, dailyCountKey(provider)))) {
         tally('coach.turn.blocked.cap');
