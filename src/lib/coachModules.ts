@@ -174,6 +174,13 @@ const CONTROLLED: RegExp[] = [
   new RegExp(`\\b${THEY} (?:\\w+ ){0,2}?(?:controls?|holds?|manages?|handles?) (?:all |all of )?(?:the |our |my )?(?:money|finances|bank|accounts|paycheck|pay)\\b`),
   new RegExp(`\\b${THEY}(?:'s| is| are|'re) (?:so |very |really |extremely |too )?(?:controlling|possessive|domineering)\\b`),
   /\bi can'?t (?:see|talk to|spend time with|call|visit|text) (?:my )?(?:friends|family|sister|brother|mom|mum|mother|father|dad|parents|coworkers) without\b/,
+  // 2026-12-15: wording the check missed (a demand for passwords, a compound "and checks my phone", keeping someone from blowing up, eggshells, punishing).
+  new RegExp(`\\b${THEY}\\b[^.?!\\n]{0,80}?\\b(?:demands?|wants?|insists? on|takes?|makes? me give (?:him|her|them)) (?:all )?my (?:\\w+ ){0,1}?(?:passwords?|passcodes?|pin|phone|logins?)\\b`),
+  new RegExp(`\\b${THEY}\\b[^.?!\\n]{0,80}?\\b(?:and|then) (?:checks|reads|goes through|monitors|tracks) (?:through )?my (?:\\w+ ){0,1}?${THINGS}`),
+  new RegExp(`\\bso (?:that )?${HIM.replace('him|her|them', 'he|she|they')} (?:doesn'?t|does not|don'?t|do not|won'?t|will not) (?:get (?:so )?(?:angry|mad|furious|upset)|blow up|lose it|explode|snap)\\b`),
+  /\bwalking on eggshells\b/,
+  new RegExp(`\\b${THEY} (?:\\w+ ){0,2}?(?:has|have|needs?) to know where i am\\b`),
+  new RegExp(`\\b${THEY} (?:\\w+ ){0,2}?punishes? me (?:when|if|whenever|for)\\b`),
 ];
 
 // "What do I do?" or "I feel stuck", in the latest message.
@@ -296,6 +303,19 @@ export function standDownMore(whole: string): boolean {
   return false;
 }
 
+// Physical harm, fear and threats only: STAND_DOWN also holds wider words ("my life", "police") that would be too broad for the test below.
+const FEAR_OR_HARM = /\b(?:hurts? me|hurting me|hits? me|hitting me|choke[sd]? me|choking me|strangle[sd]? me|push(?:es|ed)? me|shove[sd]? me|grab(?:s|bed)? me|threaten(?:s|ed|ing)? me|stalk\w* me|locks? me in|locked me in|not safe at home|in danger)\b/;
+
+/** True when the conversation shows that the person is being controlled or is afraid of someone, or describes their own controlling or violent behaviour.
+ * The notes that help word or rehearse an approach to the other person are then left out. Pure phrase matching; nothing is sent anywhere. */
+export function showsControlOrFear(userTexts: string[]): boolean {
+  const whole = fold(userTexts.join('\n'));
+  return hasMatch(CONTROLLED, whole) || hasMatch(STAND_DOWN.slice(0, 2), whole) || FEAR_OR_HARM.test(whole) || ownBehavior(whole) || standDownMore(whole);
+}
+
+/** Notes that script or rehearse speaking to the other person. */
+const APPROACH_MOVES = ['answer_with_words', 'ask_for_what_you_want', 'open_a_hard_conversation', 'offer_to_play_the_other', 'empathize_before_asking', 'say_the_real_feeling', 'set_a_boundary'];
+
 /** True when anything in the conversation shows fear, danger, being hurt or controlled, the person's own controlling or violent behaviour, or a safety flag. Used to hold back Stretch's "their side" offer (src/lib/theirSide.ts). */
 export function showsHurtOrControl(userTexts: string[]): boolean {
   const whole = fold(userTexts.join('\n'));
@@ -369,6 +389,8 @@ export function selectModules(userTexts: string[], max = 3, exclude: ModuleGroup
     const c = coercionModuleFor(userTexts, hit);
     if (c && !exclude.includes(COERCION_GROUPS[c])) return [c];
   }
+  // Safety (2026-12-15): no wording or rehearsal of an approach to someone who controls or frightens the person, or whom the person controls.
+  if (showsControlOrFear(userTexts)) APPROACH_MOVES.forEach((id) => hit.delete(id));
   // Leave out moves that pull against a lens that applies.
   for (const lens of Object.keys(SUPPRESS)) if (hit.has(lens)) SUPPRESS[lens].forEach((id) => hit.delete(id));
   // "Offer a smaller step" is one clear offer (space, something lighter, or later) and nothing beside it (owner, 2026-11-22): when it applies, the other moves are left out.
