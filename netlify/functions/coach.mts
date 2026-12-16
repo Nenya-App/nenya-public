@@ -62,7 +62,7 @@ import { addConnectionTurn, allowanceReached, connectionCode, reviewerCheckCode,
 import { hostAllowed, originHint, storeNameFrom } from '../../src/lib/originHosts.ts';
 import { speakable, voiceProof } from '../../src/lib/voiceProof.ts';
 import { checkTurnstile, turnstileHosts, turnstileMode } from '../../src/lib/turnstileCheck.ts';
-import { MODULE_IDS, buildNotes, selectModules, type ModuleSet } from '../../src/lib/coachModules.ts';
+import { MODULE_IDS, buildNotes, selectModules, type ModuleSet, showsControlOrFear } from '../../src/lib/coachModules.ts';
 import { E2eeError, MAX_SEALED_HEX, attestationFor, e2eeChat, isE2eeModel, sealedChat } from '../../src/lib/veniceE2ee.ts';
 import { aboutTheWorld, detectDirectQuestion, hasSeveralQuestions, MULTI_QUESTION_NOTE } from '../../src/lib/coachIntent.ts';
 import { repeatsEarlier, withoutRepeatedSentences } from '../../src/lib/coachRepeat.ts';
@@ -87,8 +87,7 @@ import { FEEL_LIKE_NOTE, feelLikeGuardOn, usesFeelLike } from '../../src/lib/fee
 import { ARC_CLOSE, ARC_CORE, ARC_INVITE, ARC_MENU_NOTE, ARC_NOTE, CASUAL_RULE, GUESS_NOTE, OPENING_RULE, asksForGuess, isCasual, mentionsSomeone, wordsOnlyNote, WORDS_POINTER, guardedProblems, repairArc, arcTurnLine, gapText, isStuck, isWordsOnly, namedParts, practiceArcOn } from '../../src/lib/practiceArc.ts';
 import { effectiveStance, entitledStances, layerBlock, parseStance, stanceLayers } from '../../src/lib/stances.ts';
 import { consentOk, healthConsentOn, HEALTH_CONSENT_VERSION } from '../../src/lib/healthConsent.ts';
-import { offersTheirSide } from '../../src/lib/theirSide.ts';
-import { ALL_FALLACY_IDS, STRETCH_SET_ASIDE, asksForChallenge, bodyTalk, confirmInstruction, parseConfirm, stretchOffer, stretchSoftening } from '../../src/lib/stretchStance.ts';
+import { ALL_FALLACY_IDS, STRETCH_SET_ASIDE, asksForChallenge, bodyTalk, confirmInstruction, parseConfirm, stretchOffer, stretchSoftening, withoutChallengeAsk } from '../../src/lib/stretchStance.ts';
 import { detectSensitiveTopics } from '../../src/lib/sensitiveTopics.ts';
 import type { ModuleGroup } from '../../src/lib/coachModules.ts';
 import { WORKERS_AI_STYLE_NOTE, GREENPT_URL, greenptBody, readGreenpt, providerKey, coachModel, coachProvider, dailyCapSetting, dailyCountKey, offeredProviders, pickerOn, readWorkersAi, resolveProvider, workersAiBody, workersAiUrl, type CoachProvider } from '../../src/lib/coachProvider.ts';
@@ -1302,7 +1301,10 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // Stretch (docs/coach-stretch-scope.md, "When Stretch softens"): decided by the site before the model sees anything. In the lighter cases the person is asked first, and asking
   // uses no exchange (nothing is counted and no ticket is made; the page sends the same message again with their answer). In the heavier cases it softens with one line, and
   // a "no" sent by the page cannot override that.
-  const softInputs = { flagged: !!flag || softened, signKind: signFlag?.kind ?? ctxSign?.kind ?? null, topics, strongSelf: recentUser.some((t) => judgmentIn(t).strong), body: recentUser.some(bodyTalk), hostile: !!hostile, standing: !!standing };
+  // Signs of control or fear anywhere in the conversation shape what the coach does: Stretch challenges no thought, and no card about judging is offered. They do not hide the
+  // sentence builder's two sides (docs/coach-stretch-their-side.md).
+  const controlled = showsControlOrFear(userTexts.map(withoutChallengeAsk));
+  const softInputs = { flagged: !!flag || softened, signKind: signFlag?.kind ?? ctxSign?.kind ?? null, topics, strongSelf: recentUser.some((t) => judgmentIn(t).strong), body: recentUser.some(bodyTalk), hostile: !!hostile, standing: !!standing, controlled };
   const stretchSoft = stance.stance === 'narya' ? stretchSoftening(softInputs) : 'none';
   const softenAnswer = (body as { soften?: unknown }).soften;
   if (stretchSoft === 'ask' && typeof softenAnswer !== 'boolean') { tally('coach.stretch.ask'); return json(200, { ask: 'soften' }); }
@@ -1762,7 +1764,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       const shown = Array.isArray(sentShown) ? sentShown.filter((x): x is string => typeof x === 'string' && known.has(x)).slice(0, 4) : [];
       const matcher = await getMatcher(privateStore() as unknown as Parameters<typeof getMatcher>[0]);
       const minSev = Number(process.env.COACH_LEARNING_MIN_SEVERITY);
-      const o = offerFor({ hits: [...(matcher ? lexiconMatch(lastText, matcher) : []), ...historyHits(lastText)], text: lastText, shown, available: [...known], flagged: !!flag, abuseAtCoach: hostile === 'abuse', judgmentOffers: process.env.COACH_JUDGMENT_CARDS === 'on', ...(Number.isInteger(minSev) && minSev >= 1 && minSev <= 3 ? { minSeverity: minSev } : {}) });
+      const o = offerFor({ hits: [...(matcher ? lexiconMatch(lastText, matcher) : []), ...historyHits(lastText)], text: lastText, shown, available: [...known], flagged: !!flag, abuseAtCoach: hostile === 'abuse', judgmentOffers: process.env.COACH_JUDGMENT_CARDS === 'on', controlled, ...(Number.isInteger(minSev) && minSev >= 1 && minSev <= 3 ? { minSeverity: minSev } : {}) });
       if (o) { offer = { id: o.id, proof: offerProof(secret, [...messages, { role: 'assistant' as const, content: reply }], o.id) }; tally(`coach.offer.${o.because}`); }
     } catch { /* an offer is a courtesy: never let it break a reply */ }
   }
@@ -1817,7 +1819,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     ...(careRemovedN > 0 ? [{ kind: 'removed-care', n: careRemovedN, proof: editProof(secret, history, 'removed-care', careRemovedN) }] : []),
   ];
   const checked = [...(standing || siteChallenged ? ['challenge'] : []), ...(offer ? ['offer'] : [])];
-  return json(200, { reply, ticket, turn, done: turn >= MAX_TURNS, ...(said ? { flag: said } : {}), ...(checked.length ? { checked } : {}), ...(edits.length ? { edits } : {}), ...(ctxFlag && exchange === 1 ? { contextFlag: ctxFlag } : {}), ...(withinCard ? { card: withinCard } : {}), ...(offer ? { offer } : {}), ...(stretchAside ? { stretchAside: STRETCH_SET_ASIDE } : {}), ...(offerStretch ? { offerStretch: true } : {}), ...(stretchRuns && !said && process.env.COACH_THEIR_SIDE !== 'off' && offersTheirSide(userTexts) ? { offerGuess: true } : {}) });
+  return json(200, { reply, ticket, turn, done: turn >= MAX_TURNS, ...(said ? { flag: said } : {}), ...(checked.length ? { checked } : {}), ...(edits.length ? { edits } : {}), ...(ctxFlag && exchange === 1 ? { contextFlag: ctxFlag } : {}), ...(withinCard ? { card: withinCard } : {}), ...(offer ? { offer } : {}), ...(stretchAside ? { stretchAside: STRETCH_SET_ASIDE } : {}), ...(offerStretch ? { offerStretch: true } : {}) });
 }
 
 // Literal values on purpose: Netlify reads this block by static analysis, so it

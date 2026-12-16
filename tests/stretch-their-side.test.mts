@@ -1,41 +1,18 @@
-// Stretch's "their side" exercise (docs/coach-stretch-their-side.md): when the site offers guessing the other person's feelings and needs, and when it holds back. Invented messages.
-import { readFileSync } from 'node:fs';
+// Stretch's two sides (docs/coach-stretch-their-side.md): the sentence builder asks whose side you are putting into words. Yours comes first; theirs is said as a guess.
+import { existsSync, readFileSync } from 'node:fs';
 import { ok } from './helpers.mts';
-import { offersTheirSide } from '../src/lib/theirSide.ts';
 import { composeGuess } from '../src/lib/sentenceBuilder.ts';
-
-for (const t of [
-  'My boss moved the deadline again and I think he never plans anything.',
-  'My friend cancelled on me for the third time. She always does this.',
-  'We argued about the dishes and my partner walked off.',
-  'My mum said my cooking was bland and I have been stewing over it.',
-]) ok(`offered: ${t.slice(0, 40)}`, offersTheirSide([t]) === true);
-
-ok('not offered when nobody else is mentioned', offersTheirSide(['I missed the deadline again and I feel so slow.']) === false);
-
-for (const t of [
-  'My partner hit me last night.',
-  'I am scared of what he will do when he gets home.',
-  'He checks my phone and will not let me see my friends.',
-  'She controls all the money and I have to ask for every penny.',
-  'He screams at me until I cry.',
-  'My dad calls me worthless whenever I visit.',
-  'My boss keeps humiliating me in front of everyone.',
-  'He threatened to leave me with nothing if I talk to her.',
-  'My ex will not stop following me.',
-  'She shoved me into the door.',
-  'I keep checking her phone and I yelled until she cried.',
-  'My coworker touched me and I told them to stop.',
-  'They bully me every single day.',
-  'My partner tells me I am crazy and that it never happened.',
-]) ok(`held back: ${t.slice(0, 44)}`, offersTheirSide([t]) === false);
-
-ok('held back for the rest of the conversation, not only that message', offersTheirSide(['He hit me last year.', 'Today he forgot to buy milk.']) === false);
 
 ok('the guess sentence', composeGuess('worried', 'reassurance') === "I'm guessing they might have felt worried because they might need reassurance.");
 ok('one blank alone', composeGuess('', 'rest') === "I'm guessing they might need rest." && composeGuess('tired.', '') === "I'm guessing they might have felt tired." && composeGuess(' ', '') === '');
 
-const demo = readFileSync(new URL('../src/coach/CoachDemo.tsx', import.meta.url), 'utf8');
-ok('the page shows the offer from the server flag, in Stretch only', demo.includes('data.offerGuess') && demo.includes('<TheirSide') && /stance === 'narya' && i === messages\.findIndex\(\(x\) => x\.offerGuess\)/.test(demo));
-const ui = readFileSync(new URL('../src/coach/TheirSide.tsx', import.meta.url), 'utf8');
-ok('the approved wording is on the page', ui.includes('Want to try something harder? Guess what they might have been feeling and needing.') && ui.includes('This is only a guess. Understanding what might be behind what someone did is not agreeing with it, and you can stop here.') && ui.includes('They might have felt…') && ui.includes('Because they might need…'));
+const read = (p: string): string => readFileSync(new URL(p, import.meta.url), 'utf8');
+const ui = read('../src/coach/SentenceBuilder.tsx');
+ok('the builder asks whose side, as two radio buttons', ui.includes('Whose side are you putting into words?') && (ui.match(/type="radio"/g) ?? []).length === 1 && ui.includes("['mine', 'Mine'], ['theirs', 'Theirs, as a guess']"));
+ok('yours is selected first', ui.includes("useState<'mine' | 'theirs'>('mine')"));
+ok('the approved line is beside their side', ui.includes('You don’t have to guess at this. If someone is hurting or frightening you, your side is enough.'));
+ok('their side asks for a feeling and a need, as a guess', ui.includes('They might have felt…') && ui.includes('Because they might need…') && ui.includes('composeGuess('));
+
+const demo = read('../src/coach/CoachDemo.tsx');
+ok('there is no separate offer on the page or in the server', !demo.includes('offerGuess') && !demo.includes('TheirSide') && !read('../netlify/functions/coach.mts').includes('offerGuess'));
+ok('the old component and its hold list are gone', !existsSync(new URL('../src/coach/TheirSide.tsx', import.meta.url)) && !existsSync(new URL('../src/lib/theirSide.ts', import.meta.url)));

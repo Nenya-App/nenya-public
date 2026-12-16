@@ -78,6 +78,7 @@ No reply is written until they choose **Yes, soften** or **No, keep stretching**
 - Food, eating, weight or body talk, with or without an eating sign (for example "I'm so ugly").
 - The other wellbeing signs: panic, memories, perceptions, energy, substances.
 - Hostility toward the coach, or contempt that the values rule is handling.
+- Signs of control or fear anywhere in the conversation (added 2026-12-16; phrase matching, which misses much).
 
 If a message is both lighter and one of these, it always softens. The server enforces this: a "no" sent by the page cannot override it.
 

@@ -30,16 +30,19 @@ const stretched = () => systems.some((s) => s.includes(STRETCH_LAYER));
 let j = await post("I'm so stupid, I missed the deadline again.");
 ok('everyday self-judgment: Stretch runs, with its judgment note', stretched() && systems.some((s) => s.includes(STRETCH_JUDGMENT_NOTE)) && !j.ask && typeof j.reply === 'string');
 
-ok('nobody else mentioned: no "their side" offer', !j.offerGuess);
+// The two sides are in the sentence builder, which the page shows to everyone in Stretch (docs/coach-stretch-their-side.md): the server makes no offer. Signs of control or fear
+// shape the reply instead: Stretch is set aside, so no thought is challenged.
 j = await post('My boss moved the deadline again and I think he never plans anything.');
-ok('another person mentioned and Stretch running: the offer comes with the reply', j.offerGuess === true);
-j = await post('My boss moved the deadline again and keeps humiliating me.');
-ok('someone describing being hurt: no offer', !j.offerGuess);
-// The off switch: COACH_THEIR_SIDE=off withholds the offer everywhere, whatever the conversation says.
-process.env.COACH_THEIR_SIDE = 'off';
-j = await post('My boss moved the deadline again and I think he never plans anything.');
-ok('switched off: no offer, though the reply still comes', !j.offerGuess && !!j.reply);
-delete process.env.COACH_THEIR_SIDE;
+ok('an ordinary disagreement: Stretch runs and the server offers nothing extra', stretched() && !('offerGuess' in j) && !j.stretchAside);
+// Some of these also raise the safety check, which turns Stretch off itself and adds its own note; the rest are caught by the new rule, with the set-aside line.
+j = await post('My girlfriend checks my phone every night and I must be boring.');
+ok('control the safety check flags: no thought is challenged', !stretched() && !!j.flag);
+for (const text of ['My partner controls all the money and I am useless with it anyway.', 'My wife says I will never see the kids again and it is my fault.']) {
+  j = await post(text);
+  ok(`control without a safety flag: Stretch is set aside (${text.slice(0, 30)})`, !stretched() && !j.flag && j.stretchAside === STRETCH_SET_ASIDE && !j.ask);
+  j = await post(text, { soften: false });
+  ok(`and a "no" from the page cannot override it (${text.slice(0, 30)})`, !stretched() && j.stretchAside === STRETCH_SET_ASIDE);
+}
 
 j = await post("My test results came back today and I can't stop thinking it will be bad.");
 ok('a lighter case: the person is asked "Soften?" before any reply', j.ask === 'soften' && systems.length === 0 && !j.reply && !j.ticket);
@@ -90,6 +93,8 @@ j = await post(DILEMMA, { shown: allCards().filter((c) => c.id !== fd).slice(0, 
 ok('after two offers, no third, and the model is not asked', !j.offer && confirmCalls().length === 0);
 j = await post(DILEMMA, { stance: 'nenya' });
 ok('Reflect never looks for patterns', confirmCalls().length === 0 && !j.offer);
+j = await post('My partner controls all the money. Either I hand him my card or I am a bad wife.');
+ok('where control shows, no pattern is looked for and no card is pushed', !j.offer && confirmCalls().length === 0 && j.stretchAside === STRETCH_SET_ASIDE);
 j = await post('My mother died last week. Either I go to the funeral or I am a terrible daughter.');
 ok('when Stretch is set aside, no pattern card', !j.offer && confirmCalls().length === 0);
 process.env.COACH_LEARNING_OFFERS = '';
@@ -111,3 +116,10 @@ process.env.COACH_STANCES = 'learn';
 j = await post('Push me on this, challenge that thought.', { stance: 'vilya' });
 ok('no offer where Stretch is off', !j.offerStretch);
 process.env.COACH_STANCES = 'stretch';
+
+// "Push me on this" is how a person asks to be challenged: it is not a sign of being pushed.
+process.env.COACH_STANCES = 'stretch';
+j = await post('Push me on this: I think I always let the team down.');
+ok('asking to be pushed does not set Stretch aside', !j.stretchAside && !j.ask);
+j = await post('My brother will push me down the stairs when he is angry. Maybe I make him do it.');
+ok('being pushed still does', j.stretchAside === STRETCH_SET_ASIDE);

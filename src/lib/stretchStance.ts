@@ -16,9 +16,9 @@ const ASK_SIGNS: ReadonlySet<string> = new Set(['worry', 'mood']);
  * Whether Stretch softens to Reflect for this reply: 'always' (no question; a "no" from the page cannot override it), 'ask' (the person chooses first), or 'none'.
  * `topics` must already have everyday self-judgment taken out (withoutOrdinarySelfBlame), so a "self-blame" topic here means the stronger words.
  */
-export function stretchSoftening(o: { flagged?: boolean; signKind?: string | null; topics?: SensitiveTopic[]; strongSelf?: boolean; body?: boolean; hostile?: boolean; standing?: boolean }): 'none' | 'ask' | 'always' {
+export function stretchSoftening(o: { flagged?: boolean; signKind?: string | null; topics?: SensitiveTopic[]; strongSelf?: boolean; body?: boolean; hostile?: boolean; standing?: boolean; controlled?: boolean }): 'none' | 'ask' | 'always' {
   const topics = o.topics ?? [];
-  if (o.flagged || o.strongSelf || o.body || o.hostile || o.standing) return 'always';
+  if (o.flagged || o.strongSelf || o.body || o.hostile || o.standing || o.controlled) return 'always';
   if (topics.some((t) => !ASK_TOPICS.has(t))) return 'always';
   if (o.signKind && !ASK_SIGNS.has(o.signKind)) return 'always';
   if (topics.length || (o.signKind && ASK_SIGNS.has(o.signKind))) return 'ask';
@@ -55,6 +55,9 @@ export function stretchOffer(o: { fallacy: string | null; shown: string[]; avail
   const id = cardIdForFallacy(o.fallacy);
   return id && o.available.includes(id) && !o.shown.includes(id) ? { id } : null;
 }
+
+/** "Push me on this" asks for a challenge: it is taken out before the conversation is read for harm, where "push me" would count. */
+export const withoutChallengeAsk = (text: string): string => text.replace(/\bpush me(?=\s+(?:on (?:this|that|it)|harder|a (?:bit|little))\b)/gi, 'challenge me');
 
 /** The person asks to be challenged ("push me", "challenge that thought"): in Learn, the reply then comes with an offer to switch to Stretch, which they may ignore. */
 const CHALLENGE = /\b(?:push me(?! around)(?:\s+(?:on|harder|a bit|a little))?|challenge (?:me|that|this|my)\b(?! to)|be harder on (?:me|my)|question my (?:thinking|thoughts?|reasoning)|poke holes in|call me on (?:it|this|that))/i;

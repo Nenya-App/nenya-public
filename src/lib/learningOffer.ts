@@ -70,6 +70,8 @@ export interface OfferInput {
   minSeverity?: number;
   /** Also offer a card for the judgment tiers (blame of another person; harsh judgment of oneself), which are severity 1 and otherwise never offer one. Off unless COACH_JUDGMENT_CARDS is on. */
   judgmentOffers?: boolean;
+  /** True where the conversation shows control or fear (showsControlOrFear): no card about judging is offered then. */
+  controlled?: boolean;
 }
 
 /** The card to offer, or null. */
@@ -82,7 +84,7 @@ export function offerFor(i: OfferInput): { id: string; because: string } | null 
   }
   const min = i.minSeverity ?? 2;
   // A row marked needs-model is one the list alone must not act on (reclaimed, a homonym, often denounced): a model reads the context (src/lib/lexiconDecisions.ts).
-  const real = i.hits.filter((h) => (h.severity >= min || (i.judgmentOffers === true && /^(self-)?judgment$/.test(h.category))) && !/llm-tell|needs-model/.test(h.contextNote) && !negatedBefore(i.text, h));
+  const real = i.hits.filter((h) => !(i.controlled && /^(self-)?judgment$/.test(h.category)) && (h.severity >= min || (i.judgmentOffers === true && /^(self-)?judgment$/.test(h.category))) && !/llm-tell|needs-model/.test(h.contextNote) && !negatedBefore(i.text, h));
   if (!real.length) return null;
   if (isFramed(i.text)) return null; // someone telling us what was said to them, or denouncing it
   for (const cat of PRECEDENCE) {
