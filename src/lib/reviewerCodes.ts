@@ -5,6 +5,9 @@ import { tokenMatches } from './ownerAuth.ts';
 /** Messages a day for one reviewer code (owner, 2026-12-15). */
 export const REVIEWER_TURNS = 60;
 
+/** Wrong codes one connection may try in a day before the check refuses it (on top of the coach's per-minute limit). Codes are long and random, so this only stops guessing. */
+export const REVIEWER_CHECKS = 10;
+
 /** The label of the reviewer whose code this is, or null. */
 export function reviewerFor(code: string | null | undefined, env: Record<string, string | undefined> = process.env): string | null {
   if (env.COACH_REVIEW !== 'on' || !code) return null;
