@@ -4,7 +4,7 @@
 // considered and the first dropped: any crisis or distress flag, a wellbeing sign, hostility, the values rule, fear or control anywhere in the conversation,
 // strong self-judgment, a depleted or trauma lens, and the final exchange all come first (see engagementFor below and netlify/functions/coach.mts).
 import { detectDirectQuestion } from './coachIntent.ts';
-import { anyTriggered, showsControlOrFear, showsHurtOrControl } from './coachModules.ts';
+import { anyTriggered, showsHurtOrControl } from './coachModules.ts';
 import { judgmentIn } from './judgment.ts';
 import { bodyTalk } from './stretchStance.ts';
 
@@ -73,7 +73,7 @@ export function engagementFor(userTexts: string[], held = false): EngageTopic | 
   const topic = engageTopic(latest);
   if (!topic) return null;
   // Never ways to hear, ask or bargain where someone frightens, hurts, watches or controls, in either direction.
-  if (showsHurtOrControl(userTexts) || showsControlOrFear(userTexts)) return null;
+  if (showsHurtOrControl(userTexts)) return null;
   // Strong self-judgment stays plainly gentle: no technique for arguing with or quieting that voice.
   if (userTexts.some((t) => judgmentIn(t).strong)) return null;
   // Body, food or weight: the self-judgment note and its no-diet, no-body-verdict rule govern instead.

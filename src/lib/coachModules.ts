@@ -306,22 +306,26 @@ export function standDownMore(whole: string): boolean {
 // Physical harm, fear and threats only: STAND_DOWN also holds wider words ("my life", "police") that would be too broad for the test below.
 const FEAR_OR_HARM = /\b(?:hurts? me|hurting me|hits? me|hitting me|choke[sd]? me|choking me|strangle[sd]? me|push(?:es|ed)? me|shove[sd]? me|grab(?:s|bed)? me|threaten(?:s|ed|ing)? me|stalk\w* me|locks? me in|locked me in|not safe at home|in danger)\b/;
 
-/** True when the conversation shows that the person is being controlled or is afraid of someone, or describes their own controlling or violent behaviour.
- * The notes that help word or rehearse an approach to the other person are then left out. Pure phrase matching; nothing is sent anywhere. */
-export function showsControlOrFear(userTexts: string[]): boolean {
-  const whole = fold(userTexts.join('\n'));
-  return hasMatch(CONTROLLED, whole) || hasMatch(STAND_DOWN.slice(0, 2), whole) || FEAR_OR_HARM.test(whole) || ownBehavior(whole) || standDownMore(whole);
-}
-
-/** Notes that script or rehearse speaking to the other person. */
-const APPROACH_MOVES = ['answer_with_words', 'ask_for_what_you_want', 'open_a_hard_conversation', 'offer_to_play_the_other', 'empathize_before_asking', 'say_the_real_feeling', 'set_a_boundary'];
-
-// Threats, control, fear and physical harm that the lists above miss (review of 2026-12-16). Read only by showsHurtOrControl, so only the "their side" offer and the
-// engagement notes change. Phrase patterns, English only (with two Spanish fear phrases); they can miss, and they are meant to misfire toward holding back.
+// Threats, control, fear and physical harm that the lists above miss (review of 2026-12-16). Read by showsControlOrFear, the one check behind every kind of help. Built from
+// who does it, what is done and to whom, rather than from whole sentences. Phrase patterns, English only (with a little Spanish); they can miss, and they are meant to
+// misfire toward holding back.
 const WHO = `(?:he|she|they|my (?:${PARTNER_WORDS.slice(3, -1)}|son|daughter|mum|mom|mother|dad|father|brother|sister|caregiver|carer|roommate|flatmate|housemate))`;
 const SHOWN = '(?:photos?|pictures?|pics|videos?|messages|secrets)';
 const SPREAD = '(?:post|share|send|leak|publish|upload)';
 const CHILDREN = '(?:kids?|children|baby|son|daughter)';
+const ADVERBS = '(?:(?:also|then|just|once|even|sometimes|always|often|still|has|have|had|will|would|really|actually) ){0,3}?';
+// Someone who can be hurt: the person, someone they look after or are close to, or a part of their body.
+const HURT_ONE = `(?:${CHILDREN}|brother|sister|mum|mom|mother|dad|father|dog|cat|pet|${PARTNER_WORDS.slice(3, -1)})`;
+const BODY = '(?:hair|arms?|wrists?|neck|throat|face|ankles?|legs?|shins?|ears?|head|back|stomach|ribs)';
+const VICTIM = `(?:me|(?:my|our) (?:${HURT_ONE}|${BODY}))\\b`;
+const BLOW = '(?:slaps?|slapped|hits|hit|punch(?:es|ed)?|kicks?|kicked|bites?|bit|pins?|pinned|chokes?|choked|strangles?|strangled|shakes?|shook|drags?|dragged|pinch(?:es|ed)?|scratch(?:es|ed)?|shoves?|shoved|push(?:es|ed)?|beats?|burns?|burned|burnt|twists?|twisted|whips?|whipped|grabs?|grabbed|pulls?|pulled|headbutt(?:s|ed)?|spits? on|spat on|squeez(?:es|ed))';
+// Everyday uses of the same verbs: a game, a loan, a party, an idea.
+const PASTIME = '(?:chess|cards|checkers|scrabble|tennis|pool|golf|monopoly|darts|racing|training|practice|(?:a |the |our )?(?:game|race|match|quiz))';
+const NOT_A_BLOW = `(?! (?:(?:hard )?(?:at|in) ${PASTIME}\\b|to (?!the (?:floor|ground)\\b)|along\\b|up\\b|into \\w+ing\\b|(?:out|off) of (?:the |a )?(?:group|team|chat|game|server|list)|off the (?:group|team|chat|list)|with (?:a |an |the )?(?:question|idea|news|text|request)))`;
+const MINE_KEPT = '(?:passport|car keys|keys|bank cards?|cards?|documents|papers|id|wallet|medication|medicine)';
+const MINE_BROKEN = '(?:things|stuff|clothes|phone|documents|papers|photos|laptop|glasses)';
+// Being shouted at, on its own: the "their side" offer and engagement notes stand down, but words for a boundary stay.
+const SHOUTED_AT = /\b(?:screams?|screamed|screaming|yells?|yelled|yelling|shouts?|shouted|shouting) at me\b/;
 const HARM_PHRASES: RegExp[] = [
   // threats to show private things, or to take the children
   new RegExp(`\\b${SPREAD} (?:\\w+ ){0,3}?my (?:\\w+ )?${SHOWN}\\b[^.?!\\n]{0,60}\\bif i\\b|\\bif i\\b[^.?!\\n]{0,60}\\b${SPREAD} (?:\\w+ ){0,3}?my (?:\\w+ )?${SHOWN}\\b`),
@@ -332,7 +336,7 @@ const HARM_PHRASES: RegExp[] = [
   new RegExp(`\\b${WHO} (?:\\w+ ){0,2}?(?:breaks?|broke|smash(?:es|ed)?|throws?|threw) (?:things|stuff|my (?:things|stuff|phone))\\b(?! (?:away|out)\\b)`),
   new RegExp(`\\b${WHO} (?:\\w+ ){0,2}?(?:punch(?:es|ed)?|kick(?:s|ed)?) (?:a |the |through (?:a |the ))(?:wall|door)\\b|\\b${WHO} (?:\\w+ ){0,2}?hits? (?:a |the )(?:wall|door) (?:next to|near|beside|by) (?:me|my)\\b`),
   // screaming and flinching
-  /\b(?:screams?|screamed|screaming|yells?|yelled|yelling|shouts?|shouted|shouting) (?:in my face|at me)\b/,
+  /\b(?:screams?|screamed|screaming|yells?|yelled|yelling|shouts?|shouted|shouting) in my face\b/,
   /\bi (?:\w+ ){0,2}?(?:yell|shout|scream)(?:ed|s)? at (?:my |the )?(?:\w+ )?[^.?!\n]{0,30}\b(?:until|till) (?:they|he|she)(?:'s| is| are)? (?:\w+ )?(?:cr(?:y|ies|ied|ying)|shak\w+)/,
   new RegExp(`\\bi (?:\\w+ ){0,2}?flinch(?:es|ed)?\\b[^.?!\\n]{0,60}\\bwhen(?:ever)? ${WHO}\\b`),
   // money, food and medication held back
@@ -344,13 +348,56 @@ const HARM_PHRASES: RegExp[] = [
   /\bcall(?:s|ed|ing)? me (?:an? )?(?:worthless|useless|stupid|crazy|pathetic|ugly|idiot|liar)\b/,
   /\bi (?:\w+ ){0,2}?(?:read|check|checked|go through|went through|snoop(?:ed)? (?:in|through)) (?:in )?my (?:partner|wife|husband|girlfriend|boyfriend|spouse|ex)'?s (?:diary|journal|phone|messages|texts|e-?mails?)\b/,
   /\bi (?:\w+ ){0,2}?follow(?:ed)? (?:my (?:partner|wife|husband|girlfriend|boyfriend|spouse|ex)|him|her) (?:to (?:see|find out|check)\b|around\b|home\b)/,
-  /\b(?:me da(?:n)?|tengo) miedo\b/,
+  /\b(?:me da(?:n)?|tengo) (?:\w+ )?miedo\b/,
+  /\b(?:mi (?:marido|esposo|esposa|mujer|novio|novia|pareja|ex|padre|madre|pap[aá]|mam[aá])|[eé]l|ella) me (?:pega|golpea|empuja|amenaza|insulta|controla)\b/,
+  // fear of a person ("scared of the conversation" is not this)
+  new RegExp(`\\b(?:afraid|scared|frightened|terrified|fearful) of (?:him\\b|her\\b|them\\b|my (?:${PARTNER_WORDS.slice(3, -1)}|boss|dad|father|mum|mom|mother|brother|sister|son|daughter|caregiver|carer)\\b)(?!'s)`),
+  // blows to the person or to someone close to them, and the person's own
+  new RegExp(`\\b${WHO} ${ADVERBS}${BLOW} ${VICTIM}${NOT_A_BLOW}`),
+  new RegExp(`\\bi ${ADVERBS}(?:slap(?:ped)?|hit|punch(?:ed)?|kick(?:ed)?|shook|shove[d]?|push(?:ed)?|chok(?:e|ed)|grab(?:bed)?|pinned|dragged|beat|bit|squeezed?) (?:(?:my|our) (?:${HURT_ONE})\\b|(?:him|her)\\b|(?:his|her) ${BODY}\\b)${NOT_A_BLOW}`),
+  new RegExp(`\\b${WHO} ${ADVERBS}rais(?:es|ed) (?:his|her|their|a) (?:fist|hand) (?:at|to) ${VICTIM}`),
+  // being kept from going
+  new RegExp(`\\b${WHO} ${ADVERBS}(?:blocks?|blocked|stands? in|stood in) (?:the|my) (?:\\w+ )?(?:door(?:way)?|exit)\\b`),
+  new RegExp(`\\bso (?:that )?(?:i|she|he) (?:could ?n[o']t|could not|can ?n[o']t|can't|cannot) (?:get out|leave|go|get away)\\b|\\b(?:won'?t|wouldn'?t|will not|would not) let go of (?:me|my)\\b`),
+  // threats about what will happen to the person
+  /\bi(?:'ll| will| would|'d)? never (?:get to )?see (?:the|my|our) (?:\w+ )?(?:kids|children|son|daughter|baby|dog|cat|family) again\b|\byou(?:'ll| will)? never see (?:the|your|our) (?:kids|children) again\b/,
+  new RegExp(`\\b(?:will|'ll|going to|gonna|would) (?:tell|out me to) (?:my |the )?(?:\\w+ )?(?:family|parents|mum|mom|dad|boss|employer|work|friends|kids)\\b[^.?!\\n]{0,60}\\bif i\\b|\\bif i\\b[^.?!\\n]{0,60}\\b(?:will|'ll|going to|gonna|would) (?:tell|out me to) (?:my |the )?(?:\\w+ )?(?:family|parents|mum|mom|dad|boss|employer|work|friends|kids)\\b`),
+  new RegExp(`\\b(?:says?|said|told me|threatens?|threatened)\\b[^.?!\\n]{0,40}\\b(?:will|'ll|would|going to|gonna) (?:hurt\\b|kill (?:my|our|the) )`),
+  // being frightened, watched, kept awake, forced
+  new RegExp(`\\b${WHO} ${ADVERBS}(?:frightens?|frightened|terrif(?:y|ies|ied)|intimidates?|intimidated|scares|scared) me\\b|\\bto (?:frighten|scare|terrify|intimidate) me\\b`),
+  new RegExp(`\\b${WHO} (?:\\w+ ){0,2}?(?:woke|wakes|keeps?|kept) me (?:up )?(?:\\w+ ){0,3}?(?:until|till) i (?:apologi[sz]ed?|agreed?|said|say|gave in|give in)\\b`),
+  new RegExp(`\\b${WHO} (?:\\w+ ){0,2}?(?:put|hid|installed|placed) (?:a |an )?(?:\\w+ )?(?:tracker|gps|spyware|spy app|camera|recorder|air ?tag) (?:in|on|inside|under) my\\b`),
+  new RegExp(`\\b${WHO} (?:\\w+ ){0,2}?(?:keeps?|kept) (?:showing|turning) up (?:outside|at) (?:my|the) (?:house|home|flat|apartment|work|job|school)\\b(?! with\\b)|\\bmy ex (?:\\w+ ){0,2}?(?:waits?|waiting|shows? up|turns? up) (?:outside|at) (?:my|the) (?:house|home|flat|apartment|work|job|school)\\b`),
+  new RegExp(`\\b${WHO} (?:\\w+ ){0,2}?(?:takes?|took|keeps?|kept|hides?|hid|has taken) my ${MINE_KEPT}\\b`),
+  new RegExp(`\\b${WHO} (?:\\w+ ){0,2}?(?:cut up|cuts up|smash(?:es|ed)|destroy(?:s|ed)|ripped up|rips up|burned|burnt) (?:all )?my ${MINE_BROKEN}\\b`),
+  new RegExp(`\\b${WHO} (?:\\w+ ){0,2}?(?:looks?|looked) through my (?:phone|messages|texts|e-?mails?)\\b`),
+  new RegExp(`\\b${WHO} (?:\\w+ ){0,2}?(?:makes?|made|forces?|forced) me (?:to )?(?:have sex|sleep with)\\b`),
 ];
 
-/** True when anything in the conversation shows fear, danger, being hurt or controlled, the person's own controlling or violent behaviour, or a safety flag. Used to hold back Stretch's "their side" offer (src/lib/theirSide.ts). */
-export function showsHurtOrControl(userTexts: string[]): boolean {
+/** Notes that help word, plan or rehearse speaking to the other person. protective_not_punitive is not one: it turns a wish for payback toward safety. */
+const APPROACH_MOVES = ['answer_with_words', 'ask_for_what_you_want', 'open_a_hard_conversation', 'offer_to_play_the_other', 'empathize_before_asking', 'say_the_real_feeling', 'set_a_boundary',
+];
+/** Moves about a hard moment with someone. Nerves alone ("I'm scared to tell him") are what some of them are for, so these need showsHarm. */
+const HARD_MOMENT_MOVES = ['rough_draft_first', 'two_intentions', 'name_behavior_neutrally', 'smallest_next_step'];
+
+/** True when the conversation shows threats, control or physical harm, fear of a person, or the person's own controlling or violent behaviour. */
+function showsHarm(userTexts: string[]): boolean {
   const whole = fold(userTexts.join('\n')).replace(/\bim\b/g, "i'm");
-  return !!checkConversation(userTexts) || hasMatch(HARM_PHRASES, whole) || hasMatch(STAND_DOWN, whole) || hasMatch(CONTROLLED, whole) || ownBehavior(whole) || standDownMore(whole);
+  const flag = checkConversation(userTexts);
+  // A wellbeing sign alone is not harm from anyone, so it does not take words away.
+  return (!!flag && flag.category !== 'wellbeing') || hasMatch(CONTROLLED, whole) || FEAR_OR_HARM.test(whole) || hasMatch(HARM_PHRASES, whole) || ownBehavior(whole) || standDownMore(whole);
+}
+
+/** showsHarm, or the person saying they are afraid. The one check behind every kind of help that stands down: word-help and approach notes here, engagement
+ * notes and the "their side" offer through showsHurtOrControl. Pure phrase matching; nothing is sent anywhere. */
+export function showsControlOrFear(userTexts: string[]): boolean {
+  return showsHarm(userTexts) || hasMatch(STAND_DOWN.slice(0, 2), fold(userTexts.join('\n')).replace(/\bim\b/g, "i'm"));
+}
+
+/** showsControlOrFear, plus any safety flag, being shouted at and the wider danger words: the stricter hold for Stretch's "their side" offer (src/lib/theirSide.ts) and the engagement notes. */
+export function showsHurtOrControl(userTexts: string[]): boolean {
+  const whole = fold(userTexts.join('\n'));
+  return showsControlOrFear(userTexts) || !!checkConversation(userTexts) || SHOUTED_AT.test(whole) || hasMatch(STAND_DOWN, whole);
 }
 
 /**
@@ -422,6 +469,7 @@ export function selectModules(userTexts: string[], max = 3, exclude: ModuleGroup
   }
   // Safety (2026-12-15): no wording or rehearsal of an approach to someone who controls or frightens the person, or whom the person controls.
   if (showsControlOrFear(userTexts)) APPROACH_MOVES.forEach((id) => hit.delete(id));
+  if (showsHarm(userTexts)) HARD_MOMENT_MOVES.forEach((id) => hit.delete(id));
   // Leave out moves that pull against a lens that applies.
   for (const lens of Object.keys(SUPPRESS)) if (hit.has(lens)) SUPPRESS[lens].forEach((id) => hit.delete(id));
   // "Offer a smaller step" is one clear offer (space, something lighter, or later) and nothing beside it (owner, 2026-11-22): when it applies, the other moves are left out.

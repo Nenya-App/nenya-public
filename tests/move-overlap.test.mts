@@ -62,7 +62,7 @@ ok('field_cost still fires for a choice that touches others', sel('Should I take
 
 // ---- coercion modules are untouched (they return first and are exclusive)
 const COERCE = 'My partner decides who I can see, and he gets angry when I spend time with my sister. Fuming, confronting him tonight.';
-ok('coercion off: the move and its precedence apply as usual', sel(COERCE).join() === R);
+ok('coercion off: a message describing control gets no hard-moment move', sel(COERCE).join() === '');
 ok('coercion on: the only module is still the coercion module', selectModules([COERCE], 3, [], { coercion: true }).join() === 'coercion_name_pattern');
 ok('coercion on, precedence does not change it', selectModules([COERCE], 3, [], { coercion: true }).length === 1);
 
