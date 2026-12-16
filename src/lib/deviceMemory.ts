@@ -24,8 +24,10 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 //   nenya.coach.owner  '1' in the owner's own browser, to skip the coach rest while testing.
 //   nenya.coach.ownerToken  the owner's secret, to skip the per-connection limit while testing.
 //   nenya.coach.overrides   the owner's testing switches (distress sentences on/off, instruction wording), sent only with the owner's token.
+//   nenya.coach.reviewerCode  an invited reviewer's code (docs/coach-review-panel-scope.md), only in a build with VITE_COACH_REVIEW=on, only after the server said it is valid,
+//                      and only until the reviewer removes it (Forget me and Emergency Exit erase it too). Sent to the coach and the report function as a header.
 // Never kept: anything a visitor writes, draws, picks as a session color, or answers in a gateway.
-// Nothing here is ever sent to a server, and there are no random identifiers.
+// Nothing here is sent to a server except the owner's token and a reviewer's code, each as a header; there are no random identifiers.
 
 export const REST_KEY = 'nenya.coach.rest';
 /** When the coach demo may open again after a pause (ms since epoch), set by the pause (src/lib/pause.ts). Only a time; erased by Forget me and Emergency Exit. */
@@ -35,6 +37,8 @@ export const OWNER_KEY = 'nenya.coach.owner';
 export const OWNER_TOKEN_KEY = 'nenya.coach.ownerToken';
 /** The owner's testing switches for the coach, as JSON (see src/lib/ownerPanel.ts). Owner-only, like the two above. */
 export const OVERRIDES_KEY = 'nenya.coach.overrides';
+/** An invited reviewer's code, kept until they remove it (src/coach/reviewerCode.ts). */
+export const REVIEWER_CODE_KEY = 'nenya.coach.reviewerCode';
 const REMEMBER_KEY = 'nenya.remember';
 const PREFS_KEY = 'nenya.prefs';
 const TERMS_KEY = 'nenya.terms';
