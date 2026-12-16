@@ -73,3 +73,16 @@ Rough estimate, unmeasured: 15 to 25 Neurons a message with Clef on 20 patterns,
 4. Build on dev, off unless the existing switches are on.
 
 No clinician has reviewed this. English only.
+
+## Results (run 2026-12-16, after the bar and cut-off were fixed)
+The owner approved both lists. 80 invented messages showing a pattern and 60 everyday ones.
+
+| | Gemma 4 | Clef, 0.70 |
+|---|---|---|
+| Right, of cards offered for pattern messages | 67 of 79 | 42 of 42 |
+| Pattern messages given a card | 79 of 80 | 42 of 80 |
+| Everyday messages given a card | 2 of 60 | 2 of 60 |
+| Neurons a message | about 7 | about 22 |
+| Response time, median / 95th percentile | 677 / 4750 ms | 340 / 627 ms |
+
+Both meet the bar. Gemma 4 costs less and offers the right card more often (67 against 42 of 80); Clef was never wrong about which pattern but stayed quiet about half the time, barely above the 4 in 10 asked. By the owner's rule (the smallest that gives good results), Gemma 4 is the recommendation. Claude wrote the messages, so real ones are likely harder.
