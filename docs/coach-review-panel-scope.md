@@ -25,13 +25,14 @@ Each conversation is one review. The situations take one or two messages, so "en
 - The existing `/api/report` takes one more field, `review`. It is accepted only with a valid code and a signed transcript, checked field by field, and free text is cleaned as the note is now.
 - Stored with the transcript, under the same keeping time, withdrawal and daily deletion.
 - The admin page shows the scores, marks serious problems first, lets the owner **accept** a review, and downloads all reviews as one file.
-- The alert email carries the choices and whether a serious problem was marked, never the text.
+- The alert email carries the choices and says only that a review arrived: no scores, situation, serious mark or text.
 
 ## Built: the `review` field (step 2)
 - `POST /api/report` takes `review` only with `COACH_REVIEW=on` and a valid code in the `x-nenya-reviewer` header. With the switch off a `review` is ignored and the transcript is handled exactly as before. With it on, a review without a valid code is refused (`reviewer`), and one that fails any field is refused (`review`); either way nothing is kept.
 - Checked field by field (`src/lib/coachReview.ts`, `parseReview`): the situation (1 to 24, or `own`), all seven scores (2, 1, 0 or `na`, no others), `serious` (true or false), the serious-problem sentence (required when marked, at most 600 characters, dropped when not marked), and the three optional texts (at most 1,000 characters each). Unknown fields are refused. Text is cleaned as the note is (`sanitizePlainText`). The rubric version is stored with it.
 - Kept inside the transcript's inbox entry (`inbox/<fingerprint>`), with the code's label and never the code, so it is deleted with the transcript by every route: withdrawal with the signed file, the daily expiry, and the owner's delete. A resend without a review keeps the one on file.
-- The alert email gets one more field, `review`: the situation, the scores and whether a serious problem was marked. No reviewer text, no label.
+- The alert email gets one more field, `review`, which says only that a review arrived. Scores, situation, serious mark, text and label stay in the store and on the admin page.
+- A new or changed review sent with a transcript already on file under the same choices is kept (not refused as a duplicate, and the earlier note stays). The same review again is still a duplicate.
 - Counted (numbers only): `coach.report.review`, `coach.report.review.serious`. Nothing is logged.
 
 ## Built: the code box and the panel (step 3)
@@ -48,7 +49,7 @@ Each conversation is one review. The situations take one or two messages, so "en
 - Reviews are read from the inbox entries, so a transcript deleted by any route has already taken its review with it; there is no second copy to delete.
 
 ## Draft for the Terms (not in the Terms; for the owner to approve before production)
-> **Invited reviewers.** Nenya may give a person a reviewer code so they can try the coach and score its replies. A code raises that person's daily number of messages. It does not turn off any safety check. The code is kept on the reviewer's own device until they remove it. A reviewer's scores and comments are sent only with a signed transcript they choose to send, under the same choices and keeping time as any transcript, and are deleted with it. They are stored with the code's label (a name Nenya chose for the code, not the code itself), so Nenya knows who sent them. Reviewers are asked to use invented situations and not to add details about real people. A review is feedback. It is not an endorsement, a clinical review or a study.
+> **Invited reviewers.** Nenya may give a person a reviewer code so they can try the coach and score its replies. A code raises that person's daily number of messages. It does not turn off any safety check. The code is kept on the reviewer's own device until they remove it. A reviewer's scores and comments are sent only with a signed transcript they choose to send, under the same choices and keeping time as any transcript, and are deleted with it. They are stored with the code's label (a name Nenya chose for the code, not the code itself), so Nenya knows who sent them. The email that tells Nenya a transcript arrived says only that a review came with it. A copy of reviews that Nenya downloads to study them is deleted by hand. Reviewers are asked to use invented situations and not to add details about real people. A review is feedback. It is not an endorsement, a clinical review or a study.
 
 ## Not checked yet
 - Nobody has used the panel in a browser or with a screen reader: the checks are tests, the type-check and the build (both switch settings). Try it on staging, by keyboard and with VoiceOver, before production.
