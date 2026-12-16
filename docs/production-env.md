@@ -99,7 +99,7 @@ These exist for testing, diagnosis, or turning a guard off in an emergency. Unse
 | Variable | Default | Setting it |
 |---|---|---|
 | `COACH_CANARY` | unset | `on` lets the nightly canary run (docs/canary-scope.md): only on a site that runs the coach on Workers AI (`COACH_PROVIDER=workers-ai`, with its token). Unused Neurons only, at most 3,000 a night. |
-| `COACH_REVIEW` | unset (off) | `on` accepts reviewer codes (docs/coach-review-panel-scope.md). Staging first. |
+| `COACH_REVIEW` | unset (off) | `on` accepts reviewer codes (docs/coach-review-panel-scope.md): a code raises that reviewer's daily allowance, and `/api/report` then takes a reviewer's scores (`review`) with a signed transcript, kept and deleted with it. Off: a `review` is ignored. Set together with the build switch `VITE_COACH_REVIEW=on`. Staging first; the Terms need the reviewer paragraph before production. |
 | `COACH_REVIEWER_CODES` | none | `label:hash` entries, comma-separated, made with `scripts/make-reviewer-code.mjs`. Holds hashes, not codes. Removing an entry revokes it. |
 | `COACH_CANARY_PAID_NEURONS` | unset | **Staging only; off by default.** A whole number of Neurons the nightly canary may spend beyond the free daily allowance (clamped to 12,000; zero, empty or invalid = off). Costs about 0.011 dollars per 1,000 Neurons (owner's price list). Never set on production: the env review flags it (docs/canary-scope.md). |
 | `COACH_CANARY_MODEL` | unset | A Workers AI model id (`@cf/…`) the nightly canary also compares, on a rotating night (for example Apertus, once access comes). Needs `COACH_CANARY=on`. |
