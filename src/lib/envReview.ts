@@ -13,6 +13,7 @@ const MUST_BE_UNSET: Record<string, string> = {
   COACH_CANARY: 'the nightly canary belongs to a site that runs the coach on Workers AI, not production',
   COACH_CANARY_MODEL: 'canary comparison model; not for production',
   COACH_SELECT: 'selection by meaning is dev-only until its Terms wording is approved',
+  COACH_HARM_CHECK: 'the harm check is dev and staging only until its Terms wording is approved',
   COACH_STRETCH_CARDS: "Stretch's pattern cards are dev and staging only until the owner says otherwise",
   COACH_SELECT_SECRET: 'selection by meaning is dev-only until its Terms wording is approved (and production needs its own secret then)',
   COACH_INCLUDE_VENICE_PROMPT: "adds Venice's own system prompt; leave off",

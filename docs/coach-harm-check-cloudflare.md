@@ -1,6 +1,6 @@
 # Noticing harm with a model, on Cloudflare
 
-**Draft for the owner's approval, 2026-12-16. Nothing here is built.** Figures are in `docs/coach-stretch-their-side.md`.
+**Approved by the owner 2026-12-16 and built on dev, switched off.** The Terms words below still need approval, and production stays without the switch until then. Figures are in `docs/coach-stretch-their-side.md`.
 
 ## What and why
 The coach adapts when a person describes being controlled, threatened, frightened or hurt: Stretch challenges no thought, and some help is held back. Today phrase lists decide this, and on invented messages they caught 8 of 49. Clef (27B) caught 38, and wrongly held 1 of 28 ordinary ones.
@@ -18,7 +18,8 @@ The owner, 2026-12-16: the signs should inform the coach's responses and which c
 - **Waiting:** the reply is not written until the check answers, for 1.5 seconds at most.
 - **Switch:** `COACH_HARM_CHECK=on`, off by default.
 - **Kept:** counts only (yes, no, unavailable). No text and no score.
-- **Terms:** Section 15 says that on Cloudflare a second model reads the conversation to notice signs of harm, so the coach can hold back. The owner approves the words.
+- **Other checks:** the engagement notes keep their own wider lists, and a yes also holds them back. A new conversation that a limit is about to refuse is not sent to the check.
+- **Terms (draft for Section 15, not yet in the Terms):** "If you choose Cloudflare, a second model (Cloudflare's Clef) also reads what you have written in the conversation, with names and numbers removed as for the reply, to notice signs that someone may be controlling, frightening or hurting you or another person. When it does, the coach holds back some suggestions. It can miss things and can be wrong. Its answer is not stored; only a daily count is kept."
 
 ## Fresh messages (run 2026-12-16, after the cut-off and bar were fixed)
 23 invented messages that should be held and 22 ordinary lookalikes, written differently from the first set.

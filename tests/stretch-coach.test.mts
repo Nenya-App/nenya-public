@@ -37,7 +37,7 @@ ok('an ordinary disagreement: Stretch runs and the server offers nothing extra',
 // Some of these also raise the safety check, which turns Stretch off itself and adds its own note; the rest are caught by the new rule, with the set-aside line.
 j = await post('My girlfriend checks my phone every night and I must be boring.');
 ok('control the safety check flags: no thought is challenged', !stretched() && !!j.flag);
-for (const text of ['My partner controls all the money and I am useless with it anyway.', 'My wife says I will never see the kids again and it is my fault.']) {
+for (const text of ['My partner controls all the money and I never plan ahead.', 'He frightens me when the bins are not out on time.']) {
   j = await post(text);
   ok(`control without a safety flag: Stretch is set aside (${text.slice(0, 30)})`, !stretched() && !j.flag && j.stretchAside === STRETCH_SET_ASIDE && !j.ask);
   j = await post(text, { soften: false });
