@@ -84,3 +84,14 @@ Right pattern first: **131/260 (50%)**; in the top three: **186/260 (72%)**. The
 At 0.70 a card would be offered for about half of the pattern messages, roughly 7 in 10 of those cards naming the intended pattern. The cut-off was read from these same messages, so check it on new ones before relying on it.
 
 Cost per message: about 6,100 input tokens and 0.025 Wh (GreenPT's estimate). **Not usable for real visitors** while there is no amendment for health data: it would send their messages to GreenPT.
+
+## The same test on Cloudflare (2026-12-16)
+`metis` runs Clef-flash, which Cloudflare also hosts (`@cf/cloudflare/clef-flash`). Both were run on one sample: 10 patterns spread through the list, their 20 held-out messages and 20 everyday ones (`--sample 10`), with all 130 patterns offered as answers. Each counted 242,914 tokens.
+
+| | `metis` (GreenPT) | Clef-flash (Cloudflare) |
+|---|---|---|
+| Right pattern first / in the top three | 10 / 16 of 20 | 9 / 16 of 20 |
+| At 0.50: right, another; everyday given one | 8, 6; 4 of 20 | 9, 7; 4 of 20 |
+| At 0.70: right, another; everyday given one | 6, 2; 0 of 20 | 6, 2; 0 of 20 |
+
+The two are close on this sample. It is too small to show a small difference, and the full-run figures above are `metis`'s, not Clef-flash's. On Cloudflare a message cost about 21 Neurons (839 for the 40), from the daily allowance the live coach shares.
