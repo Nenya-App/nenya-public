@@ -31,7 +31,7 @@ The owner, 2026-12-16: the signs should inform the coach's responses and which c
 
 Clef meets the bar below (at least 18 of 23, no more than 2 of 22) and answers well inside 1.5 seconds. Clef-flash does not meet it. Claude wrote both the messages and this design; they have not been tried on real accounts.
 
-
+## Cost
 About 4 Neurons for a one-message check, more as a conversation grows: at five exchanges, very roughly 30 to 50 Neurons, from the 10,000 free a day that replies also use.
 
 ## Approaches considered
