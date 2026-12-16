@@ -10,6 +10,7 @@ import CoachDemo from './CoachDemo';
 import ModeChooser from './ModeChooser';
 import SealedChat from './SealedChat';
 import OwnerPanel from './OwnerPanel';
+import { ReviewerCodeBox } from './ReviewerCodeBox';
 import { RegionGate } from './RegionGate';
 import { BreathFirst } from './BreathFirst';
 import OnboardingFlow from '../app/components/OnboardingFlow';
@@ -152,6 +153,8 @@ export default function CoachPage() {
           </RegionGate>
         )}
       </div>
+      {/* Invited reviewers only, in a build with VITE_COACH_REVIEW=on (docs/coach-review-panel-scope.md); renders nothing otherwise. */}
+      {agreed && <ReviewerCodeBox />}
       {/* Every step before the witnessed conversation (the breath offer, the colors, the choice of mode, the sealed chat, the region notice) has no footer of its own; the conversation carries AppFooter. */}
       {!(agreed && pastBreath && colors && mode !== 'sealed' && !(sealedOffered && mode === null)) && <MinimalFooter />}
       <OwnerPanel />

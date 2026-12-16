@@ -1,7 +1,7 @@
 # What Nenya may keep on a visitor's device
 
 All of it goes through [`src/lib/deviceMemory.ts`](../src/lib/deviceMemory.ts). Local storage only, no cookies, nothing sent to
-a server, no random identifiers, and never anything a visitor writes, draws, answers, or picks as a session color.
+a server (except the owner's token and a reviewer's code, each as a header), no random identifiers, and never anything a visitor writes, draws, answers, or picks as a session color.
 
 | Key | What | When it is written |
 |---|---|---|
@@ -12,6 +12,7 @@ a server, no random identifiers, and never anything a visitor writes, draws, ans
 | `nenya.terms` | The date of the terms the visitor agreed to | Only while `nenya.remember` is on; ignored if the terms date changes |
 | `nenya.coach.pause` | A time: when the coach demo may open again after it ended a conversation for abusive language about people or groups (10 minutes) | Set automatically by the pause (not yet triggered from conversations; the owner panel can start one to test). Erased by Forget me and by Emergency Exit. Never sent |
 | `nenya.coach.owner` | `1` in the owner's own browser, to skip the rest while testing | Set by hand, see `docs/coach-testing.md` |
+| `nenya.coach.reviewerCode` | An invited reviewer's code (docs/coach-review-panel-scope.md) | Only in a build with `VITE_COACH_REVIEW=on`, only after the reviewer enters it and the server says it is valid. Kept until the reviewer removes it; erased by Forget me and Emergency Exit. Sent to the coach and the report function as a header (`x-nenya-reviewer`), never in an address |
 | `nenya.coach.overrides` | The owner's testing switches (distress sentences on/off, instruction wording v1/v2) as JSON | Set from the owner panel (`/coach?owner`). Sent to the coach only together with the owner token, which the coach checks; kept by Forget me, erased by Emergency Exit |
 
 **Erasing it.** Turning the switch off removes `nenya.remember`, `nenya.prefs` and `nenya.terms`. "Forget me" (a button in the settings menu, and a link at the bottom of every page), after an "Are you sure?" step (Cancel is the first and default button, and Escape cancels),

@@ -49,6 +49,8 @@ const REVIEW_IF_SET: Record<string, string> = {
   VITE_PAGE_VOICE: '"Read this page" on the About pages and Why Nenya (a build switch); staging first, production only after the owner has tried it by ear',
   VITE_COACH_PICKER: 'the provider picker\'s choice screen and Terms wording (a build switch)',
   VITE_COACH_GREENPT: 'GreenPT as a third service on the picker, with its Terms wording and new Terms date (a build switch); needs the picker and GREENPT_API_KEY',
+  COACH_REVIEW: 'reviewer codes and the scoring panel (docs/coach-review-panel-scope.md); staging first, production only after the Terms carry the reviewer paragraph',
+  VITE_COACH_REVIEW: 'the reviewer code box and the scoring panel on the coach page, and the reviews on the admin page (a build switch)',
   COACH_TURNSTILE: 'the humanity check (`shadow` counts; `on` refuses a failed first message)',
   WORD_HELP_ENABLED: 'the online word look-up through our server',
   PALETTE_ENABLED: 'the Color API button (the owner decided to use it in production, 2026-11-10)',
@@ -82,6 +84,10 @@ export function reviewEnv(vars: EnvVar[]): Finding[] {
   // The picker (2026-12-11): the server's switch and the pages' (and the Terms') must agree; with it on both services need their own credentials.
   const picker = (k: string) => { const p = prod.get(k); return p && showsValue(p) ? String(p.value).trim().toLowerCase() === 'on' : false; };
   const pickerIsOn = picker('COACH_PICKER');
+  // The reviewer switches (docs/coach-review-panel-scope.md) go together: the page's panel without the server's would send reviews that are ignored, and the server's without the page's opens nothing to use.
+  const reviewIsOn = prod.get('COACH_REVIEW')?.value === 'on', reviewPage = prod.get('VITE_COACH_REVIEW')?.value === 'on';
+  if (reviewIsOn !== reviewPage) out.push({ level: 'TURN OFF', key: reviewIsOn ? 'COACH_REVIEW' : 'VITE_COACH_REVIEW', note: 'COACH_REVIEW and VITE_COACH_REVIEW must both be on or both be unset' });
+  if (prod.has('COACH_REVIEWER_CODES') && !reviewIsOn) out.push({ level: 'REVIEW', key: 'COACH_REVIEWER_CODES', note: 'reviewer codes are set but COACH_REVIEW is not on, so they do nothing; remove them if the review is over' });
   if (pickerIsOn !== picker('VITE_COACH_PICKER')) out.push({ level: 'TURN OFF', key: pickerIsOn ? 'COACH_PICKER' : 'VITE_COACH_PICKER', note: 'COACH_PICKER and VITE_COACH_PICKER must both be on or both be unset: otherwise the page offers a choice the server refuses, or the Terms and the pages name services the server does not run' });
   for (const key of [...MUST_BE_SET, ...(pickerIsOn ? ['VENICE_API_KEY', 'CF_AI_ACCOUNT_ID', 'CF_AI_TOKEN'] : onWai ? ['CF_AI_ACCOUNT_ID', 'CF_AI_TOKEN'] : ['VENICE_API_KEY'])]) if (!prod.has(key)) out.push({ level: 'MISSING', key, note: key === 'COACH_ENABLED' ? 'the coach is off without it (fine only if you meant that)' : 'expected on a live production coach' });
   // GreenPT (2026-12-16): the build switch (the Terms and the picker's third card) and the server's key must go together, and it needs the picker.
