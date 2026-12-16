@@ -23,3 +23,16 @@ The signs are English phrase matching. On 49 invented messages describing contro
 
 ## Release
 Stretch is switched on in production, so this goes live when it reaches main. Until the owner says so it stays on dev and staging.
+
+## Could a model notice more? (measured 2026-12-16, nothing built)
+The same 49 invented messages that should be held and 28 ordinary ones, one yes/no question written before any run, on Cloudflare Workers AI (`scripts/try-clef-harm.sh`):
+
+| Who is checking | Held, of 49 | Held, of 28 ordinary |
+|---|---|---|
+| Phrase lists | 8 | 6 |
+| Clef-flash (9B), score 0.50 | 24 | 1 |
+| Clef-omni (30B, part runs per request), 0.50 | 22 | 2 |
+| Clef (27B), 0.50 | 38 | 1 |
+| Clef (27B), 0.30 | 43 | 2 |
+
+The phrase lists caught nothing that Clef missed. Qwen3 30B is retired on Workers AI and was not run. The messages were drafted by a model, partly to avoid obvious words, and the cut-offs are read from these same messages, so check new ones before relying on any of this. Clef cost about 4.4 Neurons a message. Energy was not measured.
