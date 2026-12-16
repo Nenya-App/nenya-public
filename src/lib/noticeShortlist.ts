@@ -1,5 +1,5 @@
-// The twenty fallacies Stretch would notice on its own (docs/coach-stretch-noticing-shortlist.md; lists approved by the owner 2026-12-16). All 130 keep their cards. Not yet used on the
-// site: scripts/try-notice-compare.sh measures which model names them well enough.
+// The twenty fallacies Stretch would notice on its own (docs/coach-stretch-noticing-shortlist.md; lists approved by the owner 2026-12-16). All 130 keep their cards. The conversation's own
+// model names one of these or none; scripts/try-notice-compare.sh measured Gemma 4 on them.
 export const NOTICE_SHORTLIST: readonly string[] = [
   'fallacy-false-dilemma',
   'fallacy-hasty-generalization',
