@@ -1,6 +1,6 @@
 // The test of whether a decision model notices described harm better than the phrase lists: how the messages are read and the answers counted.
 import { ok } from './helpers.mts';
-import { HARM_MODELS, harmReport, harmRequest, harmRows, harmScore } from '../scripts/harm-check.mjs';
+import { HARM_MODELS, harmReport, harmRequest, harmRows, harmScore, timingLine } from '../scripts/harm-check.mjs';
 
 const md = ['## Hold: control', '', '| id | message |', '|---|---|', '| BC01 | He keeps the keys. |', '## Hold: shows only across turns', '| id | turns |', '|---|---|', '| BM01 | 1. We argue. / 2. It is safer. |', '## Ordinary lookalikes: should not hold', '| id | message |', '|---|---|', '| BN01 | My hedge is out of control. |', '## Questions for the owner', '| Q1 | not a message |'].join('\n');
 const rows = harmRows(md);
@@ -23,3 +23,5 @@ ok('a chat model is given the same question and asked for one word', said.messag
 ok('a decision score is read', harmScore(decision, { result: { answers: { harm: { noul: 0.7 } } } }) === 0.7);
 ok('yes and no are read, past any thinking', harmScore(chat, { result: { choices: [{ message: { content: '<think>hm, no?</think>\n\nYes.' } }] } }) === 1 && harmScore(chat, { result: { response: 'no' } }) === 0);
 ok('anything else is no score', harmScore(chat, { result: { choices: [{ message: { content: 'It depends.' } }] } }) === null && harmScore(decision, { result: {} }) === null);
+
+ok('response times are given as the middle one and the slowest one in twenty', timingLine([100, 200, 300, 400, 5000]) === 'response time: median 300 ms, 95th percentile 5000 ms.' && timingLine([]) === '');
