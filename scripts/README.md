@@ -106,6 +106,7 @@ if the model changes.
 | `try-clef-ovh.sh`, `clef-remote.py`, `export-pattern-test.mjs`, `pattern-questions.mjs` | The same pattern test with the open model Clef-flash (the one behind `metis`) on a GPU machine you rent, reached over SSH; counts and the card's measured power. No API key; delete the machine afterwards | An Ubuntu machine with an NVIDIA card of 24 GB or more, your SSH key, the examples file |
 | `try-clef-cloudflare.sh`, `try-clef-cloudflare.mjs` | The same pattern test with Clef-flash on Cloudflare Workers AI, by default a small sample; counts and Neurons. Uses the daily allowance the live coach shares | Network, a Workers AI token and account ID (typed at prompts), the examples file |
 | `try-clef-harm.sh`, `try-clef-harm.mjs`, `harm-check.mjs` | Whether a Workers AI model (by default Clef, Clef-omni and Qwen3 30B) notices described harm or control better than the phrase lists, on invented messages; counts and message ids | Network, a Workers AI token and account ID, the private messages file |
+| `try-notice-compare.sh`, `try-notice-compare.mjs`, `notice-check.mjs` | Whether Gemma 4 or Clef names the twenty shortlisted patterns well enough, against a bar set beforehand | With a Workers AI token at a hidden prompt |
 | `compare-instructions.sh` | Plays the safety set with two instruction versions on Cloudflare Workers AI and lists what changed; the token is typed at a hidden prompt | Network, a Workers AI token |
 | `make-reviewer-code.mjs` | Makes one reviewer code and its `COACH_REVIEWER_CODES` entry; nothing is saved | None |
 
