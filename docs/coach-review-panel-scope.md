@@ -1,6 +1,6 @@
 # Scoring panel and reviewer codes (design, not built)
 
-Status (2026-12-15): **awaiting the owner's approval.** Owner's choices so far: scoring goes with the transcript submission; invited reviewers first, a shorter version for everyone later.
+Status (2026-12-15): **approved; step 1 (codes and allowance) is built on dev, switched off.** Owner's choices so far: scoring goes with the transcript submission; invited reviewers first, a shorter version for everyone later.
 
 ## What it is for
 A practitioner tries the coach on invented situations and sends back scores and comments with the signed transcript, so each score is tied to what the coach actually said, the model and the instructions. It is feedback, not an endorsement or a clinical review.
@@ -33,7 +33,5 @@ Off unless `VITE_COACH_REVIEW=on` and `COACH_REVIEW=on`; staging first. Terms ge
 ## Approaches considered
 Scoring inside the transcript tools (chosen: reuses consent, storage and deletion); a separate review page (smoother, but a second path to secure); replies prepared in advance (comparable between reviewers, but not tied to a reviewer's own submission; could be added later).
 
-## For the owner to decide
-1. 60 messages a day per code?
-2. May the 24 situations be public in this repository? They are all invented.
-3. Should reviewers see each other's scores? Proposed: no.
+## Owner's decisions (2026-12-15)
+60 messages a day per code. The situations may be public in this repository. Reviewers do not see each other's scores.
