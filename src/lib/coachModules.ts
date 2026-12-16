@@ -394,7 +394,7 @@ export function showsControlOrFear(userTexts: string[]): boolean {
   return showsHarm(userTexts) || hasMatch(STAND_DOWN.slice(0, 2), fold(userTexts.join('\n')).replace(/\bim\b/g, "i'm"));
 }
 
-/** showsControlOrFear, plus any safety flag, being shouted at and the wider danger words: the stricter hold for Stretch's "their side" offer (src/lib/theirSide.ts) and the engagement notes. */
+/** showsControlOrFear, plus any safety flag, being shouted at and the wider danger words: the stricter hold for the engagement notes. */
 export function showsHurtOrControl(userTexts: string[]): boolean {
   const whole = fold(userTexts.join('\n'));
   return showsControlOrFear(userTexts) || !!checkConversation(userTexts) || SHOUTED_AT.test(whole) || hasMatch(STAND_DOWN, whole);

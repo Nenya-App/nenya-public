@@ -67,3 +67,9 @@ ok('a judgment of another person offers no card unless judgment cards are on', j
 ok('with judgment cards on it offers the observation-and-judgment card', jOffer('you are plimmo', true)?.id === 'idea-02');
 ok('a harsh judgment of oneself offers the self-empathy card', jOffer('I am so plimmo', true)?.id === 'idea-09');
 ok('a denounced or negated judgment still offers nothing', jOffer('it is not okay to call anyone plimmo', true) === null && jOffer('they are not plimmo', true) === null);
+
+// Where the conversation shows control or fear, no card about judging is pushed at the person, whatever its severity (docs/coach-stretch-their-side.md).
+const strong = match('you are plimmo', matcher).map((h) => ({ ...h, category: 'judgment' as const, severity: 2 as const }));
+const heldOffer = (controlled: boolean) => offerFor({ hits: strong, text: 'you are plimmo', shown: [], available: ['idea-02', 'conn-01'], flagged: false, abuseAtCoach: false, judgmentOffers: true, controlled });
+ok('a judgment card is offered in an ordinary conversation', strong.length > 0 && heldOffer(false) !== null);
+ok('and not where control or fear shows', heldOffer(true) === null);

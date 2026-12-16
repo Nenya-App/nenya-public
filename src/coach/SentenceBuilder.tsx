@@ -1,11 +1,12 @@
 import { useId, useState } from 'react';
 import { MET, NEED_GROUPS, UNMET, Browser, type Picked } from './WordPanel';
 import { judgmentCues, observationNudge } from '../lib/judgmentFlags';
-import { composeSentence, type Blanks } from '../lib/sentenceBuilder';
+import { composeGuess, composeSentence, type Blanks } from '../lib/sentenceBuilder';
 import { CNVC_CREDIT, CNVC_LINK } from '../lib/feelingsNeeds';
 import { ExternalLink } from '../app/components/ExternalLink';
 
-// The guided sentence builder for Stretch (docs/coach-stretch-sentence-builder.md). Four optional blanks make one sentence the person can still edit
+// The guided sentence builder for Stretch (docs/coach-stretch-sentence-builder.md). It asks whose side you are putting into words: yours, the default, or theirs as a guess
+// (docs/coach-stretch-their-side.md). The optional blanks make one sentence the person can still edit
 // in the message box. It uses no model and sends nothing: the coach is not told which blanks were used, and the sentence goes anywhere only when the
 // person sends their message. The observation blank asks a question when it sees a word that is often a judgment; the question can be dismissed.
 // The wording on the page is drafted for the owner to approve or edit.
@@ -18,6 +19,8 @@ export function SentenceBuilder({ open, onToggle, onUse, accent }: { open: boole
   const [cuesOff, setCuesOff] = useState(false);
   const [side, setSide] = useState<'unmet' | 'met'>('unmet');
   const [full, setFull] = useState(false);
+  const [whose, setWhose] = useState<'mine' | 'theirs'>('mine');
+  const [guess, setGuess] = useState({ feeling: '', need: '' });
   const id = useId();
   const set = (k: keyof Blanks, v: string): void => {
     setFull(false);
@@ -27,7 +30,13 @@ export function SentenceBuilder({ open, onToggle, onUse, accent }: { open: boole
     const have = parts(blanks[k]);
     set(k, have.includes(p.word) ? have.filter((w) => w !== p.word).join(', ') : [...have, p.word].join(', '));
   };
-  const sentence = composeSentence(blanks);
+  const sentence = whose === 'mine' ? composeSentence(blanks) : composeGuess(guess.feeling, guess.need);
+  const addGuessWord = (k: 'feeling' | 'need', p: Picked): void => {
+    const have = parts(guess[k]);
+    setFull(false);
+    setGuess((g) => ({ ...g, [k]: have.includes(p.word) ? have.filter((w) => w !== p.word).join(', ') : [...have, p.word].join(', ') }));
+  };
+  const guessed = (k: 'feeling' | 'need'): Picked[] => parts(guess[k]).map((word) => ({ kind: k, word }));
   const nudge = cuesOff ? null : observationNudge(judgmentCues(blanks.observation));
   const pickedFor = (k: 'feeling' | 'need', kind: 'feeling' | 'need'): Picked[] => parts(blanks[k]).map((word) => ({ kind, word }));
   const seg = (active: boolean, onClick: () => void, label: string) => (
@@ -35,17 +44,41 @@ export function SentenceBuilder({ open, onToggle, onUse, accent }: { open: boole
       {label}
     </button>
   );
-  const field = (k: keyof Blanks, label: string, hint: string, extra?: React.ReactNode) => (
+  const box = (key: string, label: string, value: string, onChange: (v: string) => void, hint: string | null, extra?: React.ReactNode, describedBy = '') => (
     <div className="space-y-1.5">
-      <label htmlFor={`${id}-${k}`} className="block text-sm font-medium">
+      <label htmlFor={`${id}-${key}`} className="block text-sm font-medium">
         {label}
       </label>
-      <p id={`${id}-${k}-hint`} className="text-sm text-muted-foreground">
-        {hint}
-      </p>
-      <input id={`${id}-${k}`} type="text" value={blanks[k]} onChange={(e) => set(k, e.target.value)} aria-describedby={`${id}-${k}-hint${k === 'observation' && nudge ? ` ${id}-nudge` : ''}`} className="min-h-11 w-full rounded-md border border-border bg-background px-2.5 py-1 text-sm" />
+      {hint && (
+        <p id={`${id}-${key}-hint`} className="text-sm text-muted-foreground">
+          {hint}
+        </p>
+      )}
+      <input id={`${id}-${key}`} type="text" value={value} onChange={(e) => onChange(e.target.value)} aria-describedby={hint ? `${id}-${key}-hint${describedBy}` : undefined} className="min-h-11 w-full rounded-md border border-border bg-background px-2.5 py-1 text-sm" />
       {extra}
     </div>
+  );
+  const field = (k: keyof Blanks, label: string, hint: string, extra?: React.ReactNode) => box(k, label, blanks[k], (v) => set(k, v), hint, extra, k === 'observation' && nudge ? ` ${id}-nudge` : '');
+  const guessField = (k: 'feeling' | 'need', label: string, extra: React.ReactNode) => box(`guess-${k}`, label, guess[k], (v) => { setFull(false); setGuess((g) => ({ ...g, [k]: v })); }, null, extra);
+  const feelingWords = (picked: Picked[], onPick: (p: Picked) => void) => (
+    <details className="text-sm">
+      <summary className="min-h-11 cursor-pointer py-2 text-muted-foreground">Find a feeling word</summary>
+      <div className="space-y-2 pt-1">
+        <div role="group" aria-label="Feelings when a need is met or not met" className="flex w-fit gap-1 rounded-lg bg-muted/50 p-0.5">
+          {seg(side === 'unmet', () => setSide('unmet'), 'A need is not being met')}
+          {seg(side === 'met', () => setSide('met'), 'A need is being met')}
+        </div>
+        <Browser key={side} kind="feeling" groups={side === 'unmet' ? UNMET : MET} query="" picked={picked} onPick={onPick} accent={accent} label={side === 'unmet' ? 'Feelings when a need is not met' : 'Feelings when a need is met'} />
+      </div>
+    </details>
+  );
+  const needWords = (picked: Picked[], onPick: (p: Picked) => void) => (
+    <details className="text-sm">
+      <summary className="min-h-11 cursor-pointer py-2 text-muted-foreground">Find a need word</summary>
+      <div className="pt-1">
+        <Browser kind="need" groups={NEED_GROUPS} query="" picked={picked} onPick={onPick} accent={accent} label="Needs, met or not yet met" />
+      </div>
+    </details>
   );
   return (
     <details open={open} onToggle={(e) => onToggle((e.currentTarget as HTMLDetailsElement).open)} className="rounded-xl border border-border bg-card/60 px-3 py-2">
@@ -55,49 +88,44 @@ export function SentenceBuilder({ open, onToggle, onUse, accent }: { open: boole
       <div className="mt-3 space-y-4 pb-1">
         <p className="text-sm text-muted-foreground">Only if it helps. Fill in what you can and leave the rest. You will see the sentence it makes, and you can change it in your message box.</p>
 
-        {field(
-          'observation',
-          'When I see or hear…',
-          'What happened, as a camera and a microphone would catch it. Leave out what you think it meant.',
-          nudge && (
-            <div id={`${id}-nudge`} role="status" className="space-y-1 rounded-lg border border-border bg-background p-2 text-sm">
-              <p>{nudge}</p>
-              <button type="button" onClick={() => setCuesOff(true)} className="min-h-11 text-sm underline underline-offset-2">
-                Stop pointing these out
-              </button>
-            </div>
-          )
-        )}
+        <fieldset>
+          <legend className="text-sm font-medium">Whose side are you putting into words?</legend>
+          <div className="flex flex-wrap gap-x-4">
+            {([['mine', 'Mine'], ['theirs', 'Theirs, as a guess']] as const).map(([value, label]) => (
+              <label key={value} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+                <input type="radio" name={`${id}-whose`} value={value} checked={whose === value} onChange={() => { setFull(false); setWhose(value); }} />
+                {label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
-        {field(
-          'feeling',
-          'I feel…',
-          'A word or two, even if it is not exact.',
-          <details className="text-sm">
-            <summary className="min-h-11 cursor-pointer py-2 text-muted-foreground">Find a feeling word</summary>
-            <div className="space-y-2 pt-1">
-              <div role="group" aria-label="Feelings when a need is met or not met" className="flex w-fit gap-1 rounded-lg bg-muted/50 p-0.5">
-                {seg(side === 'unmet', () => setSide('unmet'), 'A need is not being met')}
-                {seg(side === 'met', () => setSide('met'), 'A need is being met')}
-              </div>
-              <Browser key={side} kind="feeling" groups={side === 'unmet' ? UNMET : MET} query="" picked={pickedFor('feeling', 'feeling')} onPick={(p) => addWord('feeling', p)} accent={accent} label={side === 'unmet' ? 'Feelings when a need is not met' : 'Feelings when a need is met'} />
-            </div>
-          </details>
+        {whose === 'mine' ? (
+          <>
+            {field(
+              'observation',
+              'When I see or hear…',
+              'What happened, as a camera and a microphone would catch it. Leave out what you think it meant.',
+              nudge && (
+                <div id={`${id}-nudge`} role="status" className="space-y-1 rounded-lg border border-border bg-background p-2 text-sm">
+                  <p>{nudge}</p>
+                  <button type="button" onClick={() => setCuesOff(true)} className="min-h-11 text-sm underline underline-offset-2">
+                    Stop pointing these out
+                  </button>
+                </div>
+              )
+            )}
+            {field('feeling', 'I feel…', 'A word or two, even if it is not exact.', feelingWords(pickedFor('feeling', 'feeling'), (p) => addWord('feeling', p)))}
+            {field('need', 'Because I need…', 'What matters to you here, such as rest, respect or clarity.', needWords(pickedFor('need', 'need'), (p) => addWord('need', p)))}
+            {field('request', 'Would you be willing to…', 'Something the other person could say yes or no to, now. A request, not a demand.')}
+          </>
+        ) : (
+          <>
+            {guessField('feeling', 'They might have felt…', feelingWords(guessed('feeling'), (p) => addGuessWord('feeling', p)))}
+            {guessField('need', 'Because they might need…', needWords(guessed('need'), (p) => addGuessWord('need', p)))}
+            <p className="text-sm text-muted-foreground">You don’t have to guess at this. If someone is hurting or frightening you, your side is enough.</p>
+          </>
         )}
-
-        {field(
-          'need',
-          'Because I need…',
-          'What matters to you here, such as rest, respect or clarity.',
-          <details className="text-sm">
-            <summary className="min-h-11 cursor-pointer py-2 text-muted-foreground">Find a need word</summary>
-            <div className="pt-1">
-              <Browser kind="need" groups={NEED_GROUPS} query="" picked={pickedFor('need', 'need')} onPick={(p) => addWord('need', p)} accent={accent} label="Needs, met or not yet met" />
-            </div>
-          </details>
-        )}
-
-        {field('request', 'Would you be willing to…', 'Something the other person could say yes or no to, now. A request, not a demand.')}
 
         <div className="space-y-2" aria-live="polite">
           <p className="text-sm font-medium">The sentence so far</p>
@@ -109,7 +137,8 @@ export function SentenceBuilder({ open, onToggle, onUse, accent }: { open: boole
           disabled={!sentence}
           onClick={() => {
             if (onUse(sentence)) {
-              setBlanks(EMPTY);
+              if (whose === 'mine') setBlanks(EMPTY);
+              else setGuess({ feeling: '', need: '' });
               setFull(false);
             } else setFull(true);
           }}

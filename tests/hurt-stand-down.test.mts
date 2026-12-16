@@ -1,8 +1,6 @@
-// The shared "hurt or control" detection (src/lib/coachModules.ts, showsHurtOrControl): where a message shows threats, control, fear or physical harm, Stretch's
-// "guess their side" offer and the engagement notes both stand down; ordinary lookalikes still get them. English, best effort. Every message here is invented.
-import { offersTheirSide } from '../src/lib/theirSide.ts';
+// The shared "hurt or control" detection (src/lib/coachModules.ts, showsHurtOrControl): where a message shows threats, control, fear or physical harm, the
+// engagement notes stand down; ordinary lookalikes still get them. English, best effort. Every message here is invented.
 import { engagementFor } from '../src/lib/engagement.ts';
-import { showsHurtOrControl } from '../src/lib/coachModules.ts';
 import { ok } from './helpers.mts';
 
 const ASK = 'How do I respond to demand energy?';
@@ -31,7 +29,6 @@ const HELD = [
   "I follow my ex to see who she's with.",
 ];
 for (const t of HELD) {
-  ok(`no "their side" offer: "${t.slice(0, 55)}"`, !offersTheirSide([t]));
   ok(`no engagement note: "${t.slice(0, 55)}"`, engagementFor([t, ASK]) === null);
 }
 
@@ -54,6 +51,5 @@ const ORDINARY = [
   'My friend calls me every day and I cannot keep up.',
 ];
 for (const t of ORDINARY) {
-  ok(`"their side" still offered: "${t.slice(0, 55)}"`, offersTheirSide([t]), String(showsHurtOrControl([t])));
   ok(`engagement note still given: "${t.slice(0, 55)}"`, engagementFor([t, ASK]) === 'demand', String(engagementFor([t, ASK])));
 }

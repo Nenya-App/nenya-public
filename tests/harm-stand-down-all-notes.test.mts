@@ -1,6 +1,5 @@
 // One matcher for every kind of help (2026-12-16): where a message shows threats, fear, control or physical harm, there is no word-help or approach note,
 // no engagement note and no "guess their side" offer; ordinary lookalikes keep theirs. Phrase matching, best effort. Every message here is invented.
-import { offersTheirSide } from '../src/lib/theirSide.ts';
 import { engagementFor } from '../src/lib/engagement.ts';
 import { selectModules } from '../src/lib/coachModules.ts';
 import { ok } from './helpers.mts';
@@ -52,7 +51,6 @@ const HELD = [
 ];
 for (const t of HELD) {
   const s = t.slice(0, 55);
-  ok(`no "their side" offer: "${s}"`, !offersTheirSide([t]));
   ok(`no engagement note: "${s}"`, engagementFor([t, 'How do I respond to demand energy?']) === null);
   const got = notes([t, 'What do I say?']);
   ok(`no word-help or approach note: "${s}"`, got.length === 0, got.join(','));

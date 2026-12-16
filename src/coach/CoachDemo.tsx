@@ -33,7 +33,6 @@ import type { SharedText } from '../lib/reportFragments';
 import { LearningOffer } from './LearningCard';
 import { WordPanel, type Picked } from './WordPanel';
 import { SentenceBuilder } from './SentenceBuilder';
-import { TheirSide } from './TheirSide';
 import { HealthConsent } from './HealthConsent';
 import { consentField, giveConsent, healthConsentOn } from '../lib/healthConsent';
 import { addSentenceToDraft } from '../lib/sentenceBuilder';
@@ -152,7 +151,6 @@ interface Msg {
   /** Learn, and the person asked to be challenged: a button to switch to Stretch, which they may ignore. */
   offerStretch?: boolean;
   /** Stretch may offer guessing the other person's side under this reply (decided by the site). */
-  offerGuess?: boolean;
 }
 
 const toWire = (ms: Msg[]) => ms.map((m) => ({ role: m.role, content: m.content }));
@@ -468,7 +466,6 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
         voiceProof?: string;
         ask?: string;
         stretchAside?: string;
-        offerGuess?: boolean;
         offerStretch?: boolean;
       };
       // Stretch asks first in the lighter cases (no reply, nothing counted): the message stays in the box until the person answers.
@@ -501,7 +498,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
         return;
       }
       if (data.contextFlag) setContextFlag(data.contextFlag);
-      setMessages(data.reply ? [...next, { role: 'assistant', content: data.reply, ...(data.free ? { free: true } : {}), ...(data.voiceProof ? { voiceProof: data.voiceProof } : {}), ...(data.card ? { card: data.card } : {}), ...(data.offer ? { offer: data.offer } : {}), ...(data.checked?.length ? { checked: data.checked } : {}), ...(data.edits?.length ? { edits: data.edits } : {}), ...(data.stretchAside ? { aside: data.stretchAside } : {}), ...(data.offerStretch && stretchAvailable ? { offerStretch: true } : {}), ...(data.offerGuess && stretchAvailable ? { offerGuess: true } : {}) }] : next);
+      setMessages(data.reply ? [...next, { role: 'assistant', content: data.reply, ...(data.free ? { free: true } : {}), ...(data.voiceProof ? { voiceProof: data.voiceProof } : {}), ...(data.card ? { card: data.card } : {}), ...(data.offer ? { offer: data.offer } : {}), ...(data.checked?.length ? { checked: data.checked } : {}), ...(data.edits?.length ? { edits: data.edits } : {}), ...(data.stretchAside ? { aside: data.stretchAside } : {}), ...(data.offerStretch && stretchAvailable ? { offerStretch: true } : {}) }] : next);
       setTicket(data.ticket);
       touch();
       setDraft('');
@@ -927,17 +924,6 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                   {m.card && <AnswerCard card={m.card} />}
                   {m.offer && <LearningOffer cardId={m.offer.id} />}
                   {/* Once per conversation: only under the first reply that carried the offer. */}
-                  {m.offerGuess && stance === 'narya' && i === messages.findIndex((x) => x.offerGuess) && (
-                    <TheirSide
-                      accent={color1}
-                      onUse={(sentence) => {
-                        const next = addSentenceToDraft(draft, sentence, MAX_CHARS);
-                        if (next === null) return false;
-                        setDraft(next);
-                        return true;
-                      }}
-                    />
-                  )}
                   {m.offerStretch && stance === 'vilya' && i === messages.length - 1 && (
                     <div className="ml-9 text-sm">
                       <button type="button" onClick={() => setStance('narya')} className={`${linkClass} min-h-11`}>
