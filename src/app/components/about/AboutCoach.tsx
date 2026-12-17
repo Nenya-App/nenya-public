@@ -74,6 +74,9 @@ export default function AboutCoach({ onBack, onOpenSection }: { onBack: () => vo
           <p>
             This is a credit for source material. It is not a statement that she reviewed, checked, or stands behind Nenya.
           </p>
+          <p id="card-credit">
+            Some of the site&apos;s short cards are adapted from the work of Dr. Rosenberg. Where a card names needs, it draws on the lists that the Center for Nonviolent Communication publishes at cnvc.org. The cards are also based on the work of Dr. Erasmus, credited above. This is a credit for sources, not a statement that anyone named here has reviewed the cards.
+          </p>
         </Card>
 
         <Card className="space-y-4 p-6 leading-relaxed">
