@@ -11,6 +11,7 @@ import { agreeToTerms } from '../../lib/visitConsent';
 import { PRESETS, firstScreenPaces, sameTechnique, type BreathingPreset, type BreathingTechnique } from '../../lib/breathingPresets';
 import { PlainEnglish } from './PlainEnglish';
 import { PanelExit } from './EmergencyExit';
+import { VEHICLE_WARNING } from '../../lib/safetyWarnings';
 import { termsFirstOn } from '../../lib/shadowSession';
 import { TextSizeControl } from './TextSizeControl';
 import { LARGE_TEXT_ABOVE } from '../../lib/textSize';
@@ -216,6 +217,7 @@ export default function OnboardingFlow({ technique, onTechniqueChange, onStepCha
                         <p className="text-sm text-muted-foreground">
                           A free place to listen to yourself. Let’s begin with your breath.
                         </p>
+                        <p className="text-sm font-medium">{VEHICLE_WARNING}</p>
                     </div>
                   </div>
                   <p className="text-sm">
@@ -249,6 +251,7 @@ export default function OnboardingFlow({ technique, onTechniqueChange, onStepCha
                       <p className="text-xs text-muted-foreground">
                         Effective {LEGAL_EFFECTIVE_DATE}. Choosing “Agree, Enter” means you accept them.
                       </p>
+                      <p className="text-xs font-medium">{VEHICLE_WARNING}</p>
                       <DownloadLegalPdfButton />
                       <TextSizeControl size={textSize} onChange={setTextSize} className="pt-1" />
                       {termsFirst && (
