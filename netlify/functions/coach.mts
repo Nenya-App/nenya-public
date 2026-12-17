@@ -66,6 +66,7 @@ import { hostAllowed, originHint, storeNameFrom } from '../../src/lib/originHost
 import { speakable, voiceProof } from '../../src/lib/voiceProof.ts';
 import { checkTurnstile, turnstileHosts, turnstileMode } from '../../src/lib/turnstileCheck.ts';
 import { MODULE_IDS, buildNotes, selectModules, type ModuleSet, showsControlOrFear } from '../../src/lib/coachModules.ts';
+import { patternCardFor } from '../../src/lib/cardTriggers.ts';
 import { E2eeError, MAX_SEALED_HEX, attestationFor, e2eeChat, isE2eeModel, sealedChat } from '../../src/lib/veniceE2ee.ts';
 import { aboutTheWorld, detectDirectQuestion, hasSeveralQuestions, MULTI_QUESTION_NOTE } from '../../src/lib/coachIntent.ts';
 import { repeatsEarlier, withoutRepeatedSentences } from '../../src/lib/coachRepeat.ts';
@@ -1812,6 +1813,14 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (!offer && noticing) {
     const o = await noticing;
     if (o) { offer = { id: o.id, proof: offerProof(secret, [...messages, { role: 'assistant' as const, content: reply }], o.id) }; tally('coach.offer.stretch'); }
+  }
+  // Idea and pattern cards from the person's own words, on a dev site with draft cards only (src/lib/cardTriggers.ts). Last: the offers above come first.
+  if (!offer && process.env.COACH_CARD_DRAFTS === 'on' && process.env.COACH_LEARNING_OFFERS === 'on' && !flag && !signFlag && !hostile) {
+    const sentShown = (body as { shown?: unknown }).shown;
+    const known = allCards().map((c) => c.id);
+    const shown = Array.isArray(sentShown) ? sentShown.filter((x): x is string => typeof x === 'string' && known.includes(x)).slice(0, 4) : [];
+    const o = patternCardFor(messages.filter((m) => m.role === 'user').map((m) => m.content), shown, known);
+    if (o) { offer = { id: o.id, proof: offerProof(secret, [...messages, { role: 'assistant' as const, content: reply }], o.id) }; tally(`coach.offer.${o.because}`); }
   }
   if (screening) {
     const sc = await screening;
