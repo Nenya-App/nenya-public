@@ -6,12 +6,15 @@ import { ScrollIndicator } from './ScrollIndicator';
 import { LegalDocumentBody } from './LegalDocumentBody';
 import { DownloadLegalPdfButton } from './DownloadLegalPdfButton';
 import { LEGAL_EFFECTIVE_DATE } from '../../lib/legalDocument';
-import { rememberTerms, setRemembering } from '../../lib/deviceMemory';
+import { rememberTerms, setRemembering, useTextSize } from '../../lib/deviceMemory';
 import { agreeToTerms } from '../../lib/visitConsent';
 import { PRESETS, firstScreenPaces, sameTechnique, type BreathingPreset, type BreathingTechnique } from '../../lib/breathingPresets';
 import { PlainEnglish } from './PlainEnglish';
 import { PanelExit } from './EmergencyExit';
+import { VEHICLE_WARNING } from '../../lib/safetyWarnings';
 import { termsFirstOn } from '../../lib/shadowSession';
+import { TextSizeControl } from './TextSizeControl';
+import { LARGE_TEXT_ABOVE } from '../../lib/textSize';
 
 export type OnboardingStep = 'rhythm' | 'terms';
 const STEPS: OnboardingStep[] = ['rhythm', 'terms'];
@@ -123,6 +126,11 @@ export default function OnboardingFlow({ technique, onTechniqueChange, onStepCha
 
   const isTerms = step === 'terms';
 
+  // The agreement step normally fits the screen's height and scrolls the Terms inside it. At large text, or on a very short screen
+  // (zoomed far in), its fixed parts would leave the Terms no room and be cut off, so there it takes its full height and the page scrolls.
+  const [textSize, setTextSize] = useTextSize();
+  const flows = textSize > LARGE_TEXT_ABOVE;
+
   const renderRhythmRow = (preset: BreathingPreset) => {
     const selected = sameTechnique(technique, preset);
     return (
@@ -185,10 +193,10 @@ export default function OnboardingFlow({ technique, onTechniqueChange, onStepCha
         }}
       />
 
-      <div className="absolute inset-0 flex items-center justify-center overflow-y-auto p-4">
+      <div className="absolute inset-0 flex items-center justify-center overflow-y-auto p-[min(1rem,3vw)]">
         <div
-          className={`relative my-auto flex w-full flex-col overflow-hidden rounded-2xl border border-nenya-accent-warm/30 bg-background/90 shadow-2xl backdrop-blur-xl ${
-            isTerms ? 'max-w-2xl max-h-[calc(100dvh-2rem)]' : 'max-w-lg'
+          className={`relative my-auto flex w-full flex-col ${flows ? 'overflow-clip' : 'overflow-hidden [@media(max-height:500px)]:overflow-clip'} rounded-2xl border border-nenya-accent-warm/30 bg-background/90 shadow-2xl backdrop-blur-xl ${
+            !isTerms ? 'max-w-lg' : flows ? 'max-w-2xl' : 'max-w-2xl max-h-[calc(100dvh-2rem)] [@media(max-height:500px)]:max-h-none'
           }`}
           style={{
             opacity: isExiting ? 0 : 1,
@@ -209,6 +217,7 @@ export default function OnboardingFlow({ technique, onTechniqueChange, onStepCha
                         <p className="text-sm text-muted-foreground">
                           A free place to listen to yourself. Let’s begin with your breath.
                         </p>
+                        <p className="text-sm font-medium">{VEHICLE_WARNING}</p>
                     </div>
                   </div>
                   <p className="text-sm">
@@ -233,16 +242,18 @@ export default function OnboardingFlow({ technique, onTechniqueChange, onStepCha
 
               {step === 'terms' && (
                 <>
-                  <div className="flex shrink-0 items-start gap-3 border-b border-border px-4 py-3 sm:px-6">
+                  <div className="flex shrink-0 items-start gap-3 border-b border-border px-[min(1rem,4vw)] py-3 sm:px-6">
                     <NenyaLogo size={28} />
-                    <div className="space-y-0.5">
+                    <div className="min-w-0 space-y-0.5 break-words">
                       <h2 id="onboarding-title" ref={headingRef} tabIndex={-1} className="text-base sm:text-lg outline-none">
                         Terms of Use & Privacy Policy
                       </h2>
                       <p className="text-xs text-muted-foreground">
                         Effective {LEGAL_EFFECTIVE_DATE}. Choosing “Agree, Enter” means you accept them.
                       </p>
+                      <p className="text-xs font-medium">{VEHICLE_WARNING}</p>
                       <DownloadLegalPdfButton />
+                      <TextSizeControl size={textSize} onChange={setTextSize} className="pt-1" />
                       {termsFirst && (
                         <button type="button" onClick={togglePlain} aria-expanded={showPlain} className="flex min-h-11 items-center text-xs underline underline-offset-4 text-muted-foreground hover:text-foreground [@media(max-height:700px)]:hidden">
                           {showPlain ? 'Back to the Terms' : 'In plain English'}
@@ -250,14 +261,14 @@ export default function OnboardingFlow({ technique, onTechniqueChange, onStepCha
                       )}
                     </div>
                   </div>
-                  <div className="relative flex min-h-0 flex-1 flex-col">
+                  <div className={`relative flex flex-col ${flows ? '' : 'min-h-0 flex-1 [@media(max-height:500px)]:flex-none'}`}>
                     <div
                       ref={scrollRef}
-                      className="scroll-container relative min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6"
+                      className={`scroll-container relative px-[min(1rem,4vw)] py-4 sm:px-6 ${flows ? '' : 'min-h-0 flex-1 overflow-y-auto [@media(max-height:500px)]:flex-none [@media(max-height:500px)]:overflow-visible'}`}
                     >
                       {termsFirst && showPlain ? <PlainEnglish /> : <LegalDocumentBody compact />}
                     </div>
-                    <ScrollIndicator containerRef={scrollRef} hideThreshold={50} className="absolute! bottom-1!" />
+                    {!flows && <ScrollIndicator containerRef={scrollRef} hideThreshold={50} className="absolute! bottom-1!" />}
                   </div>
                   <label className="flex shrink-0 items-start gap-2 border-t border-border bg-background/50 px-4 pt-3 text-xs text-muted-foreground sm:px-6">
                     <input
@@ -272,21 +283,22 @@ export default function OnboardingFlow({ technique, onTechniqueChange, onStepCha
                     </span>
                   </label>
                   <div
-                    className="grid shrink-0 grid-cols-2 gap-2 bg-background/50 px-4 pt-3 pb-2 sm:gap-3 sm:px-6 sm:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+                    className={`grid shrink-0 gap-2 bg-background/50 px-[min(1rem,4vw)] pt-3 pb-2 sm:gap-3 sm:px-6 sm:pb-[max(0.75rem,env(safe-area-inset-bottom))] ${flows ? 'grid-cols-1' : 'grid-cols-2'}`}
                   >
-                    <Button size="lg" onClick={handleAgree} className="min-h-[44px] text-xs sm:text-sm">
+                    <Button size="lg" onClick={handleAgree} className="h-auto min-h-[44px] whitespace-normal py-2 text-xs sm:text-sm">
                       Agree, Enter
                     </Button>
                     <Button
                       size="lg"
                       variant="outline"
                       onClick={handleDecline}
-                      className="min-h-[44px] text-xs sm:text-sm"
+                      className="h-auto min-h-[44px] whitespace-normal py-2 text-xs sm:text-sm"
                     >
                       {termsFirst ? 'Decline' : 'Disagree, Exit'}
                     </Button>
                   </div>
-                  <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-4 bg-background/50 px-4 pb-[max(0.25rem,env(safe-area-inset-bottom))] sm:px-6">
+                  {/* Where the panel takes its full height, this row (with the phone's Emergency Exit) stays at the foot of the screen. */}
+                  <div className={`flex shrink-0 flex-wrap items-center justify-center gap-x-4 px-[min(1rem,4vw)] pb-[max(0.25rem,env(safe-area-inset-bottom))] sm:px-6 ${flows ? 'sticky bottom-0 z-10 bg-background' : 'bg-background/50 [@media(max-height:500px)]:sticky [@media(max-height:500px)]:bottom-0 [@media(max-height:500px)]:z-10 [@media(max-height:500px)]:bg-background'}`}>
                     {termsFirst && (
                       <button type="button" onClick={togglePlain} aria-expanded={showPlain} className="flex min-h-11 items-center text-xs underline underline-offset-4 text-muted-foreground hover:text-foreground">
                         {showPlain ? 'Back to the Terms' : 'In plain English'}

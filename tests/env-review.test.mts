@@ -42,3 +42,10 @@ ok('findings are ordered: turn off first, then missing, review, ok', JSON.string
   ok('the canary paid budget is flagged when it appears on production, with its value and why', find(p, 'COACH_CANARY_PAID_NEURONS')?.level === 'REVIEW' && /3000/.test(find(p, 'COACH_CANARY_PAID_NEURONS')!.note) && /staging/i.test(find(p, 'COACH_CANARY_PAID_NEURONS')!.note));
   ok('it is not flagged when it is set only for another context', !find(reviewEnv([...BASE, v('COACH_CANARY_PAID_NEURONS', '3000', { inProduction: false })]), 'COACH_CANARY_PAID_NEURONS'));
 }
+
+// GreenPT as the site's own service (review of 2026-12-16): the server refuses it without the picker, and the pages and Terms would name another company.
+{
+  const g = find(reviewEnv([...BASE, v('COACH_PROVIDER', 'greenpt'), v('GREENPT_API_KEY', 'zzz', { isSecret: true })]), 'COACH_PROVIDER');
+  ok('COACH_PROVIDER=greenpt on production is flagged to turn off', g?.level === 'TURN OFF' && /picker/i.test(g.note), JSON.stringify(g));
+  ok('and it is not flagged when set only for another context', !find(reviewEnv([...BASE, v('COACH_PROVIDER', 'greenpt', { inProduction: false })]), 'COACH_PROVIDER'));
+}

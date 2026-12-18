@@ -10,10 +10,11 @@ import CoachDemo from './CoachDemo';
 import ModeChooser from './ModeChooser';
 import SealedChat from './SealedChat';
 import OwnerPanel from './OwnerPanel';
+import { ReviewerCodeBox } from './ReviewerCodeBox';
 import { RegionGate } from './RegionGate';
 import { BreathFirst } from './BreathFirst';
 import OnboardingFlow from '../app/components/OnboardingFlow';
-import { termsAcceptedFor, usePref, useBreathingStrength } from '../lib/deviceMemory';
+import { termsAcceptedFor, usePref, useBreathingStrength, useTextSize } from '../lib/deviceMemory';
 import { LEGAL_EFFECTIVE_DATE } from '../lib/legalDocument';
 import { enableUsageCounts } from '../lib/usageCounts';
 import { setBreathingPanel, toggleBreathingPanel, useBreathingPanel } from '../lib/breathingPanel';
@@ -60,7 +61,7 @@ export default function CoachPage() {
     setMode(null);
   };
   // Display choices are kept only if the visitor turned on "Remember on this device".
-  const [textSize, setTextSize] = usePref('textSize', 16);
+  const [textSize, setTextSize] = useTextSize();
   // The logo opens the same breathing animation panel as the rest of the site.
   // The shared panel state (src/lib/breathingPanel.ts), so a reply's "breathing tool" offer in the conversation can open it too.
   const popoutOpen = useBreathingPanel();
@@ -71,10 +72,6 @@ export default function CoachPage() {
   // The same pace, counter and tones as the main site (portable, owner 2026-11-15).
   const [showCounter, setShowCounter] = usePref('showBreathingCounter', true);
   const { technique, setTechnique, cycleStart } = useBreathRhythm();
-
-  useEffect(() => {
-    document.documentElement.style.setProperty('--font-size', `${textSize}px`);
-  }, [textSize]);
 
   // Leaving mid-conversation loses it (nothing is saved), so the browser asks first.
   // The emergency exit skips the question, as on the main site.
@@ -156,6 +153,8 @@ export default function CoachPage() {
           </RegionGate>
         )}
       </div>
+      {/* Invited reviewers only, in a build with VITE_COACH_REVIEW=on (docs/coach-review-panel-scope.md); renders nothing otherwise. */}
+      {agreed && <ReviewerCodeBox />}
       {/* Every step before the witnessed conversation (the breath offer, the colors, the choice of mode, the sealed chat, the region notice) has no footer of its own; the conversation carries AppFooter. */}
       {!(agreed && pastBreath && colors && mode !== 'sealed' && !(sealedOffered && mode === null)) && <MinimalFooter />}
       <OwnerPanel />

@@ -23,6 +23,7 @@
   VITE_SUMMARY_REQUEST = "on"
   VITE_WORD_HELP = "on"
   VITE_BREATHING_SHARE = "on"
+  VITE_PAGE_VOICE = "on"
 
 # The /coach demo's relay function (see netlify/functions/coach.mts).
 [functions]

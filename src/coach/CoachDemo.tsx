@@ -33,6 +33,8 @@ import type { SharedText } from '../lib/reportFragments';
 import { LearningOffer } from './LearningCard';
 import { WordPanel, type Picked } from './WordPanel';
 import { SentenceBuilder } from './SentenceBuilder';
+import { HealthConsent } from './HealthConsent';
+import { consentField, giveConsent, healthConsentOn } from '../lib/healthConsent';
 import { addSentenceToDraft } from '../lib/sentenceBuilder';
 import { StancePicker, type StanceChoice } from './StancePicker';
 import { CoachModels } from './CoachModels';
@@ -42,6 +44,7 @@ import { ExternalLink, LinkedText } from '../app/components/ExternalLink';
 import { AnswerCard, type AnswerCardData } from './AnswerCard';
 import { CLOSING_TEXT, greetingText, siteMessagesFor } from '../lib/siteMessages';
 import { TranscriptTools } from './TranscriptTools';
+import { reviewerHeader } from './reviewerCode';
 import { SummaryRequest } from './SummaryRequest';
 import { NeedTally } from './NeedTally';
 import { needTallyOn } from '../lib/needTallyView';
@@ -147,6 +150,7 @@ interface Msg {
   aside?: string;
   /** Learn, and the person asked to be challenged: a button to switch to Stretch, which they may ignore. */
   offerStretch?: boolean;
+  /** Stretch may offer guessing the other person's side under this reply (decided by the site). */
 }
 
 const toWire = (ms: Msg[]) => ms.map((m) => ({ role: m.role, content: m.content }));
@@ -192,6 +196,18 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
   // carries, so the server binds it into the conversation's ticket. It is for the whole conversation; another service is a new conversation (the page is left and entered again).
   const modes = useCoachModes(onPicker());
   const [provider, setProvider] = useState<ServiceId | null>(null);
+  // The consent box for health information: the service it was ticked for (a change of service clears it), and whether Start was pressed without it.
+  const [healthTick, setHealthTick] = useState<string | null>(null);
+  const [healthAsked, setHealthAsked] = useState(false);
+  const healthService: string = provider ?? (import.meta.env?.VITE_COACH_PROVIDER === 'workers-ai' ? 'workers-ai' : 'venice');
+  const healthTicked = healthTick === healthService;
+  const startChat = () => {
+    if (healthConsentOn()) {
+      if (!healthTicked) { setHealthAsked(true); return; }
+      giveConsent(healthService);
+    }
+    setStage('chat');
+  };
   const choose = (p: ServiceId) => { setChosenService(p); setProvider(p); };
   useEffect(() => () => setChosenService(null), []);
   useEffect(() => { if (modes?.picker && modes.providers.length === 1 && !provider) choose(modes.providers[0]); }, [modes, provider]);
@@ -230,7 +246,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
   const [askSoften, setAskSoften] = useState(false);
   const setStance = (v: StanceChoice) => { setStanceRaw(v); setSoftenChoice(null); setAskSoften(false); };
   const stanceToSend = (learnAvailable && stance === 'vilya') || (stretchAvailable && stance === 'narya') ? stance : null;
-  // The word lists: open on the first exchange, on the needs list once the coach has answered once (unless the person chose a tab themselves).
+  // The word lists: there from the first message, on the needs list once the coach has answered once (unless the person chose a tab themselves).
   const [wordsOpen, setWordsOpen] = useState<boolean>(() => {
     try {
       return localStorage.getItem('nenya.words.open') !== 'no'; // a per-device convenience: folded stays folded
@@ -419,8 +435,8 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
       const humanToken = first ? await human.take() : null;
       const res = await fetch(ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...ownerHeader() },
-        body: JSON.stringify({ messages: toWire(next), session, ticket, ...(humanToken ? { human: humanToken } : {}), shown: messages.flatMap((m) => (m.offer ? [m.offer.id] : [])), ...(shared ? { context: shared.text } : {}), ...(languageAck || ackNow ? { languageAck: true } : {}), ...(stanceToSend ? { stance: stanceToSend } : {}), ...(stanceToSend === 'narya' && soften !== null ? { soften } : {}), ...overridesForRequest() }),
+        headers: { 'Content-Type': 'application/json', ...ownerHeader(), ...reviewerHeader() },
+        body: JSON.stringify({ messages: toWire(next), session, ticket, ...(humanToken ? { human: humanToken } : {}), shown: messages.flatMap((m) => (m.offer ? [m.offer.id] : [])), ...(shared ? { context: shared.text } : {}), ...(languageAck || ackNow ? { languageAck: true } : {}), ...(stanceToSend ? { stance: stanceToSend } : {}), ...(stanceToSend === 'narya' && soften !== null ? { soften } : {}), ...overridesForRequest(), ...consentField() }),
       });
       if (!res.ok) {
         // Say what went wrong instead of a bare "failed". The server's answer carries a code, a reason and a reference.
@@ -820,8 +836,10 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
               <CoachModels />
               <ReadAloudSwitch voice={voice} explain stopButton={false} />
               <QuietTimeoutPicker id="coach-quiet-start" value={timeoutChoice} onChange={setTimeoutChoice} />
+              {healthConsentOn() && <HealthConsent service={svc.name} ticked={healthTicked} onChange={(on) => { setHealthTick(on ? healthService : null); setHealthAsked(false); }} />}
+              {healthAsked && !healthTicked && <p role="alert" className="text-sm">Tick the box above to start.</p>}
               <div className="flex flex-wrap items-center gap-3">
-                <Button size="lg" onClick={() => setStage('chat')} className="gap-2" style={gradientButton}>
+                <Button size="lg" onClick={startChat} className="gap-2" style={gradientButton}>
                   I understand, start
                   <ArrowRight className="size-4" />
                 </Button>
@@ -905,6 +923,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                   )}
                   {m.card && <AnswerCard card={m.card} />}
                   {m.offer && <LearningOffer cardId={m.offer.id} />}
+                  {/* Once per conversation: only under the first reply that carried the offer. */}
                   {m.offerStretch && stance === 'vilya' && i === messages.length - 1 && (
                     <div className="ml-9 text-sm">
                       <button type="button" onClick={() => setStance('narya')} className={`${linkClass} min-h-11`}>
@@ -943,7 +962,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                 )}
                 {stage === 'done' && !flag && pageBubble(CLOSING)}
                 {stage === 'done' && !flag && summaryRequestOn() && !!ticket && charged === MAX_TURNS && (
-                  <SummaryRequest input={{ session, messages: toWire(messages), ticket, ...(shared ? { context: shared.text } : {}) }} headers={ownerHeader()} onSummary={setSummary} />
+                  <SummaryRequest input={{ session, messages: toWire(messages), ticket, ...(shared ? { context: shared.text } : {}) }} headers={{ ...ownerHeader(), ...reviewerHeader() }} onSummary={setSummary} />
                 )}
                 {stage === 'done' && !flag && siteMessagesFor(toWire(messages), MAX_TURNS, messages.flatMap((m, i) => (m.card ? [{ index: i, title: m.card.title, partial: m.card.partial }] : []))).filter((x) => x.kind === 'invitation').map((x) => <Fragment key="invitation">{pageBubble(x.text)}</Fragment>)}
                 <div ref={endRef} />
@@ -1032,6 +1051,11 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                 </div>
               )}
 
+              {stage === 'chat' && healthConsentOn() && !sending && (
+                <button type="button" className={`${linkClass} min-h-11 text-left text-sm`} onClick={() => { if (messages.length > 0) markFinished(); window.location.assign('/coach'); }}>
+                  Stop, withdraw my agreement and clear this conversation
+                </button>
+              )}
               {stage === 'chat' && !capped && !timedOut && (
                 <form
                   onSubmit={(e) => {
@@ -1097,8 +1121,8 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                         : 'Before your first message, Cloudflare checks that you are a person, not automated traffic. Usually you will not see it; sometimes it asks you to tick a box. The Terms say what Cloudflare collects for this.'}
                     </p>
                   )}
-                  {/* From the second exchange on: the first one is in their own words, to show they can do it without an aid. */}
-                  {messages.length >= 2 && stretchAvailable && stance === 'narya' && (
+                  {/* From the first message on (owner, 2026-12-15; before, they waited for the second exchange). Below the box, and folded stays folded. */}
+                  {stretchAvailable && stance === 'narya' && (
                     <SentenceBuilder
                       open={wordsOpen}
                       onToggle={rememberWordsOpen}
@@ -1111,7 +1135,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                       }}
                     />
                   )}
-                  {messages.length >= 2 && !(stretchAvailable && stance === 'narya') && (
+                  {!(stretchAvailable && stance === 'narya') && (
                   <WordPanel
                     open={wordsOpen}
                     onToggle={rememberWordsOpen}

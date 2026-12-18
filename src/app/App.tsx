@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { setSessionMarkId } from '../lib/sessionMarkStore';
 import SkipLink from './components/SkipLink';
 import { ThemeProvider } from './components/ThemeProvider';
-import { usePref, termsAcceptedFor, useBreathingStrength } from '../lib/deviceMemory';
+import { usePref, termsAcceptedFor, useBreathingStrength, useTextSize } from '../lib/deviceMemory';
 import { LEGAL_EFFECTIVE_DATE } from '../lib/legalDocument';
 import { aboutSectionFromLocation, setCanonical, SITE_TITLE } from '../lib/aboutRoutes';
 import { melodyColorsFor, melodyShared } from '../lib/melodySeed';
@@ -208,7 +208,7 @@ export default function App() {
   const [orbitEnabled, setOrbitEnabled] = usePref('orbitEnabled', true);
   const [logoVisible, setLogoVisible] = usePref('logoVisible', true);
   const [breathingStrength, setBreathingStrength] = useBreathingStrength(); // 50% on the new scale = what 100% was
-  const [textSize, setTextSize] = usePref('textSize', 16); // Default text size
+  const [textSize, setTextSize] = useTextSize();
   const [showBreathingCounter, setShowBreathingCounter] = usePref('showBreathingCounter', true);
   const [colorBlindMode, setColorBlindMode] = usePref('colorBlindMode', '');
   // One pace and one clock for the ring, the counter, the tones, the panel and the header logo, on every screen (src/app/components/PortableBreath.tsx).
@@ -308,11 +308,6 @@ export default function App() {
     // beneath. Without it, browsers keep the layout inside the safe area.
     viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes');
   }, []);
-
-  // Apply text size changes to CSS variable
-  useEffect(() => {
-    document.documentElement.style.setProperty('--font-size', `${textSize}px`);
-  }, [textSize]);
 
   // Navigate forward: remember where we came from, then switch screens.
   const navigateTo = (screen: ScreenType) => {

@@ -19,13 +19,15 @@ export interface TranscriptMeta {
   build: string;
   model: string;
   /** Present only when the visitor chose the service (the provider picker): which one ran the conversation. */
-  provider?: 'venice' | 'workers-ai';
+  provider?: 'venice' | 'workers-ai' | 'greenpt';
   instructions: string;
   /** Present only when the site ended the conversation by stopping the last message: the transcript then ends with that message. */
   endedBy?: 'site';
   stop?: { category: string; kind?: string };
   /** Present when the visitor agreed to the Terms during this visit and the site signed that agreement: the Terms' effective date, the site's time and the build. */
   terms?: { terms: string; agreedAt: string; build: string };
+  /** Present when the separate consent for health information was required and given: the date of its wording. */
+  healthConsent?: string;
 }
 
 /** The transcript object exactly as the server hashed and signed it (version 3 has `meta`; older files, version 2, do not). */

@@ -5,7 +5,7 @@ import { LEARNING_CARDS_DATA } from './learningCardsData.ts';
 
 export interface LearningCard {
   id: string;
-  series: 'propaganda' | 'dehumanization' | 'connection' | 'words-aimed-at-ai' | 'nvc-ideas' | 'history' | 'thinking' | 'fallacies';
+  series: 'propaganda' | 'dehumanization' | 'connection' | 'words-aimed-at-ai' | 'nvc-ideas' | 'history' | 'thinking' | 'fallacies' | 'patterns';
   order: number;
   title: string;
   /** One line shown first when the card discusses cruelty, or ''. */
@@ -24,7 +24,7 @@ export interface LearningCard {
   draft?: boolean;
 }
 
-export const SERIES = ['propaganda', 'dehumanization', 'connection', 'words-aimed-at-ai', 'nvc-ideas', 'history', 'thinking', 'fallacies'] as const;
+export const SERIES = ['propaganda', 'dehumanization', 'connection', 'words-aimed-at-ai', 'nvc-ideas', 'history', 'thinking', 'fallacies', 'patterns'] as const;
 const BANNED = ['journey', 'unlock', 'transform', 'hack', 'optimize', 'heal', 'fix', 'wellness', 'anonymous', 'secure'];
 const words = (s: string): number => (s.match(/[A-Za-z']+/g) ?? []).length;
 

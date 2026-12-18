@@ -6,6 +6,8 @@ import { ExternalLink } from '../app/components/ExternalLink';
 // The "Request a summary" button and the summary block (docs/request-a-summary-scope.md, step 3; VITE_SUMMARY_REQUEST). Shown by the page only after the five exchanges and the closing
 // note, on a conversation that was not flagged. Never runs by itself. Order for a screen reader: the closing, the button, then the block. One summary per conversation: once there is one
 // the button is gone and no second request is offered. Nothing is stored here; the page keeps {text, proof} and sends them with the signed transcript only if the person asks for it there.
+import { consentField } from '../lib/healthConsent';
+
 const ENDPOINT = '/api/coach';
 
 export function SummaryRequest({ input, headers, onSummary }: { input: SummaryRequestInput; headers?: Record<string, string>; onSummary: (s: { text: string; proof: string } | null) => void }) {
@@ -19,7 +21,7 @@ export function SummaryRequest({ input, headers, onSummary }: { input: SummaryRe
     setState('loading');
     let result: SummaryOutcome;
     try {
-      const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(headers ?? {}) }, body: JSON.stringify(summaryRequestBody(input)) });
+      const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(headers ?? {}) }, body: JSON.stringify({ ...summaryRequestBody(input), ...consentField() }) });
       let body: unknown = null;
       try { body = await res.json(); } catch { /* a plain-text answer */ }
       result = readSummaryAnswer(res.status, body);

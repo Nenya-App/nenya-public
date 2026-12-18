@@ -64,6 +64,17 @@ export function connectionCode(secret: string | undefined, ip: string | null | u
   return createHmac('sha256', secret).update(`${capDay(now)}|${key}`).digest('hex').slice(0, 32);
 }
 
+/** The same kind of one-way daily code for a reviewer's own allowance, so it never mixes with a connection's. */
+export function reviewerCount(secret: string | undefined, label: string, now = new Date()): string | null {
+  return secret ? createHmac('sha256', secret).update(`${capDay(now)}|reviewer|${label}`).digest('hex').slice(0, 32) : null;
+}
+
+/** The one-way daily code under which a connection's wrong reviewer codes are counted (src/lib/reviewerCodes.ts, REVIEWER_CHECKS). Kept apart from its message count. */
+export function reviewerCheckCode(secret: string | undefined, ip: string | null | undefined, now = new Date()): string | null {
+  const key = connectionKey(ip);
+  return secret && key ? createHmac('sha256', secret).update(`${capDay(now)}|reviewer-check|${key}`).digest('hex').slice(0, 32) : null;
+}
+
 export const recordKey = (day: string, code: string): string => `c/${day}/${code}`;
 
 /** Whether the connection has used up today's turns. A store that cannot be reached counts as not used up. */

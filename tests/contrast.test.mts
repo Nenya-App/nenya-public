@@ -78,3 +78,15 @@ for (const f of files) {
 }
 ok('no visitor-facing text is set below 12px', tiny.length === 0, tiny.join('; '));
 ok('no heading is set at text-xs', smallHeadings.length === 0, smallHeadings.join('; '));
+
+// Error and refusal text (`text-destructive`, such as a refused review): its own text color, because the fill color of destructive buttons is too dark to read on the
+// dark page. At least 7:1 on every surface it sits on, also over the faint destructive hover tint.
+ok('text-destructive takes its own text color', /--text-color-destructive: var\(--destructive-text\);/.test(css));
+const tint = (fill: string, bg: string): string => '#' + [1, 3, 5].map((i) => Math.round(parseInt(fill.slice(i, i + 2), 16) * 0.1 + parseInt(bg.slice(i, i + 2), 16) * 0.9).toString(16).padStart(2, '0')).join('');
+for (const [name, t] of [['light', light], ['dark', dark]] as const) {
+  for (const surface of ['background', 'card', 'muted', 'background-elevated', 'popover']) {
+    const r = t['destructive-text'] ? ratio(t['destructive-text'], t[surface]) : 0;
+    ok(`${name}: destructive-text on ${surface} is at least 7:1 (AAA)`, r >= 7, r.toFixed(2));
+  }
+}
+ok('light: destructive-text stays 7:1 over the hover tint on the page', !!light['destructive-text'] && ratio(light['destructive-text'], tint(light.destructive, light.background)) >= 7);

@@ -1,3 +1,4 @@
+import { DEFAULT_TEXT_SIZE, TEXT_SIZES } from './textSize.ts';
 import { isAllowedTechnique } from './breathCustom.ts';
 import { DEFAULT_ARRANGEMENT } from './breathArrangements.ts';
 import { DEFAULT_GEM_CHOICE, DEFAULT_HALO_STYLE, DEFAULT_HALO_WIDTH, DEFAULT_LOGO_LEAVES, DEFAULT_INNER_ORB_MODE, DEFAULT_ANIMATION_SIZE, ANIMATION_SIZES, snapAnimationSize, type AnimationSize, DEFAULT_BREATH_COLOURS, DEFAULT_ORB_COLOURS, DEFAULT_LEAF_SWAY, DEFAULT_KALEIDOSCOPE_LOOK, DEFAULT_KALEIDOSCOPE_BREATH, defaultKaleidoscopeOn, GEM_SIDE_PRESETS, INNER_ORB_MODES, snapInnerOrbMode, type InnerOrbMode, HALO_STYLES, HALO_WIDTHS, LEAF_PRESETS, snapGemChoice, snapHaloSeed, snapHaloStyle, snapHaloWidth, snapLeaves, type GemSidesChoice, type HaloStyle } from './logoLook.ts';
@@ -23,8 +24,10 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 //   nenya.coach.owner  '1' in the owner's own browser, to skip the coach rest while testing.
 //   nenya.coach.ownerToken  the owner's secret, to skip the per-connection limit while testing.
 //   nenya.coach.overrides   the owner's testing switches (distress sentences on/off, instruction wording), sent only with the owner's token.
+//   nenya.coach.reviewerCode  an invited reviewer's code (docs/coach-review-panel-scope.md), only in a build with VITE_COACH_REVIEW=on, only after the server said it is valid,
+//                      and only until the reviewer removes it (Forget me and Emergency Exit erase it too). Sent to the coach and the report function as a header.
 // Never kept: anything a visitor writes, draws, picks as a session color, or answers in a gateway.
-// Nothing here is ever sent to a server, and there are no random identifiers.
+// Nothing here is sent to a server except the owner's token and a reviewer's code, each as a header; there are no random identifiers.
 
 export const REST_KEY = 'nenya.coach.rest';
 /** When the coach demo may open again after a pause (ms since epoch), set by the pause (src/lib/pause.ts). Only a time; erased by Forget me and Emergency Exit. */
@@ -34,6 +37,8 @@ export const OWNER_KEY = 'nenya.coach.owner';
 export const OWNER_TOKEN_KEY = 'nenya.coach.ownerToken';
 /** The owner's testing switches for the coach, as JSON (see src/lib/ownerPanel.ts). Owner-only, like the two above. */
 export const OVERRIDES_KEY = 'nenya.coach.overrides';
+/** An invited reviewer's code, kept until they remove it (src/coach/reviewerCode.ts). */
+export const REVIEWER_CODE_KEY = 'nenya.coach.reviewerCode';
 const REMEMBER_KEY = 'nenya.remember';
 const PREFS_KEY = 'nenya.prefs';
 const TERMS_KEY = 'nenya.terms';
@@ -146,7 +151,7 @@ const isBool = (v: unknown): v is boolean => typeof v === 'boolean';
 // Anything that does not match is dropped, so a hand-edited or stale entry cannot break the page.
 const VALID: { [K in keyof Prefs]-?: (v: unknown) => boolean } = {
   theme: (v) => v === 'dark' || v === 'light',
-  textSize: (v) => v === 14 || v === 16 || v === 18,
+  textSize: (v) => (TEXT_SIZES as readonly unknown[]).includes(v),
   breathingEnabled: isBool,
   orbitEnabled: isBool,
   logoVisible: isBool,
@@ -209,6 +214,32 @@ export function usePref<K extends keyof Prefs>(key: K, fallback: NonNullable<Pre
     if (remembering) savePref(key, value);
   }, [remembering, key, value]);
   return [value, setValue] as const;
+}
+
+// The text size is one setting shared by the Terms screens (which cover the page before agreement) and the accessibility panel, so it
+// lives here; the hook also sets it on the page. Saved only while "Remember on this device" is on, like the other settings.
+let textSize: number | null = null;
+const textSizeListeners = new Set<() => void>();
+export const getTextSize = (): number => (textSize ??= loadPrefs().textSize ?? DEFAULT_TEXT_SIZE);
+export function setTextSize(size: number): void {
+  textSize = size;
+  savePref('textSize', size);
+  textSizeListeners.forEach((l) => l());
+}
+const subscribeTextSize = (l: () => void) => {
+  textSizeListeners.add(l);
+  return () => textSizeListeners.delete(l);
+};
+export function useTextSize(): readonly [number, (size: number) => void] {
+  const size = useSyncExternalStore(subscribeTextSize, getTextSize, getTextSize);
+  const remembering = useRemembering();
+  useEffect(() => {
+    if (remembering) savePref('textSize', size);
+  }, [remembering, size]);
+  useEffect(() => {
+    document.documentElement.style.setProperty('--font-size', `${size}px`);
+  }, [size]);
+  return [size, setTextSize] as const;
 }
 
 // Breathing tones are one setting shared by three switches (near the top of the page, in the accessibility panel and on

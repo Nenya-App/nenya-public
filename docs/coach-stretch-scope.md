@@ -26,6 +26,8 @@ Decisions of 2026-12-08 (question card):
 
 Built and tested: the Stretch wording (`STRETCH_LAYER`, builder's wording for the owner to read), the switches (`COACH_STANCES` contains `stretch`; `VITE_COACH_STANCES` for the page), the softening rules with the "Soften?" question and the set-aside line, the Stretch judgment note, Learn's "Switch to Stretch" offer, the third choice on the page, the 130 fallacy cards (drafts in the owner's private folder) and the card path (`COACH_STRETCH_CARDS`, below).
 
+**Superseded 2026-12-16:** noticing now uses a phrase list and twenty patterns (`coach-stretch-noticing-shortlist.md`). The figures below are from the earlier small model.
+
 **Noticing does not work yet.** Measured with `scripts/eval-stretch-detect.mts` on invented messages (six examples per pattern to compare against, two held out, 129 everyday messages with no pattern):
 
 | Patterns | Right pattern first | In the top three | Everyday messages given a candidate (threshold 0.45) |
@@ -78,6 +80,7 @@ No reply is written until they choose **Yes, soften** or **No, keep stretching**
 - Food, eating, weight or body talk, with or without an eating sign (for example "I'm so ugly").
 - The other wellbeing signs: panic, memories, perceptions, energy, substances.
 - Hostility toward the coach, or contempt that the values rule is handling.
+- Signs of control or fear anywhere in the conversation (added 2026-12-16; phrase matching, which misses much).
 
 If a message is both lighter and one of these, it always softens. The server enforces this: a "no" sent by the page cannot override it.
 

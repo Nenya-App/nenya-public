@@ -11,6 +11,7 @@
 // Protocol (the same as src/lib/veniceE2ee.ts on the server): secp256k1 ECDH, HKDF-SHA256 with info "ecdsa_encryption" and
 // no salt, AES-256-GCM. A message is hex of: one-time public key (65 bytes) | nonce (12) | ciphertext | tag (16).
 
+import { consentField } from './healthConsent.ts';
 import { secp256k1 } from '@noble/curves/secp256k1';
 import { checkHardware, type HardwareFacts, type HardwareFailure } from './enclaveCheck.ts';
 import { scrubPII } from './piiScrub.ts';
@@ -198,7 +199,7 @@ export class SealedCoach {
   private async post(body: Record<string, unknown>): Promise<Record<string, unknown>> {
     let res: Response;
     try {
-      res = await this.fetchImpl(this.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session: this.opts.session, ...body }) });
+      res = await this.fetchImpl(this.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session: this.opts.session, ...consentField(), ...body }) });
     } catch {
       throw new SealedError('network');
     }
