@@ -61,7 +61,7 @@ const avail = ['fcause-01', 'finf-21', 'conn-01'];
 ok('a confirmed pattern becomes its card', stretchOffer({ fallacy: 'fallacy-false-dilemma', shown: [], available: ['finf-21'], flagged: false })?.id === 'finf-21');
 ok('not when flagged', stretchOffer({ fallacy: 'fallacy-false-dilemma', shown: [], available: ['finf-21'], flagged: true }) === null);
 ok('not a card already offered', stretchOffer({ fallacy: 'fallacy-false-dilemma', shown: ['finf-21'], available: ['finf-21'], flagged: false }) === null);
-ok('not after two offers', stretchOffer({ fallacy: 'fallacy-false-dilemma', shown: ['conn-01', 'fcause-01'], available: ['finf-21'], flagged: false }) === null);
+ok('not after ten offers', stretchOffer({ fallacy: 'fallacy-false-dilemma', shown: ['conn-01', 'fcause-01', 'a-01', 'a-02', 'a-03', 'a-04', 'a-05', 'a-06', 'a-07', 'a-08'], available: ['finf-21'], flagged: false }) === null);
 ok('not a card that is not available', stretchOffer({ fallacy: 'fallacy-false-dilemma', shown: [], available: avail.filter((x) => x !== 'finf-21'), flagged: false }) === null);
 ok('nothing confirmed, nothing offered', stretchOffer({ fallacy: null, shown: [], available: avail, flagged: false }) === null);
 
