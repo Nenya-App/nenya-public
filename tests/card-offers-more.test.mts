@@ -5,7 +5,7 @@ import { FALLACY_FOR_THINKING_CARD, rankOffers } from '../src/lib/offerRanking.t
 import { FALLACIES } from '../src/lib/fallacyDescriptions.ts';
 import { ok } from './helpers.mts';
 
-const think = ['think-01', 'think-02', 'think-03', 'think-04', 'think-05', 'think-06', 'think-07', 'think-08', 'think-09', 'think-10'];
+const think = ['idea-04', 'idea-07', 'idea-08', 'think-01', 'think-02', 'think-03', 'think-04', 'think-05', 'think-06', 'think-07', 'think-08', 'think-09', 'think-10'];
 const ids = (text: string, o: { before?: string[]; shown?: string[] } = {}) => patternCardsFor([...(o.before ?? []), text], o.shown ?? [], think).map((c) => c.id);
 
 ok('the limits are ten in a conversation and two under a reply', MAX_OFFERS === 10 && MAX_OFFERS_PER_TURN === 2);
@@ -28,6 +28,19 @@ const wants: Array<[string, string]> = [
   ['My team says either you agree with all of it or you are the problem.', 'think-09'],
   ['I want to hold a limit and still stay kind.', 'think-10'],
 ];
+wants.push(
+  ['I asked nicely and he still will not do it.', 'idea-04'],
+  ['I asked her politely three times and she ignored it.', 'idea-04'],
+  ['When I asked him to come, he said no and I felt crushed.', 'idea-04'],
+  ['I have to do everything around here and I am sick of it.', 'idea-07'],
+  ['I should call my mother every Sunday, but I resent it.', 'idea-07'],
+  ['I had no choice, I could not say no to them.', 'idea-07'],
+  ['I must always be the one who says yes, every time.', 'idea-07'],
+  ['My friend lost her job and I do not know what to say to her.', 'idea-08'],
+  ['I just wanted her to listen, and she kept trying to fix everything.', 'idea-08'],
+  ['He said at least I still have my health.', 'idea-08'],
+  ["I don't want advice, I just need someone to hear me.", 'idea-08'],
+);
 for (const [text, id] of wants) ok(`${id}: ${text}`, ids(text).includes(id));
 
 for (const text of [
@@ -36,8 +49,16 @@ for (const text of [
   'I just meant to say hello.', // "meant" alone is not the pattern
   'There are two sides to the river.',
   'My limit on sugar is one cup.',
+  'I have to go to the dentist tomorrow at nine.', // an ordinary have-to with no pressure
+  'I should buy milk on the way home.',
+  'I need to buy a new charger.',
+  'I asked the waiter for the bill.',
+  'She said no thanks to dessert.',
+  'I do not know what to say to the whole room at the wedding.', // not about a person in pain
+  'I fixed the sink and it works now.',
 ]) ok(`no thinking card: ${text}`, ids(text).length === 0);
 
+ok('"cannot take no" is read as a sign of control, so no card about requests is offered', ids('He cannot take no for an answer.').length === 0);
 ok('control or fear stands the thinking cards down', ids('He told me to calm down.', { before: ['I check her phone when she sleeps.'] }).length === 0);
 ok('signs about mood stand them down', ids("I feel hopeless and he told me to calm down.").length === 0);
 ok('a card already shown is not offered again', !ids('He says it is what it is.', { shown: ['think-01'] }).includes('think-01'));
