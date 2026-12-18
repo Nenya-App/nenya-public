@@ -9,7 +9,7 @@ const dirs = process.argv.slice(2);
 if (!dirs.length) { console.error('usage: build-learning-cards.mts <folder> [<folder> ...]'); process.exit(1); }
 const approved = [];
 let skipped = 0;
-const files = dirs.flatMap((dir) => readdirSync(dir).filter((x) => /^(prop|dehum|conn|ai|hist|idea|think|finf|fprem|fgen|fcause|fstat|frel|fherr)-\d\d-.*\.md$/.test(x)).map((x) => ({ dir, f: x })));
+const files = dirs.flatMap((dir) => readdirSync(dir).filter((x) => /^(prop|dehum|conn|ai|hist|idea|think|web|finf|fprem|fgen|fcause|fstat|frel|fherr)-\d\d-.*\.md$/.test(x)).map((x) => ({ dir, f: x })));
 const seen = new Set<string>();
 for (const { dir, f } of files.sort((a, b) => a.f.localeCompare(b.f))) {
   if (seen.has(f)) { console.error(`${f} is in more than one folder; give each card once`); process.exit(1); }
