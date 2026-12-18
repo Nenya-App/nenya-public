@@ -85,6 +85,7 @@ if the model changes.
 | `upload-select-model.mts` | Uploads the selection model (all-MiniLM-L6-v2, int8 ONNX) and tokenizer to the private store, after checking every file's SHA-256 | Netlify |
 | `check-site-env.mts` | Reads the production site's environment variables from Netlify (read-only) and reviews them against `docs/production-env.md`: what to turn off, what is missing, what needs a decision. Prints names, and values only for plain switches, never a secret's | Netlify |
 | `build-learning-cards.mts` | Builds `src/lib/learningCardsData.ts` from approved card files | Private card folder |
+| `eval-card-triggers.mts` | Runs the invented messages for the card phrase rules (`src/lib/cardTriggerEval.ts`) and prints the ones missed or wrongly offered; no model, no network | Nothing |
 | `build-draft-cards.mts` | Collects draft cards for testing on a dev site only | Private card folder |
 | `build-stretch-card-drafts.mts` | Writes Stretch's fallacy cards (draft-v1) from the private drafted-text JSON into the private card folder | Private Stretch content JSON, private card folder |
 | `build-module-set.mts` | Builds the coach's private module set (store key `modules`) | Private drafts |
