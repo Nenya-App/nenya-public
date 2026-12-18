@@ -17,10 +17,10 @@ const RULES: Rule[] = [
   { id: 'web-05', test: has(/\b(asked and asked|keep asking|asked (him|her|them) (so many times|over and over))\b/, /\b(nothing (ever )?changes|still)\b/) },
   { id: 'web-02', test: has(/\bnothing i do matters\b/, /\b(worn out|exhausted|drained|no energy|burnt? out)\b/) },
   { id: 'web-06', test: has(/\b(looking after|caring for|take care of|taking care of|look after) (my|our) (mother|father|mom|dad|parents?|partner|husband|wife|child|son|daughter)\b/, /\b(nothing left|exhausted|drained|worn out|no energy)\b/) },
-  { id: 'web-03', test: has(/\bpart of me\b.*\bpart of me\b/) },
-  { id: 'web-07', test: has(/\b(always|was) told (me )?(that )?i (could not|couldn't|was not|wasn't|would never|can't|cannot)\b/) },
+  { id: 'web-03', reports: true, test: has(/\bpart of me\b.*\bpart of me\b/) },
+  { id: 'web-07', reports: true, test: has(/\b(always|was) told (me )?(that )?i (could not|couldn't|was not|wasn't|would never|can't|cannot)\b/) },
   { id: 'web-08', test: has(/\bi have to\b/, /\bno (other )?choice\b/) },
-  { id: 'web-01', test: has(/\b(he|she|they|my \w+) (never (listens?|hears?)|(ignores|brushes|dismisses) me)\b/) },
+  { id: 'web-01', reports: true, test: has(/\b(he|she|they|my \w+) (never (listens?|hears?)|(ignores|brushes|dismisses) me)\b/) },
   // The thinking cards (draft rules, owner, 2026-12-18): what a person says when they are on either end of the move. Narrow on purpose; the coach's own model in Stretch is the other signal.
   { id: 'think-01', reports: true, test: mentionsCliche },
   { id: 'think-02', reports: true, test: has(/\b(what about (when |the time |all the times )?(you|him|her|them|they|me|i)\b|(you'?re|you are) one to talk\b|you (do|did) (it|the same( thing)?) (too|as well)\b|and (you|he|she|they) (don'?t|never|didn'?t)\b[^.?!]{0,30}\b(either|any better)\b)/) },
@@ -29,7 +29,7 @@ const RULES: Rule[] = [
   { id: 'think-05', reports: true, test: (t) => /\b(that'?s|that is) not what i (said|meant)\b|\bputs? words in my mouth\b|\b(twists?|twisted) (my|what i) (words|said)\b|\bmakes? it sound like i (said|think|want|meant)\b|\bacts? like i (said|think|want|meant)\b/.test(t) },
   { id: 'think-06', reports: true, test: (t) => /\b(told|tells|telling|says?|said) (me )?to calm down\b|\b(called|calls|calling|told|says?|said)\b[^.?!]{0,30}\b(too emotional|too sensitive|overreacting|hysterical|irrational|dramatic)\b|\bwho are you to (say|tell|judge|talk)\b|\bwon'?t (listen|hear) (to )?(me )?(because|unless|until)\b[^.?!]{0,30}\b(tone|calm|nicely)\b/.test(t) },
   { id: 'think-07', test: has(/\b(both sides|two sides)\b/, /\b(equal|equally|same weight|just as (valid|true|right)|fair to both)\b/) },
-  { id: 'think-08', reports: true, test: (t) => /\bgish gallop\b|\b(so many|a (long )?list of|dozens of|a ton of|a bunch of) (points|claims|arguments|accusations)\b[^.?!]{0,60}\b(at once|all at once|can'?t answer|cannot answer|every time|one after another)\b|\bcan'?t (answer|keep up with) (all|every) (of )?(them|these|those|the points|the claims)\b/.test(t) },
+  { id: 'think-08', reports: true, test: (t) => /\bgish gallop\b|\b(so many|a (long )?list of|a dozen|dozens of|a lot of|a ton of|a bunch of) (points|claims|arguments|accusations)\b[^.?!]{0,60}\b(at once|all at once|can'?t answer|cannot answer|every time|one after another)\b|\bcan'?t (answer|keep up with) (all|every) (of )?(them|these|those|the points|the claims)\b/.test(t) },
   { id: 'think-09', reports: true, test: (t) => /\b(you'?re|you are|either you'?re) with (us|me) or against (us|me)\b|\bwith (us|me) or against (us|me)\b|\beither you (agree|support|are on)\b[^.?!]{0,60}\bor you(?:'re| are)\b|\bif you (don'?t|do not) (agree|support)\b[^.?!]{0,40}\b(you'?re|you are) (the enemy|against|part of the problem)\b|\ball or nothing\b/.test(t) },
   { id: 'think-10', test: has(/\b(set|hold|keep|state) (a |my |the )?(limit|boundary|line)\b/, /\b(without being|and (still )?stay|and still be|and (still )?remain) (mean|cold|harsh|kind|nice|myself)\b|\bstay(ing)? kind\b|\bstay(ing)? myself\b/) },
   // Requests, "have to", and staying with someone (draft rules, owner, 2026-12-18).
