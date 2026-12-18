@@ -140,8 +140,8 @@ interface Msg {
   note?: string;
   /** Set when the site wrote this reply itself as a pre-written answer: the card shown beneath it. */
   card?: AnswerCardData;
-  /** Set when the site offered a short educational card under this reply (only an invitation: the person decides). */
-  offer?: { id: string; proof: string };
+  /** Set when the site offered short educational cards under this reply, one or two (only an invitation: the person decides). */
+  offers?: { id: string; proof: string }[];
   /** Which of the site's checks shaped this reply ("challenge", "offer"): the page offers "This was a mistake" under it. */
   checked?: string[];
   /** Changes the site made to this reply (a sentence added, sentences removed), with the server's proof of each; sent back only with the receipt request. */
@@ -436,7 +436,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...ownerHeader(), ...reviewerHeader() },
-        body: JSON.stringify({ messages: toWire(next), session, ticket, ...(humanToken ? { human: humanToken } : {}), shown: messages.flatMap((m) => (m.offer ? [m.offer.id] : [])), ...(shared ? { context: shared.text } : {}), ...(languageAck || ackNow ? { languageAck: true } : {}), ...(stanceToSend ? { stance: stanceToSend } : {}), ...(stanceToSend === 'narya' && soften !== null ? { soften } : {}), ...overridesForRequest(), ...consentField() }),
+        body: JSON.stringify({ messages: toWire(next), session, ticket, ...(humanToken ? { human: humanToken } : {}), shown: messages.flatMap((m) => (m.offers ?? []).map((o) => o.id)), ...(shared ? { context: shared.text } : {}), ...(languageAck || ackNow ? { languageAck: true } : {}), ...(stanceToSend ? { stance: stanceToSend } : {}), ...(stanceToSend === 'narya' && soften !== null ? { soften } : {}), ...overridesForRequest(), ...consentField() }),
       });
       if (!res.ok) {
         // Say what went wrong instead of a bare "failed". The server's answer carries a code, a reason and a reference.
@@ -459,6 +459,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
         card?: AnswerCardData;
         answer?: string;
         offer?: { id: string; proof: string };
+        offers?: { id: string; proof: string }[];
         checked?: string[];
         edits?: { kind: 'added' | 'removed' | 'removed-care'; n: number; proof: string }[];
         problem?: string;
@@ -498,7 +499,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
         return;
       }
       if (data.contextFlag) setContextFlag(data.contextFlag);
-      setMessages(data.reply ? [...next, { role: 'assistant', content: data.reply, ...(data.free ? { free: true } : {}), ...(data.voiceProof ? { voiceProof: data.voiceProof } : {}), ...(data.card ? { card: data.card } : {}), ...(data.offer ? { offer: data.offer } : {}), ...(data.checked?.length ? { checked: data.checked } : {}), ...(data.edits?.length ? { edits: data.edits } : {}), ...(data.stretchAside ? { aside: data.stretchAside } : {}), ...(data.offerStretch && stretchAvailable ? { offerStretch: true } : {}) }] : next);
+      setMessages(data.reply ? [...next, { role: 'assistant', content: data.reply, ...(data.free ? { free: true } : {}), ...(data.voiceProof ? { voiceProof: data.voiceProof } : {}), ...(data.card ? { card: data.card } : {}), ...(data.offers?.length ? { offers: data.offers } : data.offer ? { offers: [data.offer] } : {}), ...(data.checked?.length ? { checked: data.checked } : {}), ...(data.edits?.length ? { edits: data.edits } : {}), ...(data.stretchAside ? { aside: data.stretchAside } : {}), ...(data.offerStretch && stretchAvailable ? { offerStretch: true } : {}) }] : next);
       setTicket(data.ticket);
       touch();
       setDraft('');
@@ -922,7 +923,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                     </div>
                   )}
                   {m.card && <AnswerCard card={m.card} />}
-                  {m.offer && <LearningOffer cardId={m.offer.id} />}
+                  {(m.offers ?? []).map((o) => <LearningOffer key={o.id} cardId={o.id} />)}
                   {/* Once per conversation: only under the first reply that carried the offer. */}
                   {m.offerStretch && stance === 'vilya' && i === messages.length - 1 && (
                     <div className="ml-9 text-sm">
@@ -992,7 +993,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                     Keep a record, or report a problem
                   </summary>
                   <div className="pt-3">
-                    <TranscriptTools offers={messages.flatMap((m, i) => (m.offer ? [{ after: i, id: m.offer.id, proof: m.offer.proof }] : []))}
+                    <TranscriptTools offers={messages.flatMap((m, i) => (m.offers ?? []).map((o) => ({ after: i, id: o.id, proof: o.proof })))}
                       edits={messages.flatMap((m, i) => (m.edits ?? []).map((e) => ({ after: i, ...e })))} messages={toWire(messages)} context={shared?.text} session={session} ticket={ticket} summary={summary} maxTurns={MAX_TURNS} answered={messages.flatMap((m, i) => (m.card ? [{ index: i, title: m.card.title, partial: m.card.partial }] : []))} />
                   </div>
                 </details>
@@ -1208,7 +1209,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
               {(stage === 'done' || capped || timedOut) && <ReportDownloads report={report} />}
 
               {stage === 'done' && (
-                <TranscriptTools offers={messages.flatMap((m, i) => (m.offer ? [{ after: i, id: m.offer.id, proof: m.offer.proof }] : []))}
+                <TranscriptTools offers={messages.flatMap((m, i) => (m.offers ?? []).map((o) => ({ after: i, id: o.id, proof: o.proof })))}
                       edits={messages.flatMap((m, i) => (m.edits ?? []).map((e) => ({ after: i, ...e })))} messages={toWire(messages)} context={shared?.text} session={session} ticket={ticket} stopped={stopped} summary={summary} maxTurns={MAX_TURNS} answered={messages.flatMap((m, i) => (m.card ? [{ index: i, title: m.card.title, partial: m.card.partial }] : []))} />
               )}
             </>

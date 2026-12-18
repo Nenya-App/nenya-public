@@ -6,7 +6,7 @@
 // Contradiction cannot be detected by matching phrases and is not guarded: it is what the evaluations measure.
 import type { LearningCard } from './learningCards.ts';
 
-export const MAX_SHOWN = 4;
+export const MAX_SHOWN = 10;
 
 /** The ids in a request's `shown` list that name a known card, at most MAX_SHOWN, without repeats. */
 export function shownCardIds(raw: unknown, known: Set<string>): string[] {

@@ -27,7 +27,7 @@ const ask = async (extra: object = {}) => {
 
 // the pure pieces
 import { withoutRepeatedSentences } from '../src/lib/coachRepeat.ts';
-ok('only known ids are taken, once each, at most four', JSON.stringify(shownCardIds(['conn-01', 'x', 'conn-01', 5, 'conn-02'], new Set(['conn-01', 'conn-02']))) === '["conn-01","conn-02"]' && shownCardIds(['a', 'b', 'c', 'd', 'e', 'f'], new Set(['a', 'b', 'c', 'd', 'e', 'f'])).length === MAX_SHOWN && shownCardIds('nope', new Set(['a'])).length === 0);
+ok('only known ids are taken, once each, at most ten', JSON.stringify(shownCardIds(['conn-01', 'x', 'conn-01', 5, 'conn-02'], new Set(['conn-01', 'conn-02']))) === '["conn-01","conn-02"]' && shownCardIds(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l'], new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l'])).length === MAX_SHOWN && MAX_SHOWN === 10 && shownCardIds('nope', new Set(['a'])).length === 0);
 ok('the card\'s own words for comparison leave out fragments too short to compare', shownCardTexts([card('conn-01', 'T')]).length === 2 && shownCardTexts([card('conn-01', 'T')]).every((t) => t.split(/\s+/).length >= 10));
 ok('the sentences that restate a card are taken out, and a reply with none, or only those, is returned unchanged', withoutRepeatedSentences('It sounds hard. ' + BODY + ' What is it like for you?', [BODY]) === 'It sounds hard. What is it like for you?' && withoutRepeatedSentences('It sounds hard.', [BODY]) === 'It sounds hard.' && withoutRepeatedSentences(BODY, [BODY]) === BODY);
 

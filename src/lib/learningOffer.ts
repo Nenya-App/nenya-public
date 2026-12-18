@@ -1,14 +1,16 @@
 // When the coach OFFERS a short educational card (docs/learning-cards-scope.md). It is only ever an invitation: the person decides whether to read it, read another,
 // or move on, and nothing is blocked or ended. Rules, in order:
 //  - never when the crisis check has flagged the message (care comes first);
-//  - at most two offers in a conversation, and never a card already offered;
+//  - at most MAX_OFFERS offers in a conversation (and MAX_OFFERS_PER_TURN under one reply: src/lib/offerRanking.ts), and never a card already offered;
 //  - a person who is REPORTING that someone used a hateful word on them is not offered a card about using one;
 //  - only a card that is approved and built into the site can be offered;
 //  - a match counts only at or above a minimum severity (the list's severities still need a person's calibration, so the default is 2);
 //  - abuse aimed at the coach is offered the card about that.
 import type { Hit } from './lexicon.ts';
 
-export const MAX_OFFERS = 2;
+/** Offers in one conversation (owner, 2026-12-18; was 2), and offers under one reply. */
+export const MAX_OFFERS = 10;
+export const MAX_OFFERS_PER_TURN = 2;
 
 /** For each kind of language found, the cards to offer, in order. */
 export const OFFER_MAP: Record<string, string[]> = {
