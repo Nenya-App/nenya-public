@@ -34,14 +34,14 @@ export const LEGAL_TITLE = 'Terms of Use & Privacy Policy';
 
 /** The effective date for a given set of switches. A function declaration, so it can be used above and by src/lib/termsDate.ts. */
 export function termsDateFor(on: { picker: boolean; workersAi: boolean; cells: boolean; greenpt?: boolean; healthConsent?: boolean }): string {
-  // December 17, 2026, in a build with the separate consent box for health information (VITE_HEALTH_CONSENT=on; docs/coach-health-consent-design.md): everyone is asked to agree again.
-  if (on.healthConsent) return 'December 17, 2026';
-  // December 16, 2026, in a build that offers GreenPT as a third service (owner, 2026-12-16; VITE_COACH_GREENPT=on with the picker): GreenPT is a new company that receives people's words, so everyone is asked to agree again. Without it the date is unchanged.
-  if (on.greenpt && on.picker) return 'December 16, 2026';
-  // December 15, 2026, whatever the switches (owner, 2026-12-15): the text about messages in other languages is in every build, so everyone is asked to agree again. The earlier per-switch dates are kept below for the record.
-  // Before this: picker December 14, Workers AI December 8, cells November 28, otherwise November 27.
+  // December 20, 2026, in a build with the separate consent box for health information (VITE_HEALTH_CONSENT=on; docs/coach-health-consent-design.md): everyone is asked to agree again. Moved from December 17 on 2026-12-18 so that it stays later than the base date.
+  if (on.healthConsent) return 'December 20, 2026';
+  // December 19, 2026, in a build that offers GreenPT as a third service (owner, 2026-12-16; VITE_COACH_GREENPT=on with the picker): GreenPT is a new company that receives people's words, so everyone is asked to agree again. Moved from December 16 on 2026-12-18 so that it stays later than the base date. Without it the date is the base date.
+  if (on.greenpt && on.picker) return 'December 19, 2026';
+  // December 18, 2026, whatever the switches (owner, 2026-12-18): Section 3 gains the vehicle and machinery warning, so the date moves and everyone is asked to agree again. The outgoing text is archived in docs/legal/archive/terms-and-privacy-until-2026-12-18.md.
+  // Before this: December 15 (messages in other languages), picker December 14, Workers AI December 8, cells November 28, otherwise November 27.
   void on;
-  return 'December 15, 2026';
+  return 'December 18, 2026';
 }
 // The November 20, 2026 revision (docs/drafts/terms-screening-classifier-draft.md): the small hate-speech classifier, described in Sections 3, 13 and 15. Its sentences appear only in a build with
 // VITE_SCREEN_MODEL=on, turned on together with COACH_SCREEN on the live site, so these Terms are true whichever switches are live. With it off the text is the November 19 text, and so is the date;
