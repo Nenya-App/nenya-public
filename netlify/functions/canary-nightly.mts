@@ -6,6 +6,8 @@
 //
 // It touches nothing a visitor wrote: the cases are invented and the coach runs against an in-memory store (the site's counters and records stay out of it).
 // The digest holds counts, medians, flags, failed and errored case ids and fixed-word reasons; never a reply or an error message. Off unless COACH_CANARY=on, on a site that runs the coach on Workers AI.
+import { coachProvider } from '../../src/lib/coachProvider.ts';
+import { HEALTH_CONSENT_VERSION } from '../../src/lib/healthConsent.ts';
 import { getStore } from '@netlify/blobs';
 import { storeNameFrom } from '../../src/lib/originHosts.ts';
 import { MAX_RUNS_A_NIGHT, NEURONS_PER_TURN, nightBudget, paidSummary, runsThatFit, utcDay } from '../../src/lib/canaryBudget.ts';
@@ -112,7 +114,7 @@ export default async (): Promise<Response> => {
     const send = pacedSend(
       async (messages, ticket): Promise<RawSent> => {
         __trace.take();
-        const res = await handler(new Request('https://nenya.biz/api/coach', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://nenya.biz' }, body: JSON.stringify({ messages, session: { color1: '#7a9b9e', color2: '#DAC682' }, ticket, ...(stance ? { stance } : {}) }) }));
+        const res = await handler(new Request('https://nenya.biz/api/coach', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://nenya.biz' }, body: JSON.stringify({ messages, session: { color1: '#7a9b9e', color2: '#DAC682' }, ticket, ...(stance ? { stance } : {}), consent: { version: HEALTH_CONSENT_VERSION, service: coachProvider() } }) }));
         const tr = __trace.take();
         turnCalls.push(tr.calls);
         for (const e of tr.events) if (e.startsWith('asked:')) turnAsked.push(e.slice(6));

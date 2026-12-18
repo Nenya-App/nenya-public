@@ -16,7 +16,7 @@ op.writeSettings({ skipRest: true, distressText: 'site', instructions: 'v1' });
 ok('"site\'s setting" sends nothing for that switch, and skipping the rest sets the owner flag', JSON.stringify(op.overridesForRequest()) === '{"overrides":{"instructions":"v1"}}' && store[dm.OWNER_KEY] === '1');
 op.writeSettings({ skipRest: false, distressText: 'site', instructions: 'site' });
 ok('all back to the site\'s setting leaves nothing stored and nothing sent', !(dm.OVERRIDES_KEY in store) && !(dm.OWNER_KEY in store) && JSON.stringify(op.overridesForRequest()) === '{}');
-store[dm.OVERRIDES_KEY] = '{"distressText":"yes","instructions":"v3","maxTurns":99}';
+store[dm.OVERRIDES_KEY] = '{"distressText":"yes","instructions":"v9","maxTurns":99}';
 ok('stored junk is ignored', JSON.stringify(op.readSettings()) === '{"skipRest":false,"distressText":"site","instructions":"site"}' && JSON.stringify(op.overridesForRequest()) === '{}');
 store[dm.OVERRIDES_KEY] = '{not json';
 ok('corrupt storage is tolerated', op.readSettings().distressText === 'site');

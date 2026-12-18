@@ -37,6 +37,8 @@ export interface Answer {
    * given; the coach picks the version for the provider actually in use, so an answer never names the wrong service. Its checks point at the Terms.
    */
   workersAi?: { short?: string; full?: string[]; checks: Check[] };
+  /** The same answer when the coach runs on GreenPT (owner, 2026-12-16). Only what differs from the default is given. */
+  greenpt?: { short?: string; full?: string[]; checks: Check[] };
 }
 
 const TERMS = 'src/lib/legalDocument.ts';
@@ -224,6 +226,22 @@ export const ANSWERS: Answer[] = [
         { claim: 'we do not store messages or replies', file: TERMS, has: 'We do not store your messages or the replies and do not write them to our logs' },
       ],
     },
+    greenpt: {
+      short: 'Your messages go through our server to GreenPT, which runs the model that writes the replies. We do not store your messages or the replies, and we do not write them to our logs; they exist in your browser tab and are gone when you close it. GreenPT says it does not train AI on them and keeps requests only in memory.',
+      full: [
+        'The coach demo is the one place on the site where what you type is sent to an AI service. Your messages are sent through our server, hosted by Netlify, to GreenPT, which runs the model that writes the replies. A conversation is limited to five exchanges, and each message to 500 characters.',
+        'We do not store your messages or the replies, and we do not write them to our logs. They exist in your browser tab and disappear when you close it. The one exception is a transcript you choose to send us, which we keep for the time you chose. Netlify, like any host, keeps ordinary connection logs.',
+        'GreenPT handles what it receives under its own terms and privacy policy, which we do not control. It says it does not use what you send through its API to train AI models and keeps requests only in memory, with error logs and usage records that hold no message text; it does not say how long backups are kept. We use its European endpoint, and we cannot check any of this ourselves. GreenPT and Netlify may process data outside your country. Before your message is sent, the page replaces some common identifiers (such as email addresses, phone numbers, street addresses, and some names) with placeholders, and our server does it again. This is not a guarantee, and most names will not be caught, so please keep names, contact details, and other identifying information out of what you write.',
+        'If you choose to bring parts of a reflection report to the coach, those words go the same way as a message and through the same checks; the answer about sharing a report explains it.',
+        'We say "Nenya does not keep the conversation" and not "nothing is kept anywhere", because the services that run the model have their own policies and logs. If you download a transcript, the file stays with you.',
+      ],
+      checks: [
+        { claim: 'messages go through our server to GreenPT', file: TERMS, has: 'Your messages go through our server (hosted by Netlify) to GreenPT, which runs the model that writes the replies' },
+        { claim: 'GreenPT says it does not train on it and keeps requests only in memory', file: TERMS, has: 'GreenPT says it never uses what you send through its API to train AI models, and that it keeps API requests only in memory' },
+        { claim: 'may process data outside your country', file: TERMS, has: 'GreenPT and Netlify may process data outside your country' },
+        { claim: 'we do not store messages or replies', file: TERMS, has: 'We do not store your messages or the replies and do not write them to our logs' },
+      ],
+    },
   },
   {
     id: 'n-report-share', part: 'nenya', title: 'Can the coach see my report? Sharing part of a report',
@@ -254,6 +272,18 @@ export const ANSWERS: Answer[] = [
       ],
       checks: [
         { claim: 'the shared words go the same way as a message, to Workers AI', file: WAI_TERMS, has: 'to Cloudflare\'s Workers AI service, which runs the model that writes the replies' },
+        { claim: 'what is shared is not stored', file: TERMS, has: 'We do not store what you share' },
+      ],
+    },
+    greenpt: {
+      full: [
+        'A reflection report is made on your device and stays there. Nothing from it reaches the coach unless you choose to bring parts of it, and you do not need to have made a report, or to share anything from one, to use the coach.',
+        'If you choose to, the page lists your report in pieces with nothing selected, and shows you exactly the words that would be sent, with identifiers replaced as in a message. For a color, the words name the palette it comes from and add a short note about that palette: an image, and a few rough guesses at feelings and needs. They are starting points, not a measurement: no color has a fixed meaning, and Nenya is not a scientific or medical instrument.',
+        'What you share goes through our server to GreenPT along with your messages, in the same way and through the same checks: identifiers are replaced, text that looks like instructions to the coach is left out, and the crisis check runs. If the shared text is flagged, you see the safety notice and the coach responds with care; the conversation continues. We do not store what you share. It appears in a signed transcript if you ask for one.',
+        'You can share nothing and talk about something else at any time.',
+      ],
+      checks: [
+        { claim: 'the shared words go the same way as a message, to GreenPT', file: TERMS, has: 'to GreenPT, which runs the model that writes the replies' },
         { claim: 'what is shared is not stored', file: TERMS, has: 'We do not store what you share' },
       ],
     },
@@ -365,6 +395,18 @@ export const ANSWERS: Answer[] = [
         { claim: 'only a two-letter code; not stored or logged', file: TERMS, has: 'neither stores nor logs it' },
       ],
     },
+    greenpt: {
+      short: 'For now, the coach demo is open only to connections our host places in the United States and its territories, while we work out what offering it elsewhere would require. Everything else on Nenya works everywhere. It does not send what you write, apart from a few optional buttons.',
+      full: [
+        'For now, the coach demo is open only to connections our host places in the United States, including Puerto Rico, Guam, the U.S. Virgin Islands, American Samoa, the Northern Mariana Islands and the U.S. Minor Outlying Islands, while we work out what offering it elsewhere would require.',
+        'Our host, Netlify, works out the country from your connection\'s IP address and gives our code only a two-letter country code. We use it for this check, send it back only to your own page, and neither store nor log it. The lookup can be wrong, most often because of a VPN, and we cannot change it by hand.',
+        'Everything else on Nenya works everywhere and does not send what you write. That includes the breathing tool, the six Lenses and the report you can make from them. The site counts visits to each part as plain daily totals, and a few optional buttons ask an outside service (for example about a color). The Terms list them.',
+      ],
+      checks: [
+        { claim: 'US-only for now, while offering it elsewhere is worked out', file: TERMS, has: 'while we work out what offering it elsewhere would require' },
+        { claim: 'only a two-letter code; not stored or logged', file: TERMS, has: 'neither stores nor logs it' },
+      ],
+    },
   },
   {
     id: 'n-limits', part: 'nenya', title: 'Why the coach is limited',
@@ -421,6 +463,21 @@ export const ANSWERS: Answer[] = [
         { claim: 'Gemma 4 on Workers AI, Apache 2.0, the maker does not receive messages', file: WAI_TERMS, has: 'an open model released by Google under the Apache 2.0 license, which runs on Cloudflare\'s own computers: Google does not receive your messages' },
         { claim: 'not encrypted from Cloudflare', file: WAI_TERMS, has: 'it is not encrypted from Cloudflare' },
         { claim: 'the Workers AI default model', file: PROVIDER, has: "WORKERS_AI_DEFAULT_MODEL = '@cf/google/gemma-4-26b-a4b-it'" },
+        { claim: 'on-device processing is a goal, not built', file: about('PrivacyPromise'), has: 'We are not there yet' },
+      ],
+    },
+    greenpt: {
+      short: 'The coach\'s replies are written by an AI language model{model_clause}, which runs on GreenPT\'s service. GreenPT reads your message in order to answer it; it is not encrypted from GreenPT. The site is hosted by Netlify, and the code is public so you can read how it works. The coach is a prototype, and some protections we hope to build do not exist yet.',
+      full: [
+        'The replies come from an AI language model{model_clause}, which runs on GreenPT\'s service and which GreenPT\'s website lists as based on Mistral Small 3.2. Your messages go from your browser to our server, hosted by Netlify, and from there to GreenPT. The company that made the model does not receive them.',
+        'GreenPT reads your message in order to answer it; it is not encrypted from GreenPT. GreenPT says it does not train AI on what you send through its API and keeps requests only in memory. Our server also reads your message, in memory, to scrub it and screen it first, and does not store it.',
+        'The page and the server also replace common identifiers with placeholders before a message is sent, check each message for signs of crisis, and screen for attempts to give the coach instructions. These checks are simple, mostly phrase matching, and can miss things or flag harmless words.',
+        'The coach is an early prototype. On-device processing, where your most private reflections would never touch a server, is a goal and not something that exists yet. Nenya\'s source code is public under the GNU Affero General Public License, so you can read how the site handles data instead of taking our word for it.',
+      ],
+      checks: [
+        { claim: 'what GreenPT lists the model as; its maker does not receive messages', file: TERMS, has: 'GreenPT’s website lists it as based on Mistral Small 3.2, a model from the French company Mistral AI, which does not receive your messages' },
+        { claim: 'not encrypted from GreenPT', file: TERMS, has: 'it is not encrypted from GreenPT' },
+        { claim: 'the GreenPT default model', file: PROVIDER, has: "GREENPT_DEFAULT_MODEL = 'green-l-raw'" },
         { claim: 'on-device processing is a goal, not built', file: about('PrivacyPromise'), has: 'We are not there yet' },
       ],
     },
@@ -902,6 +959,16 @@ export const ANSWERS: Answer[] = [
         { claim: 'messages pass to Workers AI', file: WAI_TERMS, has: 'to Cloudflare\'s Workers AI service, which runs the model that writes the replies' },
       ],
     },
+    greenpt: {
+      full: [
+        'Wanting to know whether you can trust this is reasonable, and there is a straight answer. Nenya is provided free of charge. It has no advertising, no tracking cookies, and no accounts, and it does not sell, share, or monetize data. The project is supported by donations, and it says so.',
+        'For the coach specifically: Nenya does not keep the conversation. Your messages pass through our server to GreenPT, which runs the model that writes the replies; GreenPT says it keeps requests only in memory and does not train AI on them. Our web host keeps ordinary connection logs, Nenya keeps plain daily totals with no information about who produced them, and a one-way daily code applies the daily limit. The Terms describe each of these, and the code is public, so you can check rather than take our word for it.',
+        'If something still doesn\'t sit right with you, that is worth listening to. What would help you feel able to trust it, or not?',
+      ],
+      checks: [
+        { claim: 'messages pass to GreenPT', file: TERMS, has: 'to GreenPT, which runs the model that writes the replies' },
+      ],
+    },
   },
   {
     id: 'c-stopped', part: 'coach', title: 'Why did the coach stop or end the conversation',
@@ -1326,6 +1393,8 @@ export function aboutAnswerFor(text: string): Answer | null {
 // exact commit this build was made from, the most precise place to review the code), and {model_clause} (the model's name, from the model actually in use).
 // A model that is not listed here is simply not named, so a change of model can never leave a wrong name behind: add the new one here to name it.
 export const MODEL_NAMES: Record<string, string> = {
+  gemma4: 'Gemma 4',
+  'green-l-raw': 'green-l-raw',
   'e2ee-gemma-4-26b-a4b-uncensored-p': 'Gemma 4 26B A4B Uncensored',
   'e2ee-qwen-2-5-7b-p': 'Qwen 2.5 7B', // the model until 2026-11-16 (still named for older transcripts)
   '@cf/google/gemma-4-26b-a4b-it': 'Gemma 4 (26B-A4B)',
@@ -1341,12 +1410,12 @@ export interface FillContext {
   /** The commit the build was made from (full or short). */
   commit?: string;
   /** Which service runs the model (src/lib/coachProvider.ts). Picks the answer's Workers AI version when there is one. */
-  provider?: 'venice' | 'workers-ai';
+  provider?: 'venice' | 'workers-ai' | 'greenpt';
 }
 
 /** The answer as it reads for the provider in use: its Workers AI version's short and full text where it has them. */
-export function forProvider(a: Answer, provider: 'venice' | 'workers-ai' | undefined): Answer {
-  const w = provider === 'workers-ai' ? a.workersAi : undefined;
+export function forProvider(a: Answer, provider: 'venice' | 'workers-ai' | 'greenpt' | undefined): Answer {
+  const w = provider === 'workers-ai' ? a.workersAi : provider === 'greenpt' ? a.greenpt : undefined;
   return w ? { ...a, short: w.short ?? a.short, full: w.full ?? a.full } : a;
 }
 

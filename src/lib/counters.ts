@@ -48,6 +48,19 @@ export const FIXED_EVENTS = [
   'coach.mistake.offer',
   'coach.mistake.form',
   // The screening model in shadow mode (docs/coach-screening-flow-scope.md): a count per band, whether the phrase matcher also acted, and how often the model could not answer in time. Counts only: no message, no score.
+  // Stretch (docs/coach-stretch-scope.md): whether it asked first, ran, was set aside or was softened; whether a pattern was noticed; and a pattern card offered. Counts only.
+  'coach.stretch.ask',
+  'coach.stretch.runs',
+  'coach.stretch.aside',
+  'coach.stretch.softened',
+  'coach.stretch.notice.one',
+  'coach.stretch.notice.none',
+  'coach.stretch.notice.phrase',
+  'coach.offer.stretch',
+  // The harm check (docs/coach-harm-check-cloudflare.md): how often it answered yes, no, or not in time. Counts only.
+  'coach.harm.yes',
+  'coach.harm.no',
+  'coach.harm.unavailable',
   'coach.screen.unavailable',
   'coach.screen.band.high',
   'coach.screen.band.mid',
@@ -61,6 +74,13 @@ export const FIXED_EVENTS = [
   'submission.duplicate-refused', // an identical repeat was refused (nothing new kept)
   'submission.refused.no-adult', // a send arrived without the 18-or-older confirmation (the page should never do this)
   'coach.report.duplicate-refused', // the same signed transcript with the same choices was sent again and refused
+  // Reviewer codes and the scoring panel (docs/coach-review-panel-scope.md): counts only, never a code, a label or the reviewer's words.
+  'coach.report.review', // a transcript arrived with a reviewer's scores
+  'coach.report.review.serious', // and the reviewer marked a serious problem
+  'coach.review.accepted', // the owner accepted a review on the admin page
+  'coach.reviewer.check.valid', // the coach page checked a reviewer code and it was valid
+  'coach.reviewer.check.invalid', // it was not
+  'coach.reviewer.check.limited', // too many wrong codes from one connection today: not checked
   // The guestbook (src/lib/guestbook.ts): a signature, and a second one refused that day.
   'guestbook.signed',
   'guestbook.refused.once',

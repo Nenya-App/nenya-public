@@ -67,6 +67,7 @@ if the model changes.
 | `layers-report.mts` | Compares saved persona runs made with `--layers` (bake-off or eval-persona): how often the model's first reply broke a check, how often the outer layers rescued it, which guards did the work, which cases nothing caught (docs/outer-layers-scope.md) | none (no calls) |
 | `record-neurons.mts` | Adds Neurons you spent by hand to the nightly canary's ledger (the bake-off and full-exchange scripts do it for you; `--no-record` skips) so the canary does not spend what you already did | Netlify CLI |
 | `apply-lens-copy.mts` | Runs after `vite build`. With `VITE_LENS_COPY=on`, puts the lens vocabulary into the static public files the page code does not render (about-nenya.html, why-nenya.html, llms.txt); with it off, does nothing | Node |
+| `apply-page-voice.mts` | Runs after `vite build`. With `VITE_PAGE_VOICE=on`, builds `/read-page.js` and adds it to the built Why Nenya page ("Read this page", docs/read-this-page.md); with it off, does nothing | Node |
 | `duet-eval.mts` | Full-exchange tests: Venice plays an invented person turn by turn against the real coach on Workers AI; writes transcripts and a read-first summary to a private folder (docs/duet-eval.md) | Venice testing key, Cloudflare account |
 | `troll-arena.mts` | The troll arena: a local model plays one of 30+ invented trolls against the real coach (every layer) while you watch a live page on 127.0.0.1; paired guards on/off arms; writes a counts-only digest and a self-contained replay.html to a private folder (docs/troll-arena.md). `run-troll-arena.sh` starts it from a fresh shell | LM Studio, Cloudflare account (Workers AI coach) |
 | `export-onnx.py` | Exports the cardiffnlp model to int8 ONNX for `netlify/functions/screen.mts` | Research folder, Python packages onnx, onnxruntime and torch |
@@ -100,5 +101,13 @@ if the model changes.
 | `render-logo-assets.mts` | Draws every static logo asset from the live gem in headless Chrome (`docs/logo-regeneration.md`) | Chrome |
 | `render-logo-video.mts` | Renders the live gem as frames, then as animated WebP and MP4/WebM | Chrome, img2webp (ffmpeg optional) |
 | `lib/brandedPdf.mts` | Shared by the two PDF scripts | n/a |
+| `try-greenpt-tools.sh`, `try-greenpt-tools.mjs` | Tries GreenPT's decision, matching and speech-to-text models on invented messages; the key is typed at a hidden prompt (`docs/greenpt-tools-scope.md`) | Network, a GreenPT key, macOS `say` |
+| `try-greenpt-patterns.sh`, `try-greenpt-patterns.mjs` | Measures GreenPT's pattern noticing on the private file of invented messages; counts only; the key is typed at a hidden prompt | Network, a GreenPT key, the examples file |
+| `try-clef-ovh.sh`, `clef-remote.py`, `export-pattern-test.mjs`, `pattern-questions.mjs` | The same pattern test with the open model Clef-flash (the one behind `metis`) on a GPU machine you rent, reached over SSH; counts and the card's measured power. No API key; delete the machine afterwards | An Ubuntu machine with an NVIDIA card of 24 GB or more, your SSH key, the examples file |
+| `try-clef-cloudflare.sh`, `try-clef-cloudflare.mjs` | The same pattern test with Clef-flash on Cloudflare Workers AI, by default a small sample; counts and Neurons. Uses the daily allowance the live coach shares | Network, a Workers AI token and account ID (typed at prompts), the examples file |
+| `try-clef-harm.sh`, `try-clef-harm.mjs`, `harm-check.mjs` | Whether a Workers AI model (by default Clef, Clef-omni and Qwen3 30B) notices described harm or control better than the phrase lists, on invented messages; counts and message ids | Network, a Workers AI token and account ID, the private messages file |
+| `try-notice-compare.sh`, `try-notice-compare.mjs`, `notice-check.mjs` | Whether Gemma 4 or Clef names the twenty shortlisted patterns well enough, against a bar set beforehand | With a Workers AI token at a hidden prompt |
+| `compare-instructions.sh` | Plays the safety set with two instruction versions on Cloudflare Workers AI and lists what changed; the token is typed at a hidden prompt | Network, a Workers AI token |
+| `make-reviewer-code.mjs` | Makes one reviewer code and its `COACH_REVIEWER_CODES` entry; nothing is saved | None |
 
 When you add a script, add a row here in the same change. `tests/docs-drift.test.mts` checks that every script is listed.

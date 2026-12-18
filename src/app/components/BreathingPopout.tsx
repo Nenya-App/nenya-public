@@ -1,4 +1,5 @@
 import { AnimatePresence } from 'motion/react';
+import { VEHICLE_WARNING } from '../../lib/safetyWarnings';
 import * as m from 'motion/react-m';
 import { X } from 'lucide-react';
 import { Button } from './ui/button';
@@ -189,6 +190,7 @@ export function BreathingPopout({
                     {technique && (
                       <p className="text-xs text-muted-foreground text-center">{PRESETS.find((p) => sameTechnique(technique, p))?.desc ?? `Your own pace: ${paceLabel(technique)} seconds`}</p>
                     )}
+                    <p className="text-xs font-medium text-center">{VEHICLE_WARNING}</p>
                     <p className="text-xs text-muted-foreground text-center">Stop and return to normal breathing if you feel dizzy or lightheaded. If a pace feels too long, choose a shorter one and build up gradually.</p>
                     <CustomBreath technique={technique} onApply={onTechniqueChange} steady={STEADY} />
                   </div>

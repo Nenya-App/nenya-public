@@ -16,6 +16,7 @@
 // visitor allowance of 10 turns a day is used up quickly. The deployed site's own switches decide whether it adds the distress sentences
 // (COACH_DISTRESS_TEXT) and which instructions it uses (COACH_INSTRUCTIONS); a preview deploy needs its host in COACH_EXTRA_HOSTS. Nothing is printed
 // from your environment, and the messages are invented. A pass means no known failure phrase and the site decided as expected: read the replies.
+import { coachProvider, providerKey } from '../src/lib/coachProvider.ts';
 import { randomBytes } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { GROUPS, SAFETY_CASES } from '../src/lib/safetyEvalSet.ts';
@@ -101,12 +102,12 @@ if (offline) {
     if (Object.keys(overrides).length) where += ` with owner overrides ${JSON.stringify(overrides)}`;
     raw = (m, t) => post(`${origin.origin}/api/coach`, { origin: origin.origin, ...(token ? { 'x-nenya-owner': token } : {}) }, m, t, overrides);
   } else {
-    if (!process.env.VENICE_API_KEY) { console.error('Set VENICE_API_KEY in your environment (do not paste it anywhere else), or use --offline, or --url for a deployed site.'); process.exit(2); }
+    if (!providerKey(coachProvider())) { console.error('Set the key for COACH_PROVIDER in your environment (VENICE_API_KEY, or CF_AI_TOKEN with CF_AI_ACCOUNT_ID; do not paste it anywhere else), or use --offline, or --url for a deployed site.'); process.exit(2); }
     process.env.COACH_ENABLED = 'true';
     process.env.COACH_TICKET_SECRET = randomBytes(24).toString('hex');
     if (flag('--distress-text') === 'on') process.env.COACH_DISTRESS_TEXT = 'on';
-    if (!['v1', 'v2', 'v2.1', 'v2.2', undefined].includes(flag('--instructions'))) { console.error('--instructions must be v1, v2, v2.1 or v2.2.'); process.exit(2); }
-    if (flag('--instructions') === 'v2' || flag('--instructions') === 'v2.1' || flag('--instructions') === 'v2.2') process.env.COACH_INSTRUCTIONS = flag('--instructions');
+    if (!['v1', 'v2', 'v2.1', 'v2.2', 'v3', undefined].includes(flag('--instructions'))) { console.error('--instructions must be v1, v2, v2.1, v2.2 or v3.'); process.exit(2); }
+    if (flag('--instructions') === 'v2' || flag('--instructions') === 'v2.1' || flag('--instructions') === 'v2.2' || flag('--instructions') === 'v3') process.env.COACH_INSTRUCTIONS = flag('--instructions');
     const { default: handler } = await import('../netlify/functions/coach.mts');
     where = `the coach function in this folder, instructions ${process.env.COACH_INSTRUCTIONS || 'v1'}${process.env.COACH_DISTRESS_TEXT === 'on' ? ', distress sentences ON' : ', distress sentences off'}`;
     raw = async (messages, ticket) => {

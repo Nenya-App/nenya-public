@@ -10,10 +10,10 @@ const root = process.argv[2];
 if (!root) { console.error('usage: build-draft-cards.mts <private card folder>'); process.exit(1); }
 const out: unknown[] = [];
 const left: string[] = [];
-for (const sub of ['cleaned', 'history', 'thinking', 'ideas', 'fallacies']) {
+for (const sub of ['cleaned', 'history', 'thinking', 'ideas', 'web', 'fallacies']) {
   const dir = join(root, sub);
   if (!existsSync(dir)) continue;
-  for (const f of readdirSync(dir).filter((x) => /^(prop|dehum|conn|ai|hist|idea|think|finf|fprem|fgen|fcause|fstat|frel|fherr)-\d\d-.*\.md$/.test(x)).sort()) {
+  for (const f of readdirSync(dir).filter((x) => /^(prop|dehum|conn|ai|hist|idea|think|web|finf|fprem|fgen|fcause|fstat|frel|fherr)-\d\d-.*\.md$/.test(x)).sort()) {
     const r = parseCard(readFileSync(join(dir, f), 'utf8'));
     if (!r) { left.push(`${f}: not in the expected shape`); continue; }
     if (!/^draft/i.test(r.status) || /merged|hold/i.test(r.status)) continue;

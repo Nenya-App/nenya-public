@@ -53,3 +53,14 @@ export async function countTurn(store: CounterStore, cap: number, enforce: boole
     return true;
   }
 }
+
+/** Whether a new conversation would be refused today, without counting anything. A store that fails reads as not reached, as in countTurn. */
+export async function capReached(store: CounterStore, cap: number, now = new Date(), key = KEY): Promise<boolean> {
+  try {
+    const cur = await store.getWithMetadata(key, { type: 'text' });
+    const [d, c] = (cur?.data ?? '').split(':');
+    return (d === capDay(now) ? Number(c) || 0 : 0) >= cap;
+  } catch {
+    return false;
+  }
+}

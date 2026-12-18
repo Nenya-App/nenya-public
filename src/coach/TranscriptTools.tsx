@@ -23,6 +23,10 @@ import {
   type TranscriptMsg,
 } from '../lib/transcript';
 
+import { consentField } from '../lib/healthConsent';
+import { ReviewPanel, emptyReview, reviewBlocksSend, reviewToSend, type ReviewState } from './ReviewPanel';
+import { reviewOn, reviewerHeader, useReviewerCode } from './reviewerCode';
+
 const ENDPOINT = '/api/coach';
 const MAX_SHARE_CHARS = 19000; // the report form's limit is 20,000
 
@@ -89,7 +93,7 @@ export function TranscriptTools({ messages, session, context = '', ticket, stopp
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'receipt', messages, session, ...(termsReceiptForRequest() ? { terms: termsReceiptForRequest() } : {}), ...(offers.length ? { offers } : {}), ...(edits.length ? { edits } : {}), ...(summary ? { summary: { text: summary.text, proof: summary.proof } } : {}), ...(context ? { context } : {}), ticket, ...(stopped ? { stopped: true } : {}) }),
+        body: JSON.stringify({ action: 'receipt', ...consentField(), messages, session, ...(termsReceiptForRequest() ? { terms: termsReceiptForRequest() } : {}), ...(offers.length ? { offers } : {}), ...(edits.length ? { edits } : {}), ...(summary ? { summary: { text: summary.text, proof: summary.proof } } : {}), ...(context ? { context } : {}), ticket, ...(stopped ? { stopped: true } : {}) }),
       });
       if (!res.ok) throw new Error(String(res.status));
       const data = (await res.json()) as { receipt: Receipt; transcript: SignedTranscript };
@@ -170,16 +174,34 @@ export function TranscriptTools({ messages, session, context = '', ticket, stopp
   const [choices, setChoices] = useState<ChoiceState>(emptyChoices());
   const [consentReceipt, setConsentReceipt] = useState<string | null>(null);
   const toSend = choicesToSend(choices);
+  // A reviewer's scores (docs/coach-review-panel-scope.md): only in a build with VITE_COACH_REVIEW=on and with a reviewer code kept on this device. A started review must be
+  // finished, or left out, before anything is sent. It goes with the transcript under the same choices.
+  const hasReviewerCode = useReviewerCode();
+  const reviewing = reviewOn() && hasReviewerCode;
+  const [review, setReview] = useState<ReviewState>(emptyReview());
+  const reviewBody = reviewing ? reviewToSend(review) : null;
+  const reviewHolds = reviewing && reviewBlocksSend(review);
+  const [reviewRefused, setReviewRefused] = useState('');
 
   const sendToNenya = async () => {
-    if (tooLong || share === 'sending' || !receipt || !signedRef.current || !toSend || !(keptKey || noKeyOk)) return;
+    if (reviewHolds || tooLong || share === 'sending' || !receipt || !signedRef.current || !toSend || !(keptKey || noKeyOk)) return;
     setShare('sending');
+    setReviewRefused('');
     try {
       const res = await fetch('/api/report', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ signed: { transcript: signedRef.current, receipt }, note: note.trim(), choices: toSend }),
+        headers: { 'Content-Type': 'application/json', ...(reviewBody ? reviewerHeader() : {}) },
+        body: JSON.stringify({ signed: { transcript: signedRef.current, receipt }, note: note.trim(), choices: toSend, ...(reviewBody ? { review: reviewBody } : {}) }),
       });
+      // A review the server would not take: nothing was kept. Say why, so the reviewer can fix it or send without the review.
+      if (res.status === 400 && reviewBody) {
+        const j = (await res.json().catch(() => ({}))) as { reason?: unknown };
+        if (j.reason === 'reviewer' || j.reason === 'review') {
+          setReviewRefused(j.reason === 'reviewer' ? 'Your reviewer code was not accepted (it may have been withdrawn), so nothing was sent. You can untick the review to send the transcript without it.' : 'The review was not in a form the site accepts, so nothing was sent. Check each part and try again.');
+          setShare('preview');
+          return;
+        }
+      }
       // The same signed transcript with the same choices is already on file: nothing changed and nothing new was kept (netlify/functions/report.mts).
       if (res.status === 409) {
         setShare('duplicate');
@@ -267,12 +289,14 @@ export function TranscriptTools({ messages, session, context = '', ticket, stopp
               placeholder="For example: what felt wrong, or what you would change."
             />
           </label>
+          {reviewing && <ReviewPanel value={review} onChange={setReview} />}
+          {reviewRefused && <p role="alert" className="text-sm text-destructive">{reviewRefused}</p>}
           <TranscriptChoices value={choices} onChange={setChoices} messages={messages} publishBlocked={stopLevelFlagged(signed ?? signedRef.current)} />
           {tooLong && <p className="text-xs text-destructive">This is too long to send. Download it instead.</p>}
           {!keptKey && !noKeyOk && <p className="text-xs text-muted-foreground">To send, first download the signed transcript above, or tick the box to say you understand what happens without it.</p>}
           <div className="flex items-center gap-3">
-            <Button size="sm" onClick={sendToNenya} disabled={tooLong || share === 'sending' || !toSend || !(keptKey || noKeyOk)}>
-              {share === 'sending' ? 'Sending…' : 'Send'}
+            <Button size="sm" onClick={sendToNenya} disabled={reviewHolds || tooLong || share === 'sending' || !toSend || !(keptKey || noKeyOk)}>
+              {share === 'sending' ? 'Sending…' : reviewBody ? 'Send review' : 'Send'}
             </Button>
             <button
               type="button"

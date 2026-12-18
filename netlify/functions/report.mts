@@ -16,6 +16,8 @@ import { signedProblem } from '../../src/lib/signedCheck.ts';
 import { stopLevelFlagged } from '../../src/lib/publicCopy.ts';
 import { signConsent } from '../../src/lib/consentReceipt.ts';
 import { findOverlaps, indexOverlap, overlapCodes, type Overlap } from '../../src/lib/overlap.ts';
+import { parseReview, REVIEW_ALERT, type StoredReview } from '../../src/lib/coachReview.ts';
+import { reviewerFor } from '../../src/lib/reviewerCodes.ts';
 import { describeChoices, inboxKey, isIdenticalResend, mergeResend, newRecord, parseChoices, pendingKey, recordKey, type InboxEntry, type TranscriptRecord } from '../../src/lib/transcriptPolicy.ts';
 
 const ROUTE = '/api/report';
@@ -75,7 +77,7 @@ export default async (req: Request): Promise<Response> => {
     return reply(400, { error: 'rejected', reason }); // a code only, never the content
   };
 
-  let body: { signed?: unknown; note?: unknown; choices?: unknown };
+  let body: { signed?: unknown; note?: unknown; choices?: unknown; review?: unknown };
   try {
     body = JSON.parse(text);
   } catch {
@@ -87,16 +89,35 @@ export default async (req: Request): Promise<Response> => {
   const choices = parseChoices(body.choices);
   if (!choices) return refuse('choices');
 
+  // A reviewer's scores (docs/coach-review-panel-scope.md), only with the switch on and a valid reviewer code; otherwise a `review` is ignored, as before.
+  // Kept under the code's label, never the code. Checked field by field, its free text cleaned as the note is.
+  let review: StoredReview | undefined;
+  if (body.review !== undefined && process.env.COACH_REVIEW === 'on') {
+    const reviewer = reviewerFor(req.headers.get('x-nenya-reviewer'));
+    if (!reviewer) return refuse('reviewer');
+    const parsed = parseReview(body.review);
+    if (!parsed) return refuse('review');
+    review = { ...parsed, reviewer };
+  }
+
   const { transcript, receipt } = body.signed as { transcript: SignedTranscript; receipt: Receipt };
   // A conversation in which the site's safety check stopped a message is never offered for publishing, whatever the request says.
   if (choices.uses.includes('publish') && stopLevelFlagged(transcript)) return refuse('publish-not-allowed');
   // The same signed transcript sent again with choices already on file is an identical repeat: refused, nothing changed, nothing new kept. A change of choices is an update
-  // (mergeResend: only ever narrower). A transcript that was deleted may be sent again.
+  // (mergeResend: only ever narrower). A transcript that was deleted may be sent again. A new or changed review is not a repeat: it must not be lost because the
+  // transcript was sent first.
+  let newReviewOnly = false;
   try {
     const earlier = (await privateStore().get(recordKey(receipt.hash), { type: 'json' })) as TranscriptRecord | null;
     if (isIdenticalResend(earlier, choices)) {
-      await count('coach.report.duplicate-refused');
-      return reply(409, { error: 'duplicate' });
+      if (review) {
+        const kept = ((await privateStore().get(inboxKey(receipt.hash), { type: 'json' })) as InboxEntry | null)?.review;
+        newReviewOnly = JSON.stringify({ ...kept, acceptedAt: undefined }) !== JSON.stringify(review);
+      }
+      if (!newReviewOnly) {
+        await count('coach.report.duplicate-refused');
+        return reply(409, { error: 'duplicate' });
+      }
     }
   } catch {
     /* if the check cannot run, the send goes on and is recorded as before */
@@ -138,7 +159,11 @@ export default async (req: Request): Promise<Response> => {
     await ps.setJSON(recordKey(receipt.hash), record);
     // The transcript goes into our own private store (the owner reads it in the admin page), NOT into Netlify Forms: a form submission can only be deleted with an account
     // token, and the notification email below carries no conversation. Everything we hold is deleted here, at the person's request or when their chosen time ends.
-    const entry: InboxEntry = { receivedAt: record.receivedAt, readable, signed: { transcript, receipt }, note, checked, issuedRecord: recorded ? `yes (${recorded})` : 'no record (older than 30 days, or not logged)', permissions: permissions(record), keepUntil: record.keepUntil, ...(overlaps ? { overlaps } : { overlapCheck: 'failed' as const }) };
+    // A review lives inside the inbox entry, so every way the transcript is deleted (withdrawal, expiry, the owner) deletes it too. A resend without one keeps the earlier one.
+    const earlierEntry = !review || newReviewOnly ? ((await ps.get(inboxKey(receipt.hash), { type: 'json' })) as InboxEntry | null) : null;
+    const keptReview = review ?? earlierEntry?.review;
+    const keptNote = note || (newReviewOnly ? (earlierEntry?.note ?? '') : ''); // a review sent afterwards does not wipe the note sent with the transcript
+    const entry: InboxEntry = { ...(keptReview ? { review: keptReview } : {}), receivedAt: record.receivedAt, readable, signed: { transcript, receipt }, note: keptNote, checked, issuedRecord: recorded ? `yes (${recorded})` : 'no record (older than 30 days, or not logged)', permissions: permissions(record), keepUntil: record.keepUntil, ...(overlaps ? { overlaps } : { overlapCheck: 'failed' as const }) };
     await ps.setJSON(inboxKey(receipt.hash), entry);
     // Only if they allowed it: the signed conversation waits here for a person to read it before anything is shown (nothing is public until then).
     if (record.uses.includes('publish') && record.publication === 'pending-review') {
@@ -148,7 +173,7 @@ export default async (req: Request): Promise<Response> => {
     return reply(503, { error: 'record' });
   }
 
-  // An alert for the owner through the separate form (Netlify emails it): the fingerprint and the person's choices only, never the conversation or the note.
+  // An alert for the owner through the separate form (Netlify emails it): the fingerprint, the person's choices and, with a review, only that one arrived; never the conversation or the note.
   const form = new FormData();
   form.set('form-name', FORM);
   form.set('bot-field', '');
@@ -158,6 +183,7 @@ export default async (req: Request): Promise<Response> => {
   form.set('keep-until', record.keepUntil ?? 'until the person asks');
   form.set('checked', checked);
   form.set('key-id', receipt.keyId);
+  if (review) form.set('review', REVIEW_ALERT); // nothing from the review itself
   try {
     const res = await fetch(`${url.origin}/`, { method: 'POST', body: form });
     if (!res.ok) throw new Error('forward');
@@ -165,6 +191,10 @@ export default async (req: Request): Promise<Response> => {
     await count('coach.report.alert-failed'); // the transcript is safely kept; only the email alert failed, and it is listed in the admin page
   }
   await count('coach.report.verified');
+  if (review) {
+    await count('coach.report.review');
+    if (review.serious) await count('coach.report.review.serious');
+  }
   // The person's consent receipt: signed by the site with the same key as the transcripts, so they hold their own proof of what they agreed to (src/lib/consentReceipt.ts). Without
   // a signing key there is no receipt and the answer is as before.
   const consent = signConsent(receipt.hash, choices, new Date(), process.env.COACH_SIGNING_KEY, transcript.meta?.terms ?? null);

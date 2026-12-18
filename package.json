@@ -8,7 +8,7 @@
   },
   "type": "module",
   "scripts": {
-    "build": "node scripts/write-build-info.mjs && vite build && node scripts/apply-lens-copy.mts",
+    "build": "node scripts/write-build-info.mjs && vite build && node scripts/apply-lens-copy.mts && node scripts/apply-page-voice.mts",
     "mind-facts": "node scripts/build-mind-facts.mts",
     "find-line": "node scripts/build-find-line.mts",
     "smithy": "node scripts/build-smithy.mts",

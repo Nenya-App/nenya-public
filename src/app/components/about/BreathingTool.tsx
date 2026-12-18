@@ -1,4 +1,5 @@
 import React from 'react';
+import { VEHICLE_WARNING } from '../../../lib/safetyWarnings';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -79,6 +80,7 @@ export default function BreathingTool({ onBack }: BreathingToolProps) {
 
           <Card className="bg-card/80 dark:bg-card/50 backdrop-blur-sm border-border p-6 space-y-3" aria-labelledby="breathing-safety">
             <h2 id="breathing-safety" className="text-xl md:text-2xl text-center">Safety and sources</h2>
+            <p className="font-medium">{VEHICLE_WARNING}</p>
             <p>Stop and return to normal breathing if you feel dizzy or lightheaded <C n={[6, 7, 8]} />. If six seconds feels too long, choose a shorter count, such as four or five seconds each, and build up slowly. This is our own advice, not a clinical rule. Check with a health professional before you try slow or paced breathing if you have asthma, COPD, or a heart or lung condition. Check too if you are managing symptoms <C n={[6, 9, 10, 11]} />.</p>
             <p className="text-sm text-muted-foreground">What stands behind this, and where it stops:</p>
             <ul className="list-disc space-y-2 pl-5 text-sm">

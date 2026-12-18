@@ -13,6 +13,7 @@ const MUST_BE_UNSET: Record<string, string> = {
   COACH_CANARY: 'the nightly canary belongs to a site that runs the coach on Workers AI, not production',
   COACH_CANARY_MODEL: 'canary comparison model; not for production',
   COACH_SELECT: 'selection by meaning is dev-only until its Terms wording is approved',
+  COACH_HARM_CHECK: 'the harm check is dev and staging only until its Terms wording is approved',
   COACH_STRETCH_CARDS: "Stretch's pattern cards are dev and staging only until the owner says otherwise",
   COACH_SELECT_SECRET: 'selection by meaning is dev-only until its Terms wording is approved (and production needs its own secret then)',
   COACH_INCLUDE_VENICE_PROMPT: "adds Venice's own system prompt; leave off",
@@ -46,7 +47,11 @@ const REVIEW_IF_SET: Record<string, string> = {
   VITE_SUMMARY_REQUEST: 'the summary button',
   COACH_PICKER: 'the provider picker (the visitor chooses Venice or Workers AI at the start of a conversation); staging first, production only after the owner approves the choice screen and the Terms wording',
   VITE_COACH_VOICE: 'the coach\'s "Read replies aloud" switch (a build switch); staging first, production only after the owner has tried it',
+  VITE_PAGE_VOICE: '"Read this page" on the About pages and Why Nenya (a build switch); staging first, production only after the owner has tried it by ear',
   VITE_COACH_PICKER: 'the provider picker\'s choice screen and Terms wording (a build switch)',
+  VITE_COACH_GREENPT: 'GreenPT as a third service on the picker, with its Terms wording and new Terms date (a build switch); needs the picker and GREENPT_API_KEY',
+  COACH_REVIEW: 'reviewer codes and the scoring panel (docs/coach-review-panel-scope.md); staging first, production only after the Terms carry the reviewer paragraph',
+  VITE_COACH_REVIEW: 'the reviewer code box and the scoring panel on the coach page, and the reviews on the admin page (a build switch)',
   COACH_TURNSTILE: 'the humanity check (`shadow` counts; `on` refuses a failed first message)',
   WORD_HELP_ENABLED: 'the online word look-up through our server',
   PALETTE_ENABLED: 'the Color API button (the owner decided to use it in production, 2026-11-10)',
@@ -77,11 +82,21 @@ export function reviewEnv(vars: EnvVar[]): Finding[] {
   const provider = (k: string) => { const p = prod.get(k); return p && showsValue(p) ? String(p.value).trim().toLowerCase() === 'workers-ai' : false; };
   const onWai = provider('COACH_PROVIDER');
   if (onWai !== provider('VITE_COACH_PROVIDER')) out.push({ level: 'TURN OFF', key: onWai ? 'COACH_PROVIDER' : 'VITE_COACH_PROVIDER', note: 'COACH_PROVIDER and VITE_COACH_PROVIDER must both be workers-ai or both be unset: otherwise the pages and the Terms name a different service than the one the server uses' });
+  if (prod.get('COACH_PROVIDER')?.value?.trim().toLowerCase() === 'greenpt') out.push({ level: 'TURN OFF', key: 'COACH_PROVIDER', note: 'greenpt is not a site-wide service: the server refuses it without the picker, and the pages and Terms would name another company. Offer GreenPT through COACH_PICKER, VITE_COACH_PICKER and VITE_COACH_GREENPT instead' });
   // The picker (2026-12-11): the server's switch and the pages' (and the Terms') must agree; with it on both services need their own credentials.
   const picker = (k: string) => { const p = prod.get(k); return p && showsValue(p) ? String(p.value).trim().toLowerCase() === 'on' : false; };
   const pickerIsOn = picker('COACH_PICKER');
+  // The reviewer switches (docs/coach-review-panel-scope.md) go together: the page's panel without the server's would send reviews that are ignored, and the server's without the page's opens nothing to use.
+  const reviewIsOn = prod.get('COACH_REVIEW')?.value === 'on', reviewPage = prod.get('VITE_COACH_REVIEW')?.value === 'on';
+  if (reviewIsOn !== reviewPage) out.push({ level: 'TURN OFF', key: reviewIsOn ? 'COACH_REVIEW' : 'VITE_COACH_REVIEW', note: 'COACH_REVIEW and VITE_COACH_REVIEW must both be on or both be unset' });
+  if (prod.has('COACH_REVIEWER_CODES') && !reviewIsOn) out.push({ level: 'REVIEW', key: 'COACH_REVIEWER_CODES', note: 'reviewer codes are set but COACH_REVIEW is not on, so they do nothing; remove them if the review is over' });
   if (pickerIsOn !== picker('VITE_COACH_PICKER')) out.push({ level: 'TURN OFF', key: pickerIsOn ? 'COACH_PICKER' : 'VITE_COACH_PICKER', note: 'COACH_PICKER and VITE_COACH_PICKER must both be on or both be unset: otherwise the page offers a choice the server refuses, or the Terms and the pages name services the server does not run' });
   for (const key of [...MUST_BE_SET, ...(pickerIsOn ? ['VENICE_API_KEY', 'CF_AI_ACCOUNT_ID', 'CF_AI_TOKEN'] : onWai ? ['CF_AI_ACCOUNT_ID', 'CF_AI_TOKEN'] : ['VENICE_API_KEY'])]) if (!prod.has(key)) out.push({ level: 'MISSING', key, note: key === 'COACH_ENABLED' ? 'the coach is off without it (fine only if you meant that)' : 'expected on a live production coach' });
+  // GreenPT (2026-12-16): the build switch (the Terms and the picker's third card) and the server's key must go together, and it needs the picker.
+  const greenptSwitch = picker('VITE_COACH_GREENPT');
+  if (greenptSwitch && !pickerIsOn) out.push({ level: 'TURN OFF', key: 'VITE_COACH_GREENPT', note: 'GreenPT is offered only through the picker: turn COACH_PICKER and VITE_COACH_PICKER on, or this off' });
+  if (greenptSwitch && !prod.has('GREENPT_API_KEY')) out.push({ level: 'MISSING', key: 'GREENPT_API_KEY', note: 'VITE_COACH_GREENPT is on, so the Terms name GreenPT, but the server has no key to run it' });
+  if (!greenptSwitch && prod.has('GREENPT_API_KEY') && pickerIsOn) out.push({ level: 'REVIEW', key: 'GREENPT_API_KEY', note: 'a GreenPT key is set but VITE_COACH_GREENPT is not on, so GreenPT is not offered and the Terms do not name it' });
   const instr = prod.get('COACH_INSTRUCTIONS');
   if (!instr) out.push({ level: 'REVIEW', key: 'COACH_INSTRUCTIONS', note: 'unset means v1; the docs say production is set to v2 (v2.1 since 2026-11-16; v2.2 is a draft, not set anywhere)' });
   else if (showsValue(instr)) out.push({ level: 'OK', key: 'COACH_INSTRUCTIONS', note: `value: ${instr.value}` });

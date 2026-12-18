@@ -26,3 +26,11 @@ export function addSentenceToDraft(draft: string, sentence: string, max: number)
   const next = draft + sep + sentence;
   return next.length <= max ? next : null;
 }
+
+/** Stretch's "their side" sentence: said as a guess, never as fact (docs/coach-stretch-their-side.md). */
+export function composeGuess(feeling: string, need: string): string {
+  const feel = clean(feeling), want = clean(need);
+  if (!feel && !want) return '';
+  if (!feel) return `I'm guessing they might need ${want}.`;
+  return `I'm guessing they might have felt ${feel}${want ? ` because they might need ${want}` : ''}.`;
+}

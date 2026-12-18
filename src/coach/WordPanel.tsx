@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import { CNVC_CREDIT, CNVC_LINK, FEELINGS_MET, FEELINGS_UNMET, NEEDS, filterGroups, type WordGroup, type WordKind } from '../lib/feelingsNeeds';
+import { CNVC_CREDIT, CNVC_LINK, FEELINGS_MET, FEELINGS_UNMET, NEEDS, filterGroups, withHeadingWords, type WordGroup, type WordKind } from '../lib/feelingsNeeds';
 import { ExternalLink } from '../app/components/ExternalLink';
 
 // The feelings and needs word lists beside the message box. Quiet by design: groups are small pills, only one group's words show at a
@@ -13,9 +13,9 @@ export interface Picked {
 
 type Side = 'unmet' | 'met';
 const sorted = (groups: WordGroup[]): WordGroup[] => [...groups].sort((a, b) => a.family.localeCompare(b.family)).map((x) => ({ family: x.family, words: [...x.words].sort((a, b) => a.localeCompare(b)) }));
-export const UNMET = sorted(FEELINGS_UNMET);
-export const MET = sorted(FEELINGS_MET);
-export const NEED_GROUPS = sorted(NEEDS);
+export const UNMET = withHeadingWords(sorted(FEELINGS_UNMET));
+export const MET = withHeadingWords(sorted(FEELINGS_MET));
+export const NEED_GROUPS = withHeadingWords(sorted(NEEDS));
 
 function WordChips({ kind, words, picked, onPick, accent }: { kind: WordKind; words: string[]; picked: Picked[]; onPick: (p: Picked) => void; accent: string }) {
   return (

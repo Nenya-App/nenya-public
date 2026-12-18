@@ -13,7 +13,7 @@ import { forSpeech } from '../../src/lib/forSpeech.ts';
 const ROUTE = '/api/speak';
 const KEY = 'voice-chars';
 /** Characters a day for each service. Cloudflare's free daily allowance is shared with the coach (3,000 characters of Aura-1 is about 4,100 of its 10,000 Neurons), so its limit is small; Venice's costs about 7 cents. COACH_VOICE_DAILY_CHARS changes both. */
-const DEFAULT_DAILY_CHARS: Record<CoachProvider, number> = { venice: 20000, 'workers-ai': 3000 };
+const DEFAULT_DAILY_CHARS: Record<CoachProvider, number> = { venice: 20000, 'workers-ai': 3000, greenpt: 0 };
 const TIMEOUT_MS = 20000;
 const SITE_TEXTS = [greetingText(5), CLOSING_TEXT];
 
@@ -42,6 +42,7 @@ async function take(store: CounterStore, provider: CoachProvider, n: number): Pr
 }
 
 function request(provider: CoachProvider, text: string): { url: string; init: RequestInit } | null {
+  if (provider === 'greenpt') return null; // GreenPT lists no speech model: a GreenPT conversation has the device voice only
   const post = (key: string | undefined, body: unknown): RequestInit => ({ method: 'POST', signal: AbortSignal.timeout(TIMEOUT_MS), headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` }, body: JSON.stringify(body) });
   if (provider === 'venice') {
     const key = process.env.VENICE_API_KEY;
@@ -76,6 +77,7 @@ export async function handleSpeak(req: Request, netlify: { geo?: HostGeo } | und
   const secret = process.env.COACH_TICKET_SECRET;
   if (!secret) return json(500, 'config');
   if (!SITE_TEXTS.includes(text) && !checkVoiceProof(secret, provider, text, body.proof)) return json(403, 'proof');
+  if (provider === 'greenpt') return json(400, 'no-voice'); // after the proof check; nothing is sent anywhere
   const call = request(provider, forSpeech(text)); // after the proof check, which is against the text as shown
   if (!call) return json(500, 'config');
   if (!(await take(deps.store, provider, text.length))) return json(429, 'cap');

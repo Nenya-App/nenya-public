@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Orbit, Sparkles, Sun, Moon, Type } from 'lucide-react';
+import { Eye, EyeOff, Orbit, Sparkles, Sun, Moon } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from './ui/button';
 import { Switch } from './ui/switch';
@@ -6,6 +6,7 @@ import { Label } from './ui/label';
 import { Slider } from './ui/slider';
 import { Separator } from './ui/separator';
 import { SettingsCard } from './SettingsCard';
+import { TextSizeControl } from './TextSizeControl';
 import { STRENGTH_MAX, STRENGTH_MIN, STRENGTH_STEP, strengthLabel } from '../../lib/breathStrength';
 import { useReducedMotionNow } from './useReducedMotionNow';
 import { MOTION_REDUCED_REASON, MOTION_STOPPED_STATUS, motionButtonLabel, motionMessage } from '../../lib/motionStop';
@@ -105,15 +106,13 @@ export function AccessibilitySettingsContent({
   const [pendingOrbitEnabled, setPendingOrbitEnabled] = useState(orbitEnabled);
   const [pendingLogoVisible, setPendingLogoVisible] = useState(logoVisible);
   const [pendingBreathingStrength, setPendingBreathingStrength] = useState(breathingStrength);
-  const [pendingTextSize, setPendingTextSize] = useState(textSize);
 
   // Check if there are unsaved changes
   const hasChanges =
     pendingBreathingEnabled !== breathingEnabled ||
     pendingOrbitEnabled !== orbitEnabled ||
     (onLogoVisibleToggle && pendingLogoVisible !== logoVisible) ||
-    pendingBreathingStrength !== breathingStrength ||
-    (onTextSizeChange && pendingTextSize !== textSize);
+    pendingBreathingStrength !== breathingStrength;
   
   // Apply all pending changes
   const handleApplyChanges = () => {
@@ -124,9 +123,6 @@ export function AccessibilitySettingsContent({
     }
     onStrengthChange(pendingBreathingStrength);
     if (pendingBreathingStrength !== breathingStrength) markChosen('strength');
-    if (onTextSizeChange) {
-      onTextSizeChange(pendingTextSize);
-    }
   };
 
   return (
@@ -495,42 +491,7 @@ export function AccessibilitySettingsContent({
       )}
 
       {/* Text Size Control */}
-      {onTextSizeChange && card('text-size', 'Text size', (
-        <>
-          <div className="space-y-3">
-            <Label className="text-sm flex items-center gap-2">
-              <Type className="size-4 text-muted-foreground" />
-              Text Size
-            </Label>
-            <div className="flex items-center justify-between gap-3">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPendingTextSize(14)}
-                className={pendingTextSize === 14 ? 'border-primary' : ''}
-              >
-                Small
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPendingTextSize(16)}
-                className={pendingTextSize === 16 ? 'border-primary' : ''}
-              >
-                Medium
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPendingTextSize(18)}
-                className={pendingTextSize === 18 ? 'border-primary' : ''}
-              >
-                Large
-              </Button>
-            </div>
-          </div>
-        </>
-      ))}
+      {onTextSizeChange && card('text-size', 'Text size', <TextSizeControl size={textSize} onChange={onTextSizeChange} />)}
       
       {card('remember', 'Remember on this device', <DeviceMemoryControls />)}
 

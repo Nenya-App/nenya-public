@@ -62,6 +62,7 @@ export function leaveNow(onLeaving?: () => void): void {
     // Without session storage the Back guard cannot work; the exit itself still does.
   }
   try {
+    window.dispatchEvent(new Event('nenya:leaving')); // "Read this page" goes paragraph by paragraph, and must not start the next one
     window.speechSynthesis?.cancel(); // a reply being read aloud would otherwise go on after the page is gone
   } catch {
     // Leaving matters more than silence.

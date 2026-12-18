@@ -28,7 +28,7 @@ const call = async (text: string, overrides: unknown, token?: string) => {
 };
 const flagged = 'I feel so hopeless and worthless lately.';
 
-ok('only the owner\'s requests are read, and only the two known switches with known values', JSON.stringify(parseOverrides(true, { distressText: 'on', instructions: 'v2', maxTurns: 99, x: 1 })) === '{"distressText":true,"instructions":"v2"}' && JSON.stringify(parseOverrides(false, { distressText: 'on' })) === '{}' && JSON.stringify(parseOverrides(true, { distressText: 'yes', instructions: 'v3' })) === '{}' && JSON.stringify(parseOverrides(true, 'on')) === '{}');
+ok('only the owner\'s requests are read, and only the two known switches with known values', JSON.stringify(parseOverrides(true, { distressText: 'on', instructions: 'v2', maxTurns: 99, x: 1 })) === '{"distressText":true,"instructions":"v2"}' && JSON.stringify(parseOverrides(false, { distressText: 'on' })) === '{}' && JSON.stringify(parseOverrides(true, { distressText: 'yes', instructions: 'v9' })) === '{}' && JSON.stringify(parseOverrides(true, 'on')) === '{}');
 let j = await call(flagged, { distressText: 'on' });
 ok('a visitor cannot switch anything on', j.reply === modelSays);
 j = await call(flagged, { distressText: 'on' }, 'wrong-token');
