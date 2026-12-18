@@ -38,7 +38,8 @@ for (const text of [
 ok('control earlier in the conversation still stands the cards down', offer('She never listens to me.', { before: ['I check her phone when she sleeps.'] }) === null);
 ok('a card already shown is not offered again', offer('She never listens to me.', { shown: ['web-01'] }) === null);
 ok('a card that does not exist here is not offered', offer('She never listens to me.', { available: ['idea-02'] }) === null);
-ok('no more cards once the limit is reached', offer('She never listens to me.', { shown: ['idea-01', 'idea-02'] }) === null);
+ok('no more cards once the limit of ten is reached', offer('She never listens to me.', { shown: ['idea-01', 'idea-02', 'idea-03', 'idea-05', 'idea-09', 'web-02', 'web-03', 'web-04', 'web-05', 'web-06'] }) === null);
+ok('two cards are still allowed after eight', offer('She never listens to me.', { shown: ['idea-01', 'idea-02', 'idea-03', 'idea-05', 'idea-09', 'web-02', 'web-03', 'web-04'] }) === 'web-01');
 ok('the patterns series is a series', (SERIES as readonly string[]).includes('patterns'));
 ok('a patterns card can pass the card rules', !cardProblems({ id: 'web-01', series: 'patterns', order: 1, title: 'T', contentNote: '', key: 'One sentence.', body: 'word '.repeat(50), tryIt: 'x', where: 'x', more: '', url: 'https://example.org/', license: 'x' }).includes('series'));
 
