@@ -1205,12 +1205,18 @@ The short citations printed on the learning cards, one item for each address.
 - Bandura (1999) on moral disengagement. Paraphrased.
   - Cards: dehum-04
   - Live link: <https://doi.org/10.1207/s15327957pspr0303_3>
+- False balance is described in public sources on journalism and science communication, including the FLICC taxonomy of Cook and Skeptical Science. The distinction between feelings and the claims made about what happened is from Rosenberg, Nonviolent Communication (2003). Paraphrased. / The black-and-white or false dilemma pattern is described in public sources on argument and propaganda techniques, including the FLICC taxonomy of Cook and Skeptical Science. The attention to fear and needs is from Rosenberg, Nonviolent Communication (2003). Paraphrased.
+  - Cards: think-07, think-09
+  - Live link: <https://skepticalscience.com/cranky-uncle-resources-for-educators.html>
 - Gregory Stanton's account of the stages of genocide, where denial follows the killing and helps prepare the next round, and Rosenberg, Nonviolent Communication (2003), on the needs under a position. Paraphrased.
   - Cards: hist-02
   - Live link: <https://www.genocidewatch.com/tenstages>
 - Hasher, Goldstein and Toppino (1977) on the illusory truth effect, and Ellul (1965) on repetition. Paraphrased, not quoted.
   - Cards: prop-02
   - Live link: <https://doi.org/10.1016/S0022-5371(77)80012-1>
+- Jacques Ellul, Propaganda: The Formation of Men's Attitudes (1965, translated by Konrad Kellen and Jean Lerner; French original Propagandes, 1962), and Jason Stanley, How Propaganda Works (2015). Both are paraphrased, not quoted.
+  - Cards: prop-01
+  - Live link: <https://archive.org/details/propagandaformat0000ellu>
 - Kteily and colleagues (2015). Paraphrased. / Kteily and colleagues (2015), and Mary Douglas, Purity and Danger (1966). Paraphrased.
   - Cards: dehum-01, dehum-02
   - Live link: <https://doi.org/10.1037/pspp0000048>
@@ -1232,8 +1238,8 @@ The short citations printed on the learning cards, one item for each address.
 - Public record: the International Court of Justice's advisory opinion of 19 July 2024, the report of the UN Independent International Commission of Inquiry of 16 September 2025, and the UN's definition of genocide. The habit of separating what happened from the story about it is from Rosenberg, Nonviolent Communication (2003). Paraphrased.
   - Cards: hist-01
   - Live link: <https://www.icj-cij.org/>
-- Rosenberg, Nonviolent Communication (2003). Paraphrased, and offered as a practice rather than a finding. / Rosenberg, Nonviolent Communication (2003), on enemy images and the protective use of force. Paraphrased, and offered as a practice rather than a finding. / Rosenberg, Nonviolent Communication (2003), on enemy images, with the public record on colonization and occupation. Paraphrased. / Rosenberg, Nonviolent Communication (2003), on separating a feeling from the thought about what someone did. Paraphrased. / Rosenberg, Nonviolent Communication (2003), on feelings and needs. Paraphrased.
-  - Cards: conn-01, conn-06, hist-04, hist-05, hist-06, idea-02, idea-09
+- Rosenberg, Nonviolent Communication (2003). Paraphrased, and offered as a practice rather than a finding. / Rosenberg, Nonviolent Communication (2003), on enemy images and the protective use of force. Paraphrased, and offered as a practice rather than a finding. / Rosenberg, Nonviolent Communication (2003), on enemy images, with the public record on colonization and occupation. Paraphrased. / Rosenberg, Nonviolent Communication (2003), on separating a feeling from the thought about what someone did. Paraphrased. / Rosenberg, Nonviolent Communication (2003), on feelings and needs. Paraphrased. / Rosenberg, Nonviolent Communication (2003), where this is called enemy images. Paraphrased, and offered as a practice rather than a finding. / Rosenberg, Nonviolent Communication (2003), where this is called protective use of force. Paraphrased, and offered as a practice rather than a finding. / Rosenberg, Nonviolent Communication (2003), on observations, needs and requests, with the public record on common argument patterns. Paraphrased. / Rosenberg, Nonviolent Communication (2003), on observation and evaluation, paraphrased. Putting being believed ahead of precision is this project's own pairing. / Rosenberg, Nonviolent Communication (2003), on feelings and thoughts, paraphrased. Setting the practice aside for someone running on empty is this project's own pairing. / Rosenberg, Nonviolent Communication (2003), on needs and strategies, paraphrased. Need categories follow The Center for Nonviolent Communication © 2023, www.CNVC.org. Applying them to a person pulled two ways is this project's own pairing. / Rosenberg, Nonviolent Communication (2003), on needs and strategies, paraphrased. Need categories follow The Center for Nonviolent Communication © 2023, www.CNVC.org. Pairing this with fights that return is this project's own. / Rosenberg, Nonviolent Communication (2003), on requests and demands, paraphrased. Pairing it with situations that do not respond is this project's own. / Rosenberg, Nonviolent Communication (2003), on self-empathy, paraphrased. Need categories follow The Center for Nonviolent Communication © 2023, www.CNVC.org. Pairing it with long-term caring is this project's own. / Rosenberg, Nonviolent Communication (2003), on appreciation, paraphrased. Pairing it with an old, specific criticism is this project's own. / Rosenberg, Nonviolent Communication (2003), on choice and obligation, paraphrased. Pairing it with people who have little room or only one thing holding them up is this project's own. / Rosenberg, Nonviolent Communication (2003), on honest expression, paraphrased. Pairing it with repeated, unspoken harm is this project's own.
+  - Cards: conn-01, conn-06, hist-04, hist-05, hist-06, idea-01, idea-02, idea-03, idea-04, idea-05, idea-06, idea-07, idea-08, idea-09, idea-10, think-10, web-01, web-02, web-03, web-04, web-05, web-06, web-07, web-08, web-09
   - Live link: <https://www.cnvc.org/store/nonviolent-communication-a-language-of-life>
 - Susan Benesch and the Dangerous Speech Project, A Practical Guide (2018). Paraphrased.
   - Cards: prop-04
@@ -1244,9 +1250,36 @@ The short citations printed on the learning cards, one item for each address.
 - The 1948 Genocide Convention and the public record on ethnic cleansing, with Rosenberg, Nonviolent Communication (2003), on the needs behind enemy images. Paraphrased.
   - Cards: hist-03
   - Live link: <https://www.un.org/en/genocide-prevention/genocide-convention>
+- The Gish gallop is a long-described pattern in debate, and the choice of the one that matters most is from Rosenberg, Nonviolent Communication (2003), which asks what matters most underneath. Paraphrased.
+  - Cards: think-08
+  - Live link: <https://en.wikipedia.org/wiki/Gish_gallop>
+- The idea of the thought-terminating cliché is from Robert Lifton's study of thought reform (1961). The plain reading here, and the link to needs, are from Rosenberg, Nonviolent Communication (2003). Paraphrased.
+  - Cards: think-01
+  - Live link: <https://en.wikipedia.org/wiki/Thought-terminating_clich%C3%A9>
+- The motte-and-bailey idea is from philosopher Nicholas Shackel (2005), and is described in public sources on argument. The practice of asking about the underlying need is from Rosenberg, Nonviolent Communication (2003). Paraphrased.
+  - Cards: think-04
+  - Live link: <https://en.wikipedia.org/wiki/Motte-and-bailey_fallacy>
 - The stance is ours. Butlin and colleagues (2023) are further reading on the open question of machine minds.
   - Cards: ai-01
   - Live link: <https://arxiv.org/abs/2308.08708>
+- The straw man is a long-described pattern in argument, and the checking-back practice is from Rosenberg, Nonviolent Communication (2003), where empathy begins with reflecting what you heard. Paraphrased.
+  - Cards: think-05
+  - Live link: <https://en.wikipedia.org/wiki/Straw_man>
+- The term sealioning and related ideas about bad-faith questioning are described in public sources on online harassment and rhetoric. The practice of saying your limit and asking for the other person's need is from Rosenberg, Nonviolent Communication (2003). Paraphrased.
+  - Cards: think-03
+  - Live link: <https://en.wikipedia.org/wiki/Sealioning>
+- The term whataboutism is described in public sources on rhetoric and propaganda techniques, including the FLICC taxonomy of Cook and Skeptical Science and the SemEval-2020 propaganda techniques task. The reply is from Rosenberg, Nonviolent Communication (2003). Paraphrased.
+  - Cards: think-02
+  - Live link: <https://en.wikipedia.org/wiki/Whataboutism>
+- Tone policing and related ad hominem replies are described in public sources on argument and communication. Honoring the need under the anger is from Rosenberg, Nonviolent Communication (2003). Paraphrased.
+  - Cards: think-06
+  - Live link: <https://en.wikipedia.org/wiki/Tone_policing>
+- Wikipedia, "Correlation does not imply causation", archived copy. Paraphrased and adapted under CC BY-SA 4.0.
+  - Cards: fcause-04
+  - Archived copy: <https://web.archive.org/web/20261203181050/https://en.wikipedia.org/wiki/Correlation_does_not_imply_causation>
+- Wikipedia, "List of fallacies", archived copy. Paraphrased and adapted under CC BY-SA 4.0.
+  - Cards: fcause-01, fcause-02, fcause-03, fcause-05, fcause-06, fcause-07, fgen-01, fgen-02, fgen-03, fgen-04, fgen-05, fgen-06, fgen-07, fgen-08, fgen-09, fgen-10, fgen-11, fgen-12, fherr-01, fherr-02, fherr-03, fherr-04, fherr-05, fherr-06, fherr-07, fherr-08, fherr-09, fherr-10, fherr-11, fherr-12, fherr-13, fherr-14, fherr-15, fherr-16, fherr-17, fherr-18, fherr-19, fherr-20, fherr-21, fherr-22, fherr-23, fherr-24, fherr-25, fherr-26, fherr-27, fherr-28, fherr-29, fherr-30, fherr-31, fherr-32, fherr-33, fherr-34, fherr-35, fherr-36, fherr-37, fherr-38, fherr-39, fherr-40, fherr-41, fherr-42, fherr-43, fherr-44, finf-01, finf-02, finf-03, finf-04, finf-05, finf-06, finf-07, finf-08, finf-09, finf-10, finf-11, finf-12, finf-13, finf-14, finf-15, finf-16, finf-17, finf-18, finf-19, finf-20, finf-21, finf-22, finf-23, finf-24, finf-25, finf-26, finf-27, finf-28, finf-29, finf-30, finf-31, finf-32, finf-33, finf-34, finf-35, finf-36, finf-37, finf-38, finf-39, finf-40, finf-41, finf-42, finf-43, finf-44, finf-45, finf-46, finf-47, finf-48, finf-49, finf-50, fprem-01, fprem-02, fprem-03, fprem-04, frel-01, frel-02, frel-03, frel-04, frel-05, frel-06, fstat-01, fstat-02, fstat-03, fstat-04, fstat-05, fstat-06, fstat-07
+  - Archived copy: <https://web.archive.org/web/20261202172720/https://en.wikipedia.org/wiki/List_of_fallacies>
 
 ## Credits from ATTRIBUTIONS.md
 
@@ -1334,7 +1367,7 @@ The touch surface pictures link to their originals one by one; they are listed i
 
 ### Live links used as citations elsewhere
 
-- Learning cards: 16 links that are not archived copies (listed under "Learning cards")
+- Learning cards: 25 links that are not archived copies (listed under "Learning cards")
 - ATTRIBUTIONS.md: 3 paper links that are not archived copies
 
 ### Waiting for a person's check
@@ -1371,7 +1404,7 @@ The touch surface pictures link to their originals one by one; they are listed i
 
 ### Learning card citations with no matching full reference
 
-- Short form only: ai-01, conn-01, conn-02, conn-04, conn-06, dehum-01, dehum-02, dehum-03, dehum-04, dehum-05, hist-01, hist-02, hist-03, hist-04, hist-05, hist-06, idea-02, idea-09, prop-02, prop-03, prop-04, prop-05
+- Short form only: ai-01, conn-01, conn-02, conn-04, conn-06, dehum-01, dehum-02, dehum-03, dehum-04, dehum-05, fcause-01, fcause-02, fcause-03, fcause-04, fcause-05, fcause-06, fcause-07, fgen-01, fgen-02, fgen-03, fgen-04, fgen-05, fgen-06, fgen-07, fgen-08, fgen-09, fgen-10, fgen-11, fgen-12, fherr-01, fherr-02, fherr-03, fherr-04, fherr-05, fherr-06, fherr-07, fherr-08, fherr-09, fherr-10, fherr-11, fherr-12, fherr-13, fherr-14, fherr-15, fherr-16, fherr-17, fherr-18, fherr-19, fherr-20, fherr-21, fherr-22, fherr-23, fherr-24, fherr-25, fherr-26, fherr-27, fherr-28, fherr-29, fherr-30, fherr-31, fherr-32, fherr-33, fherr-34, fherr-35, fherr-36, fherr-37, fherr-38, fherr-39, fherr-40, fherr-41, fherr-42, fherr-43, fherr-44, finf-01, finf-02, finf-03, finf-04, finf-05, finf-06, finf-07, finf-08, finf-09, finf-10, finf-11, finf-12, finf-13, finf-14, finf-15, finf-16, finf-17, finf-18, finf-19, finf-20, finf-21, finf-22, finf-23, finf-24, finf-25, finf-26, finf-27, finf-28, finf-29, finf-30, finf-31, finf-32, finf-33, finf-34, finf-35, finf-36, finf-37, finf-38, finf-39, finf-40, finf-41, finf-42, finf-43, finf-44, finf-45, finf-46, finf-47, finf-48, finf-49, finf-50, fprem-01, fprem-02, fprem-03, fprem-04, frel-01, frel-02, frel-03, frel-04, frel-05, frel-06, fstat-01, fstat-02, fstat-03, fstat-04, fstat-05, fstat-06, fstat-07, hist-01, hist-02, hist-03, hist-04, hist-05, hist-06, idea-01, idea-02, idea-03, idea-04, idea-05, idea-06, idea-07, idea-08, idea-09, idea-10, prop-01, prop-02, prop-03, prop-04, prop-05, think-01, think-02, think-03, think-04, think-05, think-06, think-07, think-08, think-09, think-10, web-01, web-02, web-03, web-04, web-05, web-06, web-07, web-08, web-09
 
 ### "Learn more" table out of step with the code
 

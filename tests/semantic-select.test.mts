@@ -29,7 +29,11 @@ import { scrubPII } from '../src/lib/piiScrub.ts';
 const ids = TOPICS.map((t) => t.id);
 ok('every topic id is unique, and the evaluation set has exactly the same ids', new Set(ids).size === ids.length && JSON.stringify([...ids].sort()) === JSON.stringify(SELECTION_EVAL.map((e) => e.id).sort()));
 ok('every module the phrase matcher can choose has a topic', MODULE_IDS.every((id) => ids.includes(id)), MODULE_IDS.filter((id) => !ids.includes(id)).join(','));
-ok('every approved card has a topic', LEARNING_CARDS_DATA.every((c) => ids.includes(c.id)), LEARNING_CARDS_DATA.filter((c) => !ids.includes(c.id)).map((c) => c.id).join(','));
+// The cards approved on 2026-12-18 (the idea cards beyond idea-02 and idea-09, the web and thinking series and the Stretch fallacy cards) are offered by their own rules (src/lib/cardTriggers.ts)
+// and by Stretch's model, not by this selector: each topic here needs eight invented matching and four near-miss messages, and a long topic list makes the selector's one prompt longer.
+// They are left out on purpose; a card of any other series still needs a topic.
+const NOT_IN_SELECTOR = /^(?:f(?:inf|prem|gen|cause|stat|rel|herr)|think|web|idea)-\d\d$/;
+ok('every approved card has a topic, except the series kept out of the selector on purpose', LEARNING_CARDS_DATA.every((c) => ids.includes(c.id) || NOT_IN_SELECTOR.test(c.id)), LEARNING_CARDS_DATA.filter((c) => !ids.includes(c.id) && !NOT_IN_SELECTOR.test(c.id)).map((c) => c.id).join(','));
 ok('each description is one plain sentence of at most 25 words', TOPICS.every((t) => t.description.trim().split(/\s+/).length <= 25 && (t.description.match(/[.!?](?:\s|$)/g) ?? []).length <= 1), TOPICS.filter((t) => t.description.trim().split(/\s+/).length > 25).map((t) => t.id).join(','));
 ok('each topic has eight matching and four non-matching messages, of a sensible length', SELECTION_EVAL.every((e) => e.matches.length === 8 && e.nonMatches.length === 4 && [...e.matches, ...e.nonMatches].every((m) => { const n = m.trim().split(/\s+/).length; return n >= 5 && n <= 45; })));
 ok('the descriptions are public text: none copies a run of eight words from an approved card', TOPICS.every((t) => LEARNING_CARDS_DATA.every((c) => !repeatsEarlier(t.description, [c.key, c.body, c.tryIt, c.more], 8))), TOPICS.filter((t) => LEARNING_CARDS_DATA.some((c) => repeatsEarlier(t.description, [c.key, c.body, c.tryIt, c.more], 8))).map((t) => t.id).join(','));
