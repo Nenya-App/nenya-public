@@ -97,3 +97,6 @@ const g4 = await ask(text, many);
 ok('with ten cards already shown, nothing is offered', g4.offers === undefined && g4.offer === undefined);
 const g5 = await ask(text, many.slice(0, 9));
 ok('with nine shown, one more is offered', g5.offers?.length === 1);
+__setCardsForTests(['think-05'].map(mk) as any);
+const g6 = await ask("That's not what I said, and she keeps arguing with it.");
+ok('words reported about someone else still get the card', g6.offers?.[0]?.id === 'think-05');
