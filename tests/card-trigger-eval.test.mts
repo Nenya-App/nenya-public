@@ -22,5 +22,7 @@ for (const c of CARD_TRIGGER_EVAL) {
   }
   for (const m of c.nonMatches) ok(`${c.id} stays quiet: ${m}`, !offered(m, c.id));
 }
+ok('"no choice of" things is not the have-to card', !offered('I have no choice of colors in this shop.', 'idea-07'));
+ok('having no choice is still the have-to card', offered('I had no choice in the matter.', 'idea-07'));
 const msgs = CARD_TRIGGER_EVAL.flatMap((c) => [...c.matches, ...c.nonMatches]);
 ok('no message is used twice', new Set(msgs).size === msgs.length);
