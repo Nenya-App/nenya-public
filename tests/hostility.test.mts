@@ -85,3 +85,7 @@ ok('the topic notes state only facts the coach has been given', !/open source|AG
     ok(`accusation is still abuse: ${a}`, detectHostility(a) === 'abuse');
   }
 }
+
+// Telling the coach about someone else's words is not criticism of the coach (2026-12-19).
+for (const t of ["That's not what I said, and she keeps arguing with it.", "That is not what I meant, but he still brings it up.", 'I told him that is not what I said.', "I said to my mum, that's not what I meant."]) ok(`about someone else: ${t}`, detectHostility(t) === null);
+for (const t of ["That's not what I said.", 'That is not what I meant, and you know it.', "No, that's not what I meant, but never mind.", "That's not what I asked, and she keeps arguing with it."]) ok(`still criticism of the reply: ${t}`, detectHostility(t) === 'critique');
