@@ -60,6 +60,13 @@ const PROJECT: RegExp[] = [
   /\bi (?:don'?t|do not) (?:see|get) (?:the point|why|how) (?:of |in )?(?:this|any of this|using this)\b/i,
 ];
 
+// "That's not what I said" told about someone else is not criticism of the coach: either it was said to another person ("I told him that is not
+// what I said"), or the sentence goes on to what that person does ("..., and she keeps arguing with it").
+const WORDS_ABOUT_OTHERS = [
+  /\b(?:i (?:told|said to)|i said)\b[^.?!]{0,20}?\b(?:him|her|them|my \w+)\b,?\s+(?:that )?that(?:'s| is) not what i (?:said|meant)\b/gi,
+  /\bthat(?:'s| is) not what i (?:said|meant),? (?:and|but|yet) (?:he|she|they|my \w+)\b/gi,
+];
+
 /** What the message criticizes, or null if it is not a critique. (Abuse is not a critique: it is never asked about.) */
 export function critiqueTarget(text: string): CritiqueTarget | null {
   const t = text.replace(/[‘’]/g, "'");
@@ -67,7 +74,8 @@ export function critiqueTarget(text: string): CritiqueTarget | null {
   if (NVC.some((r) => r.test(t))) return 'nvc';
   if (AI_USE.some((r) => r.test(t))) return 'ai';
   if (PROJECT.some((r) => r.test(t))) return 'project';
-  if (CRITIQUE.some((r) => r.test(t))) return 'reply';
+  const own = WORDS_ABOUT_OTHERS.reduce((s, r) => s.replace(r, ' '), t);
+  if (CRITIQUE.some((r) => r.test(own))) return 'reply';
   return null;
 }
 
