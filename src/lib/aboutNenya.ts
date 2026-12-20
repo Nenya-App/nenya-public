@@ -814,7 +814,7 @@ export const ANSWERS: Answer[] = [
     checks: [
       { claim: 'the reflection is created in the browser; a report is generated on your device', file: TERMS, has: 'A PDF report is made on your own device' },
       { claim: 'the About menu has these sections', file: about('AboutMenu'), has: 'About the Breathing Tool' },
-      { claim: 'the six lenses are our own design, not a tested measure', file: about('SixGateways'), has: 'The six Lenses are our own design. They are not a tested measure' },
+      { claim: 'the six lenses are our own design, not a tested measure', file: about('SixGateways'), has: 'Lenses are our own design. They are not a tested measure' },
       { claim: 'the About menu names the color page "Color and Feeling"', file: about('AboutMenu'), has: "title: 'Color and Feeling'" },
     ],
     status: 'ready',

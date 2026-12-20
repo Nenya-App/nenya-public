@@ -63,7 +63,9 @@ interface Gateway {
   icon: typeof Eye;
   description: string;
   explanation: ReactNode;
-  neuroscience: ReactNode;
+  neuroscience?: ReactNode;
+  /** For the lenses without research notes (Nature, Story): what the person does, in plain words. */
+  askNote?: string;
   color: string;
   iconColor: string;
 }
@@ -289,7 +291,7 @@ export default function SixGateways({ onBack }: SixGatewaysProps) {
                     
                     <div className="pt-2 border-t border-border">
                       <p className="text-xs text-muted-foreground">
-                        {'neuroscience' in gateway ? <><strong className="text-foreground">What research suggests:</strong> {gateway.neuroscience}</> : <><strong className="text-foreground">What you do:</strong> {gateway.askNote}</>}
+                        {gateway.neuroscience !== undefined ? <><strong className="text-foreground">What research suggests:</strong> {gateway.neuroscience}</> : <><strong className="text-foreground">What you do:</strong> {gateway.askNote}</>}
                       </p>
                     </div>
                   </div>

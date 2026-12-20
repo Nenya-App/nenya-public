@@ -57,8 +57,8 @@ const present: Array<[string, string]> = [
   [C + 'about/NVCMethod.tsx', 'a free place to try the steps on your own before a real conversation.'],
   [C + 'DyadicCellCreation.tsx', 'Start a two-person dialogue (preview). Share this code with one person to begin.'],
   [C + 'about/PrivacyPromise.tsx', 'a record you keep over time. It would stay on your device.'],
-  ['src/lib/nenyaPdfReport.ts', 'This report was made on your own device after a session of self-exploration with Nenya’s six lenses.'],
-  [C + 'WelcomeTutorial.tsx', 'six lenses to explore (Sight, Sound, Touch, Essence, Movement and Pattern), and at the end you can save a report made in your own browser.'],
+  ['src/lib/nenyaPdfReport.ts', 'This report was made on your own device after a session of self-exploration with Nenya’s ${lensCountWord()} lenses.'],
+  [C + 'WelcomeTutorial.tsx', 'lenses to explore (${lensNamesLine()}), and at the end you can save a report made in your own browser.'],
   ['README.md', 'A free, browser-based tool for structured personal reflection:'],
 ];
 for (const [f, s] of present) ok(`${f}: new wording present (${s.slice(0, 30)}…)`, read(f).includes(s));

@@ -1,5 +1,5 @@
 import { Button } from '../ui/button';
-import { ArrowLeft, ArrowRight, Edit2, Eye, Music, Hand, Sparkles, Zap, Brain, TreePine, BookOpen, Download, User, FileText, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Edit2, Eye, Music, Hand, Sparkles, Zap, Brain, TreePine, BookOpen, Download, User, FileText } from 'lucide-react';
 import PanelLogo from '../PanelLogo';
 import { Gateway, GatewayData } from '../../App';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
