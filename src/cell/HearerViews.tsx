@@ -8,7 +8,7 @@ import { MAX_NOTE } from '../lib/rephraseProtocol';
 import { WORDS } from '../lib/rephraseWords';
 import MarkEditor from './MarkEditor';
 import PrivateNotice from './PrivateNotice';
-import { Box, Choices, H, Quiet, ReportBox, type PanelCtx } from './rephraseShared';
+import { Box, Choices, H, Quiet, type PanelCtx } from './rephraseShared';
 
 export function Hearing({ ctx }: { ctx: PanelCtx }) {
   const { ctl, run, busy } = ctx;
@@ -29,7 +29,6 @@ export function Hearing({ ctx }: { ctx: PanelCtx }) {
           <Button onClick={() => setReviewing(true)}>{WORDS.reviewSend}</Button>
           <Button variant="outline" disabled={busy} onClick={() => run(() => ctl.sendHeard('skip'))}>{WORDS.skipMarks}</Button>
         </Choices>
-        <ReportBox ctx={ctx} kind="rp-phrase" />
       </section>
     );
   const own = ctl.marksOf('hearer');

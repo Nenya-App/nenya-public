@@ -94,5 +94,5 @@ export function availableModes(switches: { sealed?: boolean; cell?: boolean } = 
 export const REPHRASE_LIMITS: string[] = [
   'Rephrasing sends only what you choose, each time: a phrase, your marks on it, a rewrite. The other person can copy or screenshot anything you send.',
   'There is no AI in rephrasing. You mark the words yourself, and nothing is suggested or scored.',
-  'Reporting a rephrasing message reveals every word in that message to Nenya’s owner.',
+  'If you both agree to share the conversation with Nenya, only ordinary messages are in it. Nothing from a rephrasing round is.',
 ];

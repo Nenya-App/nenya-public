@@ -1,5 +1,5 @@
 // Rephrasing through a real cell: two controllers, two CellClients, the real mailbox function with an in-memory store.
-// Checks the whole round, that the mailbox holds nothing readable, the order (blind then reveal), the safety split, reports,
+// Checks the whole round, that the mailbox holds nothing readable, the order (blind then reveal), the safety split, what a shared conversation holds,
 // and that a failed send puts the round back.
 import handler, { __useStoresForTests } from '../netlify/functions/cell.mts';
 import { CellClient } from '../src/lib/cellClient.ts';
@@ -37,7 +37,7 @@ async function pair() {
   const flags = { a: [] as string[], b: [] as string[] };
   const ca = new RephraseController(A, () => 'a1b2c3d4');
   const cb = new RephraseController(B, () => 'b1b2c3d4');
-  A.listen({ onMessage: (m) => { seen.a.push(m); ca.handle(m); }, onFlag: (f) => flags.a.push(f.category) });
+  A.listen({ onMessage: (m) => { seen.a.push(m); ca.handle(m); }, onFlag: (f) => flags.a.push(f.category), onReported: () => undefined });
   B.listen({ onMessage: (m) => { seen.b.push(m); cb.handle(m); }, onFlag: (f) => flags.b.push(f.category) });
   const pump = async () => { await A.pollOnce(); await B.pollOnce(); };
   return { A, B, ca, cb, seen, flags, pump };
@@ -80,12 +80,15 @@ const NOTE = 'I heard worry, mauvenote.';
   ok('every envelope holds only the four fields it always did', (() => { const logs = [...cells.m].filter(([k]) => k.endsWith('/log')).flatMap(([, v]) => JSON.parse(v)); return logs.length >= 4 && logs.every((e: object) => Object.keys(e).sort().join() === 'commit,ct,iv,seq'); })());
   ok('the franking commitment covers the kind (a phrase cannot be passed off as a chat line)', seen.b.every((m) => typeof m.commit === 'string' && m.commit.length > 20));
 
-  // Reporting a received rephrasing message.
-  const phraseMsg = cb.received['rp-phrase']!;
-  const ref = await B.report(phraseMsg);
+  // Sharing the conversation with Nenya (the cell's own whole-conversation share, both people must agree): only ordinary text messages are in it,
+  // never a rephrasing message. (Open owner decision: whether a round's words may be shared, and for how long; see the report.)
+  await A.send({ kind: 'text', text: 'plain chat line' }); await pump();
+  const shareReq = await A.askToShare();
+  await B.pollOnce(); await B.answerShare(shareReq, true);
+  await A.pollOnce();
   const reports = [...priv.m].filter(([k]) => k.startsWith('cell-report/'));
-  ok('a received rephrasing message can be reported, and only that one is kept', !!ref && reports.length === 1 && JSON.parse(reports[0][1]).message.kind === 'rp-phrase' && JSON.parse(reports[0][1]).message.text.includes('quartzlate') && !reports[0][1].includes('mauvenote'));
-  ok('the reported message fits the report limit', phraseMsg.text.length <= 4000);
+  ok('a shared conversation was kept, with the ordinary line', reports.length === 1 && reports[0][1].includes('plain chat line'));
+  ok('nothing from the round is in the shared conversation (no phrase, rewrite, note, mark or rephrasing kind)', !/quartzlate|zebrarewrite|mauvenote|rp-phrase|rp-heard|rp-meant|rp-ask|story/.test(reports[0][1]));
 
   // Done clears both, with nothing left in memory.
   await cb.done(); await pump();

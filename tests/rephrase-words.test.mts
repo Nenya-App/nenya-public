@@ -41,6 +41,6 @@ ok('every kind has a plain one-line description and a text label', KINDS.length 
 ok('the cues differ between kinds (a mark is never colour alone)', new Set(KINDS.map((k) => k.cue)).size === 8 && new Set(KINDS.map((k) => k.glyph)).size === 8);
 ok('the first-use screen says what cannot be stopped, what is checked, what is not, and the hotline', WORDS.firstPoints.some((p) => /copy or screenshot/.test(p)) && WORDS.firstPoints.some((p) => /can miss things/.test(p)) && WORDS.firstPoints.some((p) => /988/.test(p)) && WORDS.firstPoints.some((p) => /two devices/.test(p)) && WORDS.firstPoints.some((p) => /not therapy/.test(p)));
 ok('no notice gives a reason or names who declined beyond "they"', Object.values(NOTICES).every((t) => !/because|reason:|refus|ignored|rejected/i.test(t)));
-ok('the report notice says exactly what is revealed and that the reporter is not named', /exactly as it arrived/.test(WORDS.reportExplain) && /every word/.test(WORDS.reportExplain) && /does not tell them who reported/.test(WORDS.reportExplain));
+ok('the words hold no report notice of their own (reports are the cell\'s whole-conversation share, never one message)', !Object.keys(WORDS).some((k) => /^report/.test(k)));
 ok('arrival announcements carry no phrase words', !/phrase:/.test(ANNOUNCE.phrase) && ANNOUNCE.phrase.length < 80 && ANNOUNCE.ask.length < 100);
 ok('English only: plain ASCII letters apart from typographic quotes, dashes and the copyright sign', all.every((t) => /^[\x20-\x7E‘’“”—©■○▲◆✦]*$/.test(t)));

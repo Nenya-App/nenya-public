@@ -117,13 +117,6 @@ export const WORDS = {
   keepWaiting: 'Keep waiting',
   closeCell: 'Close the cell',
   minutesLeft: (n: number) => `About ${n} minutes are left before this cell is deleted. This is a privacy rule and cannot be extended.`,
-  // Reports.
-  report: 'Report what they sent',
-  reportExplain: 'This sends the message exactly as it arrived to Nenya’s owner, with the proof that it came through this cell. It reveals every word in that message: the phrase, a rewrite, a sentence and marks. It does not tell them who reported it.',
-  reportConfirm: 'Send the report',
-  reportCancel: 'Do not send',
-  reportDone: 'Reported. Nothing else from this cell was sent.',
-  reportFailed: 'The report could not be sent.',
   // Errors.
   sendFailed: 'That could not be sent. It is still here; try again.',
   paused: 'Paused. Nothing can be sent until you continue.',

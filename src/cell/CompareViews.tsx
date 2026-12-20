@@ -8,7 +8,7 @@ import { readings } from '../lib/rephraseRound';
 import { WORDS } from '../lib/rephraseWords';
 import { CreditLines, MarkedWord } from './MarkEditor';
 import PrivateNotice from './PrivateNotice';
-import { Box, Choices, H, Quiet, ReportBox, type PanelCtx } from './rephraseShared';
+import { Box, Choices, H, Quiet, type PanelCtx } from './rephraseShared';
 
 /** The speaker has the hearer's answer; showing what they meant is theirs to choose. */
 export function Answered({ ctx }: { ctx: PanelCtx }) {
@@ -30,7 +30,6 @@ export function Answered({ ctx }: { ctx: PanelCtx }) {
         <Button disabled={busy} onClick={() => run(() => ctl.reveal())}>{flag ? WORDS.sendAnyway : WORDS.reveal}</Button>
         {!later && <Button variant="outline" onClick={() => setLater(true)}>{WORDS.notNow}</Button>}
       </Choices>
-      <ReportBox ctx={ctx} kind="rp-heard" />
     </section>
   );
 }
@@ -82,7 +81,6 @@ export function Compared({ ctx, viewer }: { ctx: PanelCtx; viewer: Viewer }) {
     <section aria-label={WORDS.compareTitle} className="space-y-3">
       <Reading viewer={viewer} ctx={ctx} />
       <Choices><Button disabled={busy} onClick={() => run(() => ctl.done())}>{WORDS.doneButton}</Button></Choices>
-      <ReportBox ctx={ctx} kind={viewer === 'hearer' ? 'rp-meant' : 'rp-heard'} />
     </section>
   );
 }
