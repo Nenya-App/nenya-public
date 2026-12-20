@@ -1,7 +1,7 @@
 // One device's side of rephrasing: the round's rules (src/lib/rephraseRound.ts) joined to a way of sending (the cell client) and
 // to the person's own drafts. Everything it holds lives in this object, in page memory: no storage, no network of its own, and
 // it is emptied when a round is done or stopped. The page drives it; tests drive it through a real cell.
-import { marksFromMap, tokenize, type Mark, type MarkKind } from './rephraseKinds.ts';
+import { marksFromMap, plainWord, tokenize, type Mark, type MarkKind } from './rephraseKinds.ts';
 import { decode, encode, isRpKind, MAX_NOTE, MAX_PHRASE, MAX_REWRITE, MAX_WORDS, newRoundId, type RephraseKind, type Slider } from './rephraseProtocol.ts';
 import { initialState, step, type Event, type Local, type Meant, type RoundState } from './rephraseRound.ts';
 import { checkOutgoing } from './rephraseSafety.ts';
@@ -19,12 +19,14 @@ export interface Drafts {
   marks: Map<number, MarkKind>;
   rewrite: string;
   sliders: Slider[];
+  /** What the speaker has ticked and chosen for each need word (by the word), before it is checked against the marks. */
+  sliderPick: Map<string, { on: boolean; level?: Slider['level'] }>;
   /** The hearer's marks and sentence, and whether stories are sent with them (not unless ticked). */
   heardMarks: Map<number, MarkKind>;
   note: string;
   includeStories: boolean;
 }
-const blank = (): Drafts => ({ phrase: '', marks: new Map(), rewrite: '', sliders: [], heardMarks: new Map(), note: '', includeStories: false });
+const blank = (): Drafts => ({ phrase: '', marks: new Map(), rewrite: '', sliders: [], sliderPick: new Map(), heardMarks: new Map(), note: '', includeStories: false });
 
 /** Notices after which nothing of the round should stay in memory. */
 const CLEARS = new Set(['done', 'partner-done', 'stopped', 'partner-stopped']);
@@ -224,6 +226,36 @@ export class RephraseController {
     const m = who === 'speaker' ? this.drafts.marks : this.drafts.heardMarks;
     if (m.get(index) === kind) m.delete(index);
     else m.set(index, kind);
+    if (who === 'speaker') this.syncSliders();
+    this.changed();
+  }
+  /** The words the speaker marked as a need, in the order of the phrase (one entry per distinct word): the only words that can have a slider. */
+  needWords(): string[] {
+    const w = this.words();
+    const seen: string[] = [];
+    for (const [i, k] of [...this.drafts.marks].sort((a, b) => a[0] - b[0])) {
+      const word = k === 'need' && w[i] ? plainWord(w[i]).toLowerCase().slice(0, 40) : '';
+      if (word && !seen.includes(word)) seen.push(word);
+    }
+    return seen;
+  }
+  /** Keeps only what the speaker ticked AND chose a step for, for a word still marked as a need. A step is never guessed. */
+  private syncSliders(): void {
+    const d = this.drafts;
+    const need = this.needWords();
+    for (const k of [...d.sliderPick.keys()]) if (!need.includes(k)) d.sliderPick.delete(k);
+    d.sliders = need.flatMap((n) => { const p = d.sliderPick.get(n); return p?.on && p.level !== undefined ? [{ need: n, level: p.level }] : []; });
+  }
+  /** The speaker's own choice of how far a need is met (0 met … 4 not met). Sent only if "include" is ticked too. */
+  setSlider(need: string, level: Slider['level']): void {
+    this.drafts.sliderPick.set(need, { on: this.drafts.sliderPick.get(need)?.on ?? false, level });
+    this.syncSliders();
+    this.changed();
+  }
+  includeSlider(need: string, on: boolean): void {
+    const p = this.drafts.sliderPick.get(need);
+    this.drafts.sliderPick.set(need, { on, ...(p?.level !== undefined ? { level: p.level } : {}) });
+    this.syncSliders();
     this.changed();
   }
   /** What the next screen needs to know about one's own marks. */
