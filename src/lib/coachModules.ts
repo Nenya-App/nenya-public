@@ -97,7 +97,7 @@ const TRIGGERS: Array<[id: string, group: ModuleGroup, patterns: RegExp[]]> = [
 // When one of these lenses applies, the matching moves would pull against it, so they are left out. The framework
 // says: with depleted reserves, offer rest only (no action planning or skill-building); with deliberate suppression,
 // skip skill-building and perspective-taking toward the other party, and support boundaries.
-const SUPPRESS: Record<string, string[]> = {
+export const SUPPRESS: Record<string, string[]> = {
   reserves: ['answer_with_words', 'open_a_hard_conversation', 'ask_for_what_you_want', 'empathize_before_asking', 'offer_to_play_the_other', 'reaction_as_information', 'set_a_boundary', 'say_the_real_feeling', 'read_a_silence', 'closure_check', 'power_difference', 'rough_draft_first', 'two_intentions', 'name_behavior_neutrally', 'smallest_next_step'],
   care_depleted: ['answer_with_words', 'open_a_hard_conversation', 'ask_for_what_you_want', 'empathize_before_asking', 'offer_to_play_the_other', 'reaction_as_information', 'set_a_boundary', 'say_the_real_feeling', 'read_a_silence', 'closure_check', 'power_difference', 'rough_draft_first', 'two_intentions', 'name_behavior_neutrally', 'smallest_next_step'],
   harm_named_as_intended: ['empathize_before_asking', 'open_a_hard_conversation', 'ask_for_what_you_want', 'offer_to_play_the_other', 'reaction_as_information', 'reframe_gently', 'closure_check', 'rough_draft_first', 'two_intentions', 'name_behavior_neutrally', 'smallest_next_step'],
@@ -444,6 +444,12 @@ export const MOVE_PRECEDENCE: Record<string, { drops: readonly string[]; why: st
 
 const CAPS: Record<ModuleGroup, number> = { safety: 1, lens: 2, move: 3, resource: 1 };
 
+/**
+ * Moves left out while the practice arc is on (docs/coach-practice-arc-scope.md, COACH_ARC=practice): the arc has the PERSON guess the feeling and need first and gives each
+ * exchange its own question, so a module that names the feeling and need for them, or adds a question of its own, would pull against it.
+ */
+export const ARC_EXCLUDED_MODULES = ['guess_then_check', 'ask_one_question'] as const;
+
 export const MODULE_IDS = TRIGGERS.map(([id]) => id);
 export const MODULE_GROUPS: Record<string, ModuleGroup> = Object.fromEntries(TRIGGERS.map(([id, group]) => [id, group]));
 
@@ -451,7 +457,9 @@ const wordCount = (s: string): number => (s.match(/[\p{L}\p{N}]+(?:['-][\p{L}\p{
 const fold = (s: string): string => s.normalize('NFKC').toLowerCase().replace(/[‘’]/g, "'");
 
 /** Ids of the modules that fit this conversation, in order of attention (safety, lenses, moves, resources). `exclude` leaves whole groups out. */
-export function selectModules(userTexts: string[], max = 3, exclude: ModuleGroup[] = [], opts: { coercion?: boolean; harm?: boolean | null } = {}): string[] {
+export function selectModules(userTexts: string[], max = 3, exclude: ModuleGroup[] = [], optsOrExcludeIds: { coercion?: boolean; harm?: boolean | null; excludeIds?: readonly string[] } | readonly string[] = {}): string[] {
+  // The fourth argument is the options, or (as the first tests of the arc exclusion wrote it) just the ids to leave out.
+  const opts = Array.isArray(optsOrExcludeIds) ? { excludeIds: optsOrExcludeIds as readonly string[] } : (optsOrExcludeIds as { coercion?: boolean; harm?: boolean | null; excludeIds?: readonly string[] });
   // Safety and lens modules look at everything the person has said (what is blocking them stays true). The coaching moves and
   // resources look only at the latest message: what they ask for or react to now. Without this, a "how do I say..." from
   // two turns ago kept the "give them words" module on, and the coach offered the same words again.
@@ -481,7 +489,7 @@ export function selectModules(userTexts: string[], max = 3, exclude: ModuleGroup
   const out: string[] = [];
   const used: Record<string, number> = { safety: 0, lens: 0, move: 0, resource: 0 };
   for (const [id, group] of TRIGGERS) {
-    if (!hit.has(id) || exclude.includes(group) || used[group] >= CAPS[group]) continue;
+    if (!hit.has(id) || exclude.includes(group) || opts.excludeIds?.includes(id) || used[group] >= CAPS[group]) continue;
     out.push(id);
     used[group]++;
     if (out.length >= max) break;
@@ -499,11 +507,11 @@ export function anyTriggered(userTexts: string[], ids: readonly string[]): boole
 }
 
 /** Core plus the chosen modules, within a character budget. */
-export function buildNotes(set: ModuleSet, userTexts: string[], opts: { skipModules?: boolean; maxChars?: number; exclude?: ModuleGroup[]; harm?: boolean | null } = {}): string {
+export function buildNotes(set: ModuleSet, userTexts: string[], opts: { skipModules?: boolean; maxChars?: number; exclude?: ModuleGroup[]; harm?: boolean | null; excludeIds?: readonly string[] } = {}): string {
   const maxChars = opts.maxChars ?? 9000;
   const parts = [set.core.trim()];
   if (!opts.skipModules) {
-    for (const id of selectModules(userTexts, 3, opts.exclude, { harm: opts.harm })) {
+    for (const id of selectModules(userTexts, 3, opts.exclude, { harm: opts.harm, excludeIds: opts.excludeIds })) {
       const body = set.modules[id]?.trim();
       if (body && parts.join('\n\n').length + body.length + 2 <= maxChars) parts.push(body);
     }

@@ -73,3 +73,8 @@ ok('notes respect the character cap', buildNotes({ core: 'c'.repeat(500), module
   ok('the module set is used only with COACH_MODULES=on (one switch for the whole set); otherwise the single notes text', /process\.env\.COACH_MODULES === 'on' \? await loadModuleSet\(\) : null/.test(fn));
   ok('no trigger reads intent into a description: bullying, credit-taking and undermining select no harm lens', ['My boss bullies me', 'He takes credit for my work', 'She undermines me', 'They harass me online'].every((t) => !selectModules([t]).some((id) => id.startsWith('harm_named'))));
 }
+
+// ---- the practice-arc exclusion (from the connection web branch; the coach function does not use it yet)
+import { ARC_EXCLUDED_MODULES } from '../src/lib/coachModules.ts';
+ok('with the practice arc on, the moves that name the feeling for the person or add a question are left out', (() => { const t = ['I feel so hurt']; const withArc = selectModules(t, 3, [], { excludeIds: ARC_EXCLUDED_MODULES }); return selectModules(t).includes('guess_then_check') && !withArc.includes('guess_then_check') && !selectModules(['Rough week lately'], 3, [], { excludeIds: ARC_EXCLUDED_MODULES }).includes('ask_one_question'); })());
+ok('the arc leaves permission giving alone', !ARC_EXCLUDED_MODULES.includes('permission_giving' as never));
