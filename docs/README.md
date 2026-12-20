@@ -106,6 +106,7 @@ Two things to know when reading "shipped":
 | [coach-review-panel-scope.md](coach-review-panel-scope.md) | Reviewers score coach replies and send them with the signed transcript | Step 1 (codes, allowance) built on dev, off; steps 2 to 4 (review field, panel, admin view) on the `review-panel` branch, off. |
 | [ghost-footprint-stack.md](ghost-footprint-stack.md) | Light-footprint plan: live gem, device profile, sealed coach, partner practice | Sealed coach: `COACH_SEALED=on`. Partner practice: `CELL_ENABLED=true`. The live gem is now on. The on-device model is planned, not built. |
 | [color-tools-scope.md](color-tools-scope.md) | Color naming and palettes in the Sight gateway | Local naming is on. Palettes from The Color API: `PALETTE_ENABLED=true`. |
+| [palette-bands-scope.md](palette-bands-scope.md) | Needs as bands: a rough "tint hint" per palette for the coach, and the gravity-well decision it waits on | New 2026-11-21. Scoping only, nothing built. |
 | [start-chooser-scope.md](start-chooser-scope.md) | A first screen: breathing, reflection or the coach | `VITE_START_CHOOSER=on` (dev only, after #22) |
 | [save-and-return-scope.md](save-and-return-scope.md) | Save a reflection on the device for 24 hours, with a passcode | `VITE_SAVE_REFLECTION=on` (dev only, after #22) |
 
