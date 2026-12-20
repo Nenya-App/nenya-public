@@ -3,9 +3,9 @@
 import { judgmentIn } from '../src/lib/judgment.ts';
 import { ok } from './helpers.mts';
 
-const SELF = ["I'm such a fat pig. I should eat less.", "I'm so stupid.", "I am such an idiot", "I'm a failure.", "I'm a terrible mother.", 'I should be better at this by now.', 'I have to try harder.', "I shouldn't have said that.", 'I should have known better.', "I'm so ugly.", 'I hate my body.', 'I’m so lazy.'];
-const OTHERS = ['He is such a selfish jerk.', 'My boss is an idiot.', 'People are so stupid.', 'What a jerk.'];
-const NONE = ['I should call mum.', 'I should eat less sugar.', 'I have to go.', "I'm a pig farmer.", 'The pig is fat.', 'This kettle is useless.', 'My laptop is so stupid, haha.', 'He said I am stupid.', '"I am an idiot," the man in the queue kept saying.', "I'm not a failure.", 'In the film he is a selfish jerk.', 'The news says people are stupid.', "I'm weak at spelling."];
+const SELF = ["I'm such a fat pig. I should eat less.", "I'm so stupid.", "I am such an idiot", "I'm a failure.", "I messed up again, I'm a failure at this.", "I'm such a failure at everything.", "I'm a terrible mother.", 'I should be better at this by now.', 'I have to try harder.', "I shouldn't have said that.", 'I should have known better.', "I'm so ugly.", 'I hate my body.', 'I’m so lazy.'];
+const OTHERS = ['That driver was a total idiot.', 'My partner is so inconsiderate.', 'The clerk was so rude to me.', 'He is such a selfish jerk.', 'My boss is an idiot.', 'People are so stupid.', 'What a jerk.'];
+const NONE = ['That driver was late.', 'My partner is so tired.', 'The clerk was rude to nobody.', "I'm a failure at nothing.", "I'm weak at chess.", 'I should call mum.', 'I should eat less sugar.', 'I have to go.', "I'm a pig farmer.", 'The pig is fat.', 'This kettle is useless.', 'My laptop is so stupid, haha.', 'He said I am stupid.', '"I am an idiot," the man in the queue kept saying.', "I'm not a failure.", 'In the film he is a selfish jerk.', 'The news says people are stupid.', "I'm weak at spelling."];
 const STRONG = ["I'm worthless.", 'I hate myself.', 'I deserve to suffer.', "I'm disgusting.", "I don't deserve to eat.", "I'm so stupid. I hate myself.", "I'm a burden."];
 
 const miss = (list: string[], good: (j: ReturnType<typeof judgmentIn>) => boolean): string => list.filter((s) => !good(judgmentIn(s))).join(' | ');
