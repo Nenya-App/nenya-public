@@ -14,7 +14,7 @@ accurate, because nothing described here can happen. Scope: `docs/dyad-rephrase-
 > - **What we keep.** Nothing from a round. The cell and everything in it is deleted as described above. Your phrase, marks and rewrite are held in your browser's memory only, and are cleared when a round is done or stopped, and when you leave.
 > - **What the other person can do.** Once they have read what you send, they can copy it, photograph it, or show it to someone. Encryption protects it from us and from anyone in between; it cannot protect it from the person you sent it to.
 > - **Device checks.** Your device checks, before you send, the words you have typed, and tells only you if it finds words that may be about someone being in danger; the other person is not told. The other person's device checks what it receives and pauses the cell for both of you only for danger to a person. This is simple phrase matching, runs on the device, can miss things and can flag harmless words, and a person who changes their own copy of the page can skip it. Nothing about these checks is sent to us.
-> - **Reporting.** You can report a rephrasing message the other person sent you. Before anything is sent, the page tells you that the report reveals every word in that message (the phrase, a rewrite, a sentence and marks) to us, together with the proof that it came through the cell. We keep it as described in the table below. A message no one reports is never readable by us.
+> - **Sharing with us.** A rephrasing round is never part of what can be shared with us. The cell's own "Share this conversation with Nenya" (both of you must agree) holds only ordinary text messages, never a phrase, marks, a rewrite or a sentence from a round. *(Superseded wording: an earlier draft let a person report one rephrasing message. The cell's reporting now works on the whole conversation, with both people's agreement. Whether a round's words may ever be shared is an open decision for the owner; see section 2.)*
 > - **Leaving the page.** If your page is only hidden (for example, you switched to another app), the other person is told you may have stepped away and the cell stays open; after two minutes they are asked whether to keep waiting or close the cell. If your page is closed, the cell is closed for both of you, as before.
 > - **Not for emergencies, not therapy.** Rephrasing is a practice. It does not tell anyone who is right, and it is not a way to settle a situation in which one of you is afraid of the other.
 
@@ -22,7 +22,10 @@ accurate, because nothing described here can happen. Scope: `docs/dyad-rephrase-
 
 Also add to the Short Version (Section 14), partner-practice item: "Rephrasing is optional, has no AI, and sends only what you choose, each time."
 
-## 2. Report keeping time (decided by the owner, 2026-11-20: 30 days)
+## 2. Report keeping time (owner, 2026-11-20: 30 days for a reported rephrasing message; **now superseded in mechanism, open for the owner**)
+
+**Update 2026-12-20.** `dev` replaced reporting one message with sharing the whole conversation, only when both people agree, kept 90 days (commit 2b0e2f6). That path carries ordinary text messages only, so a rephrasing round cannot be reported at all, and the 30-day decision has nothing to apply to. This build leaves it that way (nothing weakened, nothing new stored). Open for the owner: (a) may a round's words be included in a shared conversation, and (b) if so, 30 days (as decided for rephrasing) or the 90 days of every shared conversation. Not built until answered. The rest of this section is the earlier record, kept as decided.
+
 
 Today a verified report is kept in the private store with no stated keeping time (the stack document lists "the owner panel for
 verified reports, and their keeping time" as left to do). **Proposal: 30 days, then deleted by the daily expiry job, or sooner when the
@@ -36,7 +39,7 @@ deletes reports by hand and notes the date. Nothing in the page's wording yet st
 |---|---|---|---|---|
 | Rephrasing round (phrase, marks, rewrite, sentence) while a cell is open: ciphertext only | private store (the cell's mailbox) | until the cell is closed; three hours at most | `cell-cleanup` (hourly); either person closing the cell | the other person in the cell only |
 | Rephrasing round on each device (drafts, the round, messages received) | the page's memory only | until the round is done or stopped, or the page is left | clearing at "Done with this" and "Stop rephrasing"; closing the tab; Emergency Exit | the person at that device |
-| A reported rephrasing message (the whole message as sent, its time, "verified"; no cell name) | private store (`cell-report/…`) | 30 days (decided by the owner, 2026-11-20) | the owner by hand now; a daily job to be written | the owner |
+| ~~A reported rephrasing message~~ (not possible today; see section 2) | n/a | n/a | n/a | n/a |
 
 Not stored anywhere by us: the private device-check results, which person asked or declined, how many rounds, any mark counts.
 

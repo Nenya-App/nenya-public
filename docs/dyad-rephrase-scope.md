@@ -511,7 +511,7 @@ Numbers are the questions in section 16.
 11. **No local save** of a round.
 12. **No AI in the dyad in v1.** "Send with AI" and "Receive translated" are retired from the cell page and the scripted preview, in favour of rephrasing.
 13. **Either person may start a round, one at a time.**
-14. **Reports:** a received rephrasing message can be reported, after a notice that says exactly what will be revealed. The wording, the keeping time (30 days, decided by the owner on 2026-11-20) and the register rows are in docs/drafts/terms-rephrasing-draft.md; the Terms themselves are revised by the integrating session.
+14. **Reports (revised 2026-12-20, `claude/dyad-rephrase-build`):** `dev` replaced one-message reports with sharing the whole conversation (both people agree, 90 days). Only ordinary text messages go in it, so rephrasing messages cannot be reported and the per-message report box is removed. Whether a round's words may be shared, and for how long, is the owner's to decide (open). The earlier decision was: a received rephrasing message can be reported, after a notice that says exactly what will be revealed. The wording, the keeping time (30 days, decided by the owner on 2026-11-20) and the register rows are in docs/drafts/terms-rephrasing-draft.md; the Terms themselves are revised by the integrating session.
 15. **Terms:** drafted, not applied (same file).
 16. **Same-device use:** cannot be detected; the first-use screen says rephrasing needs two devices.
 17. **The four comparison statements** are used as worded in section 4.
