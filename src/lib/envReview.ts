@@ -40,6 +40,7 @@ const REVIEW_IF_SET: Record<string, string> = {
   VITE_ADDRESS_GUARD: 'the address guard on the sealed path (a build switch)',
   COACH_JUDGMENT: 'the note and Learn rule for harsh judgment; on unless set to off, which is for comparing replies only',
   COACH_FEEL_LIKE_GUARD: 'the "feel like" guard (a draft in the staging tests: one retry asks the coach to name the feeling word); turn on for staging first, production only after the owner has read the staging results',
+  VITE_PALETTE_BANDS: 'the rough band note in the shared report words (a build switch; the map and the Terms sentence need the owner\'s approval first)',
   VITE_NEED_TALLY: '"What has come up so far" (wording not yet approved)',
   COACH_NEED_FOCUS: 'the need-focus sentence',
   COACH_FINAL_SUMMARY: 'the final-exchange summary',
