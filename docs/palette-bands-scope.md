@@ -2,6 +2,8 @@
 
 **Status: scoping only (written 2026-11-21). Nothing is built, no code or wording changes.** This is a deliberately lossy first guess, and nothing more. It is the owner's working draft, turned into a scope against what the repo does today. The draft was written in conversation, not from the repo; every row marked PROVISIONAL needs the owner's confirmation.
 
+**Build status (2026-12-20, branch `claude/palette-bands-build`, not merged, not pushed):** the map, the plain-word band text, the hint in `buildContext`, a draft Terms sentence and the band voice data are built, everything off. The hint is behind `VITE_PALETTE_BANDS` (unset; row in `docs/production-env.md`); the voice is data only (`src/lib/bandVoice.ts`) and nothing reads it. Still the owner's: confirming every map row and band name, approving the Terms sentence (a draft, shown only with the switch on) and the date move, and everything in section 5. Tests: `tests/palette-bands.test.mjs`, `tests/band-voice.test.mjs`. Nothing was run with a transcript, a person or a browser.
+
 **What the "tint hint" is:** a few plain words about each palette, given to the coach model as background, and only when a visitor has chosen to bring part of a report. It is not shown to visitors as a reading, never spoken as a label, never a score, and never a diagnosis. The palettes keep their outward names. "No colour has a fixed meaning; this is not a scientific or medical instrument" stays public wording.
 
 ## 1. What exists today (checked in the code, 2026-11-21)
