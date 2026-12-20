@@ -4,12 +4,8 @@ import { patternCardsFor } from '../src/lib/cardTriggers.ts';
 import { CARD_TRIGGER_EVAL } from '../src/lib/cardTriggerEval.ts';
 import { ok } from './helpers.mts';
 
-// Known gaps, written down on purpose: the judgment list does not know these words yet (idea-02), and idea-09 does not read this self-blame.
-const KNOWN_MISSES = new Set([
-  'idea-02|That driver was a total idiot.',
-  'idea-02|My partner is so inconsiderate.',
-  "idea-09|I messed up again, I'm a failure at this.",
-]);
+// Known gaps, written down on purpose. None at the moment (the three of 2026-12-20 were fixed in src/lib/judgment.ts).
+const KNOWN_MISSES = new Set<string>([]);
 const all = CARD_TRIGGER_EVAL.map((c) => c.id);
 const offered = (text: string, id: string) => patternCardsFor([text], [], all).some((o) => o.id === id);
 
