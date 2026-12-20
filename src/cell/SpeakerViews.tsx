@@ -7,6 +7,7 @@ import { MAX_PHRASE, MAX_REWRITE } from '../lib/rephraseProtocol';
 import { NOTICES, WORDS } from '../lib/rephraseWords';
 import MarkEditor from './MarkEditor';
 import PrivateNotice from './PrivateNotice';
+import { SliderEditor } from './SliderEditor';
 import { Box, Choices, H, Quiet, type PanelCtx } from './rephraseShared';
 
 export function Draft({ ctx }: { ctx: PanelCtx }) {
@@ -36,6 +37,7 @@ export function Draft({ ctx }: { ctx: PanelCtx }) {
       <label htmlFor="rp-phrase" className="block text-sm">{WORDS.phraseBox}</label>
       <textarea id="rp-phrase" className="min-h-24 w-full rounded-md border-2 border-border bg-background p-3 text-sm" maxLength={MAX_PHRASE} value={d.phrase} onChange={(e) => { d.phrase = e.target.value; ctl.touch(); }} />
       {words.length > 0 && <MarkEditor id="rp-speaker" words={words} marks={d.marks} hearer={false} onMark={(i, k) => ctl.mark('speaker', i, k)} />}
+      <SliderEditor ctl={ctl} />
       <label htmlFor="rp-rewrite" className="block text-sm">{WORDS.rewriteLabel}</label>
       <Quiet>{WORDS.rewriteHelp}</Quiet>
       <textarea id="rp-rewrite" className="min-h-20 w-full rounded-md border-2 border-border bg-background p-3 text-sm" maxLength={MAX_REWRITE} value={d.rewrite} onChange={(e) => { d.rewrite = e.target.value; ctl.touch(); }} />
