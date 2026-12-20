@@ -40,11 +40,19 @@ export interface ViewState {
   wordDraft: string;
   /** The person's own switch for keeping the latest sentence and marks on this device. Off unless turned on; the page does the keeping. */
   remember: boolean;
+  /** Show the marks as words, in brackets after each marked part (a plain-text reading of the sentence). */
+  asWords: boolean;
+  /** "Always show all eight marks": a display choice, kept on this device only if the person ticks it (workbenchMemory.ts). */
+  allEight: boolean;
+  /** "Closer to something else?" has been pressed, so every group is shown again. */
+  elsewhere: boolean;
+  /** What the person said to "Does that fit?" for a mark, by mark. Only answers; nothing is ever asked twice. */
+  fit: Record<number, 'yes' | 'not-quite' | 'leave'>;
 }
 
 export const EXAMPLE_SENTENCE = 'When you left again without telling me, I felt hurt and uneasy, because I need to be able to count on you. Would you tell me before you go?';
 
-export const initialView = (): ViewState => ({ step: 0, draft: EXAMPLE_SENTENCE, wb: createWorkbench(EXAMPLE_SENTENCE), sel: null, more: false, announce: '', lastMark: null, detailFor: null, specOpen: false, sliderOn: {}, frameId: FRAMES[0].id, picks: {}, pickOpen: null, lookup: null, wordDraft: '', remember: false });
+export const initialView = (): ViewState => ({ step: 0, draft: EXAMPLE_SENTENCE, wb: createWorkbench(EXAMPLE_SENTENCE), sel: null, more: false, announce: '', lastMark: null, detailFor: null, specOpen: false, sliderOn: {}, frameId: FRAMES[0].id, picks: {}, pickOpen: null, lookup: null, wordDraft: '', remember: false, asWords: false, allEight: false, elsewhere: false, fit: {} });
 
 export type Action =
   | { t: 'draft'; text: string }
@@ -77,6 +85,12 @@ export type Action =
   | { t: 'look-selected' }
   | { t: 'look-near' }
   | { t: 'look-close' }
+  | { t: 'not-sure' }
+  | { t: 'leave' }
+  | { t: 'as-words' }
+  | { t: 'all-eight'; on: boolean }
+  | { t: 'else' }
+  | { t: 'fit'; id: number; answer: 'yes' | 'not-quite' | 'leave' }
   | { t: 'remember'; on: boolean }
   | { t: 'forget' }
   | { t: 'restore'; wb: Workbench };
@@ -102,7 +116,7 @@ export function reduce(s: ViewState, a: Action): ViewState {
       const over = overBy(text);
       if (over > 0) return say(s, WB.tooLong(over));
       if (!text) return say(s, 'There is no sentence yet.');
-      return { ...s, wb: createWorkbench(text), sel: null, step: 1, lastMark: null, detailFor: null, specOpen: false, sliderOn: {}, picks: {}, pickOpen: null, lookup: null, announce: 'Your sentence is ready to mark.' };
+      return { ...s, wb: createWorkbench(text), sel: null, step: 1, lastMark: null, detailFor: null, specOpen: false, sliderOn: {}, picks: {}, pickOpen: null, lookup: null, fit: {}, elsewhere: false, announce: 'Your sentence is ready to mark.' };
     }
     case 'step':
       return a.step >= 0 && a.step <= 4 && Number.isInteger(a.step) ? { ...s, step: a.step as StepIndex, announce: `Step ${a.step + 1}: ${WB.steps[a.step]}.` } : s;
@@ -139,7 +153,7 @@ export function reduce(s: ViewState, a: Action): ViewState {
       if (wb === s.wb) return say(s, 'That could not be marked.');
       const m = wb.marks[wb.marks.length - 1];
       const opens = m.kind === 'need' || m.kind === 'feeling';
-      return { ...s, wb, sel: null, lastMark: m.id, detailFor: opens ? m.id : s.detailFor, specOpen: opens ? false : s.specOpen, announce: `Marked ${quoted(textOf(wb, m))} as ${markInfo(m.kind).name.toLowerCase()}.` };
+      return { ...s, wb, sel: null, lastMark: m.id, detailFor: opens ? m.id : s.detailFor, specOpen: opens ? false : s.specOpen, elsewhere: opens ? false : s.elsewhere, announce: `Marked ${quoted(textOf(wb, m))} as ${markInfo(m.kind).name.toLowerCase()}.` };
     }
     case 'remove': {
       const m = s.wb.marks.find((x) => x.id === a.id);
@@ -149,11 +163,11 @@ export function reduce(s: ViewState, a: Action): ViewState {
       return { ...s, wb: removeMark(s.wb, a.id), lastMark: null, detailFor: s.detailFor === a.id ? null : s.detailFor, sliderOn: sliders, announce: `Removed the mark from ${quoted(text)}.` };
     }
     case 'clear-marks':
-      return s.wb.marks.length ? { ...s, wb: clearMarks(s.wb), lastMark: null, detailFor: null, specOpen: false, sliderOn: {}, announce: 'All marks removed.' } : s;
+      return s.wb.marks.length ? { ...s, wb: clearMarks(s.wb), lastMark: null, detailFor: null, specOpen: false, sliderOn: {}, fit: {}, announce: 'All marks removed.' } : s;
     case 'detail-open': {
       const m = s.wb.marks.find((x) => x.id === a.id);
       if (!m || (m.kind !== 'need' && m.kind !== 'feeling')) return s;
-      return say({ ...s, detailFor: m.id, specOpen: !!(m.detail?.family || m.detail?.word) }, `Choosing more about ${quoted(textOf(s.wb, m))}. This is optional.`);
+      return say({ ...s, detailFor: m.id, elsewhere: false, specOpen: !!(m.detail?.family || m.detail?.word) }, `Choosing more about ${quoted(textOf(s.wb, m))}. This is optional.`);
     }
     case 'detail-close':
       return s.detailFor == null ? s : say({ ...s, detailFor: null, specOpen: false }, 'Closed.');
@@ -180,7 +194,7 @@ export function reduce(s: ViewState, a: Action): ViewState {
       }
       if (next && cur.custom) next = { ...next, custom: cur.custom };
       const wb = setDetail(s.wb, m.id, next);
-      return say({ ...s, wb, specOpen: a.level === 'category' ? false : s.specOpen }, next ? `${markInfo(m.kind).name}: ${a.name}.` : `Cleared ${a.name}.`);
+      return say({ ...s, wb, elsewhere: a.level === 'category' ? false : s.elsewhere, specOpen: a.level === 'category' ? false : s.specOpen }, next ? `${markInfo(m.kind).name}: ${a.name}.` : `Cleared ${a.name}.`);
     }
     case 'detail-custom': {
       const m = s.wb.marks.find((x) => x.id === a.id);
@@ -256,6 +270,29 @@ export function reduce(s: ViewState, a: Action): ViewState {
     }
     case 'look-close':
       return s.lookup ? say({ ...s, lookup: null }, 'Closed.') : s;
+    case 'not-sure':
+      return s.sel ? say({ ...s, sel: null }, `Not sure about ${quoted(selText(s))}. That is fine: nothing is marked, and nothing is kept.`) : s;
+    case 'leave':
+      return s.sel ? say({ ...s, sel: null }, `Left ${quoted(selText(s))} unmarked.`) : s;
+    case 'as-words':
+      return say({ ...s, asWords: !s.asWords }, s.asWords ? 'Showing the sentence as it is.' : 'Showing the marks as words in brackets.');
+    case 'all-eight':
+      return say({ ...s, allEight: a.on }, a.on ? 'Always showing all eight marks.' : 'Showing four marks first.');
+    case 'else':
+      return s.detailFor == null ? s : say({ ...s, elsewhere: !s.elsewhere }, s.elsewhere ? 'Showing the group you chose.' : 'Showing every group.');
+    case 'fit': {
+      const m = s.wb.marks.find((x) => x.id === a.id);
+      if (!m || (m.kind !== 'need' && m.kind !== 'feeling')) return s;
+      const place = listedPlace(m.kind, textOf(s.wb, m));
+      if (!place) return s;
+      const fit = { ...s.fit, [m.id]: a.answer };
+      if (a.answer === 'yes') {
+        const wb = setDetail(s.wb, m.id, { category: place.group, family: place.family, word: place.word, ...(m.detail?.custom ? { custom: m.detail.custom } : {}) });
+        return say({ ...s, wb, fit, specOpen: true }, `${markInfo(m.kind).name}: ${place.word}, in ${place.group}.`);
+      }
+      if (a.answer === 'not-quite') return say({ ...s, fit, elsewhere: true }, 'Choose the group that sits closest, or add a word of your own.');
+      return say({ ...s, fit }, 'Left as it is.');
+    }
     case 'remember':
       return say({ ...s, remember: a.on }, a.on ? WB.rememberOn : WB.forgotten);
     case 'forget':
@@ -271,6 +308,17 @@ export function reduce(s: ViewState, a: Action): ViewState {
 }
 
 export const SENTENCE_LIMIT = MAX_SENTENCE;
+
+/** How many marks are shown on the first screen: four, or all eight once the person asks ("More marks") or has ticked "Always show all eight". */
+export const marksShown = (s: ViewState): number => (s.more || s.allEight ? 8 : 4);
+
+/** Where our own lists hold a word, if they do: the group, the family and the word. Used only to ask "Does that fit?" after the person has marked it; never to suggest a mark. */
+export function listedPlace(kind: 'need' | 'feeling', text: string): { group: string; family: string; word: string } | null {
+  const w = text.trim().toLowerCase();
+  if (!w) return null;
+  for (const g of browseGroups(kind)) for (const f of g.families) { const hit = f.words.find((x) => x.toLowerCase() === w); if (hit) return { group: g.name, family: f.name, word: hit }; }
+  return null;
+}
 
 /** The two tiers a "say more" panel browses: for a need, the seven categories; for a feeling, the two sides. Each has families, each family its words. */
 export interface BrowseGroup { name: string; plain: string; families: { name: string; words: string[] }[] }

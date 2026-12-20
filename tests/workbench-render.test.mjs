@@ -83,6 +83,32 @@ try {
   fr = reduce(reduce(reduce(fr, { t: 'pick-open', slot: 'feeling' }), { t: 'take', slot: 'feeling', markId: fr.wb.marks[0].id }), { t: 'announce', text: 'Copied.' });
   h = draw(WorkbenchView, { s: fr, send: noop, onBack: noop });
   ok('a taken word fills the frame text and the slot box', typeof h === 'string' && text(h).includes('I felt hurt,') && h.includes('value="hurt"'));
+
+  // Parts the first build left out (tests/workbench-gaps.test.mts has the state machine)
+  let g = reduce(reduce(initialView(), { t: 'draft', text: 'I need respect and I feel tired.' }), { t: 'make' });
+  h = draw(WorkbenchView, { s: g, send: noop, onBack: noop });
+  ok('the sentence is shown above the words as plain text, in sight', typeof h === 'string' && text(h).includes('The sentence reads: I need respect and I feel tired.') && !/sr-only">The sentence reads/.test(h));
+  g = reduce(g, { t: 'select', id: 2 });
+  h = draw(WorkbenchView, { s: g, send: noop, onBack: noop });
+  ok('a selected word offers "Not sure" and "Leave unmarked" beside the marks, and the panel can take focus', typeof h === 'string' && h.includes('>Not sure<') && h.includes('>Leave unmarked<') && h.includes('id="wb-mark-panel"') && h.includes('tabindex="-1"'));
+  ok('"Always show all eight marks" is a checkbox with its words', typeof h === 'string' && h.includes('Always show all eight marks') && /type="checkbox"/.test(h));
+  h = draw(WorkbenchView, { s: reduce(g, { t: 'all-eight', on: true }), send: noop, onBack: noop });
+  ok('with it ticked all eight marks show and "More marks" is not needed', typeof h === 'string' && h.includes('A demand') && !h.includes('>More marks<'));
+  g = reduce(g, { t: 'mark', kind: 'need' });
+  h = draw(WorkbenchView, { s: g, send: noop, onBack: noop });
+  ok('"Show marks as words" is off until pressed, then shows the sentence with labels in brackets', typeof h === 'string' && h.includes('Show marks as words') && !text(h).includes('[a need]'));
+  h = draw(WorkbenchView, { s: reduce(g, { t: 'as-words' }), send: noop, onBack: noop });
+  ok('with it pressed the brackets are there', typeof h === 'string' && text(h).includes('I need [a need] respect') || text(h).includes('respect [a need]'));
+  let r = reduce(reduce(initialView(), { t: 'draft', text: 'I need respect.' }), { t: 'make' });
+  r = reduce(reduce(r, { t: 'select', id: 2 }), { t: 'mark', kind: 'need' });
+  h = draw(WorkbenchView, { s: r, send: noop, onBack: noop });
+  ok('after marking a listed word as a need, the list\'s place is asked as a question with three answers', typeof h === 'string' && text(h).includes('Your word, respect, is on our list under “Connection”. Does that fit?') && ['>Yes<', '>Not quite<', '>Leave it<'].every((b) => h.includes(b)));
+  ok('the question is not shown before the mark is made', typeof h === 'string' && !text(draw(WorkbenchView, { s: reduce(reduce(initialView(), { t: 'draft', text: 'I need respect.' }), { t: 'make' }), send: noop, onBack: noop })).includes('Does that fit?'));
+  r = reduce(r, { t: 'fit', id: r.wb.marks[0].id, answer: 'yes' });
+  h = draw(WorkbenchView, { s: r, send: noop, onBack: noop });
+  ok('once answered it is not asked again, and "Closer to something else?" appears with only the chosen group', typeof h === 'string' && !text(h).includes('Does that fit?') && h.includes('Closer to something else?') && !h.includes('aria-pressed="false">Honesty'));
+  h = draw(WorkbenchView, { s: reduce(r, { t: 'else' }), send: noop, onBack: noop });
+  ok('pressing it shows the other groups again', typeof h === 'string' && h.includes('Honesty') && h.includes('Autonomy'));
 } finally {
   await vite.close();
 }

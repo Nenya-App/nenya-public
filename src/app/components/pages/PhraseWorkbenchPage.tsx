@@ -5,13 +5,13 @@ import { AppFooter } from '../AppFooter';
 import { ExternalLink } from '../ExternalLink';
 import { MARKS, WB, CNVC_PAGE, markInfo } from '../../../lib/workbenchCopy';
 import { initialView, reduce, selText, SENTENCE_LIMIT, type Action, type StepIndex, type ViewState } from '../../../lib/workbenchView';
-import { markLabel, marksFor, textOf, tokensOf } from '../../../lib/phraseWorkbench';
+import { annotated, markLabel, marksFor, textOf, tokensOf } from '../../../lib/phraseWorkbench';
 import { shapeStyle } from '../workbench/shapes';
 import { SayMore } from '../workbench/SayMore';
 import { SliderStep } from '../workbench/SliderStep';
 import { FrameStep } from '../workbench/FrameStep';
 import { WordsStep, LookupBlock } from '../workbench/WordsStep';
-import { forgetPhrases, keepPhrases, loadPhrases } from '../../../lib/workbenchMemory';
+import { forgetPhrases, keepEight, keepPhrases, loadEight, loadPhrases } from '../../../lib/workbenchMemory';
 import { btn, btnOn, btnLink } from '../workbench/styles';
 
 // The phrase workbench (docs/phrase-workbench-scope.md; VITE_PHRASE_WORKBENCH, off by default). A sentence becomes tappable words that the person marks
@@ -34,11 +34,21 @@ export default function PhraseWorkbenchPage({ onBack }: { onBack: () => void }) 
     wasMark.current = s.lastMark;
   }, [s.lastMark, s.wb.marks]);
 
+  // When the Mark panel opens (a first word is selected), focus goes to it; closing it with Escape puts focus back on the word (WorkbenchView below).
+  const hadSel = useRef(false);
+  useEffect(() => {
+    const has = s.sel !== null;
+    if (has && !hadSel.current) document.getElementById('wb-mark-panel')?.focus();
+    hadSel.current = has;
+  }, [s.sel]);
+
   // "Remember on this device" is the person's own switch (off by default). A kept sentence is only looked for on arrival, and only restored if it is still valid.
   useEffect(() => {
     const kept = loadPhrases();
     if (kept) send({ t: 'restore', wb: kept });
   }, []);
+  // "Always show all eight marks" is a display choice the person made earlier and ticked to keep on this device.
+  useEffect(() => { if (loadEight()) send({ t: 'all-eight', on: true }); }, []);
   const wasRemembering = useRef(false);
   useEffect(() => {
     if (s.remember) keepPhrases(s.wb);
@@ -100,6 +110,7 @@ export function WorkbenchView({ s, send, onBack }: { s: ViewState; send: (a: Act
                 <button type="button" onClick={() => send({ t: 'draft', text: '' })} className={btn}>Clear</button>
               </div>
               <p className="text-sm text-muted-foreground">{WB.elseNote}</p>
+              <p className="text-sm text-muted-foreground">{WB.namesHint}</p>
             </section>
           )}
 
@@ -107,7 +118,9 @@ export function WorkbenchView({ s, send, onBack }: { s: ViewState; send: (a: Act
             <section aria-labelledby="wb-s1" className="space-y-4">
               <h2 id="wb-s1" className="text-xl">2. Mark what you see in it</h2>
               <p className="text-muted-foreground">{WB.markHelp}</p>
-              <p className="sr-only">The sentence reads: {s.wb.sentence}</p>
+              <p className="rounded-lg border border-border p-3">
+                <span className="text-sm text-muted-foreground">The sentence reads:</span> {s.wb.sentence}
+              </p>
 
               <ul className="flex flex-wrap items-start gap-x-1 gap-y-2" aria-label="Your sentence, word by word">
                 {toks.map((t) => {
@@ -134,20 +147,38 @@ export function WorkbenchView({ s, send, onBack }: { s: ViewState; send: (a: Act
                 })}
               </ul>
 
+              <label className="flex min-h-11 items-start gap-3">
+                <input type="checkbox" checked={s.allEight} onChange={(e) => { keepEight(e.target.checked); send({ t: 'all-eight', on: e.target.checked }); }} className="mt-1 size-6" />
+                <span>{WB.allEightLabel}<span className="block text-sm text-muted-foreground">{WB.allEightHelp}</span></span>
+              </label>
+
               <div className="flex flex-wrap gap-2">
                 <button type="button" disabled={!s.sel} onClick={() => send({ t: 'extend' })} className={`${btn} disabled:opacity-50`}>Add the next word</button>
                 <button type="button" disabled={!s.sel} onClick={() => send({ t: 'unselect' })} className={`${btn} disabled:opacity-50`}>Unselect</button>
                 <button type="button" onClick={() => send({ t: 'select-all' })} className={btn}>Select the whole sentence</button>
               </div>
 
-              <div role="group" aria-label="Marks" className="space-y-3 rounded-lg border border-border p-3">
+              <div
+                id="wb-mark-panel"
+                role="group"
+                aria-label="Marks"
+                tabIndex={-1}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape' && s.sel) {
+                    const back = s.sel.a;
+                    send({ t: 'unselect' });
+                    document.querySelector<HTMLElement>(`[data-tok="${back}"]`)?.focus();
+                  }
+                }}
+                className="space-y-3 rounded-lg border border-border p-3"
+              >
                 {!s.sel ? (
                   <p className="text-muted-foreground">Choose a word above to see the marks.</p>
                 ) : (
                   <>
                     <p>Selected: <strong>“{selText(s)}”</strong></p>
                     <div className="grid gap-2 sm:grid-cols-2">
-                      {MARKS.filter((m) => s.more || m.first).map((m) => (
+                      {MARKS.filter((m) => s.more || s.allEight || m.first).map((m) => (
                         <button key={m.kind} type="button" onClick={() => send({ t: 'mark', kind: m.kind })} className={`${btn} h-full flex-col items-start justify-start`}>
                           <span>{m.name}</span>
                           <span className="text-xs font-normal text-muted-foreground">{m.plain}</span>
@@ -155,9 +186,15 @@ export function WorkbenchView({ s, send, onBack }: { s: ViewState; send: (a: Act
                       ))}
                     </div>
                     <button type="button" onClick={() => send({ t: 'look-selected' })} className={`${btn} ${btnLink}`}>What does this word mean?</button>
-                    <button type="button" onClick={() => send({ t: 'more' })} aria-expanded={s.more} className={`${btn} ${btnLink}`}>
-                      {s.more ? 'Fewer marks' : 'More marks'}
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" onClick={() => send({ t: 'not-sure' })} className={btn}>Not sure</button>
+                      <button type="button" onClick={() => send({ t: 'leave' })} className={btn}>Leave unmarked</button>
+                    </div>
+                    {!s.allEight && (
+                      <button type="button" onClick={() => send({ t: 'more' })} aria-expanded={s.more} className={`${btn} ${btnLink}`}>
+                        {s.more ? 'Fewer marks' : 'More marks'}
+                      </button>
+                    )}
                   </>
                 )}
               </div>
@@ -177,7 +214,11 @@ export function WorkbenchView({ s, send, onBack }: { s: ViewState; send: (a: Act
                     ))}
                   </ul>
                 )}
-                {s.wb.marks.length > 0 && <button type="button" onClick={() => send({ t: 'clear-marks' })} className={`${btn} ${btnLink}`}>Clear all marks</button>}
+                <div className="flex flex-wrap gap-2">
+                  {s.wb.marks.length > 0 && <button type="button" onClick={() => send({ t: 'clear-marks' })} className={`${btn} ${btnLink}`}>Clear all marks</button>}
+                  <button type="button" aria-pressed={s.asWords} onClick={() => send({ t: 'as-words' })} className={`${btn} ${s.asWords ? btnOn : ''}`}>Show marks as words</button>
+                </div>
+                {s.asWords && <p className="rounded-lg border border-border p-3">{annotated(s.wb)}</p>}
               </div>
 
               <LookupBlock s={s} send={send} />

@@ -48,3 +48,10 @@ ok('the switch is off unless VITE_PHRASE_WORKBENCH is "on", and documented', /==
 const panel = read('src/coach/WordPanel.tsx'), demo = read('src/coach/CoachDemo.tsx');
 ok('the coach word panel offers the workbench only when given a handler, and passes nothing along', /onPhrases\?: \(\) => void/.test(panel) && /\{onPhrases && \(/.test(panel) && /onClick=\{onPhrases\}/.test(panel) && /onPhrases=\{onPhrases\}/.test(demo));
 ok('the handler is given only when the build switch is on', /onPhrases=\{phraseWorkbenchOn\(\) \? \(\) => navigateTo\('phrases'\) : undefined\}/.test(app));
+
+// Parts added after the first build (scope sections 1.1, 1.2, 5)
+ok('the sentence is shown in plain text above the words, not only to a screen reader', /The sentence reads:/.test(page) && !/sr-only[^>]*>The sentence reads/.test(page));
+ok('Escape closes the Mark panel and puts focus back on the word; opening it moves focus to the panel', /e\.key === 'Escape'/.test(page) && /data-tok="\$\{back\}"/.test(page) && /getElementById\('wb-mark-panel'\)\?\.focus\(\)/.test(page) && /id="wb-mark-panel"/.test(page) && /tabIndex=\{-1\}/.test(page));
+ok('"Not sure", "Leave unmarked" and "Show marks as words" are real buttons', /send\(\{ t: 'not-sure' \}\)/.test(page) && /send\(\{ t: 'leave' \}\)/.test(page) && /aria-pressed=\{s\.asWords\}/.test(page));
+ok('"Always show all eight" is written to the device only from the person\'s own tick, and read only on arrival', /onChange=\{\(e\) => \{ keepEight\(e\.target\.checked\)/.test(page) && (page.match(/keepEight\(/g) ?? []).length === 1 && /loadEight\(\)\) send/.test(page));
+ok('"Does that fit?" is a labelled group of three buttons, and "Closer to something else?" is a button that says whether it is open', /aria-label="Does that fit\?"/.test(all) && /aria-expanded=\{s\.elsewhere\}/.test(all));
