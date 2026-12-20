@@ -30,3 +30,16 @@ export function loadPhrases(): Workbench | null {
 export function forgetPhrases(): void {
   try { localStorage.removeItem(PHRASES_KEY); } catch { /* nothing to remove */ }
 }
+
+// "Always show all eight marks": a display choice the person makes themselves (docs/phrase-workbench-scope.md, section 1.2), kept on this device only. One key, the
+// value "1", written only while it is ticked and removed when it is not. No time, no count. "Forget me" and Emergency Exit remove it with every other nenya key.
+export const PHRASES_EIGHT_KEY = 'nenya.phrases.eight';
+
+export const loadEight = (): boolean => { try { return localStorage.getItem(PHRASES_EIGHT_KEY) === '1'; } catch { return false; } };
+
+export function keepEight(on: boolean): void {
+  try {
+    if (on) localStorage.setItem(PHRASES_EIGHT_KEY, '1');
+    else localStorage.removeItem(PHRASES_EIGHT_KEY);
+  } catch { /* storage blocked: the choice lasts for the visit only */ }
+}
