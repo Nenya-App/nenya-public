@@ -6,6 +6,7 @@ Status: a draft for the owner and the integrating session. **Nothing here is in 
 - The page is at `/phrases`. A person types or pastes a sentence and marks its words in their own browser. **Nothing is sent to our server or to any other site.** There is no look-up service in this build.
 - Everything lives in the page for the visit and is gone when the tab closes.
 - **One optional setting**, off unless the person turns it on inside the page ("Remember this sentence and my marks on this device"): the browser keeps one record, the latest sentence, its marks and their slider steps, under the key `nenya.phrases`. No time, no count, no history of earlier sentences, no identifier. It is replaced on every change, and removed by the page's Forget button, by **Forget me** and by **Emergency Exit** (every key starting with `nenya`). It is separate from the site's "Remember my settings" switch.
+- **A second optional display choice**, also the person's own tick: "Always show all eight marks" keeps one key, `nenya.phrases.eight` = `1`, while ticked. Nothing else. Same removal as above. (Added with the 2026-12 build; the Section 19 item below should name it too.)
 - The coach is not told what is marked, and the only link from the coach page is a plain button that carries nothing.
 - Word lists, meanings and near words are fixed text shipped with the page.
 
@@ -13,7 +14,7 @@ Status: a draft for the owner and the integrating session. **Nothing here is in 
 > **The phrase workbench** (nenya.biz/phrases), if it is switched on. Whatever you type or mark there stays in your browser and is not sent to us or to anyone else. It is gone when you close the tab, unless you turn on the setting described in Section 19.
 
 ## Section 19 (Cookies and Saved Settings): add one item
-> **A kept sentence in the phrase workbench**, only if you turn on "Remember this sentence and my marks on this device" inside that page. Your browser then keeps your latest sentence, the marks you put on it and your slider steps, with no date, count or history. It stays on your device, is not sent to us, and is replaced each time you change something. The page's Forget button, Forget me and Emergency Exit remove it. If you never turn this on, nothing is kept.
+> **A kept sentence in the phrase workbench** (and, if you tick "Always show all eight marks", that one choice), only if you turn on "Remember this sentence and my marks on this device" inside that page. Your browser then keeps your latest sentence, the marks you put on it and your slider steps, with no date, count or history. It stays on your device, is not sent to us, and is replaced each time you change something. The page's Forget button, Forget me and Emergency Exit remove it. If you never turn this on, nothing is kept.
 
 ## Section 14 (The Short Version) and Section 17 (What the Site Does Not Do)
 - Short Version, one line to add: "The phrase workbench keeps nothing unless you ask it to, and sends nothing."
