@@ -40,7 +40,7 @@ interface Props {
 }
 
 // The ring's leaves: the same lenses as the cards below, in the same order, with the same names (the tray stays as the equal alternative).
-const ringItemsFor = (): RingItem[] => gatewayCards.map((c) => ({ id: c.id, title: lensName(c.id as LensId), line: c.description }));
+const ringItemsFor = (): RingItem[] => trayLensCards().map((c) => ({ id: c.id, title: lensName(c.id as LensId), line: c.description }));
 
 const STATUS_TEXT = { 'not-opened': 'Not opened', examined: 'Examined, not added', included: 'Added to my report' } as const;
 
