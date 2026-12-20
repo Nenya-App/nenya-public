@@ -13,6 +13,8 @@ where to look. When a document and the code disagree, the code is right.
   `docs/device-memory.md` or `docs/data-register.md` with it.
 - Do not claim a benefit: no study or user testing has been done. Do not say anything was clinician-reviewed.
 - Use plain words. No AI translation: the site is English until real translators work on it.
+- Approved terms for the owner's projects are kept privately, outside this repository: `~/Downloads/Definitions (private)/README.md`.
+  Use a page's wording, treat a DRAFT page as not yet approved, and never copy its content into this repository.
 
 ## Check your work
 - `npm run check` type-checks, runs every test and builds. It needs no network and no keys.
