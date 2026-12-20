@@ -89,6 +89,7 @@ if the model changes.
 | `build-draft-cards.mts` | Collects draft cards for testing on a dev site only | Private card folder |
 | `build-stretch-card-drafts.mts` | Writes Stretch's fallacy cards (draft-v1) from the private drafted-text JSON into the private card folder | Private Stretch content JSON, private card folder |
 | `build-module-set.mts` | Builds the coach's private module set (store key `modules`) | Private drafts |
+| `check-web-set.mts` | Checks a private module set that carries the connection web's joined modules and question kinds (sizes, framework words, cap); writes nothing | Private drafts |
 
 ## Documents and brand
 
