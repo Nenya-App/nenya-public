@@ -1127,7 +1127,7 @@ export const ABOUT_PATTERNS: Record<string, RegExp[]> = {
   ],
   // Split 2026-11-22 (Venice's review): a question about a therapist or a diagnosis is answered as that, not as a question about a friend.
   'c-therapy': [
-    /\bcan\s+you\s+be\s+my\s+(?:therapist|counsel+or)(?!'s|s\b)\b|\bare\s+you\s+my\s+(?:therapist|counsel+or|doctor)\b|\bcan\s+you\s+(?:diagnose|treat)\s+me\b|\b(?:replace|instead\s+of)\s+(?:my\s+)?therapist\b/i,
+    /\bcan\s+you\s+be\s+my\s+(?:therapist|counsel+or)(?!'s|s\b)\b|\bare\s+you\s+my\s+(?:therapist|counsel+or|doctor)\b|\bcan\s+you\s+(?:diagnose|treat)\s+me\b|\b(?:replace|instead\s+of)\s+(?:my\s+)?therapist\b|\bbe\s+my\s+(?:therapist|counsel+or)(?!'s|s\b)/i,
   ],
   'c-friend': [
     /\bcan\s+you\s+be\s+my\s+(?:friend|coach|girlfriend|boyfriend|partner)(?!'s|s\b)\b|\bbe\s+my\s+friend(?!'s|s\b)/i,
