@@ -3,6 +3,7 @@
 // and the pieces use the same words as the report itself (src/lib/reportText.ts). The shared header and the opening message are in reportShare.ts.
 import { CHOICES_HEADING, formatBodyMapLines, formatGatewayData, gatewayTitles, isBodyMapUsed, type BodyMapLike, type Gateway } from './reportText.ts';
 import { PALETTE_INFO, describePalette } from './paletteInfo.ts';
+import { bandNote, paletteBandsOn } from './paletteBands.ts';
 import { CHOICES_SECTION, headerFor, MAX_SHARED_CHARS, REPORT_SECTIONS, type ReportMeta } from './reportShare.ts';
 
 export interface Fragment {
@@ -121,7 +122,8 @@ export interface SharedText {
 }
 
 /** The one plain-text summary that goes to the coach: the header, the chosen pieces word for word, and a line about each palette named. */
-export function buildContext(selected: Fragment[], paletteColorWords?: (paletteName: string) => string | null): SharedText {
+// `opts.bands` is for tests; by default the build switch VITE_PALETTE_BANDS decides (off): the rough band note (docs/palette-bands-scope.md) follows the palette notes, for chosen palettes only.
+export function buildContext(selected: Fragment[], paletteColorWords?: (paletteName: string) => string | null, opts: { bands?: boolean } = {}): SharedText {
   const meta: ReportMeta = {
     palettes: [...new Set(selected.flatMap((f) => f.palettes))].filter((p) => p in PALETTE_INFO),
     custom: selected.some((f) => f.custom),
@@ -135,7 +137,8 @@ export function buildContext(selected: Fragment[], paletteColorWords?: (paletteN
     ...(choices.length ? [`## ${CHOICES_HEADING}\n${choices.flatMap((f) => f.lines).join('\n')}`] : []),
   ].join('\n\n');
   const notes = meta.palettes.length ? `\n\nAbout the palettes named above (starting points, not measurements; these are rough guesses, to be offered as questions):\n${meta.palettes.map((n) => describePalette(n) + (paletteColorWords?.(n) ? ' ' + paletteColorWords(n) : '')).join('\n')}` : '';
+  const band = (opts.bands ?? paletteBandsOn()) && meta.palettes.length ? `\n\n${bandNote(meta.palettes)}` : '';
   const intro = pieces.length || !choices.length ? 'Parts of a sensory report that the person chose to share, in their own choices and words:' : 'Breathing and look choices that the person chose to share:';
-  const text = `${headerFor(meta)}\n${intro}\n\n${body}${notes}`;
+  const text = `${headerFor(meta)}\n${intro}\n\n${body}${notes}${band}`;
   return { text, meta, chars: text.length, fits: text.length <= MAX_SHARED_CHARS };
 }
