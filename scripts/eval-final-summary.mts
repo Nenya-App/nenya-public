@@ -77,7 +77,7 @@ const realFetch = globalThis.fetch;
     }
   }
   try {
-    const r = await realFetch(`${localUrl!.replace(/\/$/, '')}/chat/completions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages: body.messages, temperature: body.temperature, top_p: body.top_p, max_tokens: body.max_tokens }) });
+    const r = await realFetch(`${localUrl!.replace(/\/$/, '')}/chat/completions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages: body.messages, temperature: body.temperature, top_p: body.top_p, max_tokens: body.max_tokens, reasoning_effort: 'none' }) });
     if (!r.ok) return new Response('{}', { status: 502 });
     return new Response(JSON.stringify(await r.json()), { status: 200, headers: { 'content-type': 'application/json' } });
   } catch {

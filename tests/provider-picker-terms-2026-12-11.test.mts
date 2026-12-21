@@ -24,9 +24,9 @@ const wai = await render({ VITE_COACH_PROVIDER: 'workers-ai' });
 const pick = await render({ VITE_COACH_PICKER: 'on' });
 const pickWai = await render({ VITE_COACH_PICKER: 'on', VITE_COACH_PROVIDER: 'workers-ai' });
 
-ok('picker off: the Venice text and date are unchanged', base.date === 'December 15, 2026' && /Venice AI/.test(base.text) && !/Choosing a service/.test(base.text));
-ok('picker off with Workers AI: unchanged', wai.date === 'December 15, 2026' && !/Choosing a service/.test(wai.text));
-ok('picker on: the date is December 15, 2026, so returning visitors agree again', pick.date === 'December 15, 2026' && pickWai.date === 'December 15, 2026');
+ok('picker off: the Venice text and date are unchanged', base.date === 'December 21, 2026' && /Venice AI/.test(base.text) && !/Choosing a service/.test(base.text));
+ok('picker off with Workers AI: unchanged', wai.date === 'December 21, 2026' && !/Choosing a service/.test(wai.text));
+ok('picker on: the date is December 21, 2026, so returning visitors agree again', pick.date === 'December 21, 2026' && pickWai.date === 'December 21, 2026');
 ok('picker on: Section 15 explains the choice, that it holds for the whole conversation, and that there is no fallback', /Choosing a service/.test(pick.text) && /whole conversation/.test(pick.text) && /start a new conversation/.test(pick.text) && /we do not send your words to the other service in its place/.test(pick.text));
 ok('picker on: both services are described under their own headings', /If you choose Venice AI\./.test(pick.text) && /If you choose Cloudflare Workers AI\./.test(pick.text));
 ok('picker on: the Cloudflare account says it is not encrypted from Cloudflare and that there is no Private mode on this service', /not encrypted from Cloudflare/.test(pick.text) && /no “Private” mode on this service/.test(pick.text));

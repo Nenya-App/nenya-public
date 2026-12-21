@@ -110,6 +110,6 @@ for (const value of ['', 'on']) {
     const words = JSON.stringify(LEGAL_PARTS);
     const has = words.includes('If you tick them, choices you made for the breathing tool, such as your pace or colours, are sent with the words you share and checked the same way.');
     ok(value ? 'on: the Terms carry the approved sentence' : 'off: the Terms do not mention it', has === !!value);
-    ok(`${value || 'off'}: the effective date is the one the agreement signer uses`, LEGAL_EFFECTIVE_DATE === 'December 15, 2026', LEGAL_EFFECTIVE_DATE);
+    ok(`${value || 'off'}: the effective date is the one the agreement signer uses`, LEGAL_EFFECTIVE_DATE === 'December 21, 2026', LEGAL_EFFECTIVE_DATE);
   });
 }

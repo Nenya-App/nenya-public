@@ -12,6 +12,7 @@ import { addCount } from '../../src/lib/counters.ts';
 import type { CounterStore } from '../../src/lib/dailyCap.ts';
 import { sanitizePlainText } from '../../src/lib/textSanitize.ts';
 import { DUP_PREFIX, duplicateKey, isSubmissionType, isDue, keyForCode, makeCode, newRecord, PREFIX, type DuplicateMarker, type SubmissionRecord } from '../../src/lib/submissions.ts';
+import { formHeaders } from '../../src/lib/formPostKey.ts';
 
 const MAX_BODY = 30000;
 const MAX_REPORT = 20000;
@@ -117,7 +118,7 @@ export default async (req: Request): Promise<Response> => {
     form.set('kind', record.type);
     form.set('received-at', record.receivedAt);
     form.set('keep-until', record.keepUntil);
-    const res = await fetch(`${new URL(req.url).origin}/`, { method: 'POST', body: form });
+    const res = await fetch(`${new URL(req.url).origin}/`, { method: 'POST', body: form, headers: await formHeaders() });
     if (!res.ok) throw new Error('alert');
   } catch {
     await count('submission.alert-failed'); // kept safely; only the email failed, and the admin page lists it anyway

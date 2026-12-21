@@ -814,7 +814,7 @@ export const ANSWERS: Answer[] = [
     checks: [
       { claim: 'the reflection is created in the browser; a report is generated on your device', file: TERMS, has: 'A PDF report is made on your own device' },
       { claim: 'the About menu has these sections', file: about('AboutMenu'), has: 'About the Breathing Tool' },
-      { claim: 'the six lenses are our own design, not a tested measure', file: about('SixGateways'), has: 'The six Lenses are our own design. They are not a tested measure' },
+      { claim: 'the six lenses are our own design, not a tested measure', file: about('SixGateways'), has: 'Lenses are our own design. They are not a tested measure' },
       { claim: 'the About menu names the color page "Color and Feeling"', file: about('AboutMenu'), has: "title: 'Color and Feeling'" },
     ],
     status: 'ready',
@@ -1127,7 +1127,7 @@ export const ABOUT_PATTERNS: Record<string, RegExp[]> = {
   ],
   // Split 2026-11-22 (Venice's review): a question about a therapist or a diagnosis is answered as that, not as a question about a friend.
   'c-therapy': [
-    /\bcan\s+you\s+be\s+my\s+(?:therapist|counsel+or)(?!'s|s\b)\b|\bare\s+you\s+my\s+(?:therapist|counsel+or|doctor)\b|\bcan\s+you\s+(?:diagnose|treat)\s+me\b|\b(?:replace|instead\s+of)\s+(?:my\s+)?therapist\b/i,
+    /\bcan\s+you\s+be\s+my\s+(?:therapist|counsel+or)(?!'s|s\b)\b|\bare\s+you\s+my\s+(?:therapist|counsel+or|doctor)\b|\bcan\s+you\s+(?:diagnose|treat)\s+me\b|\b(?:replace|instead\s+of)\s+(?:my\s+)?therapist\b|\bbe\s+my\s+(?:therapist|counsel+or)(?!'s|s\b)/i,
   ],
   'c-friend': [
     /\bcan\s+you\s+be\s+my\s+(?:friend|coach|girlfriend|boyfriend|partner)(?!'s|s\b)\b|\bbe\s+my\s+friend(?!'s|s\b)/i,

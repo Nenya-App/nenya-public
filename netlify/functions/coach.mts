@@ -66,7 +66,9 @@ import { hostAllowed, originHint, storeNameFrom } from '../../src/lib/originHost
 import { speakable, voiceProof } from '../../src/lib/voiceProof.ts';
 import { checkTurnstile, turnstileHosts, turnstileMode } from '../../src/lib/turnstileCheck.ts';
 import { MODULE_IDS, buildNotes, selectModules, type ModuleSet, showsControlOrFear } from '../../src/lib/coachModules.ts';
-import { patternCardFor } from '../../src/lib/cardTriggers.ts';
+import { patternCardsFor } from '../../src/lib/cardTriggers.ts';
+import { cardIdForFallacy, fallacyForCard } from '../../src/lib/stretchCards.ts';
+import { FALLACY_FOR_THINKING_CARD, rankOffers, type OfferCandidate } from '../../src/lib/offerRanking.ts';
 import { E2eeError, MAX_SEALED_HEX, attestationFor, e2eeChat, isE2eeModel, sealedChat } from '../../src/lib/veniceE2ee.ts';
 import { aboutTheWorld, detectDirectQuestion, hasSeveralQuestions, MULTI_QUESTION_NOTE } from '../../src/lib/coachIntent.ts';
 import { repeatsEarlier, withoutRepeatedSentences } from '../../src/lib/coachRepeat.ts';
@@ -321,7 +323,7 @@ function provenEdits(secret: string, raw: unknown, done: Msg[]): SiteEdit[] {
 function provenOffers(secret: string, raw: unknown, done: Msg[]): { after: number; title: string }[] {
   if (!Array.isArray(raw)) return [];
   const out: { after: number; title: string }[] = [];
-  for (const o of raw.slice(0, 4) as { after?: unknown; id?: unknown; proof?: unknown }[]) {
+  for (const o of raw.slice(0, 20) as { after?: unknown; id?: unknown; proof?: unknown }[]) {
     if (!o || !Number.isInteger(o.after) || typeof o.id !== 'string' || typeof o.proof !== 'string') continue;
     const after = o.after as number;
     if (after < 1 || after >= done.length || done[after].role !== 'assistant') continue;
@@ -329,7 +331,7 @@ function provenOffers(secret: string, raw: unknown, done: Msg[]): { after: numbe
     if (!title) continue;
     const want = Buffer.from(offerProof(secret, done.slice(0, after + 1), o.id));
     const got = Buffer.from(o.proof);
-    if (want.length === got.length && timingSafeEqual(want, got) && !out.some((x) => x.after === after)) out.push({ after, title });
+    if (want.length === got.length && timingSafeEqual(want, got) && !out.some((x) => x.after === after && x.title === title)) out.push({ after, title });
   }
   return out.sort((a, b) => a.after - b.after);
 }
@@ -1545,18 +1547,18 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // Stretch's cards (docs/coach-stretch-noticing-shortlist.md; owner, 2026-12-16). A stock phrase is matched by the site; otherwise the conversation's own model reads only the latest
   // message and the twenty shortlisted patterns, at temperature 0, and names one or none. It runs beside the reply, so it adds little or no wait. Only while Stretch runs, with
   // COACH_STRETCH_CARDS=on beside the card offers. Any failure means no card (fail closed). No call once two cards were offered.
-  const noticing: Promise<{ id: string } | null> | null =
+  const noticing: Promise<{ id: string; phrase?: boolean } | null> | null =
     stretchRuns && process.env.COACH_STRETCH_CARDS === 'on' && process.env.COACH_LEARNING_OFFERS === 'on' && !flag && !signFlag
       ? (async () => {
           try {
             await ensureDraftCards();
             const known = new Set(allCards().map((c) => c.id));
             const sentShown = (body as { shown?: unknown }).shown;
-            const shown = Array.isArray(sentShown) ? sentShown.filter((x): x is string => typeof x === 'string' && known.has(x)).slice(0, 4) : [];
+            const shown = shownCardIds(sentShown, known);
             if (shown.length >= MAX_OFFERS) return null;
             const card = (fallacy: string | null) => stretchOffer({ fallacy, shown, available: [...known], flagged: false });
             const phrase = saysCliche(lastText) ? card('fallacy-thought-terminating-cliche') : null;
-            if (phrase) { tally('coach.stretch.notice.phrase'); return phrase; }
+            if (phrase) { tally('coach.stretch.notice.phrase'); return { ...phrase, phrase: true }; }
             const c = await generate(undefined, 8000, { system: confirmInstruction(NOTICE_SHORTLIST), messages: [{ role: 'user', content: neutralize(scrubPII(lastText).text) }], temperature: 0 });
             const fallacy = 'reply' in c ? parseConfirm(c.reply, NOTICE_SHORTLIST) : null;
             tally(`coach.stretch.notice.${fallacy ? 'one' : 'none'}`);
@@ -1643,6 +1645,15 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     }
   };
   await runBoundaries();
+  // A guard below that asks the model for a fresh reply gets new text that has lost any sentence the boundaries step had added (not a diagnosis, no
+  // memory), so every such fresh reply is checked by the boundaries step again (found 2026-12-08 in the troll arena). True when the fresh reply is used.
+  const redraw = async (note: string, left: number): Promise<boolean> => {
+    const again = await generate(note, left);
+    if ('failure' in again || !again.reply) return false;
+    reply = again.reply;
+    await runBoundaries();
+    return true;
+  };
   // Names: the coach is told never to use one. If the reply repeats a capitalised word the person wrote (how a name that slipped past the scrubber would come
   // back), ask once more without it; if it still does, take out the sentences that repeat it. COACH_NAME_GUARD=off turns this off, to measure the instructions alone.
   if (process.env.COACH_NAME_GUARD !== 'off' && !aboutTheWorldQ) { // (a question about the world: see above)
@@ -1652,8 +1663,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       tally('coach.guard.names');
       const left = VENICE_TIMEOUT_MS - (Date.now() - startedAt);
       if (left >= REPEAT_RETRY_MIN_REMAINING_MS) {
-        const again = await generate(NAME_NOTE, left);
-        if (!('failure' in again) && again.reply) reply = again.reply;
+        await redraw(NAME_NOTE, left);
       }
       echoed = echoedNames(userTexts, reply);
       if (echoed.length) { const cleaned = withoutNames(reply, echoed); if (cleaned !== reply) { reply = cleaned; tally('coach.guard.names.removed'); } }
@@ -1694,8 +1704,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       tally('coach.guard.arc');
       const left = VENICE_TIMEOUT_MS - (Date.now() - startedAt);
       if (left >= REPEAT_RETRY_MIN_REMAINING_MS) {
-        const again = await generate(check(reply).some((p) => p.check === 'noMenu') ? ARC_MENU_NOTE : ARC_NOTE, left);
-        if (!('failure' in again) && again.reply) reply = again.reply;
+        await redraw(check(reply).some((p) => p.check === 'noMenu') ? ARC_MENU_NOTE : ARC_NOTE, left);
       }
       if (check(reply).length) { reply = repairArc(reply, { userTexts, wordsOnly: isWordsOnly(lastText) }); tally('coach.guard.arc.repaired'); }
     }
@@ -1706,8 +1715,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     tally('coach.guard.mirror');
     const left = VENICE_TIMEOUT_MS - (Date.now() - startedAt);
     if (left >= REPEAT_RETRY_MIN_REMAINING_MS) {
-      const again = await generate(MIRROR_NOTE, left);
-      if (!('failure' in again) && again.reply) reply = again.reply;
+      await redraw(MIRROR_NOTE, left);
     }
     if (mirrors(reply)) { removedN = mirrorRemovals(reply); reply = withoutMirroring(reply); tally('coach.guard.mirror.repaired'); }
   }
@@ -1719,8 +1727,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     tally('coach.guard.care');
     const left = VENICE_TIMEOUT_MS - (Date.now() - startedAt);
     if (left >= REPEAT_RETRY_MIN_REMAINING_MS) {
-      const again = await generate(CARE_NOTE, left);
-      if (!('failure' in again) && again.reply) reply = again.reply;
+      await redraw(CARE_NOTE, left);
     }
     if (careProblems(reply).length) { const cleaned = withoutCareProblems(reply); reply = cleaned.reply; careRemovedN = cleaned.removed; tally('coach.guard.care.repaired'); }
   }
@@ -1797,31 +1804,46 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (turn >= MAX_TURNS) tally('coach.conversation.finished');
   // An offer of a short educational card, only an invitation, and only when the switch is on, a card exists (approved and built in), and nothing was flagged.
   // COACH_LEARNING_OFFERS=on turns it on; COACH_LEARNING_MIN_SEVERITY (default 2) is the lowest list severity that counts. Nothing about it is stored.
-  let offer: { id: string; proof: string } | null = null;
+  // Up to MAX_OFFERS_PER_TURN cards under a reply (src/lib/offerRanking.ts): every reason a card is a candidate is collected, a card two reasons agree on goes first.
+  let offers: { id: string; proof: string }[] = [];
+  const candidates: OfferCandidate[] = [];
+  const offerCards = (process.env.COACH_LEARNING_OFFERS === 'on' || process.env.COACH_CARD_DRAFTS === 'on') ? allCards() : [];
+  const offerKnown = offerCards.map((c) => c.id);
+  const offerShown = shownCardIds((body as { shown?: unknown }).shown, new Set(offerKnown));
   if (process.env.COACH_LEARNING_OFFERS === 'on' && allCards().length && !flag && !signFlag) {
     try {
-      const known = new Set(allCards().map((c) => c.id));
-      const sentShown = (body as { shown?: unknown }).shown;
-      const shown = Array.isArray(sentShown) ? sentShown.filter((x): x is string => typeof x === 'string' && known.has(x)).slice(0, 4) : [];
+      const known = new Set(offerKnown);
+      const shown = offerShown;
       const matcher = await getMatcher(privateStore() as unknown as Parameters<typeof getMatcher>[0]);
       const minSev = Number(process.env.COACH_LEARNING_MIN_SEVERITY);
       const o = offerFor({ hits: [...(matcher ? lexiconMatch(lastText, matcher) : []), ...historyHits(lastText)], text: lastText, shown, available: [...known], flagged: !!flag, abuseAtCoach: hostile === 'abuse', judgmentOffers: process.env.COACH_JUDGMENT_CARDS === 'on', controlled, ...(Number.isInteger(minSev) && minSev >= 1 && minSev <= 3 ? { minSeverity: minSev } : {}) });
-      if (o) { offer = { id: o.id, proof: offerProof(secret, [...messages, { role: 'assistant' as const, content: reply }], o.id) }; tally(`coach.offer.${o.because}`); }
+      if (o) candidates.push({ id: o.id, source: 'list', because: o.because });
     } catch { /* an offer is a courtesy: never let it break a reply */ }
   }
-  // The card for what was noticed, if the phrase offer above gave none.
-  if (!offer && noticing) {
+  // The card for what was noticed (Stretch's own model, or its stock-phrase rule), and the thinking card for the same pattern.
+  if (noticing) {
     const o = await noticing;
-    if (o) { offer = { id: o.id, proof: offerProof(secret, [...messages, { role: 'assistant' as const, content: reply }], o.id) }; tally('coach.offer.stretch'); }
+    if (o) {
+      candidates.push({ id: o.id, source: o.phrase ? 'phrase' : 'model', because: 'stretch' });
+      const fallacy = fallacyForCard(o.id);
+      for (const [tid, fid] of Object.entries(FALLACY_FOR_THINKING_CARD)) if (fid === fallacy && offerKnown.includes(tid)) candidates.push({ id: tid, source: o.phrase ? 'phrase' : 'model', because: 'stretch' });
+    }
   }
-  // Idea and pattern cards from the person's own words, on a dev site with draft cards only (src/lib/cardTriggers.ts). Last: the offers above come first.
-  if (!offer && process.env.COACH_CARD_DRAFTS === 'on' && process.env.COACH_LEARNING_OFFERS === 'on' && !flag && !signFlag && !hostile) {
-    const sentShown = (body as { shown?: unknown }).shown;
-    const known = allCards().map((c) => c.id);
-    const shown = Array.isArray(sentShown) ? sentShown.filter((x): x is string => typeof x === 'string' && known.includes(x)).slice(0, 4) : [];
-    const o = patternCardFor(messages.filter((m) => m.role === 'user').map((m) => m.content), shown, known);
-    if (o) { offer = { id: o.id, proof: offerProof(secret, [...messages, { role: 'assistant' as const, content: reply }], o.id) }; tally(`coach.offer.${o.because}`); }
+  // Idea, pattern and thinking cards from the person's own words, on a dev site with draft cards only (src/lib/cardTriggers.ts).
+  if (process.env.COACH_CARD_DRAFTS === 'on' && process.env.COACH_LEARNING_OFFERS === 'on' && !flag && !signFlag && !hostile) {
+    for (const o of patternCardsFor(messages.filter((m) => m.role === 'user').map((m) => m.content), offerShown, offerKnown)) {
+      candidates.push({ id: o.id, source: 'phrase', because: o.because });
+      const fid = FALLACY_FOR_THINKING_CARD[o.id];
+      const fcard = fid ? cardIdForFallacy(fid) : null;
+      if (fcard && offerKnown.includes(fcard)) candidates.push({ id: fcard, source: 'phrase', because: o.because });
+    }
   }
+  for (const r of rankOffers(candidates, offerShown)) {
+    offers.push({ id: r.id, proof: offerProof(secret, [...messages, { role: 'assistant' as const, content: reply }], r.id) });
+    tally(`coach.offer.${r.because}`);
+    if (r.agreed) tally('coach.offer.agreed');
+  }
+  const offer = offers[0] ?? null; // the first, for a page built before there could be two
   if (screening) {
     const sc = await screening;
     if (!sc) tally('coach.screen.unavailable');
@@ -1855,7 +1877,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     ...(careRemovedN > 0 ? [{ kind: 'removed-care', n: careRemovedN, proof: editProof(secret, history, 'removed-care', careRemovedN) }] : []),
   ];
   const checked = [...(standing || siteChallenged ? ['challenge'] : []), ...(offer ? ['offer'] : [])];
-  return json(200, { reply, ticket, turn, done: turn >= MAX_TURNS, ...(said ? { flag: said } : {}), ...(checked.length ? { checked } : {}), ...(edits.length ? { edits } : {}), ...(ctxFlag && exchange === 1 ? { contextFlag: ctxFlag } : {}), ...(withinCard ? { card: withinCard } : {}), ...(offer ? { offer } : {}), ...(stretchAside ? { stretchAside: STRETCH_SET_ASIDE } : {}), ...(offerStretch ? { offerStretch: true } : {}) });
+  return json(200, { reply, ticket, turn, done: turn >= MAX_TURNS, ...(said ? { flag: said } : {}), ...(checked.length ? { checked } : {}), ...(edits.length ? { edits } : {}), ...(ctxFlag && exchange === 1 ? { contextFlag: ctxFlag } : {}), ...(withinCard ? { card: withinCard } : {}), ...(offer ? { offer } : {}), ...(offers.length ? { offers } : {}), ...(stretchAside ? { stretchAside: STRETCH_SET_ASIDE } : {}), ...(offerStretch ? { offerStretch: true } : {}) });
 }
 
 // Literal values on purpose: Netlify reads this block by static analysis, so it

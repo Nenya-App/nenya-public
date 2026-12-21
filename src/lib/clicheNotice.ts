@@ -32,3 +32,9 @@ export function saysCliche(text: string): boolean {
   const t = text.normalize('NFKC').replace(/[‘’]/g, "'");
   return [...t.matchAll(PHRASE)].some((m) => !NOT_THEIRS.test(t.slice(0, m.index)));
 }
+
+/** Any of the stock phrases, whoever says it (the person, or someone they are describing): for the thinking card, which is about the move on either end. */
+export function mentionsCliche(text: string): boolean {
+  const t = text.normalize('NFKC').replace(/[‘’]/g, "'");
+  return new RegExp(PHRASE.source, 'i').test(t);
+}

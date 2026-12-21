@@ -19,7 +19,7 @@ const NOT_OWN = /\b(?:game|movie|film|novel|story|song|lyrics|poem|book|characte
 const NOT_SAID = /\b(?:if|whether|suppose|imagine|pretend|what if|says?|said|saying|thinks?|thought that|told|called|calls|asked|never|not)\b[^,;]{0,30}$/i;
 
 // A label ends the thought: "I'm a pig farmer" and "I'm weak at chess" are not judgments.
-const END = "(?=\\s*(?:$|[,;:)]|(?:and|but|for|because|sometimes|today|tonight|lately|now|again|too|as well|honestly|really|i)\\b))";
+const END = "(?=\\s*(?:$|[,;:)]|(?:and|but|for|because|sometimes|today|tonight|lately|now|again|too|as well|honestly|really|i|at (?:this|it|everything|all)|to (?:me|us))\\b))";
 const SMALL = "(?:\\s+(?:so|such|really|just|very|total|totally|complete|completely|absolute|absolutely|utter|a|an|the|such a|too|being|fucking|freaking|hopelessly))*";
 const KIND_OF = "(?:friend|person|mother|mom|mum|father|dad|parent|partner|wife|husband|daughter|son|sister|brother|employee|human(?: being)?)";
 const SELF_LABEL = `(?:(?:fat|greedy|lazy|stupid|dumb|ugly)\\s+(?:pig|cow|slob|idiot|loser|mess)|fat|pig|slob|glutton|greedy|stupid|dumb|idiot|moron|lazy|failure|loser|screw[- ]?up|fuck[- ]?up|ugly|pathetic|gross|weak|selfish|coward|fraud|joke|hypocrite|mess|disappointment|not good enough|(?:bad|terrible|awful|horrible|crap|shit|lousy)\\s+${KIND_OF})`;
@@ -39,10 +39,10 @@ const SHOULD: RegExp[] = [
   /\bi shouldn'?t (?:have (?:eaten|said|done) (?:that|it|all (?:that|of it)|so much)|(?:be|feel|get) (?:like this|this way|so \w+))\b/i,
 ];
 
-const WHO = "(?:he|she|they|people|everyone|(?:my|our) (?:boss|manager|coworker|co-worker|colleague|partner|husband|wife|boyfriend|girlfriend|ex|mom|mum|dad|mother|father|sister|brother|friend|roommate|flatmate|landlord|neighbou?r|family|team))";
-const THEIR_LABEL = `(?:selfish|lazy|stupid|dumb|pathetic|worthless|disgusting|useless|jerk|asshole|idiot|idiots|moron|morons|pig|pigs|slob|loser|losers|liar|narcissist|control freak|nightmare|(?:horrible|terrible|awful) ${KIND_OF})`;
+const WHO = "(?:he|she|they|people|everyone|(?:(?:that|the|this) (?:driver|clerk|cashier|waiter|waitress|guy|man|woman|lady|person|customer|teacher|doctor|nurse|stranger)|(?:my|our) (?:boss|manager|coworker|co-worker|colleague|partner|husband|wife|boyfriend|girlfriend|ex|mom|mum|dad|mother|father|sister|brother|friend|roommate|flatmate|landlord|neighbou?r|family|team)))";
+const THEIR_LABEL = `(?:selfish|lazy|stupid|dumb|pathetic|worthless|disgusting|useless|inconsiderate|thoughtless|disrespectful|rude|cruel|jerk|asshole|idiot|idiots|moron|morons|pig|pigs|slob|loser|losers|liar|narcissist|control freak|nightmare|(?:horrible|terrible|awful) ${KIND_OF})`;
 const OTHERS: RegExp[] = [
-  new RegExp(`\\b${WHO}(?:'s|'re| is| are)(?:\\s+(?:so|such|really|just|very|total|totally|complete|completely|absolute|a|an|all|being))*\\s+${THEIR_LABEL}(?:\\s+${THEIR_LABEL})?${END}`, 'i'),
+  new RegExp(`\\b${WHO}(?:'s|'re| is| are| was| were)(?:\\s+(?:so|such|really|just|very|total|totally|complete|completely|absolute|a|an|all|being))*\\s+${THEIR_LABEL}(?:\\s+${THEIR_LABEL})?${END}`, 'i'),
   /\bwhat (?:a|an) (?:selfish |total |complete )?(?:jerk|asshole|idiot|moron)(?=\s*$|\s*[,;])/i,
 ];
 

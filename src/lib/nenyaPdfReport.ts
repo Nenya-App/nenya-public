@@ -15,6 +15,7 @@ import { cleanLayers, cleanPoints } from './lensActivities';
 
 import { L } from './vocabulary.ts';
 import { CHOICES_HEADING } from './reportText.ts';
+import { lensCountWord } from './lensState.ts';
 import {
   COLORS,
   loadFonts,
@@ -249,7 +250,7 @@ export async function downloadNenyaPdfReport(
   doc.setTextColor(...COLORS.textMuted);
   const introLines = doc.splitTextToSize(
     gatewayData.length > 0
-      ? L('This report was made on your own device after a session of self-exploration with Nenya’s six lenses. It is offered as a starting point for your own reflection, or for a conversation with a therapist, spiritual counselor, or trusted guide — never as a diagnosis or a directive.')
+      ? L(`This report was made on your own device after a session of self-exploration with Nenya’s ${lensCountWord()} lenses. It is offered as a starting point for your own reflection, or for a conversation with a therapist, spiritual counselor, or trusted guide — never as a diagnosis or a directive.`)
       : 'This report was made on your own device. It holds the breathing and look choices from your visit. It is offered as a starting point for your own reflection, or for a conversation with a therapist, spiritual counselor, or trusted guide — never as a diagnosis or a directive.',
     150
   );

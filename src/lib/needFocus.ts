@@ -18,10 +18,10 @@ export function needsNamed(text: string): string[] {
 export const MANY_NEEDS = 4;
 
 /** The sentence the site adds to a reply when the person named several needs in a message. Draft wording, for the owner's approval. */
-export const NEED_FOCUS_REPLY = 'You have named several needs. Choosing one to three to focus on is recommended: it helps you see what is really pressing for you.';
+export const NEED_FOCUS_REPLY = 'You have named several needs. Choosing one to three to focus on is recommended.';
 
 /** The sentence at the end of a summary in which more than three needs came up. Draft wording, for the owner's approval. */
-export const NEED_FOCUS_SUMMARY = 'Several needs came up in what you wrote. Focusing on one to three is recommended: it helps you see what is really pressing for you.';
+export const NEED_FOCUS_SUMMARY = 'Several needs came up in what you wrote. Focusing on one to three is recommended.';
 
 /** The reply with the focus sentence added after it, when the last message named four or more needs and the reply does not already say it. */
 export function withNeedFocus(reply: string, lastUserText: string): { reply: string; changed: boolean } {

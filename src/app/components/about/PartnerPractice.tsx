@@ -80,7 +80,7 @@ export default function PartnerPractice({ onBack, onOpenPreview }: PartnerPracti
             A Dyadic Cell would be a structured space for two people to take turns speaking and listening. This is a design we have not built for visitors or tested. Nenya&rsquo;s role would be to keep the turns and offer prompts for reflection.
           </p>
           <p className="text-muted-foreground">
-            It is meant as a way to rehearse a hard conversation with another person, or to hold one with support. It would use the same feelings-and-needs practice as the rest of Nenya. Two small studies found that AI-supported practice improved difficult conversations <Cite pageId={PAGE} n={[1, 2]} />. We have not tested it with two people.
+            It is meant as a way to rehearse a hard conversation with another person, or to hold one with support. It would use the same feelings-and-needs practice as the rest of Nenya. Two small studies found that AI-supported practice improved difficult conversations <Cite pageId={PAGE} n={[1, 2]} />. Those studies were about AI-supported practice, and this version has no AI. We have not tested it with two people.
           </p>
         </section>
 

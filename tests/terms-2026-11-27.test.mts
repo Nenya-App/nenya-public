@@ -11,7 +11,7 @@ const words = section15.subsections!.find((s) => s.heading === 'Words the site w
 const added = words[1] ?? '';
 ok('the new paragraph follows the list the Terms call full', /this is the full list/.test(words[0]) && added.startsWith('Other changes our server may make to a reply.'));
 ok('it names each change that was missing', ['a name, or another capitalized word, that you wrote', 'ask a question or invite a reply on the last exchange', 'repeat a learning card you have been shown', 'about a medicine', 'will remember you', 'name your feelings or needs for you', 'cannot diagnose', 'a web address the site does not itself use', 'shorten a reply that is too long'].every((w) => added.includes(w)));
-ok('the date is December 15, 2026 whatever the switches (moved from November 27 by the language-screen revision)', LEGAL_EFFECTIVE_DATE === 'December 15, 2026' && /return 'December 15, 2026'/.test(source));
+ok('the date is December 21, 2026 whatever the switches (moved from November 27 by the language-screen revision)', LEGAL_EFFECTIVE_DATE === 'December 21, 2026' && /return 'December 21, 2026'/.test(source));
 const arch = 'docs/legal/archive/terms-and-privacy-until-2026-11-27.md';
 ok('the outgoing text is archived without the new paragraph, and the README lists it', existsSync(arch) && /this is the full list/.test(read(arch)) && !/Other changes our server may make/.test(read(arch)) && read('docs/legal/README.md').includes('archive/terms-and-privacy-until-2026-11-27.md'));
-ok('the facts page for AI assistants gives the same date', /in force: effective December 15, 2026/.test(read('public/mind-facts.txt')));
+ok('the facts page for AI assistants gives the same date', /in force: effective December 21, 2026/.test(read('public/mind-facts.txt')));
