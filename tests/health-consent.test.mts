@@ -24,7 +24,7 @@ for (const [why, consent] of [['none', undefined], ['old wording', { version: '2
 const good = await post({ consent: { version: V, service: 'venice' } });
 ok('with the tick for this service the reply comes', good.status === 200 && typeof good.j.reply === 'string' && calls > 0);
 ok('consent is per service', consentOk({ consent: { version: V, service: 'venice' } }, 'venice') && !consentOk({ consent: { version: V, service: 'venice' } }, 'greenpt'));
-ok('the Terms date moves with the switch', serverTermsDate({ VITE_HEALTH_CONSENT: 'on' }) === 'December 20, 2026' && serverTermsDate({}) === 'December 18, 2026');
+ok('the Terms date moves with the switch', serverTermsDate({ VITE_HEALTH_CONSENT: 'on' }) === 'December 23, 2026' && serverTermsDate({}) === 'December 21, 2026');
 process.env.VITE_HEALTH_CONSENT = '';
 ok('switch off: no consent needed, as before', (await post({})).status === 200);
 

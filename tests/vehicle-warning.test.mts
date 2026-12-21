@@ -13,4 +13,4 @@ ok('Section 3 of the Terms carries it', LEGAL_PARTS.flatMap((p) => p.sections).f
 ok('the plain-English summary carries it', PLAIN_ENGLISH.some((i) => i.text === VEHICLE_WARNING && /^Section 3/.test(i.from)));
 const arch = 'docs/legal/archive/terms-and-privacy-until-2026-12-18.md';
 ok('the outgoing Terms are archived without it and listed in the legal README', existsSync(arch) && !readFileSync(arch, 'utf8').includes(VEHICLE_WARNING) && readFileSync('docs/legal/README.md', 'utf8').includes('terms-and-privacy-until-2026-12-18.md'));
-ok('the Terms date moves to December 18, 2026 with the new section, so returning visitors agree again and the date matches the text', LEGAL_EFFECTIVE_DATE === 'December 18, 2026');
+ok('the Terms date moves to December 21, 2026 with the new section, so returning visitors agree again and the date matches the text', LEGAL_EFFECTIVE_DATE === 'December 21, 2026');
