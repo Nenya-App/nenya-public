@@ -34,9 +34,10 @@ import {
 
 import { WordPicker } from '../WordPicker';
 import { PutThisDown, FewerNote, FewerWarning, AddToReport, LensCardNav } from '../LensCardParts';
+import { LENS_HIDDEN_EVENT } from '../LensKeeper';
 import { SoundWave } from '../SoundWave';
 import { useAutoDescription } from '../useAutoDescription';
-import { lensTrayOn, needsFewerWarning } from '../../../lib/lensState';
+import { lensTrayOn, needsFewerWarning, warnFewerOnce } from '../../../lib/lensState';
 import { PhraseMelody, type Active } from '../PhraseMelody';
 import { ChordPrototype } from '../ChordPrototype';
 import { chordsOn } from '../../../lib/chords';
@@ -243,6 +244,8 @@ export default function SoundGatewayPage({ onComplete, onBack, currentIndex, tot
   const stopRef = useRef<(() => void) | null>(null);
   const [fileNote, setFileNote] = useState('');
   useEffect(() => () => { stopRef.current?.(); }, []);
+  // Put down (the page stays mounted, out of sight): a melody that is playing stops, as it did when leaving unmounted the page.
+  useEffect(() => { const stop = () => stopRef.current?.(); window.addEventListener(LENS_HIDDEN_EVENT, stop); return () => window.removeEventListener(LENS_HIDDEN_EVENT, stop); }, []);
   const longMode = melodyConnected && hasValidColors;
   const played = longMode ? playlist(phrases) : null;
 
@@ -383,7 +386,7 @@ export default function SoundGatewayPage({ onComplete, onBack, currentIndex, tot
     currentValues: string[],
     setter: (values: string[]) => void
   ) => {
-    if (checked && tray && needsFewerWarning(currentValues.length)) { setPendingWord({ value, list: currentValues, setter, key: '' }); return; }
+    if (checked && tray && needsFewerWarning(currentValues.length) && warnFewerOnce('sound')) { setPendingWord({ value, list: currentValues, setter, key: '' }); return; }
     if (checked) {
       setter([...currentValues, value]);
     } else {

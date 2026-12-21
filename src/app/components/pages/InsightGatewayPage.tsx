@@ -18,7 +18,7 @@ import { WordPicker } from '../WordPicker';
 import { LensPreview } from '../LensPreview';
 import { useAutoDescription } from '../useAutoDescription';
 import { PutThisDown, FewerNote, FewerWarning, AddToReport, LensCardNav } from '../LensCardParts';
-import { lensTrayOn, needsFewerWarning } from '../../../lib/lensState';
+import { lensTrayOn, needsFewerWarning, warnFewerOnce } from '../../../lib/lensState';
 import { lensTapestryOn, cleanLayers, tapestryWords } from '../../../lib/lensActivities';
 import { TapestryActivity } from '../LensActivities';
 import { ShapePicker, MAX_SHAPES } from '../ShapePicker';
@@ -118,7 +118,7 @@ export default function InsightGatewayPage({ onComplete, onBack, currentIndex, t
     currentValues: string[],
     setter: (values: string[]) => void
   ) => {
-    if (checked && tray && needsFewerWarning(currentValues.length)) { setPendingWord({ value, list: currentValues, setter }); return; }
+    if (checked && tray && needsFewerWarning(currentValues.length) && warnFewerOnce('insight')) { setPendingWord({ value, list: currentValues, setter }); return; }
     if (checked) {
       setter([...currentValues, value]);
     } else {
@@ -128,7 +128,7 @@ export default function InsightGatewayPage({ onComplete, onBack, currentIndex, t
 
   const toggleShape = (id: string, list: string[], set: (v: string[]) => void) => {
     if (tray) {
-      if (!list.includes(id) && needsFewerWarning(list.length)) { setPendingWord({ value: id, list, setter: set }); return; }
+      if (!list.includes(id) && needsFewerWarning(list.length) && warnFewerOnce('insight')) { setPendingWord({ value: id, list, setter: set }); return; }
       set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
       return;
     }

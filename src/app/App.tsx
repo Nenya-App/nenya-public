@@ -1,4 +1,5 @@
-import { lensTrayOn, openLens, addLens, removeLens, reportShape, readSavedDraft, lensStatus, LENS_ORDER, type LensId, type LensState, type LensAdded } from '../lib/lensState';
+import { lensTrayOn, openLens, addLens, removeLens, wipeLens, wipeAllLenses, forgetFewerWarning, reportShape, readSavedDraft, lensStatus, LENS_ORDER, type LensId, type LensState, type LensAdded } from '../lib/lensState';
+import { LensKeeper } from './components/LensKeeper';
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { setSessionMarkId } from '../lib/sessionMarkStore';
 import SkipLink from './components/SkipLink';
@@ -187,6 +188,10 @@ export default function App() {
   const [gatewayData, setGatewayData] = useState<GatewayData[]>([]);
   // Tray mode only (VITE_LENS_TRAY): lenses opened but not added. gatewayData is the added list.
   const [examined, setExamined] = useState<LensId[]>([]);
+  // Tray mode: the lenses whose pages stay mounted (out of sight) once put down, so unsaved choices survive until the lens is wiped (src/app/components/LensKeeper.tsx), and a count per lens that
+  // gives a wiped lens a fresh page.
+  const [keptLenses, setKeptLenses] = useState<LensId[]>([]);
+  const [lensEpoch, setLensEpoch] = useState<Record<string, number>>({});
   // Read by the Back/Forward handler, which is set up before this state exists.
   const gatewayDataRef = useRef<GatewayData[]>([]);
   gatewayDataRef.current = gatewayData;
@@ -401,6 +406,10 @@ export default function App() {
         setSelectedGateways(draft.gatewayData.map((g) => g.gateway as Gateway));
         setGatewayData(draft.gatewayData as GatewayData[]);
         setExamined(draft.examined);
+        // Opening a saved draft replaces everything: pages kept from earlier in the visit start fresh from it.
+        setKeptLenses([]);
+        setLensEpoch((e) => Object.fromEntries(LENS_ORDER.map((l) => [l, (e[l] ?? 0) + 1])));
+        forgetFewerWarning();
         setBodyMapData({ ...(saved.bodyMapData as BodyMapData), strokes: cleanStrokes((saved.bodyMapData as BodyMapData | undefined)?.strokes) });
         setInterfaceColors(saved.interfaceColors);
         setShadow(normalizeId(id) ?? shadow);
@@ -421,6 +430,11 @@ export default function App() {
   };
 
   const trayState: LensState = { added: gatewayData as LensAdded[], examined };
+  // A lens page is drawn when it is the screen, or (tray mode) when it was opened this visit and put down: LensKeeper hides it without losing what is in it.
+  const showLens = (lens: LensId) => currentScreen === lens || (lensTrayOn() && keptLenses.includes(lens));
+  useEffect(() => {
+    if (lensTrayOn() && (LENS_ORDER as readonly string[]).includes(currentScreen)) setKeptLenses((k) => (k.includes(currentScreen as LensId) ? k : [...k, currentScreen as LensId]));
+  }, [currentScreen]);
   const handleOpenLens = (lens: LensId) => {
     // A plain total per lens (docs/lens-rewrite-scope.md 3c): the first time it is opened in this visit. No order, no time.
     if (lensStatus(trayState, lens) === 'not-opened') countEvent(`lens.opened.${lens}`);
@@ -428,6 +442,25 @@ export default function App() {
     setExamined(opened.examined);
     setSelectedGateways([...new Set([...gatewayData.map((g) => g.gateway), lens])].sort((a, b) => LENS_ORDER.indexOf(a as LensId) - LENS_ORDER.indexOf(b as LensId)) as Gateway[]);
     navigateTo(lens as ScreenType);
+  };
+  // Wipe a lens clean: out of the report, forgotten as opened, its unsaved choices gone (a fresh page), and the "fewer" warning may show again. Only this and "reset all" drop what a person chose.
+  const handleWipeLens = (lens: LensId) => {
+    const next = wipeLens(trayState, lens);
+    setGatewayData(next.added as GatewayData[]);
+    setExamined(next.examined);
+    setSelectedGateways(next.added.map((a) => a.gateway as Gateway));
+    setKeptLenses((k) => k.filter((x) => x !== lens));
+    setLensEpoch((e) => ({ ...e, [lens]: (e[lens] ?? 0) + 1 }));
+    forgetFewerWarning(lens);
+  };
+  const handleWipeAllLenses = () => {
+    const next = wipeAllLenses();
+    setGatewayData(next.added as GatewayData[]);
+    setExamined(next.examined);
+    setSelectedGateways([]);
+    setKeptLenses([]);
+    setLensEpoch((e) => Object.fromEntries(LENS_ORDER.map((l) => [l, (e[l] ?? 0) + 1])));
+    forgetFewerWarning();
   };
   const handleRemoveLens = (lens: LensId) => {
     const next = removeLens(trayState, lens);
@@ -707,7 +740,7 @@ export default function App() {
 
           {currentScreen === 'home' && lensTrayOn() && (
             <Suspense fallback={null}>
-              <LensTrayPage state={trayState} onOpen={handleOpenLens} onRemove={handleRemoveLens} onReport={() => navigateTo('gateway-review')} onBack={() => navigateBack('welcome')} onNewName={() => setShadow(newShadow())} bodyMapData={bodyMapData} onUpdateBodyMap={setBodyMapData} userColors={gatewayData.find((g) => g.gateway === 'sight')?.data} pickedSeen={pickedSeen} onPickedSeen={(next) => setPickedSeen((prev) => (prev.join(',') === next.join(',') ? prev : next))} />
+              <LensTrayPage state={trayState} onOpen={handleOpenLens} onRemove={handleRemoveLens} onWipe={handleWipeLens} onWipeAll={handleWipeAllLenses} onReport={() => navigateTo('gateway-review')} onBack={() => navigateBack('welcome')} onNewName={() => setShadow(newShadow())} bodyMapData={bodyMapData} onUpdateBodyMap={setBodyMapData} userColors={gatewayData.find((g) => g.gateway === 'sight')?.data} pickedSeen={pickedSeen} onPickedSeen={(next) => setPickedSeen((prev) => (prev.join(',') === next.join(',') ? prev : next))} />
             </Suspense>
           )}
 
@@ -718,7 +751,8 @@ export default function App() {
             />
           )}
           
-          {currentScreen === 'sight' && (
+          {showLens('sight') && (
+            <LensKeeper key={`sight-${lensEpoch['sight'] ?? 0}`} lens="sight" active={currentScreen === 'sight'}>
             <SightGatewayPage
               onComplete={(data) => handleGatewayComplete('sight', data)}
               initialData={gatewayData.find((g) => g.gateway === 'sight')?.data}
@@ -731,9 +765,11 @@ export default function App() {
               melodyShared={melodyShared(gatewayData.find((g) => g.gateway === 'sound')?.data)}
               soundComesLater={selectedGateways.includes('sound') && !gatewayData.some((g) => g.gateway === 'sound')}
             />
+            </LensKeeper>
           )}
 
-          {currentScreen === 'sound' && (
+          {showLens('sound') && (
+            <LensKeeper key={`sound-${lensEpoch['sound'] ?? 0}`} lens="sound" active={currentScreen === 'sound'}>
             <SoundGatewayPage
               onComplete={(data) => handleGatewayComplete('sound', data)}
               initialData={gatewayData.find((g) => g.gateway === 'sound')?.data}
@@ -745,9 +781,11 @@ export default function App() {
               onUpdateBodyMap={setBodyMapData}
               sightComesLater={lensTrayOn() ? !gatewayData.some((g) => g.gateway === 'sight') : selectedGateways.includes('sight') && !gatewayData.some((g) => g.gateway === 'sight')}
             />
+            </LensKeeper>
           )}
 
-          {currentScreen === 'touch' && (
+          {showLens('touch') && (
+            <LensKeeper key={`touch-${lensEpoch['touch'] ?? 0}`} lens="touch" active={currentScreen === 'touch'}>
             <TouchGatewayPage
               onComplete={(data) => handleGatewayComplete('touch', data)}
               initialData={gatewayData.find((g) => g.gateway === 'touch')?.data}
@@ -758,9 +796,11 @@ export default function App() {
               bodyMapData={bodyMapData}
               onUpdateBodyMap={setBodyMapData}
             />
+            </LensKeeper>
           )}
 
-          {currentScreen === 'essence' && (
+          {showLens('essence') && (
+            <LensKeeper key={`essence-${lensEpoch['essence'] ?? 0}`} lens="essence" active={currentScreen === 'essence'}>
             <EssenceGatewayPage
               onComplete={(data) => handleGatewayComplete('essence', data)}
               initialData={gatewayData.find((g) => g.gateway === 'essence')?.data}
@@ -771,9 +811,11 @@ export default function App() {
               bodyMapData={bodyMapData}
               onUpdateBodyMap={setBodyMapData}
             />
+            </LensKeeper>
           )}
 
-          {currentScreen === 'movement' && (
+          {showLens('movement') && (
+            <LensKeeper key={`movement-${lensEpoch['movement'] ?? 0}`} lens="movement" active={currentScreen === 'movement'}>
             <MovementGatewayPage
               onComplete={(data) => handleGatewayComplete('movement', data)}
               initialData={gatewayData.find((g) => g.gateway === 'movement')?.data}
@@ -784,9 +826,11 @@ export default function App() {
               bodyMapData={bodyMapData}
               onUpdateBodyMap={setBodyMapData}
             />
+            </LensKeeper>
           )}
 
-          {currentScreen === 'insight' && (
+          {showLens('insight') && (
+            <LensKeeper key={`insight-${lensEpoch['insight'] ?? 0}`} lens="insight" active={currentScreen === 'insight'}>
             <InsightGatewayPage
               onComplete={(data) => handleGatewayComplete('insight', data)}
               initialData={gatewayData.find((g) => g.gateway === 'insight')?.data}
@@ -797,9 +841,11 @@ export default function App() {
               bodyMapData={bodyMapData}
               onUpdateBodyMap={setBodyMapData}
             />
+            </LensKeeper>
           )}
           
-          {currentScreen === 'nature' && (
+          {showLens('nature') && (
+            <LensKeeper key={`nature-${lensEpoch['nature'] ?? 0}`} lens="nature" active={currentScreen === 'nature'}>
             <NatureGatewayPage
               onComplete={(data) => handleGatewayComplete('nature', data)}
               initialData={gatewayData.find((g) => g.gateway === 'nature')?.data}
@@ -810,9 +856,11 @@ export default function App() {
               bodyMapData={bodyMapData}
               onUpdateBodyMap={setBodyMapData}
             />
+            </LensKeeper>
           )}
 
-          {currentScreen === 'story' && (
+          {showLens('story') && (
+            <LensKeeper key={`story-${lensEpoch['story'] ?? 0}`} lens="story" active={currentScreen === 'story'}>
             <StoryGatewayPage
               onComplete={(data) => handleGatewayComplete('story', data)}
               initialData={gatewayData.find((g) => g.gateway === 'story')?.data}
@@ -823,6 +871,7 @@ export default function App() {
               bodyMapData={bodyMapData}
               onUpdateBodyMap={setBodyMapData}
             />
+            </LensKeeper>
           )}
 
           {currentScreen === 'color-selection' && (

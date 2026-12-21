@@ -31,7 +31,8 @@ import {
 
 import { WordPicker } from '../WordPicker';
 import { PutThisDown, FewerNote, MoreDescriptions, FewerWarning, AddToReport } from '../LensCardParts';
-import { lensTrayOn, needsFewerWarning } from '../../../lib/lensState';
+import { LENS_HIDDEN_EVENT, LENS_SHOWN_EVENT } from '../LensKeeper';
+import { lensTrayOn, needsFewerWarning, warnFewerOnce } from '../../../lib/lensState';
 import { L } from '../../../lib/vocabulary';
 interface SightGatewayPageProps {
   onComplete: (data: UserColors & { gradientDirection?: string }) => void;
@@ -150,6 +151,14 @@ export default function SightGatewayPage({ onComplete, onBack, currentIndex, tot
   useEffect(() => { setKeptPalettes(generatedPalettes); }, [generatedPalettes]);
   const heldPalettes = useRef(init?.generatedPalettes ?? []);
   useEffect(() => () => setKeptPalettes(heldPalettes.current), []);
+  // Put down (the page stays mounted, out of sight): the store goes back to what the report holds, as on leaving; opened again, it offers what is on the page.
+  const livePalettes = useRef(generatedPalettes);
+  livePalettes.current = generatedPalettes;
+  useEffect(() => {
+    const hidden = () => setKeptPalettes(heldPalettes.current), shown = () => setKeptPalettes(livePalettes.current);
+    window.addEventListener(LENS_HIDDEN_EVENT, hidden); window.addEventListener(LENS_SHOWN_EVENT, shown);
+    return () => { window.removeEventListener(LENS_HIDDEN_EVENT, hidden); window.removeEventListener(LENS_SHOWN_EVENT, shown); };
+  }, []);
   const [color1Qualities, setColor1Qualities] = useState<string[]>(init?.color1Qualities ?? []);
   const [color2Qualities, setColor2Qualities] = useState<string[]>(init?.color2Qualities ?? []);
   // The soft limit of three words on a color (tray mode): the fourth waits for a yes.
@@ -197,7 +206,7 @@ export default function SightGatewayPage({ onComplete, onBack, currentIndex, tot
 
   const toggleQuality = (colorNum: 1 | 2, quality: string) => {
     const have = colorNum === 1 ? color1Qualities : color2Qualities;
-    if (tray && !have.includes(quality) && needsFewerWarning(have.length)) { setPendingQuality({ n: colorNum, q: quality }); return; }
+    if (tray && !have.includes(quality) && needsFewerWarning(have.length) && warnFewerOnce('sight')) { setPendingQuality({ n: colorNum, q: quality }); return; }
     flipQuality(colorNum, quality);
   };
   const flipQuality = (colorNum: 1 | 2, quality: string) => {
