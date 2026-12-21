@@ -63,6 +63,32 @@ export function removeLens(s: LensState, lens: LensId): LensState {
 /** Put this down: the same as opening and leaving it. An included lens stays included; anything typed but not added is the page's to keep for the visit, not stored here. */
 export const putDownLens = openLens;
 
+/**
+ * Wipe a lens clean (owner, 2026-12-21): take it out of the report if it was added, and forget that it was opened, so it is "not opened" again. This is the only thing that drops
+ * what a person chose in a lens; putting a lens down never does. The page's own unsaved choices are cleared by the page being made fresh (App gives it a new key).
+ */
+export function wipeLens(s: LensState, lens: LensId): LensState {
+  if (lensStatus(s, lens) === 'not-opened') return s;
+  return { added: s.added.filter((a) => a.gateway !== lens), examined: s.examined.filter((l) => l !== lens) };
+}
+
+/** Reset the whole set: every lens back to "not opened", nothing added. */
+export const wipeAllLenses = (): LensState => emptyLensState();
+
+// The "fewer can be more helpful" warning before a fourth choice is shown once per lens, not on every card of it (owner, 2026-12-21). Held in memory for the visit only, never stored;
+// wiping a lens (or all of them) lets it be shown again.
+const fewerShown = new Set<LensId>();
+/** True the first time a lens needs the warning in this visit (and remembers that it was shown); false after that. Call it only when needsFewerWarning is already true. */
+export function warnFewerOnce(lens: LensId): boolean {
+  if (fewerShown.has(lens)) return false;
+  fewerShown.add(lens);
+  return true;
+}
+/** Let the warning be shown again for one lens, or for all of them. */
+export function forgetFewerWarning(lens?: LensId): void {
+  if (lens) fewerShown.delete(lens); else fewerShown.clear();
+}
+
 export interface ReportShape { included: LensId[]; examinedNotIncluded: LensId[]; line: string }
 
 /** What the report says about the lenses: the included ones, and one plain line naming the examined ones, or no line if there are none. */

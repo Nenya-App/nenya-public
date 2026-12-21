@@ -13,7 +13,7 @@ import { AppFooter } from '../AppFooter';
 import { BodyMapAvatar, BodyMapData } from '../BodyMapAvatar';
 import { WordPicker } from '../WordPicker';
 import { PutThisDown, FewerNote, MoreDescriptions, FewerWarning, AddToReport } from '../LensCardParts';
-import { lensTrayOn, needsFewerWarning } from '../../../lib/lensState';
+import { lensTrayOn, needsFewerWarning, warnFewerOnce } from '../../../lib/lensState';
 import { EssenceFlavour } from '../EssenceFlavour';
 import { cleanV2 } from '../../../lib/flavour';
 
@@ -90,7 +90,7 @@ export default function EssenceGatewayPage({ onComplete, onBack, currentIndex, t
     currentValues: string[],
     setter: (values: string[]) => void
   ) => {
-    if (checked && tray && needsFewerWarning(currentValues.length)) { setPendingWord({ value, list: currentValues, setter }); return; }
+    if (checked && tray && needsFewerWarning(currentValues.length) && warnFewerOnce('essence')) { setPendingWord({ value, list: currentValues, setter }); return; }
     if (checked) {
       setter([...currentValues, value]);
     } else {

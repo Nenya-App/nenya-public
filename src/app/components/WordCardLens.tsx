@@ -4,7 +4,7 @@ import { Textarea } from './ui/textarea';
 import { WordPicker } from './WordPicker';
 import { useAutoDescription } from './useAutoDescription';
 import { FewerNote, FewerWarning, AddToReport, LensCardNav } from './LensCardParts';
-import { needsFewerWarning } from '../../lib/lensState';
+import { needsFewerWarning, warnFewerOnce } from '../../lib/lensState';
 import { cleanWordCards, type WordCardLens, type WordCardsData } from '../../lib/lensWordCards';
 
 // One component for Nature (the seventh lens) and Story (the eighth): a run of cards, one activity on each, then a last card that shows the whole in a few words and adds it to the report
@@ -34,7 +34,7 @@ export function WordCardLensCards({ def, initial, added, onAdd, onPutDown }: { d
   const toggle = (cardId: string, term: string) => {
     const cur = words[cardId] ?? [];
     if (cur.includes(term)) { setWords({ ...words, [cardId]: cur.filter((x) => x !== term) }); return; }
-    if (needsFewerWarning(cur.length)) { setPending({ card: cardId, word: term }); return; }
+    if (needsFewerWarning(cur.length) && warnFewerOnce(def.id)) { setPending({ card: cardId, word: term }); return; }
     setWords({ ...words, [cardId]: [...cur, term] });
   };
 
