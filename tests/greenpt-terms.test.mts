@@ -1,5 +1,5 @@
 // The GreenPT build of the Terms and the choice screen (owner, 2026-12-16). With VITE_COACH_PICKER=on and VITE_COACH_GREENPT=on the Terms name GreenPT as a third service, with its own
-// paragraph in Section 15, and the date is December 19, 2026. With the switch off the text and the date are exactly what they were. Plain text checks, not legal review.
+// paragraph in Section 15, and the date is December 22, 2026. With the switch off the text and the date are exactly what they were. Plain text checks, not legal review.
 import { readFileSync, writeFileSync, unlinkSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -24,9 +24,9 @@ const pick = await render({ VITE_COACH_PICKER: 'on' });
 const gp = await render({ VITE_COACH_PICKER: 'on', VITE_COACH_GREENPT: 'on' });
 const gpNoPicker = await render({ VITE_COACH_GREENPT: 'on' });
 
-ok('switch off: no GreenPT anywhere in the Terms, and the date is unchanged', !/GreenPT/.test(pick.text) && pick.date === 'December 18, 2026');
-ok('switch on: GreenPT has its own paragraph in Section 15 and the date moves to December 19, 2026', /If you choose GreenPT\./.test(gp.text) && gp.date === 'December 19, 2026');
-ok('GreenPT without the picker changes nothing (it is only a choice on the picker)', !/GreenPT/.test(gpNoPicker.text) && gpNoPicker.date === 'December 18, 2026');
+ok('switch off: no GreenPT anywhere in the Terms, and the date is unchanged', !/GreenPT/.test(pick.text) && pick.date === 'December 21, 2026');
+ok('switch on: GreenPT has its own paragraph in Section 15 and the date moves to December 22, 2026', /If you choose GreenPT\./.test(gp.text) && gp.date === 'December 22, 2026');
+ok('GreenPT without the picker changes nothing (it is only a choice on the picker)', !/GreenPT/.test(gpNoPicker.text) && gpNoPicker.date === 'December 21, 2026');
 ok('the Terms list all three services where they list two, and no longer say "either" or "both"', /Venice AI, Cloudflare’s Workers AI or GreenPT/.test(gp.text) && !/either service/.test(gp.text.replace(/If you choose[\s\S]*/, '')) );
 ok('the GreenPT paragraph names the European endpoint, what GreenPT says, and what we cannot check', /api\.eu\.greenpt\.ai/.test(gp.text) && /says it never uses what you send through its API to train AI models/.test(gp.text) && /We cannot check any of this ourselves/.test(gp.text) && /not encrypted from GreenPT/.test(gp.text));
 const para = gp.text.slice(gp.text.indexOf('If you choose GreenPT.'), gp.text.indexOf('If you choose GreenPT.') + 3500);

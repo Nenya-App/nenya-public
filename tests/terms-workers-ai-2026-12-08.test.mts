@@ -28,9 +28,9 @@ const on = await render({ VITE_COACH_PROVIDER: 'workers-ai' });
 const onAll = await render({ ...allOn, VITE_COACH_PROVIDER: 'workers-ai' });
 const offAll = await render(allOn);
 
-ok('with the switch off, the date is December 18, 2026 and Venice AI is named as before', off.date === 'December 18, 2026' && /an AI model run by Venice AI/.test(off.text) && !/Workers AI/.test(off.text));
-ok('with the switch on, the date is December 18, 2026, whatever the other switches', on.date === 'December 18, 2026' && onAll.date === 'December 18, 2026');
-ok('no switch moves the date now', offAll.date === 'December 18, 2026');
+ok('with the switch off, the date is December 21, 2026 and Venice AI is named as before', off.date === 'December 21, 2026' && /an AI model run by Venice AI/.test(off.text) && !/Workers AI/.test(off.text));
+ok('with the switch on, the date is December 21, 2026, whatever the other switches', on.date === 'December 21, 2026' && onAll.date === 'December 21, 2026');
+ok('no switch moves the date now', offAll.date === 'December 21, 2026');
 for (const [name, r] of [['alone', on], ['with every other switch on', onAll]] as const) {
   const t = r.text;
   const venice = t.match(/[^.]*Venice[^.]*\./g) ?? [];

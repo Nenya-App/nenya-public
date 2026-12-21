@@ -4,10 +4,10 @@ import { ok } from './helpers.mts';
 import { readFileSync } from 'node:fs';
 import { serverTermsDate } from '../src/lib/termsDate.ts';
 
-ok('with nothing set, December 18, 2026 (the language-screen revision moved every date)', serverTermsDate({}) === 'December 18, 2026');
-ok('the Workers AI site signs December 15', serverTermsDate({ COACH_PROVIDER: 'workers-ai' }) === 'December 18, 2026');
-ok('with the choice of service on, December 15, whichever provider is the default', serverTermsDate({ COACH_PICKER: 'on' }) === 'December 18, 2026' && serverTermsDate({ COACH_PICKER: 'on', COACH_PROVIDER: 'workers-ai' }) === 'December 18, 2026');
-ok('open cells no longer move the date', serverTermsDate({ CELL_ENABLED: 'true' }) === 'December 18, 2026');
+ok('with nothing set, December 21, 2026 (the language-screen revision moved every date)', serverTermsDate({}) === 'December 21, 2026');
+ok('the Workers AI site signs December 15', serverTermsDate({ COACH_PROVIDER: 'workers-ai' }) === 'December 21, 2026');
+ok('with the choice of service on, December 15, whichever provider is the default', serverTermsDate({ COACH_PICKER: 'on' }) === 'December 21, 2026' && serverTermsDate({ COACH_PICKER: 'on', COACH_PROVIDER: 'workers-ai' }) === 'December 21, 2026');
+ok('open cells no longer move the date', serverTermsDate({ CELL_ENABLED: 'true' }) === 'December 21, 2026');
 for (const f of ['netlify/functions/terms-agree.mts', 'netlify/functions/coach.mts']) {
   const s = readFileSync(f, 'utf8');
   ok(`${f} takes the date from the server's own settings`, /serverTermsDate\(process\.env\)/.test(s) && !/LEGAL_EFFECTIVE_DATE/.test(s));
