@@ -19,6 +19,7 @@ import { findOverlaps, indexOverlap, overlapCodes, type Overlap } from '../../sr
 import { parseReview, REVIEW_ALERT, type StoredReview } from '../../src/lib/coachReview.ts';
 import { reviewerFor } from '../../src/lib/reviewerCodes.ts';
 import { describeChoices, inboxKey, isIdenticalResend, mergeResend, newRecord, parseChoices, pendingKey, recordKey, type InboxEntry, type TranscriptRecord } from '../../src/lib/transcriptPolicy.ts';
+import { formHeaders } from '../../src/lib/formPostKey.ts';
 
 const ROUTE = '/api/report';
 const MAX_BODY = 40000;
@@ -185,7 +186,7 @@ export default async (req: Request): Promise<Response> => {
   form.set('key-id', receipt.keyId);
   if (review) form.set('review', REVIEW_ALERT); // nothing from the review itself
   try {
-    const res = await fetch(`${url.origin}/`, { method: 'POST', body: form });
+    const res = await fetch(`${url.origin}/`, { method: 'POST', body: form, headers: await formHeaders() });
     if (!res.ok) throw new Error('forward');
   } catch {
     await count('coach.report.alert-failed'); // the transcript is safely kept; only the email alert failed, and it is listed in the admin page

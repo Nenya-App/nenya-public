@@ -219,3 +219,8 @@
 [functions.screen]
   external_node_modules = ["onnxruntime-web", "@huggingface/tokenizers"]
   node_bundler = "esbuild"
+
+# Only this site's own functions may POST to "/" (the two hidden Netlify forms). See src/lib/formPostKey.ts.
+[[edge_functions]]
+  path = "/"
+  function = "form-guard"
