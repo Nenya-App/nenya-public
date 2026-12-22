@@ -5,14 +5,21 @@ import { Card } from '../app/components/ui/card';
 import { EmergencyExitDock } from '../app/components/EmergencyExit';
 import OnboardingFlow from '../app/components/OnboardingFlow';
 import { FlagNotice } from '../coach/FlagNotice';
+import PrivateNotice from './PrivateNotice';
+import ReaderNotice from './ReaderNotice';
+import { checkOutgoing } from '../lib/rephraseSafety';
 import { CellClient, type ShareState } from '../lib/cellClient';
 import { normalizeCode, type Opened } from '../lib/cellCrypto';
 import type { SafetyFlag } from '../lib/safetyFlags';
 import { termsAcceptedFor, useTextSize } from '../lib/deviceMemory';
 import { MinimalFooter } from '../app/components/MinimalFooter';
 import { LEGAL_EFFECTIVE_DATE } from '../lib/legalDocument';
-import { MODES } from '../lib/privacyModes';
+import { MODES, REPHRASE_LIMITS } from '../lib/privacyModes';
 import { askForShare, errorAfterPoll, giveShareAnswer } from './shareActions';
+import { rephraseOn } from '../lib/rephraseSwitch';
+import { isRpKind } from '../lib/rephraseProtocol';
+import { RephraseController } from '../lib/rephraseController';
+import RephrasePanel from './RephrasePanel';
 
 // Partner practice ("Dyadic Cells"), for real: two people in an end-to-end encrypted cell (src/lib/cellClient.ts,
 // netlify/functions/cell.mts; docs/ghost-footprint-stack.md). The conversation lives only in this page's memory; the
@@ -21,7 +28,8 @@ import { askForShare, errorAfterPoll, giveShareAnswer } from './shareActions';
 // Screens: start (make or join) → waiting for the other person → compare the safety colours → the conversation (with a
 // pause both people see when a message is flagged, a request, either person's, to share the whole conversation with Nenya if the other agrees, and closing).
 // "Send with AI" and "Receive translated" are shown as not available yet: they would send one person's own words to the
-// coach route, which is not wired in.
+// coach route, which is not wired in. With VITE_REPHRASE on the card says instead that there is no AI here (owner's decision:
+// no AI in the dyad in v1) and points to rephrasing.
 
 type Stage = 'loading' | 'off' | 'start' | 'waiting' | 'compare' | 'talk' | 'closed';
 interface Line {
@@ -74,6 +82,8 @@ export default function CellPage() {
   const [colors, setColors] = useState<[string, string] | null>(null);
   const [lines, setLines] = useState<Line[]>([]);
   const [draft, setDraft] = useState('');
+  // With VITE_REPHRASE on: the writer's own private check found something in the draft (shown to nobody else; a second press sends).
+  const [privateFlag, setPrivateFlag] = useState<SafetyFlag | null>(null);
   const [paused, setPaused] = useState<null | { by: 'me' | 'them'; flag?: SafetyFlag; text?: string }>(null);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
@@ -83,6 +93,8 @@ export default function CellPage() {
   const [closedWhy, setClosedWhy] = useState('');
   const client = useRef<CellClient | null>(null);
   const exiting = useRef(false);
+  // Rephrasing (VITE_REPHRASE, off by default): made when the two devices are connected, emptied when the cell closes.
+  const rephrase = useRef<RephraseController | null>(null);
 
   useEffect(() => {
     fetch('/api/cell?status', { cache: 'no-store' })
@@ -93,9 +105,23 @@ export default function CellPage() {
 
   // Leaving with a cell open: close it for both people, so nothing waits on the server.
   useEffect(() => {
-    const leave = () => void client.current?.close();
+    // With rephrasing on, a page that is only hidden (it may come back: the browser keeps it, `persisted`) does not end the cell for
+    // both people: the other person is told it is away, and asked "Still there?" after two minutes. A page that is really going
+    // closes the cell as before, because its keys go with it.
+    const leave = (e: PageTransitionEvent) => {
+      if (rephraseOn() && e.persisted && rephrase.current) return;
+      void client.current?.close();
+    };
+    const visibility = () => {
+      if (!rephraseOn() || !rephrase.current) return;
+      void rephrase.current.signal(document.visibilityState === 'hidden' ? 'away' : 'back');
+    };
     window.addEventListener('pagehide', leave);
-    return () => window.removeEventListener('pagehide', leave);
+    document.addEventListener('visibilitychange', visibility);
+    return () => {
+      window.removeEventListener('pagehide', leave);
+      document.removeEventListener('visibilitychange', visibility);
+    };
   }, []);
   useEffect(() => {
     if (stage !== 'talk' && stage !== 'waiting' && stage !== 'compare') return;
@@ -111,6 +137,7 @@ export default function CellPage() {
   const listen = (c: CellClient) => {
     c.listen({
       onConnected: (cols) => {
+        if (rephraseOn()) rephrase.current = new RephraseController(c);
         setColors(cols);
         setStage('compare');
       },
@@ -118,6 +145,7 @@ export default function CellPage() {
         if (m.kind === 'pause') setPaused({ by: 'them' });
         else if (m.kind === 'resume') setPaused(null);
         else if (m.kind === 'text') setLines((l) => [...l, { from: 'them', text: m.text, opened: m }]);
+        else if (isRpKind(m.kind)) rephrase.current?.handle(m);
       },
       onFlag: (flag, m) => {
         // A crisis message from the other person: it is shown with resources, and the cell pauses for both.
@@ -130,6 +158,8 @@ export default function CellPage() {
       },
       onReported: () => setShared(true),
       onClosed: (why) => {
+        rephrase.current?.clearAll();
+        rephrase.current = null;
         setClosedWhy(why === 'me' ? 'You closed the cell.' : why === 'expired' ? 'The cell reached its three-hour limit and was deleted.' : 'The other person closed the cell.');
         setStage('closed');
       },
@@ -172,11 +202,19 @@ export default function CellPage() {
   const send = async () => {
     const text = draft.trim();
     if (!text || !client.current || paused) return;
+    if (rephraseOn() && !privateFlag) {
+      const f = checkOutgoing([text]);
+      if (f) {
+        setPrivateFlag(f);
+        return;
+      }
+    }
     setError('');
     try {
       await client.current.send({ kind: 'text', text });
       setLines((l) => [...l, { from: 'me', text }]);
       setDraft('');
+      setPrivateFlag(null);
     } catch {
       setError('That message could not be sent. It is still in the box; try again.');
     }
@@ -255,6 +293,7 @@ export default function CellPage() {
                 <p className="text-sm text-muted-foreground">{MODES.cell.summary} {MODES.cell.encryption}</p>
                 <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
                   {MODES.cell.limits.map((l) => <li key={l}>{l}</li>)}
+                  {rephraseOn() && REPHRASE_LIMITS.map((l) => <li key={l}>{l}</li>)}
                   <li>The cell is deleted when either of you closes it. It stops working after three hours and is cleared soon after.</li>
                 </ul>
                 <p className="text-xs text-muted-foreground">This is a practice space, not therapy, and not for emergencies. In the US, call or text 988.</p>
@@ -330,19 +369,21 @@ export default function CellPage() {
                           ? 'You paused the cell. Take the time you need.'
                           : 'The other person paused the cell.'}
                     </p>
-                    {paused.flag && paused.text && <FlagNotice flag={paused.flag} flaggedMessage={paused.text} safetyCard={false} />}
+                    {paused.flag && paused.text && (rephraseOn() ? <ReaderNotice flag={paused.flag} /> : <FlagNotice flag={paused.flag} flaggedMessage={paused.text} safetyCard={false} />)}
                     <Button variant="outline" className="gap-2" onClick={resume}><Play className="size-4" /> Continue the conversation</Button>
                   </Card>
                 )}
 
+                {privateFlag && <PrivateNotice flag={privateFlag} />}
                 <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void send(); }}>
                   <label htmlFor="cell-draft" className="text-xs text-muted-foreground">Your message, encrypted on this device before it is sent</label>
-                  <textarea id="cell-draft" className="min-h-24 w-full rounded-md border border-border bg-background p-3 text-sm" maxLength={MAX_CHARS} value={draft} onChange={(e) => setDraft(e.target.value)} disabled={!!paused} />
+                  <textarea id="cell-draft" className="min-h-24 w-full rounded-md border border-border bg-background p-3 text-sm" maxLength={MAX_CHARS} value={draft} onChange={(e) => { setDraft(e.target.value); setPrivateFlag(null); }} disabled={!!paused} />
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs text-muted-foreground">{draft.length}/{MAX_CHARS}</span>
-                    <Button type="submit" disabled={!draft.trim() || !!paused}>Send</Button>
+                    <Button type="submit" disabled={!draft.trim() || !!paused}>{privateFlag ? 'Send as it is' : 'Send'}</Button>
                   </div>
                 </form>
+                {rephraseOn() && rephrase.current && <RephrasePanel ctl={rephrase.current} client={client.current} paused={!!paused} onPause={() => void pauseMine()} onResume={() => void resume()} onCloseCell={() => void close()} />}
               </section>
 
               <aside className="space-y-4 text-xs">
@@ -359,7 +400,7 @@ export default function CellPage() {
                 </Card>
                 <Card className="space-y-1 p-3 text-muted-foreground">
                   <p className="font-medium text-foreground">AI help</p>
-                  <p>"Send with AI" and "Receive translated" are not available yet. Your messages go only to the other person.</p>
+                  <p>{rephraseOn() ? 'There is no AI in this cell. To work on a phrase together, use Rephrase together: you mark the words yourselves. Your messages go only to the other person.' : '"Send with AI" and "Receive translated" are not available yet. Your messages go only to the other person.'}</p>
                 </Card>
                 <SharePanel share={share} shared={shared} busy={shareBusy} canAsk={lines.length > 0} onAsk={() => void ask()} onAnswer={(agree) => void answer(agree)} />
                 <div className="flex flex-col gap-2">
