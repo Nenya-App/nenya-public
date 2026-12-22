@@ -16,6 +16,7 @@ and `NETLIFY_API_TOKEN`. Check the site id first, because the repo folder is lin
 | `write-build-info.mjs` | Writes `src/generated/build-info.ts` (version, commit, branch). It runs before build, test, typecheck and dev | Nothing |
 | `footprint.mjs` | `npm run footprint`, run after a build: what the built site sends, by scenario | Nothing |
 | `indexnow.mjs` | `npm run indexnow`: tells IndexNow search engines which public pages changed | Network |
+| `lens-clickthrough.mts` | `npm run test:lenses`: opens each of the eight lenses in the Google Chrome on this computer, puts it down, wipes it, resets the set; starts and stops its own local dev server | Nothing (needs Chrome) |
 | `build-smithy.mts` | `npm run smithy`: puts the owner-approved guides from `docs/smithy/` into the site (`src/lib/smithyData.ts`) | Nothing |
 | `build-find-line.mts` | `npm run find-line -- <report>`: writes the list behind `/find-a-line` (`src/lib/findLineData.ts`) from a check report kept outside the repository; the wording is in `lib/findLineCuration.mts`, the parsing in `lib/findLine.mts` | The report file |
 | `build-works-cited.mts` | Writes `docs/works-cited.md` from the site's citations. Run it after changing one; a test fails if the file is stale | Nothing |
