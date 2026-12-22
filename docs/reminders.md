@@ -14,4 +14,4 @@ Before turning it on for production:
 
 Forget me and Emergency Exit cannot remove a downloaded file or events in a calendar; the page says so.
 
-Push notifications, email reminders and a newsletter are not part of this. If push is ever offered on the web, Forget me and Emergency Exit would have to unsubscribe the device, close notifications already shown and delete the server record.
+Push notifications are for a future app only (owner's decision, 2026-12-21): the app would schedule them on the phone, with no server record, and Forget me would cancel them. No web push. Email reminders and a newsletter are not part of this page.
