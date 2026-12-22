@@ -46,6 +46,15 @@ What that means in practice: the palette hint carries bands only and never menti
 
 With the line filled, a later palette-projection document may be written. This scope does not write it.
 
+**Reopened by the owner, 2026-12-21, in chat:** "Let's revert to option B for the palettes with the gravity well - which could be its own component of the visual gateway, representing the challenging state they are trying to get out of - sort of a rebuild of the 'present state'. This also gives a spatial element to the visual picker." (Recorded by this session from the owner's message; the owner may reword it.)
+
+What this changes, and what it does not:
+- It reverses the 2026-11-21 line above ("dropped for now from the palette hint, and included as a module via ICARUS instead") in one respect: the gravity well comes back, as part of the **Sight lens**, not as a hint to the coach. The coach hint still carries a band and never mentions the well; the scope's own reading of option (b), "alongside, not above or the same", is unchanged.
+- The Sight lens today asks for two colours: where you are now, and how you wish to feel (`SightGatewayPage.tsx`, the sixteen palettes or a custom colour). The idea is that "where you are now" gets a spatial home: the challenging state the person is trying to get out of, drawn as a position relative to a well, so the picker has a place (near, far, in, out) and not only a colour.
+- Not designed. Nothing is built, and nothing reads this. The open questions are in the owner's chat reply, and are written here once answered.
+- Still bound by the page's rules: no measured benefit is claimed, nothing is stored or sent, and the well is a picture the person arranges, not a reading of the person.
+
+
 ## 3. The proposal: a rough, lossy tint hint
 
 ### The eight bands (the draft's, confirm or correct every name)
