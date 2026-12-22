@@ -3,7 +3,7 @@ import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 import { WordPicker } from './WordPicker';
 import { FewerNote, FewerWarning, MoreDescriptions, AddToReport, PutThisDown } from './LensCardParts';
-import { needsFewerWarning } from '../../lib/lensState';
+import { needsFewerWarning, warnFewerOnce } from '../../lib/lensState';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { BASES, DIALS, IDEAS, LINGERS, MOUTH, NOTES, cleanV2, dialSays, dialsLine, differenceLine, emptyDials, figurePoints, randomDials, tastingNote, type BasisId, type Dials, type EssenceV2 } from '../../lib/flavour';
 
@@ -58,7 +58,7 @@ export function EssenceFlavour({ initial, onAdd, onPutDown, added }: { initial: 
   const basisInfo = BASES.find((b) => b.id === basis)!;
   const toggleNote = (n: string) => {
     if (notes.includes(n)) return setNotes(notes.filter((x) => x !== n));
-    if (needsFewerWarning(notes.length)) return setPending(n);
+    if (needsFewerWarning(notes.length) && warnFewerOnce('essence')) return setPending(n);
     setNotes([...notes, n]);
   };
   const nav = (nextLabel = 'Next') => (

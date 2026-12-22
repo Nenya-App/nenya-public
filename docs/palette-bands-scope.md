@@ -2,6 +2,8 @@
 
 **Status: scoping only (written 2026-11-21). Nothing is built, no code or wording changes.** This is a deliberately lossy first guess, and nothing more. It is the owner's working draft, turned into a scope against what the repo does today. The draft was written in conversation, not from the repo; every row marked PROVISIONAL needs the owner's confirmation.
 
+**Build status (2026-12-20, branch `claude/palette-bands-build`, not merged, not pushed):** the map, the plain-word band text, the hint in `buildContext`, a draft Terms sentence and the band voice data are built, everything off. The hint is behind `VITE_PALETTE_BANDS` (unset; row in `docs/production-env.md`); the voice is data only (`src/lib/bandVoice.ts`) and nothing reads it. Still the owner's: confirming every map row and band name, approving the Terms sentence (a draft, shown only with the switch on) and the date move, and everything in section 5. Tests: `tests/palette-bands.test.mjs`, `tests/band-voice.test.mjs`. Nothing was run with a transcript, a person or a browser.
+
 **What the "tint hint" is:** a few plain words about each palette, given to the coach model as background, and only when a visitor has chosen to bring part of a report. It is not shown to visitors as a reading, never spoken as a label, never a score, and never a diagnosis. The palettes keep their outward names. "No colour has a fixed meaning; this is not a scientific or medical instrument" stays public wording.
 
 ## 1. What exists today (checked in the code, 2026-11-21)
@@ -43,6 +45,19 @@ They were not derived from each other, so they are an orthogonal cut. The owner'
 What that means in practice: the palette hint carries bands only and never mentions the gravity well (this is the "alongside, not above or the same" reading, so nothing in the hint depends on it). The gravity well becomes a coach **lens module** (the existing ICARUS-based group in `src/lib/coachModules.ts`, scoped in `docs/coach-modules-scope.md`, "Frameworks to modules"), matched by what the person says, not by a colour. A working id could be `position_cost` (in plain speech: the further someone stands from the centre of a situation, the more each ordinary action costs them). It is not designed or written here. It sits beside the lens modules already there (`reserves`, `legitimacy`, `field_cost`), and the coach would never name the framework unless asked.
 
 With the line filled, a later palette-projection document may be written. This scope does not write it.
+
+**Reopened by the owner, 2026-12-21, in chat:** "Let's revert to option B for the palettes with the gravity well - which could be its own component of the visual gateway, representing the challenging state they are trying to get out of - sort of a rebuild of the 'present state'. This also gives a spatial element to the visual picker." (Recorded by this session from the owner's message; the owner may reword it.)
+
+What this changes, and what it does not:
+- It reverses the 2026-11-21 line above ("dropped for now from the palette hint, and included as a module via ICARUS instead") in one respect: the gravity well comes back, as part of the **Sight lens**, not as a hint to the coach. The coach hint still carries a band and never mentions the well; the scope's own reading of option (b), "alongside, not above or the same", is unchanged.
+- The Sight lens today asks for two colours: where you are now, and how you wish to feel (`SightGatewayPage.tsx`, the sixteen palettes or a custom colour). The idea is that "where you are now" gets a spatial home: the challenging state the person is trying to get out of, drawn as a position relative to a well, so the picker has a place (near, far, in, out) and not only a colour.
+- Not designed. Nothing is built, and nothing reads this. The open questions are in the owner's chat reply, and are written here once answered.
+- Still bound by the page's rules: no measured benefit is claimed, nothing is stored or sent, and the well is a picture the person arranges, not a reading of the person.
+
+**Answers (owner, 2026-12-21, by question card):**
+1. **Shape of the spatial part: the person places their own point.** A simple field with a well in it; the person drags a marker to show how deep in it they feel, and the "now" colour sits there. Nothing is read from where they put it. (To settle in the build: a keyboard and screen-reader way to place the marker, since a drag alone would fail the AAA goal. The steps-plus-picture option was not chosen, so this needs its own answer.)
+2. **Link to the palette: only show where they stand.** The well is a picture beside the colour; the palette picker works as it does today. Depth does not choose a band pole, and nothing is inferred from it.
+
 
 ## 3. The proposal: a rough, lossy tint hint
 
@@ -127,11 +142,11 @@ Both parts are required for every palette: no empty value and no "middle". A sep
 ### Where the hint may reach the model, and where it must not
 
 - **May:** one place only: the existing optional report hand-off (`buildContext`), after the palette notes, and only for palettes the visitor chose to bring.
-- **A finding that needs an owner decision.** The Terms and the sharing page say the visitor sees "the exact words that would be sent". Any hint the model receives through this route is therefore also shown to the visitor in the preview. That is correct and honest, but it conflicts with "never shown to visitors as a reading". Two ways to reconcile:
+- **A finding that needs an owner decision.** The Terms and the sharing page say the visitor sees "the exact words that would be sent". Any hint the model receives through this route is therefore also shown to the visitor in the preview. That is correct and honest, but it conflicts with "never shown to visitors as a reading". **[Correction 2026-12-20: in the build the preview label carries it. The note appears in the "exact words that would be sent" preview as a plain, hedged background note to the coach (option 1 below), so nothing the model sees is hidden; it is not shown as a result or reading about the person. Whether this fully answers the conflict is for the owner.]** Two ways to reconcile:
   1. **Show it, as a plain, labelled note to the coach** ("a very rough, unproven background note; it may be wrong"), so that nothing the model sees is hidden. Recommended; it keeps the existing promise.
   2. **Add it silently on the server.** I recommend against: it would break "the exact words that would be sent".
   A third path needs no new channel at all: choose the existing `needs` words per palette so they already carry the band, and add nothing. That is the least risky first step.
-- **Must not:** appear in what a visitor sees as a result or reading about themselves; be spoken to the visitor by name as a band or a category; be a score, level or label; be stored, counted, or put in a transcript as a reading (the signed transcript already includes the shared text; a hint inside it would appear there, which is a reason to keep its wording as a hedged background note and not a conclusion); be sent when no report was brought; apply to a colour the visitor chose themselves, or to a palette they generated (those are "colours of the person's own").
+- **Must not:** appear in what a visitor sees as a result or reading about themselves; be spoken to the visitor by name as a band or a category; be a score, level or label; be stored, counted, or put in a transcript as a reading (the signed transcript already includes the shared text; a hint inside it would appear there, which is a reason to keep its wording as a hedged background note and not a conclusion); be sent when no report was brought; apply to a colour the visitor chose themselves, or to a palette they generated (those are "colours of the person's own"). **[Correction 2026-12-20: this line and the section 4 recommendation ("only for a colour the person chose themselves and chose to share") conflict. The build follows this line: the hint applies to named palettes only, and a custom or generated colour gets none (`custom` in `src/lib/reportFragments.ts`; `bandNote` in `src/lib/paletteBands.ts`). The owner must settle which of the two is meant; nothing here decides it.]**
 - **Plain wording of the hint, for the model** (shape, not final text): "Very rough background only, not a finding and possibly wrong: this palette sits toward the *{too much / too little}* end of the wish for *{plain need}*, which can look like *{plain pole}*. Do not tell the person this. Ask, do not tell."
 
 ### Beyond the hint: the picker, the breathing animation and site styles (owner, 2026-11-21)
@@ -186,7 +201,7 @@ A band hint may only change the order among moves the matcher already offers. It
 
 - **(a) Only from a colour, through the optional report hand-off.** This is rare: most conversations have no shared report, and the demo's two session colours are a random label, not a choice. A hint from them would be wrong most of the time and should not be used.
 - **(b) Estimated from the person's own words** by the small selection model scoped in `docs/small-model-detection-scope.md` (built behind `COACH_SELECT=shadow`, off, counts only today). **(b) is a larger change.** It needs its own approval and its own Terms wording, since the person's words would be read to infer a band.
-- **Recommendation:** (a) only, and only for a colour the person chose themselves and chose to share. Do not build (b) as part of this first guess. If the owner wants (b) later, scope it separately.
+- **Recommendation:** (a) only, and only for a colour the person chose themselves and chose to share. **[Correction 2026-12-20: in conflict with the "Must not" bullet in section 3, which the build follows (named palettes only, none for a custom or generated colour). Owner to settle.]** Do not build (b) as part of this first guess. If the owner wants (b) later, scope it separately.
 
 ### How it would be tested
 
@@ -230,7 +245,7 @@ A new `tests/palette-bands.test.mts`, in the style of `tests/report-share.test.m
 
 1. **Gravity well: decided 2026-11-21** (out of the hint; in later as an ICARUS lens module, through the modules scope). The owner now confirms the map, starting with the medium rows and the eight plain-word pairs.
 2. A palette-projection document may now be written, from the confirmed map (not by this scope).
-3. The new palettes (picker, breathing animation, possible site styles) are designed as their own scope, apart from the hint.
+3. The new palettes (picker, breathing animation, possible site styles) are designed as their own scope, apart from the hint. **[Correction 2026-12-20: the hint needs only the existing sixteen palettes, so it does not wait for the new palettes; the build did the hint first (behind `VITE_PALETTE_BANDS`, off), and the new palettes remain a separate scope.]**
 4. If the owner still wants the hint after reading it: first try **no new channel** (adjust the existing `needs` words), then compare transcripts with and without.
 5. Only then a new field in `paletteInfo.ts`, with the tests in section 7, the Terms and sharing-page wording, and the About answers, all in one change. No switch-on before the disclosure is live.
 6. No visitor-facing change from the hint at any step. The palette and style changes are visitor-facing and follow their own scope.

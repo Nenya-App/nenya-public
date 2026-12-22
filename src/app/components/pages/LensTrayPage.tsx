@@ -25,6 +25,10 @@ interface Props {
   state: LensState;
   onOpen: (lens: LensId) => void;
   onRemove: (lens: LensId) => void;
+  /** Wipe one lens clean: out of the report, its unsaved choices gone, back to "not opened". */
+  onWipe?: (lens: LensId) => void;
+  /** Reset every lens at once. */
+  onWipeAll?: () => void;
   onReport: () => void;
   onBack: () => void;
   /** "Forget who I was": make a new random working name for this visit (the pair under the footer mark). It changes nothing a person has added. */
@@ -44,9 +48,12 @@ const ringItemsFor = (): RingItem[] => trayLensCards().map((c) => ({ id: c.id, t
 
 const STATUS_TEXT = { 'not-opened': 'Not opened', examined: 'Examined, not added', included: 'Added to my report' } as const;
 
-export default function LensTrayPage({ state, onOpen, onRemove, onReport, onBack, onNewName, bodyMapData, onUpdateBodyMap, userColors, pickedSeen, onPickedSeen }: Props) {
+export default function LensTrayPage({ state, onOpen, onRemove, onWipe, onWipeAll, onReport, onBack, onNewName, bodyMapData, onUpdateBodyMap, userColors, pickedSeen, onPickedSeen }: Props) {
   const [renamed, setRenamed] = useState(false);
   const [showMap, setShowMap] = useState(false);
+  // Wiping asks first: one lens at a time, or all of them.
+  const [wiping, setWiping] = useState<LensId | 'all' | null>(null);
+  const [wipedNote, setWipedNote] = useState('');
   const shape = reportShape(state);
   // Custom lenses (visit only, in memory; scope Part 2 section 5): shown only with the ring's switch, as leaves and as cards in the list.
   const custom = useCustomLenses();
@@ -87,7 +94,17 @@ export default function LensTrayPage({ state, onOpen, onRemove, onReport, onBack
                     <div className="flex flex-wrap gap-2">
                       <Button size="sm" onClick={() => onOpen(c.id as LensId)} aria-label={`${st === 'included' ? 'Edit' : 'Open'} ${c.name}`}>{st === 'included' ? 'Edit' : 'Open'}</Button>
                       {st === 'included' && <Button size="sm" variant="outline" onClick={() => onRemove(c.id as LensId)} aria-label={`Take ${c.name} out of my report`}>Take out</Button>}
+                      {st !== 'not-opened' && onWipe && wiping !== c.id && <Button size="sm" variant="ghost" onClick={() => setWiping(c.id as LensId)} aria-label={`Wipe ${c.name} clean`}>Wipe clean</Button>}
                     </div>
+                    {wiping === c.id && onWipe && (
+                      <div role="group" aria-label={`Wipe ${c.name} clean?`} className="space-y-2 rounded-md border border-border bg-muted p-3" data-wipe-confirm>
+                        <p className="text-sm">Wipe {c.name} clean? This clears everything you chose and typed in it and takes it out of your report.</p>
+                        <div className="flex flex-wrap gap-2">
+                          <Button size="sm" onClick={() => { onWipe(c.id as LensId); setWiping(null); setWipedNote(`${c.name} was wiped clean.`); }}>Yes, wipe it clean</Button>
+                          <Button size="sm" variant="outline" onClick={() => setWiping(null)}>Keep it</Button>
+                        </div>
+                      </div>
+                    )}
                   </Card>
                 </li>
               );
@@ -101,6 +118,22 @@ export default function LensTrayPage({ state, onOpen, onRemove, onReport, onBack
           {ringOn && <CustomLensForm count={custom.lenses.length} onAdd={custom.add} />}
           <BodyMapCard added={state.added} mapData={bodyMapData} seen={pickedSeen} onSeen={onPickedSeen} onOpen={() => setShowMap(true)} />
           {shape.line && <p className="text-sm text-center text-muted-foreground">{shape.line}</p>}
+          {onWipeAll && trayLensCards().some((c) => lensStatus(state, c.id as LensId) !== 'not-opened') && (
+            <div className="text-center space-y-2">
+              {wiping !== 'all' ? (
+                <Button variant="ghost" size="sm" className="min-h-11" onClick={() => setWiping('all')}>Reset all {L('gateways')}</Button>
+              ) : (
+                <div role="group" aria-label="Reset all lenses?" className="mx-auto max-w-xl space-y-2 rounded-md border border-border bg-muted p-3" data-wipe-confirm>
+                  <p className="text-sm">Reset all {L('gateways')}? This clears everything you chose and typed in every one and empties your report. The body map is not changed.</p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <Button size="sm" onClick={() => { onWipeAll(); setWiping(null); setWipedNote(`Every ${L('gateway')} was reset.`); }}>Yes, reset them all</Button>
+                    <Button size="sm" variant="outline" onClick={() => setWiping(null)}>Keep them</Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          <p role="status" aria-live="polite" className="text-xs text-center">{wipedNote}</p>
           {onNewName && (
             <div className="text-center">
               <Button variant="ghost" size="sm" className="min-h-11" onClick={() => { onNewName(); setRenamed(true); }}>Forget who I was</Button>

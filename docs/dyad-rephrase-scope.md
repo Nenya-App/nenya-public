@@ -157,6 +157,8 @@ tool and not part of the cell.
 
 ## 5. What travels, and what must never travel or be stored
 
+> **[Correction 2026-12-20: superseded in part.]** This section still describes the old one-message report model (report one received message, with its franking key, kept for a set time). `dev` has since replaced it with "share the whole conversation with Nenya": both people agree, only ordinary text messages are included, and it is kept 90 days. `client.report` and one-message reports no longer exist, and the builder removed the per-message report box on `claude/dyad-rephrase-build`. Read every mention of reporting a message in section 5 as superseded. The open decision is recorded in "Decisions taken", item 14 (build notes, 2026-12-20): whether a round's words may ever be included in a shared conversation, and whether the keeping time is 30 or 90 days. It is the owner's to decide; nothing here decides it.]
+
 **What travels (all inside the encrypted cell, new message kinds, sizes capped; section 6 shows the format):**
 - a request (no content); an answer to a request;
 - the phrase text (≤ 1000 characters, the same cap as an ordinary cell message);
@@ -183,6 +185,8 @@ behaviour, section 6).
 ---
 
 ## 6. Encryption and keys: what is reused, what is protected from whom
+
+> **[Correction 2026-12-20: superseded in part.]** This section still describes the old one-message report model (report one received message, with its franking key, kept for a set time). `dev` has since replaced it with "share the whole conversation with Nenya": both people agree, only ordinary text messages are included, and it is kept 90 days. `client.report` and one-message reports no longer exist, and the builder removed the per-message report box on `claude/dyad-rephrase-build`. Read every mention of reporting a message in section 6 as superseded. The open decision is recorded in "Decisions taken", item 14 (build notes, 2026-12-20): whether a round's words may ever be included in a shared conversation, and whether the keeping time is 30 or 90 days. It is the owner's to decide; nothing here decides it.]
 
 **Reused as they are:** the cell code and mailbox, the handshake, the safety colours, the key chains, `sealMessage` /
 `openMessage`, franking, sequence numbers, the 3-hour limit, closing and the `pagehide` close.
@@ -362,6 +366,8 @@ other person's meaning, which is exactly what this flow must not imply. Places t
 
 ## 11. Reused from the solo workbench, and what is new
 
+> **[Correction 2026-12-20: to align when both land.]** The sliders mentioned below are five-step here (the message format's levels 0 to 4), while the phrase workbench's slider has seven named levels (0 to 6, spoken as "step 5 of 7"). The two should be aligned when both builds land and sliders get a screen in rephrasing. Nothing is decided here.
+
 **Assumed reused (to verify against the workbench scope when it lands):**
 - the phrase tokenizer and the marks model (word index ranges and one of five kinds);
 - the five kinds, with their CNVC wording and credit, and the communal-needs layer;
@@ -386,6 +392,8 @@ tokenizer version, and a mismatch is refused with a plain message.
 ---
 
 ## 12. Risks and failure modes
+
+> **[Correction 2026-12-20: superseded in part.]** This section still describes the old one-message report model (report one received message, with its franking key, kept for a set time). `dev` has since replaced it with "share the whole conversation with Nenya": both people agree, only ordinary text messages are included, and it is kept 90 days. `client.report` and one-message reports no longer exist, and the builder removed the per-message report box on `claude/dyad-rephrase-build`. Read every mention of reporting a message in section 12 as superseded. The open decision is recorded in "Decisions taken", item 14 (build notes, 2026-12-20): whether a round's words may ever be included in a shared conversation, and whether the keeping time is 30 or 90 days. It is the owner's to decide; nothing here decides it.]
 
 - **Using it to win.** A person marks the other's words as "story" to correct them, or screenshots the comparison as proof.
   Mitigations: first-person wording; "a guess" for feelings and needs; no scores or summaries; no export; one reading is not
@@ -419,6 +427,8 @@ tokenizer version, and a mismatch is refused with a plain message.
   button and the keeping time (a stack-doc open item) must be settled first.
 
 ## 13. How it differs from the Sealed coach tunnel
+
+> **[Correction 2026-12-20: superseded in part.]** This section still describes the old one-message report model (report one received message, with its franking key, kept for a set time). `dev` has since replaced it with "share the whole conversation with Nenya": both people agree, only ordinary text messages are included, and it is kept 90 days. `client.report` and one-message reports no longer exist, and the builder removed the per-message report box on `claude/dyad-rephrase-build`. Read every mention of reporting a message in section 13 as superseded. The open decision is recorded in "Decisions taken", item 14 (build notes, 2026-12-20): whether a round's words may ever be included in a shared conversation, and whether the keeping time is 30 or 90 days. It is the owner's to decide; nothing here decides it.]
 
 | | Sealed coach | Rephrasing in a cell |
 |---|---|---|
@@ -483,6 +493,7 @@ that is off until the owner turns it on.
 3. **Cell plumbing:** the new kinds pass through `CellClient.send` / `pollOnce`; the reader-side crisis check covers every
    text field (fixing the `kind === 'text'` gap, which is useful on its own); the report path accepts the new kinds under the
    cap (tests 5 and part of 6).
+   **[Correction 2026-12-20: `CellClient.pollOnce` note.]** An agreed shared conversation is only sent if the listener has `onReported` set: `pollOnce` sends the conversation once, when the other person has agreed, by calling `this.events.onReported?.(...)` (`src/lib/cellClient.ts`). A client without that listener sends nothing, so every screen that polls must provide it (`src/cell/CellPage.tsx` does).
 4. **The comparison function** and its banned-words test (pure; tests 7).
 5. **The first-use screen, the ask, the answer** (consent; no workbench needed; tests 3).
 6. **The speaker's side:** "mark mine" using the workbench component, the send-review, "Send the phrase" (needs the workbench).
@@ -493,6 +504,31 @@ that is off until the owner turns it on.
 11. **Words:** the Terms draft, the About partner-practice page, the `cell` mode's limits in `privacyModes.ts`, the renamed
     labels (section 10), the report button text.
 12. **Optional:** size padding, then locking.
+
+## Decisions taken (2026-11-20, by the owner's instruction: "take your own recommendation for every open decision; where there is none, the most conservative, privacy-preserving option")
+
+Numbers are the questions in section 16.
+
+1. **Ask first, then send.** The request carries no words; the phrase moves only after "Yes, I will look".
+2. **Reveal together.** The speaker's marks and rewrite go only when the speaker chooses "Show what I meant"; the hearer's marks stay hidden on the speaker's device until then.
+3. **The hearer's reading comes back only by choice,** with three equal buttons (send, keep private, skip) and nothing preselected.
+4. **Sliders:** the speaker's only, only those the speaker ticks, never set by the hearer. The message format carries them; their screen waits for the workbench's slider component.
+5. **Stories** (no recommendation, so the conservative option): the hearer may mark a story, but marks of that kind are left out of what is sent back unless the hearer ticks "Also send what I marked as a story" (unticked by default).
+6. **Safety split as in section 7:** a private pre-send check on the sender's device that informs and never blocks; the reader's device pauses both people only for danger to self or others; abuse-category resources go to the writer only and nothing about them is ever sent. The reader-side check is extended to every text field of every new kind.
+7. **No more "closes for both people on leaving the page", when rephrasing is on.** A page that is only hidden (it may come back) sends an encrypted "away" and keeps the cell; a page that is really unloading still closes the cell, because its keys are lost with it. The other person is told "They may have stepped away" and, after two minutes, asked "Still there?" with "Keep waiting" and "Close the cell". With the switch off nothing changes.
+8. **The three-hour limit stays,** declared as a privacy rule, with a notice (text and screen reader) when about 15 and 5 minutes remain.
+9. **Padding: yes.** Payloads are padded to fixed sizes before encryption.
+10. **Locking what was meant: yes.** The phrase message carries a commitment to the speaker's marks and rewrite; the reveal carries the key and the hearer's device checks it.
+11. **No local save** of a round.
+12. **No AI in the dyad in v1.** "Send with AI" and "Receive translated" are retired from the cell page and the scripted preview, in favour of rephrasing.
+13. **Either person may start a round, one at a time.**
+14. **Reports (revised 2026-12-20, `claude/dyad-rephrase-build`):** `dev` replaced one-message reports with sharing the whole conversation (both people agree, 90 days). Only ordinary text messages go in it, so rephrasing messages cannot be reported and the per-message report box is removed. Whether a round's words may be shared, and for how long, is the owner's to decide (open). The earlier decision was: a received rephrasing message can be reported, after a notice that says exactly what will be revealed. The wording, the keeping time (30 days, decided by the owner on 2026-11-20) and the register rows are in docs/drafts/terms-rephrasing-draft.md; the Terms themselves are revised by the integrating session.
+15. **Terms:** drafted, not applied (same file).
+16. **Same-device use:** cannot be detected; the first-use screen says rephrasing needs two devices.
+17. **The four comparison statements** are used as worded in section 4.
+18. **Left out of v1 (and said so):** marking the rewrite (the hearer reads it); locking and padding are built; the frames and sliders wait for the workbench's parts.
+19. **Reuse of the workbench (merged 2026-11-20, branch `claude/phrase-workbench-scope-cc19cc`):** rephrasing now uses the workbench's mark kinds (eight, not five: saw, feeling, need, request first, then story, thought, strategy, demand), their names, plain descriptions and shapes (lines under or over, boxes), and its CNVC credit line and page link (`workbenchCopy.ts`). **Not reused, and why:** its tokenizer and mark model (marks with ids, detail and levels), because a phrase's word positions must mean the same words on both devices and the format is already versioned (`w1`); swapping it would be a protocol change with its own tests. Its sliders, frames and "words on request" have no screen in rephrasing yet (the message format carries the speaker's sliders; the workbench's levels run 0 to 6 and the format's 0 to 4, to be aligned when sliders get a screen). The marking component is still rephrasing's own, drawing the workbench's shapes.
+20. **Ordinary cell messages move onto the same safety handling (owner, 2026-11-20: "Change to the new text path"), behind `VITE_REPHRASE` and nothing else.** With the switch on: only danger to self or others at the stop tier pauses both people (as for the rephrasing kinds); an abuse-category finding is no longer shown to the reader, and the writer's own device checks a typed message before it is sent and shows only the writer a private notice that informs and never blocks (a second press, "Send as it is", sends); the reader's notice is the cell's own plain wording (there is no AI in a cell), not the coach's `FlagNotice`. With the switch off, **nothing about the cell changes**: any stop-tier finding pauses, with the coach's notice, as before (tests hold both). Padding is not applied to ordinary messages: their text is shown as typed, and a filler would need a format change; the mailbox sees exactly what it saw before. Encryption unchanged.
 
 ## 16. Open questions for the owner
 
@@ -516,7 +552,7 @@ that is off until the owner turns it on.
 12. **AI in the dyad:** none in v1 (recommended). The workbench's "ask for help" stays solo-only. Agree? And may the
     scripted preview's "Send with AI" / "Receive translated" labels be retired for "Rephrase"?
 13. **Who may start a round:** either person, one at a time (recommended), or do people take turns?
-14. **Reports:** wording of the report button for rephrase messages, and a keeping time for reports, before this is turned on.
+14. **Reports:** wording of the report button for rephrase messages, and a keeping time for reports (decided: 30 days, owner, 2026-11-20), before this is turned on.
 15. **Terms:** the draft for partner practice needs a rephrasing section (what is sent, who sees it, that a partner can copy
     it). Does it go through the archive process like the other Terms changes?
 16. **Same-device use:** refuse, warn, or ignore? (It cannot be detected.)
