@@ -54,6 +54,10 @@ What this changes, and what it does not:
 - Not designed. Nothing is built, and nothing reads this. The open questions are in the owner's chat reply, and are written here once answered.
 - Still bound by the page's rules: no measured benefit is claimed, nothing is stored or sent, and the well is a picture the person arranges, not a reading of the person.
 
+**Answers (owner, 2026-12-21, by question card):**
+1. **Shape of the spatial part: the person places their own point.** A simple field with a well in it; the person drags a marker to show how deep in it they feel, and the "now" colour sits there. Nothing is read from where they put it. (To settle in the build: a keyboard and screen-reader way to place the marker, since a drag alone would fail the AAA goal. The steps-plus-picture option was not chosen, so this needs its own answer.)
+2. **Link to the palette: only show where they stand.** The well is a picture beside the colour; the palette picker works as it does today. Depth does not choose a band pole, and nothing is inferred from it.
+
 
 ## 3. The proposal: a rough, lossy tint hint
 
