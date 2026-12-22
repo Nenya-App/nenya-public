@@ -31,6 +31,7 @@ const PAGES: Entry[] = [
   { html: 'logo-export/index.html', main: 'src/logo-export/main.tsx', footer: null, visitor: false, reason: 'drawn by the dev server only to render logo files (not a build input, so not in the production site)' },
   { html: 'public/about-nenya.html', footer: null, visitor: true, viaScript: true },
   { html: 'public/why-nenya.html', footer: null, visitor: true, viaScript: true },
+  { html: 'public/app-privacy.html', footer: null, visitor: true, viaScript: true },
 ];
 
 // Every html page in the repo (outside the places that are not the site) is in the table.

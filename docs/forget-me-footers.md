@@ -25,12 +25,13 @@ The owner decided on 2026-11-24 to make the statement true by adding a footer, n
 | `logo-export/index.html` | no | drawn by the dev server only to render logo files (not a build input, so not in the production site) |
 | `public/about-nenya.html` | via `/forget-me.js` | |
 | `public/why-nenya.html` | via `/forget-me.js` | |
+| `public/app-privacy.html` | via `/forget-me.js` | |
 
 Not under the entry pages but covered by the same test: every file in `src/app/components/about/` and `src/app/components/pages/` (all carry `AppFooter`; `AboutReferences.tsx` is a list used inside other pages, not a page), and the coach and app screens that have no footer of their own (see `MinimalFooter` use in `App.tsx`, `CoachPage.tsx`, `RegionGate.tsx`).
 
-## The two static pages
+## The static pages
 
-`public/about-nenya.html` and `public/why-nenya.html` are plain html. The site allows no inline scripts (`script-src 'self' https://challenges.cloudflare.com` in `netlify.toml`), so on 2026-11-24 the owner decided to give them a small same-origin script file, `public/forget-me.js`, loaded with `<script src="/forget-me.js" defer></script>`. Each page has, in its footer, a real `<button type="button">` labelled "Forget me" with the line "Erases what Nenya saved in this browser. Nothing is sent to anyone." and an empty `role="status"` line. The paragraph is `hidden` in the html and the script shows it, so a visitor whose browser runs no script is not shown a button that does nothing.
+`public/about-nenya.html` and `public/why-nenya.html` are plain html, as is `public/app-privacy.html` (the privacy and data deletion page for Nenya's posting app, added 2026-12-22, which follows the same pattern). The site allows no inline scripts (`script-src 'self' https://challenges.cloudflare.com` in `netlify.toml`), so on 2026-11-24 the owner decided to give them a small same-origin script file, `public/forget-me.js`, loaded with `<script src="/forget-me.js" defer></script>`. Each page has, in its footer, a real `<button type="button">` labelled "Forget me" with the line "Erases what Nenya saved in this browser. Nothing is sent to anyone." and an empty `role="status"` line. The paragraph is `hidden` in the html and the script shows it, so a visitor whose browser runs no script is not shown a button that does nothing.
 
 What the script does when the button is pressed (the same as `wipeDevice({ keepOwner: true })`, which is what the app's Forget me runs):
 
