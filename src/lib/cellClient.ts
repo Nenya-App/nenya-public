@@ -7,6 +7,9 @@
 // small requests instead of the 800 a fixed 1.5 s poll would make.
 
 import { detectFlag, type SafetyFlag } from './safetyFlags.ts';
+import { isRpKind, textsOf } from './rephraseProtocol.ts';
+import { incomingDanger } from './rephraseSafety.ts';
+import { rephraseOn } from './rephraseSwitch.ts';
 import { finishHandshake, newCellCode, normalizeCode, openMessage, sealMessage, startHandshake, type CellMessage, type CellSession, type Envelope, type Handshake, type Opened, type Role } from './cellCrypto.ts';
 
 /** One text message in a report: which seat wrote it ('a' made the code, 'b' joined), what it said, and when. */
@@ -50,12 +53,16 @@ export interface CellClientOptions {
   schedule?: (fn: () => void, ms: number) => unknown;
   /** For tests: whether the page is hidden. */
   hidden?: () => boolean;
+  /** Whether ordinary messages get the rephrasing safety handling too (default: the VITE_REPHRASE switch). For tests. */
+  rephrase?: boolean;
 }
 
 export class CellClient {
   readonly code: string;
   readonly role: Role;
   session: CellSession | null = null;
+  /** When the mailbox deletes the cell whatever anyone does (ms since 1970), as the mailbox said when this side took its seat. */
+  expiresAt: number | null = null;
   private hs: Handshake | null = null;
   /** This browser's seat key: random, kept in memory only, sent with every request so no one else can act for this seat. */
   private readonly seat = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -63,6 +70,7 @@ export class CellClient {
   private readonly fetchImpl: typeof fetch;
   private readonly schedule: (fn: () => void, ms: number) => unknown;
   private readonly hidden: () => boolean;
+  private readonly rephrase: boolean;
   private events: CellEvents = {};
   private wait = POLL_FAST_MS;
   private stopped = false;
@@ -78,6 +86,7 @@ export class CellClient {
     this.endpoint = o.endpoint ?? '/api/cell';
     this.fetchImpl = o.fetchImpl ?? ((input, init) => fetch(input, init));
     this.schedule = o.schedule ?? ((fn, ms) => setTimeout(fn, ms));
+    this.rephrase = o.rephrase ?? rephraseOn();
     this.hidden = o.hidden ?? (() => typeof document !== 'undefined' && document.visibilityState === 'hidden');
   }
 
@@ -111,7 +120,8 @@ export class CellClient {
 
   private async hello(): Promise<void> {
     this.hs = await startHandshake(this.code, this.role);
-    await this.post({ action: 'hello', hello: this.hs.hello });
+    const j = await this.post({ action: 'hello', hello: this.hs.hello });
+    if (typeof j.expiresAt === 'number') this.expiresAt = j.expiresAt;
   }
 
   /** Once the other person has joined: finishes the exchange. Returns the two safety colours to compare, or null if they have not joined yet. */
@@ -146,7 +156,18 @@ export class CellClient {
       }
       if (m.kind === 'text') this.transcript.push({ by: this.role === 'a' ? 'b' : 'a', text: m.text, ...(m.assisted !== undefined ? { assisted: m.assisted } : {}), at: m.at });
       this.events.onMessage?.(m);
-      const flag = m.kind === 'text' ? detectFlag(m.text) : null;
+      // Rephrasing's messages hold free text inside their JSON (src/lib/rephraseProtocol.ts): the phrase, a rewrite, a note. They get
+      // the reader's check too, but only danger to self or others may pause both people (src/lib/rephraseSafety.ts).
+      if (isRpKind(m.kind)) {
+        const texts = textsOf(m.kind, m.text);
+        const flag = incomingDanger(texts);
+        if (flag) this.events.onFlag?.(flag, { ...m, text: texts.join('\n') });
+        continue;
+      }
+      // Ordinary messages. With rephrasing on (VITE_REPHRASE) they get the same handling as its messages: only danger to self or
+      // others pauses both people, and abuse-category findings are the writer's private notice alone (src/lib/rephraseSafety.ts).
+      // With it off, exactly as before: any stop-tier finding pauses.
+      const flag = m.kind !== 'text' ? null : this.rephrase ? incomingDanger([m.text]) : detectFlag(m.text);
       if (flag?.tier === 'stop') this.events.onFlag?.(flag, m);
     }
     const sh = j.share as { req?: unknown; by?: unknown; state?: unknown } | null | undefined;
