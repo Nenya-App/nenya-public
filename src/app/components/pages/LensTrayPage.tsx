@@ -121,12 +121,12 @@ export default function LensTrayPage({ state, onOpen, onRemove, onWipe, onWipeAl
           {onWipeAll && trayLensCards().some((c) => lensStatus(state, c.id as LensId) !== 'not-opened') && (
             <div className="text-center space-y-2">
               {wiping !== 'all' ? (
-                <Button variant="ghost" size="sm" className="min-h-11" onClick={() => setWiping('all')}>Reset all {L('lens')}s</Button>
+                <Button variant="ghost" size="sm" className="min-h-11" onClick={() => setWiping('all')}>Reset all {L('gateways')}</Button>
               ) : (
                 <div role="group" aria-label="Reset all lenses?" className="mx-auto max-w-xl space-y-2 rounded-md border border-border bg-muted p-3" data-wipe-confirm>
-                  <p className="text-sm">Reset all {L('lens')}s? This clears everything you chose and typed in every one and empties your report. The body map is not changed.</p>
+                  <p className="text-sm">Reset all {L('gateways')}? This clears everything you chose and typed in every one and empties your report. The body map is not changed.</p>
                   <div className="flex flex-wrap justify-center gap-2">
-                    <Button size="sm" onClick={() => { onWipeAll(); setWiping(null); setWipedNote(`Every ${L('lens')} was reset.`); }}>Yes, reset them all</Button>
+                    <Button size="sm" onClick={() => { onWipeAll(); setWiping(null); setWipedNote(`Every ${L('gateway')} was reset.`); }}>Yes, reset them all</Button>
                     <Button size="sm" variant="outline" onClick={() => setWiping(null)}>Keep them</Button>
                   </div>
                 </div>
