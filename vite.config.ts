@@ -40,6 +40,8 @@ export default defineConfig({
         verify: path.resolve(__dirname, 'verify/index.html'),
         // /find-a-line: crisis and support lines by place, chosen on the device.
         findLine: path.resolve(__dirname, 'find-a-line/index.html'),
+        // /reminders: a calendar file of the visitor's own reminders, made on the device (VITE_REMINDERS; not linked yet).
+        reminders: path.resolve(__dirname, 'reminders/index.html'),
         myTranscript: path.resolve(__dirname, 'my-transcript/index.html'),
         // /bench: a design page for tuning the logo's gem and orbits side by side (not linked anywhere, not indexed).
         bench: path.resolve(__dirname, 'bench/index.html'),
