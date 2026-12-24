@@ -6,6 +6,7 @@ import { ALL_EVENTS, readRange, recentDays, type RangeStore } from '../../src/li
 import { capDay } from '../../src/lib/dailyCap.ts';
 import { getUser } from '@netlify/identity';
 import { ownerAllowed } from '../../src/lib/ownerGate.ts';
+import { readMonth } from '../../src/lib/monthlySave.ts';
 import { storeNameFrom } from '../../src/lib/originHosts.ts';
 
 const ROUTE = '/api/stats';
@@ -34,6 +35,12 @@ export default async (req: Request): Promise<Response> => {
   if (req.method !== 'GET') return json(405, { error: 'method' });
   if (!(await allowed(req))) return json(401, { error: 'no' });
 
+  // A month's saved copy (src/lib/monthlySave.ts), for the yearly report: ?month=YYYY-MM. Same owner check as above.
+  const month = url.searchParams.get('month');
+  if (month) {
+    const saved = await readMonth(privateStore() as unknown as Parameters<typeof readMonth>[0], month);
+    return saved ? json(200, saved) : json(404, { error: 'none' });
+  }
   const asked = Number.parseInt(url.searchParams.get('days') ?? '', 10);
   const n = Math.min(60, Math.max(1, Number.isFinite(asked) ? asked : 30));
   const days = recentDays(n);
