@@ -3,6 +3,7 @@ import { Button } from '../app/components/ui/button';
 import { Card } from '../app/components/ui/card';
 import { MODES, type ModeId } from '../lib/privacyModes';
 import { onPicker } from '../lib/coachService';
+import { AiMinorsNotice } from './AiMinorsNotice';
 
 // The choice between a witnessed and a sealed conversation (docs/ghost-footprint-stack.md). Shown only when the server
 // has sealed mode switched on; otherwise the coach opens witnessed, as it always has. All wording comes from
@@ -18,6 +19,7 @@ export default function ModeChooser({ onChoose, onBack }: { onChoose: (m: Extrac
     <div className="mx-auto max-w-3xl space-y-6 px-6 py-10">
       <header className="space-y-2">
         <h1 className="text-2xl">How should this conversation be kept?</h1>
+        <AiMinorsNotice />
         <p className="text-sm text-muted-foreground">
           Both are the same coach, with the same five exchanges. They differ in who can read your words, where the safety checks run, and whether Nenya can
           sign a record of the conversation. You choose once, for this conversation.

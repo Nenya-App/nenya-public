@@ -33,6 +33,7 @@ import type { SharedText } from '../lib/reportFragments';
 import { LearningOffer } from './LearningCard';
 import { WordPanel, type Picked } from './WordPanel';
 import { SentenceBuilder } from './SentenceBuilder';
+import { AiMinorsNotice } from './AiMinorsNotice';
 import { HealthConsent } from './HealthConsent';
 import { consentField, giveConsent, healthConsentOn } from '../lib/healthConsent';
 import { addSentenceToDraft } from '../lib/sentenceBuilder';
@@ -708,6 +709,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                 This is an early prototype. You get {MAX_TURNS} exchanges, then we breathe. It is built to help you
                 settle, not to keep you talking.
               </p>
+              <AiMinorsNotice />
 
               {/* With the switch on, what the person would like to talk about comes first. */}
               {breathingShareOn() && reportPicker}

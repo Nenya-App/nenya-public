@@ -6,6 +6,7 @@ import { Lock } from 'lucide-react';
 import { Button } from '../app/components/ui/button';
 import { Card } from '../app/components/ui/card';
 import { FlagNotice } from './FlagNotice';
+import { AiMinorsNotice } from './AiMinorsNotice';
 import { SealedCoach, SealedError, MAX_SEALED_USER_CHARS } from '../lib/sealedCoach';
 import { RELIES_ON_VENICE } from '../lib/enclaveCheck';
 import type { SafetyFlag } from '../lib/safetyFlags';
@@ -106,6 +107,7 @@ export default function SealedChat({ colors, onBack }: { colors: { color1: strin
           {checked === 'checking' ? 'Checking the enclave…' : checked === 'ok' ? 'Sealed: enclave confirmed by your device' : 'Enclave not confirmed'}
         </p>
       </div>
+      <AiMinorsNotice />
       <Card className="space-y-1 p-3 text-xs text-muted-foreground">
         <p>{MODES.sealed.checks}</p>
         <p>{MODES.sealed.limits[0]}</p>

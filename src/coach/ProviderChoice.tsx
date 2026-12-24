@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { AiMinorsNotice } from './AiMinorsNotice';
 import { Button } from '../app/components/ui/button';
 import { Card } from '../app/components/ui/card';
 import { CHOICE_FOOTER, CHOICE_HEADING, CHOICE_INTRO, SERVICE_FACTS, SERVICE_ORDER } from '../lib/providerChoice';
@@ -14,6 +15,7 @@ export default function ProviderChoice({ offered, onChoose, onBack, pageReader }
       <header className="space-y-3">
         <h1 id="provider-choice-title" tabIndex={-1} ref={(el) => el?.focus({ preventScroll: true })} className="text-2xl outline-none md:text-3xl">{CHOICE_HEADING}</h1>
         {pageReader}
+        <AiMinorsNotice />
         {CHOICE_INTRO.map((t) => <p key={t} className="text-muted-foreground">{t}</p>)}
       </header>
       <div className={`grid gap-4 ${shown.length > 1 ? 'md:grid-cols-2' : ''}`}>

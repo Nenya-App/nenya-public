@@ -4,6 +4,7 @@ import { Button } from '../app/components/ui/button';
 import { setBreathingPanel } from '../lib/breathingPanel';
 import { sectionsOn } from '../lib/sections';
 import { FindLineLink } from '../app/components/FindLineLink';
+import { AiMinorsNotice } from './AiMinorsNotice';
 
 interface BreathFirstProps {
   /** Go on to the coach (the color choice comes next). */
@@ -30,6 +31,7 @@ export function BreathFirst({ onContinue }: BreathFirstProps) {
           after that. You don&rsquo;t have to start there. If you&rsquo;d like to settle first, the breathing tool opens right
           here, and the coach will be waiting.
         </p>
+        <AiMinorsNotice />
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" onClick={() => setBreathingPanel(true)} className="min-h-11 gap-2">
             <Wind className="size-4" aria-hidden="true" />
