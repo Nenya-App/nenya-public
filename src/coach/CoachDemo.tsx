@@ -1,3 +1,4 @@
+import { writingAidMode } from '../lib/writingAid';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Play, Send } from 'lucide-react';
 import NenyaLogo from '../app/components/NenyaLogo';
@@ -245,7 +246,9 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
   // "Soften?" first, and the answer is kept for the rest of the conversation in this page's memory only, and cleared when the person switches stance.
   const stretchAvailable = /\bstretch\b/i.test(String((import.meta as { env?: Record<string, string> }).env?.VITE_COACH_STANCES ?? ''));
   const choiceShown = learnAvailable || stretchAvailable;
+  const aidMode = writingAidMode((import.meta as { env?: Record<string, string> }).env); // off unless the build sets it (src/lib/writingAid.ts)
   const [stance, setStanceRaw] = useState<StanceChoice>('nenya');
+  const builderShown = (stretchAvailable && stance === 'narya') || aidMode === 'a'; // the guided sentence builder: no model, sends nothing
   const [softenChoice, setSoftenChoice] = useState<boolean | null>(null);
   const [askSoften, setAskSoften] = useState(false);
   const setStance = (v: StanceChoice) => { setStanceRaw(v); setSoftenChoice(null); setAskSoften(false); };
@@ -1128,7 +1131,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                     </p>
                   )}
                   {/* From the first message on (owner, 2026-12-15; before, they waited for the second exchange). Below the box, and folded stays folded. */}
-                  {stretchAvailable && stance === 'narya' && (
+                  {builderShown && (
                     <SentenceBuilder
                       open={wordsOpen}
                       onToggle={rememberWordsOpen}
@@ -1141,7 +1144,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                       }}
                     />
                   )}
-                  {!(stretchAvailable && stance === 'narya') && (
+                  {!builderShown && (
                   <WordPanel
                     onPhrases={onPhrases}
                     open={wordsOpen}
