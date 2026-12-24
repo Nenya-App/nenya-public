@@ -13,7 +13,7 @@ import { tallyLine, tallyOf } from './conversationTally.ts';
 
 /** The instruction for the summary call. The model sees nothing else of the conversation, so it cannot echo the coach or answer the last message. */
 export const SUMMARY_SYSTEM =
-  'You write the last part of a short conversation with an AI listening companion. You will be given the whole conversation, both what the person wrote and what the coach (an AI) answered. ' +
+  'You write the last part of a short conversation with an AI coach. You will be given the whole conversation, both what the person wrote and what the coach (an AI) answered. ' +
   'Summarize the conversation as a whole, as one piece: not message by message, not by speaker, and not by topic. The feelings and needs you name are the PERSON\'s: the coach\'s words are context, not evidence about them, so do not give them a feeling or need only the coach named unless they agreed with it, and do not repeat the coach\'s advice or questions. Address the person as "you". Write four sentences in this order, under 90 words in all: ' +
   '(1) "You felt" followed by the feelings you can hear across what they wrote, in their own words where you can. ' +
   '(2) "You were looking for" followed by the needs under those feelings, each written as a noun or a short phrase such as rest, understanding, connection, respect or a sense of control (never "looking for to"). Name feelings as feelings, such as tired, anxious, hurt or relieved. ' +

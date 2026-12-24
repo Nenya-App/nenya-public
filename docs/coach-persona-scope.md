@@ -58,7 +58,7 @@ These can go in the instructions as short examples of what to avoid, and be chec
 - **Framing the coach as "just a computer".** True, but it undercuts the support it can give, and it is not how people experience it.
 
 ## Where this lives in the code today (read 2026-11-07)
-- The instruction text: `systemInstruction` in `netlify/functions/coach.mts` ("a warm, grounded coaching companion"; "if asked who you are, say so in one or two sentences"). Our wording takes priority over the Venice character card.
+- The instruction text: `systemInstruction` in `netlify/functions/coach.mts` ("a warm, grounded coach"; "if asked who you are, say so in one or two sentences"). Our wording takes priority over the Venice character card.
 - The page's own greeting (`GREETING` in `src/coach/CoachDemo.tsx`) is warm and first-person; fine under this stance.
 - The Venice character card has its own instructions; worth reading to make sure it does not invent a human history.
 
