@@ -42,7 +42,7 @@ ok('only a two-letter code is ever returned', countryOf({ country: { code: 'ca' 
 {
   const out = await (await get({ country: { code: 'DE' } })).json();
   const inUs = await (await get({ country: { code: 'US' } })).json();
-  ok('the page can ask first, and hears back only the decision and the country code', out.allowed === false && out.country === 'DE' && inUs.allowed === true && Object.keys(out).sort().join() === 'allowed,country');
+  ok('the page can ask first, and hears back only the decision, the country code and whether the coach is on', out.allowed === false && out.country === 'DE' && inUs.allowed === true && Object.keys(out).sort().join() === 'allowed,country,enabled');
 }
 
 const fn = readFileSync('netlify/functions/coach.mts', 'utf8');

@@ -948,7 +948,8 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (req.method === 'GET' && url.searchParams.has('region')) {
     const decision = regionDecision(netlify?.geo);
     // The owner's token passes here too, as it does for messages, so the owner can test from anywhere (a VPN included).
-    return json(200, { allowed: decision !== 'denied' || isOwner(req), country: countryOf(netlify?.geo) });
+    // `enabled` is whether the coach is switched on at all, so the page can say so before anyone writes a message.
+    return json(200, { allowed: decision !== 'denied' || isOwner(req), country: countryOf(netlify?.geo), enabled: process.env.COACH_ENABLED === 'true' });
   }
   if (req.method === 'GET' && url.searchParams.has('key')) {
     const k = signingKey();
