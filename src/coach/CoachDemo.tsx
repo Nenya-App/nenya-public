@@ -36,6 +36,7 @@ import { WordPanel, type Picked } from './WordPanel';
 import { SentenceBuilder } from './SentenceBuilder';
 import { AiMinorsNotice } from './AiMinorsNotice';
 import { AI_NOT_A_PERSON } from '../lib/coachNotices';
+import { AI_REMINDER, reminderCount } from '../lib/aiReminder';
 import { HealthConsent } from './HealthConsent';
 import { consentField, giveConsent, healthConsentOn } from '../lib/healthConsent';
 import { addSentenceToDraft } from '../lib/sentenceBuilder';
@@ -307,6 +308,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
   const [timeoutChoice, setTimeoutChoice] = useState<TimeoutChoice>(DEFAULT_TIMEOUT);
   const [activeAt, setActiveAt] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
+  const [startedAt, setStartedAt] = useState(() => Date.now()); // when the conversation opened, for the hourly AI reminder
   const [timedOut, setTimedOut] = useState(false);
   const [copyOpen, setCopyOpen] = useState(false);
   const touch = () => {
@@ -338,7 +340,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
     return () => clearInterval(id);
   }, [stage, timedOut, capped]);
   useEffect(() => {
-    if (stage === 'chat') touch(); // the clock starts when the conversation opens
+    if (stage === 'chat') { touch(); setStartedAt(Date.now()); } // the clocks start when the conversation opens
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);
   useEffect(() => {
@@ -902,6 +904,10 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                   {choiceShown && <StancePicker compact value={stance} onChange={setStance} learn={learnAvailable} stretch={stretchAvailable} />}
                   <QuietTimeoutPicker id="coach-quiet-chat" compact value={timeoutChoice} onChange={(v) => { setTimeoutChoice(v); touch(); }} />
                 </div>
+              )}
+
+              {stage === 'chat' && reminderCount(now - startedAt) > 0 && (
+                <p key={reminderCount(now - startedAt)} role="status" className="text-sm font-medium text-foreground">{AI_REMINDER}</p>
               )}
 
               <ReadAloudSwitch voice={voice} />
