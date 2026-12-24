@@ -34,6 +34,7 @@ import { LearningOffer } from './LearningCard';
 import { WordPanel, type Picked } from './WordPanel';
 import { SentenceBuilder } from './SentenceBuilder';
 import { AiMinorsNotice } from './AiMinorsNotice';
+import { AI_NOT_A_PERSON } from '../lib/coachNotices';
 import { HealthConsent } from './HealthConsent';
 import { consentField, giveConsent, healthConsentOn } from '../lib/healthConsent';
 import { addSentenceToDraft } from '../lib/sentenceBuilder';
@@ -561,7 +562,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
         className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-bl-md border bg-card px-4 py-3 text-sm leading-relaxed shadow-sm"
         style={{ borderColor: `${color2}66` }}
       >
-        <span className="mb-1 block text-xs text-muted-foreground">Coach</span>
+        <span className="mb-1 block text-xs text-muted-foreground">Coach ({AI_NOT_A_PERSON})</span>
         <Spoken voice={voice} ai={{ text }}><LinkedText text={text} /></Spoken>
       </div>
     </div>
@@ -876,7 +877,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                       : 'Conversation complete'
                     : `Exchange ${turn} of ${MAX_TURNS}`}
                 </span>
-                <span>Not therapy</span>
+                <span>{AI_NOT_A_PERSON}. Not therapy</span>
               </div>
               {stage === 'chat' && !timedOut && (
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -887,7 +888,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
 
               <ReadAloudSwitch voice={voice} />
 
-              <div className="space-y-4" role="log" aria-live="polite" aria-label="Conversation">
+              <div className="space-y-4" role="log" aria-live="polite" aria-label="Conversation with an AI, not a person">
                 {pageBubble(shared ? openingText(shared.meta) : GREETING)}
                 {messages.map((m, i) => (
                   <Fragment key={i}>
@@ -912,7 +913,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                       }
                     >
                       <span className="mb-1 block text-xs text-muted-foreground">
-                        {m.role === 'user' ? 'You' : 'Coach'}
+                        {m.role === 'user' ? 'You' : <>Coach ({AI_NOT_A_PERSON})</>}
                       </span>
                       {m.aside && <span className="mb-2 block text-xs italic text-muted-foreground">{m.aside}</span>}
                       {m.role === 'assistant' ? <Spoken voice={voice} ai={{ text: m.content, proof: m.voiceProof }}><LinkedText text={m.content} /></Spoken> : m.content}
