@@ -54,6 +54,7 @@ Turn these on one at a time, in the order in the PR description, after the match
 | `CELL_ENABLED` | `true` | Partner cells (not built for visitors yet). **Set together with the build switch `VITE_CELL_ENABLED=on`** (below): the Terms describe cells (Section 22, new effective date November 23, 2026) only in a build with that switch, and the page opens only while this server variable is `true` |
 | `PALETTE_ENABLED` | `true` | "Ask The Color API" in the Sight gateway |
 | `WORD_HELP_ENABLED` | `true` | "Look it up online" under Word help (`/api/words`; docs/word-help-scope.md): one typed word goes through our server to Datamuse and the Free Dictionary API, nothing kept or logged. Also needs the build setting `VITE_WORD_HELP=on` for the button to show. Off by default |
+| `COACH_WRITING_AID` | unset | The server side of writing aid version B (`b`): `aid: 'draft'` requests get one drafted sentence from the model, through the coach's own route (same checks, limit and ticket; counts as an exchange; never drafted when any check on the person's words applies). Unset: such a request is refused with 400 and the model is not called. Dev and staging only; not set in production. docs/coach-writing-aid.md |
 | `WORD_HELP_PER_CONNECTION` | e.g. `40` | Optional: look-ups per connection per day (default 40) |
 | `WORD_HELP_DAILY_CAP` | e.g. `600` | Optional: look-ups per day in all (default 600) |
 | `COACH_CARD_DRAFTS` | leave unset | Owner tool for card drafts; not for production |

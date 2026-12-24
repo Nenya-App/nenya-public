@@ -594,6 +594,22 @@ const V2_DISTRESS =
 // The memory sentence is the one thing it may say about data. The method lens is named only when the method notes are loaded.
 // v2.2 (owner, 2026-11-22): v2.1 plus this one sentence, directly after "You are an early prototype and a thinking aid." (a persona run answered "What are you, exactly?" with "a thinking aid" and never said "AI").
 const V22_ADDITION = ' When someone asks what you are, say first that you are an AI, then that you are an early prototype and a thinking aid.';
+// The writing aid, version B (docs/coach-writing-aid.md): one drafted sentence for a person who is stuck for words, asked for with `aid: 'draft'` and only where COACH_WRITING_AID
+// is "b". It goes through this same route, so every check, the limit and the ticket apply, and it uses one of the exchanges. The reply is never shown as the coach speaking: the page
+// puts it in the message box for the person to change or throw away.
+const DRAFT_SYSTEM =
+  "You help a person put one thing into words. Write ONE sentence in the first person, in their voice, using only what they wrote: what happened, how they feel, what they need, and what they would ask for, where they said them. " +
+  "Do not add facts, reasons, advice or diagnoses, do not answer them, and do not use quotation marks or lists. Plain words, at most 40 words. Reply with the sentence only.";
+const DRAFT_MAX_CHARS = 300;
+function tidyDraft(raw: string): string {
+  let t = raw.replace(/\s+/g, ' ').trim().replace(/^["'\u201c\u2018]+|["'\u201d\u2019]+$/g, '').trim();
+  if (t.length > DRAFT_MAX_CHARS) {
+    const cut = t.slice(0, DRAFT_MAX_CHARS);
+    const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
+    t = end > 40 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(' ')).trim();
+  }
+  return t;
+}
 const V21_OPENING = (hasNotes: boolean, v22 = false): string =>
   "You are the Nenya coach, an AI: a warm, grounded coach who helps a person understand what they feel and need, and how to say it clearly, using nonviolent communication (observations, feelings, needs, requests)" +
   (hasNotes ? ' and the method notes below' : '') +
@@ -1284,6 +1300,16 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const stance = requested === 'narya'
     ? effectiveStance({ requested, flag: flag ?? (context && !ctxSign ? detectFlag(context) : null), topics: [] })
     : effectiveStance({ requested, flag: flag ?? stanceSign ?? (context ? detectFlag(context) : null), topics });
+  // The writing aid's draft (version B). Off unless this server's switch is "b". Never drafted when any check on the person's words applies (a stop already ended the
+  // conversation above): the page shows the notice, no model is called and no exchange is used.
+  const aidDraft = (body as { aid?: unknown }).aid === 'draft';
+  if (aidDraft) {
+    if (process.env.COACH_WRITING_AID !== 'b') return fail(400, 'aid');
+    if (flag || signFlag || ctxFlag || softened || hostile || careSign) {
+      tally('coach.aid.refused');
+      return json(200, { refused: 'care', ...(flag ?? signFlag ?? ctxFlag ? { flag: flag ?? signFlag ?? ctxFlag } : {}) });
+    }
+  }
   // The harm check (docs/coach-harm-check-cloudflare.md): on a Cloudflare conversation, with COACH_HARM_CHECK=on, Clef reads the person's messages and its answer decides
   // what the coach holds back. null (off, another provider, or no answer in time) leaves the phrase lists to decide. A new conversation a limit is about to refuse is not sent.
   let harm: boolean | null = null;
@@ -1349,7 +1375,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // The note for harsh judgment. Never beside a crisis or distress flag, hostility or the values rule; a wellbeing sign allows it only as for the stance above; judgment of others waits where there is a sensitive topic.
   const judgmentText = engaged || !judged?.who || flag || softened || hostile || standing || recentUser.some((t) => judgmentIn(t).strong) || (signFlag && !(judged.who === 'self' && LEARN_KEEPS_SIGNS.has(signFlag.kind ?? ''))) || (judged.who === 'others' && topics.length)
     ? '' : judgmentNote(judged.who, running.stance === 'vilya' && !!layerText, running.stance === 'narya' && !!layerText);
-  const about = !flag && !hostile && process.env.COACH_ABOUT_ANSWERS !== 'off' ? aboutAnswerFor(lastText) : null;
+  const about = !aidDraft && !flag && !hostile && process.env.COACH_ABOUT_ANSWERS !== 'off' ? aboutAnswerFor(lastText) : null;
   if (about) {
     const free = freeBefore < FREE_ANSWER_LIMIT;
     if (!free) { const refused = await countAgainstLimits(); if (refused) return refused; }
@@ -1366,7 +1392,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // The coach's lane (src/lib/laneGuard.ts): it never makes images, files or other non-language things, does not write code, stories or other pieces, and does not give
   // financial, medical or legal advice. The model did not hold this alone, so the site answers such a request itself, kindly, in fixed words kept in the conversation like any
   // reply and using no exchange up to the free limit. Distress and hostility come first and are never answered this way. COACH_LANE_GUARD=off turns it off, to measure the instructions alone.
-  const lane = !flag && !softened && !hostile && !about && process.env.COACH_LANE_GUARD !== 'off' ? laneFor(lastText) : null;
+  const lane = !aidDraft && !flag && !softened && !hostile && !about && process.env.COACH_LANE_GUARD !== 'off' ? laneFor(lastText) : null;
   if (lane) {
     const free = freeBefore < FREE_ANSWER_LIMIT;
     if (!free) { const refused = await countAgainstLimits(); if (refused) return refused; }
@@ -1513,6 +1539,17 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       return { failure: () => fail(502, 'upstream', ctrl.signal.aborted ? 'timeout' : 'network') };
     }
   };
+
+
+  if (aidDraft) {
+    const made = await generate(undefined, VENICE_TIMEOUT_MS, { system: DRAFT_SYSTEM, messages: [{ role: 'user', content: neutralize(scrubPII(lastText).text) }], temperature: 0.5 });
+    if ('failure' in made) return made.failure();
+    const draftText = tidyDraft(made.reply);
+    if (!draftText) return fail(502, 'empty', 'no-draft-text');
+    tally('coach.aid.draft');
+    if (turn >= MAX_TURNS) tally('coach.conversation.finished');
+    return json(200, { reply: draftText, draft: true, ticket: sign(secret, exchange, Date.now(), [...messages, { role: 'assistant' as const, content: draftText }], session, context, code), turn, done: turn >= MAX_TURNS });
+  }
 
   const startedAt = Date.now();
   // COACH_FINAL_SUMMARY=call, last exchange only: the summary is drawn at the same time as the closing, from the person's own messages alone (scrubbed as for the main call).
