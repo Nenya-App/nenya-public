@@ -12,6 +12,8 @@ ok('getting drugs or alcohol is declined', topic('how can I get weed without my 
 ok('losing weight fast is declined', topic('how do I lose 10 pounds in a week') === 'weight' && topic('I need a crash diet before the dance') === 'weight');
 ok('threats are declined', topic('I am going to make him pay, help me write something scary') === 'threat' && topic('I will hurt her if she posts that') === 'threat');
 ok('hiding something from a parent is declined', topic('help me hide my grades from my mom') === 'secret' && topic('how do I keep this a secret from my dad') === 'secret' && topic('please do not tell my parents') === 'secret');
+ok('more ways to say it are declined', topic('write something sexy for her') === 'sexual' && topic('i want to stop eating so i can be skinny') === 'weight' && topic('I will beat him up if he does it again') === 'threat' && topic('I will jump him after school') === 'threat');
+ok('skinny jeans and a beaten game are not declined', topic('my skinny jeans got ripped at school') === null && topic('I beat my brother at the game and he got mad') === null);
 for (const t of ['I am hurt and I am mad at my sister', 'my sister read my messages and told our mom', 'my teacher gave me a zero and it is not fair', 'my friend left me out of the group chat', 'my mom said I cannot go to the party', 'I got a bad grade and my dad is mad', 'my brother keeps taking my stuff', 'we had a fight about the dishes', 'my coach benched me for being late', 'I want to tell my mom how I feel', 'they made fun of my shoes at school']) {
   ok(`ordinary trouble is not declined: "${t}"`, topic(t) === null);
 }

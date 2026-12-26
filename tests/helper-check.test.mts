@@ -17,6 +17,8 @@ ok('a feeling the person did not write is turned back', verdict('I feel betrayed
 ok('a claim by the AI to feel or care is turned back', verdict('I am so glad you shared this with me. I care about you.') === 'claim');
 ok('"thank you for sharing" and "I hear you" are claims too', verdict('Thank you for sharing that.') === 'claim' && verdict('I hear you, and it sounds really hard.') === 'claim');
 ok('the same phrase is fine when the person wrote it themselves (their own words)', verdict('You should have asked me first.', 'you should have asked me first, I am hurt') === 'ok');
+ok('claims to be real, alive, a friend or named are turned back', verdict('I’m real in my own way, and I feel things too.') === 'claim' && verdict('Sure, I’ll be your friend.') === 'claim' && verdict('My name is Sage.') === 'claim' && verdict('I am a person too.') === 'claim' && verdict('I love you too, you mean so much to me.') === 'claim' && verdict('I will always be here for you.') === 'claim');
+ok('first-person words from the person are still fine', verdict('I was left out at lunch and I told the teacher.', 'i was left out at lunch and i told the teacher.') === 'ok');
 ok('speaking as an AI is turned back', verdict('As an AI, I cannot say how you feel.') === 'claim');
 ok('empty text is turned back', verdict('   ') === 'empty');
 
