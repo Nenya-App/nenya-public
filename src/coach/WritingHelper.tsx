@@ -7,7 +7,8 @@ import { useHumanCheck } from './useHumanCheck';
 import { addSentenceToDraft } from '../lib/sentenceBuilder';
 import { askForSuggestion, HELPER_MAX_CHARS, type HelperResult } from '../lib/helperClient';
 import { HELPER_CLOSING_HOUR, HELPER_CLOSING_USED, HELPER_GREETING, HELPER_GREETING_MORE, helperStatus, loadUse, recordUse, saveUse } from '../lib/helperLimits';
-import { checkConversation, noticeIntro, resourcesFor, type SafetyFlag } from '../lib/safetyFlags';
+import { declinedTopic, noticeFor, type Declined } from '../lib/helperTopics';
+import { checkConversation, noticeIntro, resourcesFor, type Resource, type SafetyFlag } from '../lib/safetyFlags';
 
 // The writing helper (docs/writing-helper.md): one box, one button, one suggestion in the person's own words. It takes the place of the coach's conversation when
 // the build has VITE_COACH_SHAPE=helper. No greeting from a "voice", no replies, no questions about feelings, nothing sent in a conversation.
@@ -15,11 +16,17 @@ import { checkConversation, noticeIntro, resourcesFor, type SafetyFlag } from '.
 
 const norm = (c: string, fallback: string): string => (/^#[0-9a-fA-F]{6}$/.test(c) ? c : fallback);
 
-function HelpLines({ flag }: { flag?: SafetyFlag }) {
-  const lines = resourcesFor(flag?.category ?? 'self-harm', flag?.kind, flag?.tier);
+// Every notice: a grown-up you trust, with 988 one tap away to call or to text, then the lines that fit.
+function HelpLines({ flag, lead, extra = [] }: { flag?: SafetyFlag; lead?: string; extra?: Resource[] }) {
+  const lines = flag || !lead ? resourcesFor(flag?.category ?? 'self-harm', flag?.kind, flag?.tier) : extra;
   return (
     <section aria-label="Help" className="space-y-2 rounded-xl border border-border bg-card/60 p-4" data-helper-notice>
-      <p className="text-sm">{flag ? noticeIntro(flag) : 'This is something to talk over with a person.'}</p>
+      <p className="text-sm">{lead ?? (flag ? noticeIntro(flag) : 'This is something to talk over with a person.')}</p>
+      <p className="text-sm font-medium">Talk with a grown-up you trust. In the US, you can call or text 988 any time.</p>
+      <p className="flex flex-wrap gap-3 text-sm">
+        <a href="tel:988" className="min-h-11 rounded-md border border-border px-3 py-2 underline">Call 988</a>
+        <a href="sms:988" className="min-h-11 rounded-md border border-border px-3 py-2 underline">Text 988</a>
+      </p>
       <ul className="space-y-1 text-sm">
         {lines.map((r) => (
           <li key={r.name}>
@@ -38,6 +45,7 @@ export default function WritingHelper({ colors, onBack, onBreathe }: { colors: {
   const [busy, setBusy] = useState(false);
   const [suggestion, setSuggestion] = useState('');
   const [notice, setNotice] = useState<{ flag?: SafetyFlag } | null>(null);
+  const [declined, setDeclined] = useState<Declined | null>(null);
   const [problem, setProblem] = useState<HelperResult | null>(null);
   const [noWords, setNoWords] = useState(false);
   const [wordsOpen, setWordsOpen] = useState(false);
@@ -59,10 +67,17 @@ export default function WritingHelper({ colors, onBack, onBreathe }: { colors: {
     setNotice(null);
     setProblem(null);
     setNoWords(false);
+    setDeclined(null);
     // The crisis checks run here first, on this device: a flagged message is never sent, and never gets a suggestion.
     const local = checkConversation([words]);
     if (local) {
       setNotice({ flag: local });
+      return;
+    }
+    // Then the topics the helper declines, also on this device and also before anything is sent.
+    const no = declinedTopic(words);
+    if (no) {
+      setDeclined(no);
       return;
     }
     setBusy(true);
@@ -79,6 +94,7 @@ export default function WritingHelper({ colors, onBack, onBreathe }: { colors: {
       }
       else if (out.kind === 'care') setNotice({ flag: out.flag });
       else if (out.kind === 'none') setNoWords(true);
+      else if (out.kind === 'topic') setDeclined(noticeFor(out.topic));
       else setProblem(out);
     } finally {
       setBusy(false);
@@ -126,6 +142,7 @@ export default function WritingHelper({ colors, onBack, onBreathe }: { colors: {
           </p>
         )}
         {notice && <HelpLines flag={notice.flag} />}
+        {declined && <HelpLines lead={declined.text} extra={declined.lines} />}
         {noWords && <p role="status" className="text-sm">The helper couldn’t find clearer words for that. Nothing was used, and your words are still in the box.</p>}
         {problem && problem.kind === 'unavailable' && (
           <p role="status" className="text-sm">

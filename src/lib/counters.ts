@@ -52,6 +52,11 @@ export const FIXED_EVENTS = [
   // The writing helper (docs/writing-helper.md): a suggestion was shown; one was turned back by kind (a count, never the words); none could be found after the second try.
   'coach.helper.suggested',
   'coach.helper.none',
+  'coach.helper.declined.sexual',
+  'coach.helper.declined.drugs',
+  'coach.helper.declined.weight',
+  'coach.helper.declined.threat',
+  'coach.helper.declined.secret',
   'coach.helper.turned-back.empty',
   'coach.helper.turned-back.question',
   'coach.helper.turned-back.praise',

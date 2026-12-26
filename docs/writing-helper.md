@@ -31,4 +31,8 @@ Before a suggestion is shown, the server checks it (src/lib/helperCheck.ts). It 
 
 The helper uses one standard AI model and offers no choice of service: with COACH_SHAPE=helper the provider picker is off whatever COACH_PICKER says. It will not start on a model whose name says it is uncensored (or unfiltered): the server answers 503 `helper-model` before anything is sent, and the page says so in plain words. Venice's default model for the coach carries that label, so the helper needs COACH_MODEL set to a standard model, or Workers AI, whose default (Gemma, `@cf/google/gemma-4-26b-a4b-it`) is not labelled that way.
 
+## Safety before the AI
+
+The crisis checks run first, on the device and again on the server, exactly as for the coach; a flagged message never gets a suggestion. Then the helper declines five topics with a plain no, before any model is called: sexual content, getting drugs or alcohol, losing weight fast, threats, and hiding things from a parent (src/lib/helperTopics.ts; phrase matching, so it misses what it does not list and can decline harmless words). Every notice says "Talk with a grown-up you trust" and has one tap to call 988 and one to text it, then the help line that fits (SAMHSA for drugs and alcohol, the eating-disorders line for weight). Each decline is counted by kind, never the words: `coach.helper.declined.*`.
+
 Further steps (limits, checks on each suggestion, the single standard model, the declined topics, no sending, closed-state lists, the parents' page) are described in this file as they are built.

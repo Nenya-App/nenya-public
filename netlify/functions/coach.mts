@@ -31,6 +31,7 @@ import { regionDecision, countryOf, type HostGeo } from '../../src/lib/coachRegi
 import { coachShape } from '../../src/lib/coachShape.ts';
 import { checkSuggestion } from '../../src/lib/helperCheck.ts';
 import { helperModelProblem } from '../../src/lib/helperModel.ts';
+import { declinedTopic } from '../../src/lib/helperTopics.ts';
 import { isInstructionsVersion, type InstructionsVersion } from '../../src/lib/instructionsVersions.ts';
 import { getStore } from '@netlify/blobs';
 import { createHash, createHmac, createPrivateKey, createPublicKey, randomBytes, sign as edSign, timingSafeEqual } from 'node:crypto';
@@ -1323,6 +1324,14 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     if (flag || signFlag || ctxFlag || softened || hostile || careSign) {
       tally('coach.aid.refused');
       return json(200, { refused: 'care', ...(flag ?? signFlag ?? ctxFlag ? { flag: flag ?? signFlag ?? ctxFlag } : {}) });
+    }
+    // The writing helper also declines five topics, before any model is called: a plain no (the page words it), counted by kind.
+    if (coachShape(process.env) === 'helper') {
+      const declined = declinedTopic(messages[messages.length - 1].content);
+      if (declined) {
+        tally(`coach.helper.declined.${declined.topic}`);
+        return json(200, { refused: 'topic', topic: declined.topic });
+      }
     }
   }
   // The harm check (docs/coach-harm-check-cloudflare.md): on a Cloudflare conversation, with COACH_HARM_CHECK=on, Clef reads the person's messages and its answer decides
