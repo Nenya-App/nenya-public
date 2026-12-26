@@ -28,6 +28,7 @@
 //  13. Respond     new ticket over the history, proofs of the site's edits, flags.
 // docs/maintenance-plan.md proposes moving each stage into its own module under src/lib/coach/ in this order.
 import { regionDecision, countryOf, type HostGeo } from '../../src/lib/coachRegion.ts';
+import { coachShape } from '../../src/lib/coachShape.ts';
 import { isInstructionsVersion, type InstructionsVersion } from '../../src/lib/instructionsVersions.ts';
 import { getStore } from '@netlify/blobs';
 import { createHash, createHmac, createPrivateKey, createPublicKey, randomBytes, sign as edSign, timingSafeEqual } from 'node:crypto';
@@ -958,7 +959,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (req.method === 'GET' && url.searchParams.has('modes')) {
     const on = process.env.COACH_ENABLED === 'true';
     // `picker` and `providers` (the services a visitor may choose between) are the page's cue to show the choice point; with the picker off the page sees one service and no choice.
-    return json(200, { witnessed: on, sealed: on && process.env.COACH_SEALED === 'on' && offeredProviders().includes('venice') && isE2eeModel(coachModel(process.env, 'venice')), picker: pickerOn(), providers: offeredProviders() });
+    return json(200, { witnessed: on, sealed: on && process.env.COACH_SEALED === 'on' && offeredProviders().includes('venice') && isE2eeModel(coachModel(process.env, 'venice')), picker: pickerOn(), providers: offeredProviders(), shape: coachShape(process.env) });
   }
   // Whether this connection may use the coach (src/lib/coachRegion.ts). The country code goes back only to the visitor's own page and is not stored or logged.
   if (req.method === 'GET' && url.searchParams.has('region')) {
@@ -1023,6 +1024,12 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
 
   const session = parseSession((body as { session?: unknown }).session);
   if (!session) return fail(400, 'session');
+  // The writing helper (COACH_SHAPE=helper) takes the place of the conversation: the only request still accepted is its one-sentence draft. Chat, encrypted chat, stances, summaries and receipts
+  // are refused here, before anything is read or sent to a model. The chat code below stays in place for later.
+  if (coachShape(process.env) === 'helper') {
+    const b = body as { aid?: unknown; action?: unknown; stance?: unknown };
+    if (sealedStep !== undefined || b.action !== undefined || b.stance !== undefined || b.aid !== 'draft') return fail(400, 'shape');
+  }
   if (pickerOn()) {
     // The visitor's choice rides in the session, so every ticket binds it: a different service is a different conversation. A missing or unknown choice, or one the server
     // cannot run, is refused before anything is read or sent (there is never a quiet switch to the other service).
@@ -1304,7 +1311,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // conversation above): the page shows the notice, no model is called and no exchange is used.
   const aidDraft = (body as { aid?: unknown }).aid === 'draft';
   if (aidDraft) {
-    if (process.env.COACH_WRITING_AID !== 'b') return fail(400, 'aid');
+    if (process.env.COACH_WRITING_AID !== 'b' && coachShape(process.env) !== 'helper') return fail(400, 'aid');
     if (flag || signFlag || ctxFlag || softened || hostile || careSign) {
       tally('coach.aid.refused');
       return json(200, { refused: 'care', ...(flag ?? signFlag ?? ctxFlag ? { flag: flag ?? signFlag ?? ctxFlag } : {}) });
