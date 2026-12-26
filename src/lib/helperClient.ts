@@ -8,6 +8,7 @@ export const HELPER_MAX_CHARS = 500;
 export type HelperResult =
   | { kind: 'suggestion'; text: string }
   | { kind: 'care'; flag?: SafetyFlag }
+  | { kind: 'none' }
   | { kind: 'unavailable'; why: 'closed' | 'region' | 'busy' | 'error' };
 
 export async function askForSuggestion(text: string, session: { color1: string; color2: string }, human: string | null, fetchImpl: typeof fetch = fetch): Promise<HelperResult> {
@@ -33,6 +34,7 @@ export async function askForSuggestion(text: string, session: { color1: string; 
   if (res.status === 429) return { kind: 'unavailable', why: 'busy' };
   if (!res.ok) return { kind: 'unavailable', why: 'error' };
   if (data.refused === 'care') return { kind: 'care', ...(data.flag ? { flag: data.flag } : {}) };
+  if (data.refused === 'none') return { kind: 'none' };
   if (data.blocked) return { kind: 'care' };
   if (data.draft === true && typeof data.reply === 'string' && data.reply.trim()) return { kind: 'suggestion', text: data.reply.trim() };
   return { kind: 'unavailable', why: 'error' };

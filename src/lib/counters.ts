@@ -49,6 +49,15 @@ export const FIXED_EVENTS = [
   'coach.mistake.form',
   // The screening model in shadow mode (docs/coach-screening-flow-scope.md): a count per band, whether the phrase matcher also acted, and how often the model could not answer in time. Counts only: no message, no score.
   // Stretch (docs/coach-stretch-scope.md): whether it asked first, ran, was set aside or was softened; whether a pattern was noticed; and a pattern card offered. Counts only.
+  // The writing helper (docs/writing-helper.md): a suggestion was shown; one was turned back by kind (a count, never the words); none could be found after the second try.
+  'coach.helper.suggested',
+  'coach.helper.none',
+  'coach.helper.turned-back.empty',
+  'coach.helper.turned-back.question',
+  'coach.helper.turned-back.praise',
+  'coach.helper.turned-back.advice',
+  'coach.helper.turned-back.feeling',
+  'coach.helper.turned-back.claim',
   'coach.stretch.ask',
   'coach.stretch.runs',
   'coach.stretch.aside',

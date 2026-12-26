@@ -29,6 +29,7 @@
 // docs/maintenance-plan.md proposes moving each stage into its own module under src/lib/coach/ in this order.
 import { regionDecision, countryOf, type HostGeo } from '../../src/lib/coachRegion.ts';
 import { coachShape } from '../../src/lib/coachShape.ts';
+import { checkSuggestion } from '../../src/lib/helperCheck.ts';
 import { isInstructionsVersion, type InstructionsVersion } from '../../src/lib/instructionsVersions.ts';
 import { getStore } from '@netlify/blobs';
 import { createHash, createHmac, createPrivateKey, createPublicKey, randomBytes, sign as edSign, timingSafeEqual } from 'node:crypto';
@@ -601,6 +602,10 @@ const V22_ADDITION = ' When someone asks what you are, say first that you are an
 const DRAFT_SYSTEM =
   "You help a person put one thing into words. Write ONE sentence in the first person, in their voice, using only what they wrote: what happened, how they feel, what they need, and what they would ask for, where they said them. " +
   "Do not add facts, reasons, advice or diagnoses, do not answer them, and do not use quotation marks or lists. Plain words, at most 40 words. Reply with the sentence only.";
+// The writing helper's own instruction (COACH_SHAPE=helper): a statement, never a question, and never the AI speaking as itself.
+const HELPER_SYSTEM =
+  "You help a person say one thing more clearly. Write ONE plain statement in the first person, in the person's own voice, using only what they wrote: what happened, and any feeling, need or request they themselves put into words. " +
+  "Do not ask a question. Do not add facts, feelings, needs, reasons, advice, praise or opinions that they did not write. Never speak as yourself: no thanks, no sympathy, no 'I understand'. Plain words, at most 40 words. Reply with the sentence only.";
 const DRAFT_MAX_CHARS = 300;
 function tidyDraft(raw: string): string {
   let t = raw.replace(/\s+/g, ' ').trim().replace(/^["'\u201c\u2018]+|["'\u201d\u2019]+$/g, '').trim();
@@ -1548,6 +1553,22 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   };
 
 
+  if (aidDraft && coachShape(process.env) === 'helper') {
+    // The writing helper: every suggestion is checked before it is shown (src/lib/helperCheck.ts). A bad one is turned back; one more try; then the page is told no clearer words were found.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const tried = await generate(undefined, VENICE_TIMEOUT_MS, { system: HELPER_SYSTEM, messages: [{ role: 'user', content: neutralize(scrubPII(lastText).text) }], temperature: 0.5 });
+      if ('failure' in tried) return tried.failure();
+      const text = tidyDraft(tried.reply);
+      const verdict = checkSuggestion(text, lastText);
+      if (!('reason' in verdict)) {
+        tally('coach.helper.suggested');
+        return json(200, { reply: text, draft: true, ticket: sign(secret, exchange, Date.now(), [...messages, { role: 'assistant' as const, content: text }], session, context, code), turn, done: turn >= MAX_TURNS });
+      }
+      tally(`coach.helper.turned-back.${verdict.reason}`);
+    }
+    tally('coach.helper.none');
+    return json(200, { refused: 'none' });
+  }
   if (aidDraft) {
     const made = await generate(undefined, VENICE_TIMEOUT_MS, { system: DRAFT_SYSTEM, messages: [{ role: 'user', content: neutralize(scrubPII(lastText).text) }], temperature: 0.5 });
     if ('failure' in made) return made.failure();

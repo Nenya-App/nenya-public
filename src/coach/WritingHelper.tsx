@@ -39,6 +39,7 @@ export default function WritingHelper({ colors, onBack, onBreathe }: { colors: {
   const [suggestion, setSuggestion] = useState('');
   const [notice, setNotice] = useState<{ flag?: SafetyFlag } | null>(null);
   const [problem, setProblem] = useState<HelperResult | null>(null);
+  const [noWords, setNoWords] = useState(false);
   const [wordsOpen, setWordsOpen] = useState(false);
   const human = useHumanCheck(!busy);
   // Five a day, closing an hour after the first (src/lib/helperLimits.ts). Kept on this device only; the page watches the clock so the hour can end while it is open.
@@ -57,6 +58,7 @@ export default function WritingHelper({ colors, onBack, onBreathe }: { colors: {
     setSuggestion('');
     setNotice(null);
     setProblem(null);
+    setNoWords(false);
     // The crisis checks run here first, on this device: a flagged message is never sent, and never gets a suggestion.
     const local = checkConversation([words]);
     if (local) {
@@ -76,6 +78,7 @@ export default function WritingHelper({ colors, onBack, onBreathe }: { colors: {
         setNow(Date.now());
       }
       else if (out.kind === 'care') setNotice({ flag: out.flag });
+      else if (out.kind === 'none') setNoWords(true);
       else setProblem(out);
     } finally {
       setBusy(false);
@@ -123,6 +126,7 @@ export default function WritingHelper({ colors, onBack, onBreathe }: { colors: {
           </p>
         )}
         {notice && <HelpLines flag={notice.flag} />}
+        {noWords && <p role="status" className="text-sm">The helper couldn’t find clearer words for that. Nothing was used, and your words are still in the box.</p>}
         {problem && problem.kind === 'unavailable' && (
           <p role="status" className="text-sm">
             {problem.why === 'closed' ? 'The writing helper is closed right now.' : problem.why === 'region' ? 'The writing helper isn’t open where you are right now.' : 'That didn’t work. Nothing you wrote was kept. You can try again in a moment.'}
