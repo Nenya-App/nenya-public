@@ -35,4 +35,8 @@ The helper uses one standard AI model and offers no choice of service: with COAC
 
 The crisis checks run first, on the device and again on the server, exactly as for the coach; a flagged message never gets a suggestion. Then the helper declines five topics with a plain no, before any model is called: sexual content, getting drugs or alcohol, losing weight fast, threats, and hiding things from a parent (src/lib/helperTopics.ts; phrase matching, so it misses what it does not list and can decline harmless words). Every notice says "Talk with a grown-up you trust" and has one tap to call 988 and one to text it, then the help line that fits (SAMHSA for drugs and alcohol, the eating-disorders line for weight). Each decline is counted by kind, never the words: `coach.helper.declined.*`.
 
+## No sending
+
+With the helper on, nobody can send in a conversation, a review or a summary request: `/api/report` (a signed transcript), the review-panel check and reports about a notice (`/api/submit`, which asks "are you 18") answer 503 `shape`, and the coach route already refuses summaries and receipts. The page has no way to send words to us. Its "Something went wrong" button lists a few reasons, asks no age and sends no words: a tap adds one to a plain daily count (`coach.mistake.helper-*`, through `/api/mistake`) and nothing else leaves the page.
+
 Further steps (limits, checks on each suggestion, the single standard model, the declined topics, no sending, closed-state lists, the parents' page) are described in this file as they are built.

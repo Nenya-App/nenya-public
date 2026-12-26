@@ -3,6 +3,7 @@ import { Button } from '../app/components/ui/button';
 import { Textarea } from '../app/components/ui/textarea';
 import { SentenceBuilder } from './SentenceBuilder';
 import { AiMinorsNotice } from './AiMinorsNotice';
+import { HelperReport } from './HelperReport';
 import { useHumanCheck } from './useHumanCheck';
 import { addSentenceToDraft } from '../lib/sentenceBuilder';
 import { askForSuggestion, HELPER_MAX_CHARS, type HelperResult } from '../lib/helperClient';
@@ -167,6 +168,7 @@ export default function WritingHelper({ colors, onBack, onBreathe }: { colors: {
             return true;
           }}
         />
+        <HelperReport />
         {onBreathe && <Button type="button" variant="outline" onClick={onBreathe}>The breathing tool</Button>}
       </main>
     </div>

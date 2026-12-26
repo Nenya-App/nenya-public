@@ -47,6 +47,12 @@ export const FIXED_EVENTS = [
   'coach.mistake.challenge',
   'coach.mistake.offer',
   'coach.mistake.form',
+  // The writing helper's "Something went wrong" button, by reason. A count and nothing else: no words, no age.
+  'coach.mistake.helper-unclear',
+  'coach.mistake.helper-added',
+  'coach.mistake.helper-upsetting',
+  'coach.mistake.helper-topic',
+  'coach.mistake.helper-other',
   // The screening model in shadow mode (docs/coach-screening-flow-scope.md): a count per band, whether the phrase matcher also acted, and how often the model could not answer in time. Counts only: no message, no score.
   // Stretch (docs/coach-stretch-scope.md): whether it asked first, ran, was set aside or was softened; whether a pattern was noticed; and a pattern card offered. Counts only.
   // The writing helper (docs/writing-helper.md): a suggestion was shown; one was turned back by kind (a count, never the words); none could be found after the second try.

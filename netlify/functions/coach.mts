@@ -984,6 +984,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (req.method !== 'POST') return json(405, { error: 'method' });
   // The coach page's check of a reviewer code (docs/coach-review-panel-scope.md): valid or not, nothing else. The code rides in a header, never the address.
   // With COACH_REVIEW off the request is handled as any other, as before.
+  if (url.searchParams.has('reviewer') && coachShape(process.env) === 'helper') return json(503, { error: 'shape' }); // the helper takes no reviews
   if (url.searchParams.has('reviewer') && process.env.COACH_REVIEW === 'on') return reviewerCheck(req, netlify?.ip, store(), tally);
   if (process.env.COACH_ENABLED !== 'true') return fail(503, 'off');
   // United States only for now (Venice AI's terms, section 20.9). Refused before anything is read: the message is not parsed, passed on, or kept,
