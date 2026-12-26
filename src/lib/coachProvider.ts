@@ -45,7 +45,8 @@ export function coachModel(env: Env = process.env, provider?: CoachProvider): st
 export const COACH_PROVIDERS: readonly CoachProvider[] = ['venice', 'workers-ai', 'greenpt'];
 
 /** The picker is on. */
-export const pickerOn = (env: Env = process.env): boolean => env.COACH_PICKER === 'on';
+// With the writing helper on (COACH_SHAPE=helper) there is no choice of service: the picker is off whatever COACH_PICKER says.
+export const pickerOn = (env: Env = process.env): boolean => env.COACH_PICKER === 'on' && String(env.COACH_SHAPE ?? '').trim().toLowerCase() !== 'helper';
 
 /** A provider named in a request, or null when it is not one of ours. */
 export const parseProviderChoice = (raw: unknown): CoachProvider | null => (raw === 'venice' || raw === 'workers-ai' || raw === 'greenpt' ? raw : null);

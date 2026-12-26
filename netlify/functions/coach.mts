@@ -30,6 +30,7 @@
 import { regionDecision, countryOf, type HostGeo } from '../../src/lib/coachRegion.ts';
 import { coachShape } from '../../src/lib/coachShape.ts';
 import { checkSuggestion } from '../../src/lib/helperCheck.ts';
+import { helperModelProblem } from '../../src/lib/helperModel.ts';
 import { isInstructionsVersion, type InstructionsVersion } from '../../src/lib/instructionsVersions.ts';
 import { getStore } from '@netlify/blobs';
 import { createHash, createHmac, createPrivateKey, createPublicKey, randomBytes, sign as edSign, timingSafeEqual } from 'node:crypto';
@@ -1034,6 +1035,8 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (coachShape(process.env) === 'helper') {
     const b = body as { aid?: unknown; action?: unknown; stance?: unknown };
     if (sealedStep !== undefined || b.action !== undefined || b.stance !== undefined || b.aid !== 'draft') return fail(400, 'shape');
+    // One standard model: the helper will not start on a model labelled uncensored (and Venice's default for the coach is one, so the helper needs COACH_MODEL or Workers AI).
+    if (helperModelProblem(coachModel(process.env, provider))) return fail(503, 'helper-model');
   }
   if (pickerOn()) {
     // The visitor's choice rides in the session, so every ticket binds it: a different service is a different conversation. A missing or unknown choice, or one the server

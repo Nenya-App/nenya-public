@@ -129,7 +129,7 @@ export default function WritingHelper({ colors, onBack, onBreathe }: { colors: {
         {noWords && <p role="status" className="text-sm">The helper couldn’t find clearer words for that. Nothing was used, and your words are still in the box.</p>}
         {problem && problem.kind === 'unavailable' && (
           <p role="status" className="text-sm">
-            {problem.why === 'closed' ? 'The writing helper is closed right now.' : problem.why === 'region' ? 'The writing helper isn’t open where you are right now.' : 'That didn’t work. Nothing you wrote was kept. You can try again in a moment.'}
+            {problem.why === 'closed' ? 'The writing helper is closed right now.' : problem.why === 'model' ? 'The writing helper can’t start: the AI model it is set to use isn’t one that has been approved for it. Nothing was sent.' : problem.why === 'region' ? 'The writing helper isn’t open where you are right now.' : 'That didn’t work. Nothing you wrote was kept. You can try again in a moment.'}
           </p>
         )}
         {suggestion && (

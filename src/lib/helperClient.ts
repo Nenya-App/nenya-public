@@ -9,7 +9,7 @@ export type HelperResult =
   | { kind: 'suggestion'; text: string }
   | { kind: 'care'; flag?: SafetyFlag }
   | { kind: 'none' }
-  | { kind: 'unavailable'; why: 'closed' | 'region' | 'busy' | 'error' };
+  | { kind: 'unavailable'; why: 'closed' | 'region' | 'busy' | 'model' | 'error' };
 
 export async function askForSuggestion(text: string, session: { color1: string; color2: string }, human: string | null, fetchImpl: typeof fetch = fetch): Promise<HelperResult> {
   const clean = scrubPII(text.slice(0, HELPER_MAX_CHARS)).text;
@@ -29,6 +29,7 @@ export async function askForSuggestion(text: string, session: { color1: string; 
   } catch {
     /* no body */
   }
+  if (res.status === 503 && data.error === 'helper-model') return { kind: 'unavailable', why: 'model' };
   if (res.status === 503) return { kind: 'unavailable', why: 'closed' };
   if (res.status === 403 && data.error === 'region') return { kind: 'unavailable', why: 'region' };
   if (res.status === 429) return { kind: 'unavailable', why: 'busy' };

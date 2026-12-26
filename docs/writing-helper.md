@@ -27,4 +27,8 @@ Five suggestions a day, and the helper closes one hour after the first suggestio
 
 Before a suggestion is shown, the server checks it (src/lib/helperCheck.ts). It turns back a question, praise, advice, a feeling the person did not write, and any claim by the AI to feel, care or understand; a phrase the person wrote themselves is allowed back in. It then tries once more, and if that one is turned back too, the page says the helper couldn't find clearer words. Each turn-back is counted by kind (a count, never the words): `coach.helper.turned-back.*`. This is phrase matching: it can miss things and can turn back harmless words.
 
+## One standard model
+
+The helper uses one standard AI model and offers no choice of service: with COACH_SHAPE=helper the provider picker is off whatever COACH_PICKER says. It will not start on a model whose name says it is uncensored (or unfiltered): the server answers 503 `helper-model` before anything is sent, and the page says so in plain words. Venice's default model for the coach carries that label, so the helper needs COACH_MODEL set to a standard model, or Workers AI, whose default (Gemma, `@cf/google/gemma-4-26b-a4b-it`) is not labelled that way.
+
 Further steps (limits, checks on each suggestion, the single standard model, the declined topics, no sending, closed-state lists, the parents' page) are described in this file as they are built.
