@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '../app/components/ui/button';
 import { Textarea } from '../app/components/ui/textarea';
 import { SentenceBuilder } from './SentenceBuilder';
@@ -6,6 +6,7 @@ import { AiMinorsNotice } from './AiMinorsNotice';
 import { useHumanCheck } from './useHumanCheck';
 import { addSentenceToDraft } from '../lib/sentenceBuilder';
 import { askForSuggestion, HELPER_MAX_CHARS, type HelperResult } from '../lib/helperClient';
+import { HELPER_CLOSING_HOUR, HELPER_CLOSING_USED, HELPER_GREETING, HELPER_GREETING_MORE, helperStatus, loadUse, recordUse, saveUse } from '../lib/helperLimits';
 import { checkConversation, noticeIntro, resourcesFor, type SafetyFlag } from '../lib/safetyFlags';
 
 // The writing helper (docs/writing-helper.md): one box, one button, one suggestion in the person's own words. It takes the place of the coach's conversation when
@@ -40,10 +41,19 @@ export default function WritingHelper({ colors, onBack, onBreathe }: { colors: {
   const [problem, setProblem] = useState<HelperResult | null>(null);
   const [wordsOpen, setWordsOpen] = useState(false);
   const human = useHumanCheck(!busy);
+  // Five a day, closing an hour after the first (src/lib/helperLimits.ts). Kept on this device only; the page watches the clock so the hour can end while it is open.
+  const store = typeof window === 'undefined' ? null : window.localStorage;
+  const [use, setUse] = useState(() => loadUse(store));
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(id);
+  }, []);
+  const status = helperStatus(use, now);
 
   const ask = async (): Promise<void> => {
     const words = text.trim();
-    if (!words || busy) return;
+    if (!words || busy || !helperStatus(use, Date.now()).open) return;
     setSuggestion('');
     setNotice(null);
     setProblem(null);
@@ -58,7 +68,13 @@ export default function WritingHelper({ colors, onBack, onBreathe }: { colors: {
       const token = await human.take();
       const out = await askForSuggestion(words, { color1, color2 }, token);
       human.reset();
-      if (out.kind === 'suggestion') setSuggestion(out.text);
+      if (out.kind === 'suggestion') {
+        setSuggestion(out.text);
+        const next = recordUse(use, Date.now()); // only a shown suggestion counts
+        saveUse(store, next);
+        setUse(next);
+        setNow(Date.now());
+      }
       else if (out.kind === 'care') setNotice({ flag: out.flag });
       else setProblem(out);
     } finally {
@@ -79,23 +95,33 @@ export default function WritingHelper({ colors, onBack, onBreathe }: { colors: {
       <main className="mx-auto w-full max-w-2xl flex-1 space-y-4 overflow-y-auto p-4 md:p-6">
         <h1 className="text-xl font-semibold">Writing helper</h1>
         <AiMinorsNotice />
-        <form
-          className="space-y-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void ask();
-          }}
-        >
-          <label htmlFor="helper-words" className="block text-sm font-medium">What happened, in your own words</label>
-          <Textarea id="helper-words" value={text} maxLength={HELPER_MAX_CHARS} onChange={(e) => setText(e.target.value)} rows={5} />
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-xs text-muted-foreground">{text.length} / {HELPER_MAX_CHARS}</span>
-            <Button type="submit" disabled={!text.trim() || busy} style={{ background: `linear-gradient(135deg, ${color1}, ${color2})`, border: 'none' }}>
-              Suggest clearer words
-            </Button>
-          </div>
-          <div ref={human.box} />
-        </form>
+        <p className="text-sm">{HELPER_GREETING}</p>
+        {status.open ? (
+          <>
+            <p className="text-sm text-muted-foreground">{HELPER_GREETING_MORE}</p>
+          <form
+            className="space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void ask();
+            }}
+          >
+            <label htmlFor="helper-words" className="block text-sm font-medium">What happened, in your own words</label>
+            <Textarea id="helper-words" value={text} maxLength={HELPER_MAX_CHARS} onChange={(e) => setText(e.target.value)} rows={5} />
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs text-muted-foreground">{text.length} / {HELPER_MAX_CHARS}</span>
+              <Button type="submit" disabled={!text.trim() || busy} style={{ background: `linear-gradient(135deg, ${color1}, ${color2})`, border: 'none' }}>
+                Suggest clearer words
+              </Button>
+            </div>
+            <div ref={human.box} />
+          </form>
+          </>
+        ) : (
+          <p role="status" className="whitespace-pre-line rounded-xl border border-border bg-card/60 p-4 text-sm" data-helper-closed>
+            {'why' in status && status.why === 'hour' ? HELPER_CLOSING_HOUR : HELPER_CLOSING_USED}
+          </p>
+        )}
         {notice && <HelpLines flag={notice.flag} />}
         {problem && problem.kind === 'unavailable' && (
           <p role="status" className="text-sm">

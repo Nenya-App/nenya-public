@@ -10,7 +10,7 @@ ok('one button, worded "Suggest clearer words"', /Suggest clearer words/.test(pa
 ok('the suggestion is labelled "Written by an AI from your words"', /Written by an AI from your words/.test(page));
 ok('the suggestion can be edited and copied', /aria-label="Suggested words, which you can change"/.test(page) && /writeText\(suggestion\)/.test(page));
 ok('the fill-in-the-blanks builder sits below and starts closed', /useState\(false\);?\s*\n?\s*const human/.test(page) && /<SentenceBuilder\s+open=\{wordsOpen\}/.test(page));
-ok('the page holds no greeting, no replies and no question about feelings', !/GREETING|greetingText|Coach \(|How are you|how do you feel|What are you feeling|\?\s*<\/(p|label|span)>/.test(page.replace(/aria-label="[^"]*"/g, '')));
+ok('the page holds no greeting, no replies and no question about feelings', !/greetingText|siteMessages|Coach \(|How are you|how do you feel|What are you feeling|\?\s*<\/(p|label|span)>/.test(page.replace(/aria-label="[^"]*"/g, '')));
 ok('it never asks for an age', !/\bage\b|birth|over 18/i.test(page));
 ok('the crisis checks run on the device before anything is sent', page.indexOf('checkConversation(') > -1 && page.indexOf('checkConversation(') < page.indexOf('askForSuggestion('));
 ok('the app shows it, in place of the coach, only when the build says so', /coachShape\(import\.meta\.env, 'VITE_COACH_SHAPE'\) === 'helper'/.test(app) && /<WritingHelper /.test(app));

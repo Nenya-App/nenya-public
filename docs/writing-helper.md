@@ -19,4 +19,8 @@ It is not a conversation. With the helper on, the server refuses chat messages, 
 
 The page sends one request to `/api/coach` with `aid: 'draft'` and the person's words (with names and contact details replaced on the device). The server runs the same checks as before, calls the model once, and returns one sentence. The crisis checks run on the device first and again on the server; a flagged message never gets a suggestion.
 
+## Limits
+
+Five suggestions a day, and the helper closes one hour after the first suggestion of the day (src/lib/helperLimits.ts). A refused or failed try does not count: only a shown suggestion is recorded. The page keeps one small record on the device (`nenya.helper.use.v1`), so clearing the browser resets it. The server's own daily limit for each connection stays behind it. When it closes, the page shows a closing note with the breathing tool, "a grown-up or someone else you trust" and 988.
+
 Further steps (limits, checks on each suggestion, the single standard model, the declined topics, no sending, closed-state lists, the parents' page) are described in this file as they are built.
