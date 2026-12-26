@@ -39,4 +39,8 @@ The crisis checks run first, on the device and again on the server, exactly as f
 
 With the helper on, nobody can send in a conversation, a review or a summary request: `/api/report` (a signed transcript), the review-panel check and reports about a notice (`/api/submit`, which asks "are you 18") answer 503 `shape`, and the coach route already refuses summaries and receipts. The page has no way to send words to us. Its "Something went wrong" button lists a few reasons, asks no age and sends no words: a tap adds one to a plain daily count (`coach.mistake.helper-*`, through `/api/mistake`) and nothing else leaves the page.
 
+## Closed states
+
+Two lists, both empty by default: `COACH_HELPER_CLOSED_STATES` for the helper and `COACH_CHAT_CLOSED_STATES` for the later conversation (src/lib/closedStates.ts). The state is Netlify's guess from the connection's address (`geo.subdivision.code`), which VPNs and privacy relays defeat; it is read for this one check, sent back only to the visitor's own page, and never stored or logged. When a list has anything in it, a connection whose state is unknown counts as closed. A closed visitor is refused with 403 `state` before anything is read or sent, counted only as `coach.turn.blocked.state`, and sees a notice that does not name a state, says the guess is rough, and carries the 988 call and text taps. The owner's token passes, for testing. Whether Netlify returns the state on staging has not been tried; it needs a push to staging and a visit.
+
 Further steps (limits, checks on each suggestion, the single standard model, the declined topics, no sending, closed-state lists, the parents' page) are described in this file as they are built.

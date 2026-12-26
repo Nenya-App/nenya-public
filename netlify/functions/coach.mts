@@ -28,6 +28,7 @@
 //  13. Respond     new ticket over the history, proofs of the site's edits, flags.
 // docs/maintenance-plan.md proposes moving each stage into its own module under src/lib/coach/ in this order.
 import { regionDecision, countryOf, type HostGeo } from '../../src/lib/coachRegion.ts';
+import { parseStateList, stateClosed, stateOf } from '../../src/lib/closedStates.ts';
 import { coachShape } from '../../src/lib/coachShape.ts';
 import { checkSuggestion } from '../../src/lib/helperCheck.ts';
 import { helperModelProblem } from '../../src/lib/helperModel.ts';
@@ -962,6 +963,9 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // /.netlify/functions/coach address would sidestep the limit.
   const url = new URL(req.url);
   if (url.pathname !== ROUTE) return json(404, { error: 'not found' });
+  // The closed-state lists (src/lib/closedStates.ts): one for the writing helper, one for the conversation, both empty by default. Which one applies follows the site's shape.
+  const closedStates = parseStateList(coachShape(process.env) === 'helper' ? process.env.COACH_HELPER_CLOSED_STATES : process.env.COACH_CHAT_CLOSED_STATES);
+  const stateIsClosed = stateClosed(closedStates, netlify?.geo) === 'closed' && !isOwner(req);
   // Which privacy modes the page may offer (docs/ghost-footprint-stack.md). No secrets, nothing about the visitor.
   if (req.method === 'GET' && url.searchParams.has('modes')) {
     const on = process.env.COACH_ENABLED === 'true';
@@ -973,7 +977,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     const decision = regionDecision(netlify?.geo);
     // The owner's token passes here too, as it does for messages, so the owner can test from anywhere (a VPN included).
     // `enabled` is whether the coach is switched on at all, so the page can say so before anyone writes a message.
-    return json(200, { allowed: decision !== 'denied' || isOwner(req), country: countryOf(netlify?.geo), enabled: process.env.COACH_ENABLED === 'true' });
+    return json(200, { allowed: decision !== 'denied' || isOwner(req), country: countryOf(netlify?.geo), enabled: process.env.COACH_ENABLED === 'true', ...(closedStates.length ? { stateOpen: !stateIsClosed, state: stateOf(netlify?.geo) } : {}) });
   }
   if (req.method === 'GET' && url.searchParams.has('key')) {
     const k = signingKey();
@@ -992,6 +996,11 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (regionDecision(netlify?.geo) === 'denied' && !isOwner(req)) {
     tally('coach.turn.blocked.region');
     return json(403, { error: 'region' });
+  }
+  // A closed state (the owner's token passes, for testing from anywhere). Refused before anything is read: a plain count, nothing about the connection.
+  if (stateIsClosed) {
+    tally('coach.turn.blocked.state');
+    return json(403, { error: 'state' });
   }
 
   // The provider's own settings (src/lib/coachProvider.ts): Venice's key, or Cloudflare's account and a token allowed only Workers AI.
