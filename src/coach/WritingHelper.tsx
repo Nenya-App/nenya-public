@@ -4,6 +4,8 @@ import { Textarea } from '../app/components/ui/textarea';
 import { SentenceBuilder } from './SentenceBuilder';
 import { AiMinorsNotice } from './AiMinorsNotice';
 import { HelperReport } from './HelperReport';
+import { HelperParents } from './HelperParents';
+import { helperIsOff } from '../lib/helperOff';
 import { useHumanCheck } from './useHumanCheck';
 import { addSentenceToDraft } from '../lib/sentenceBuilder';
 import { askForSuggestion, HELPER_MAX_CHARS, type HelperResult } from '../lib/helperClient';
@@ -51,6 +53,8 @@ export default function WritingHelper({ colors, onBack, onBreathe }: { colors: {
   const [noWords, setNoWords] = useState(false);
   const [wordsOpen, setWordsOpen] = useState(false);
   const human = useHumanCheck(!busy);
+  const [parentsOpen, setParentsOpen] = useState(false);
+  const [off, setOff] = useState(() => helperIsOff(typeof window === 'undefined' ? null : window.localStorage));
   // Five a day, closing an hour after the first (src/lib/helperLimits.ts). Kept on this device only; the page watches the clock so the hour can end while it is open.
   const store = typeof window === 'undefined' ? null : window.localStorage;
   const [use, setUse] = useState(() => loadUse(store));
@@ -115,6 +119,12 @@ export default function WritingHelper({ colors, onBack, onBreathe }: { colors: {
       <main className="mx-auto w-full max-w-2xl flex-1 space-y-4 overflow-y-auto p-4 md:p-6">
         <h1 className="text-xl font-semibold">Writing helper</h1>
         <AiMinorsNotice />
+        {off ? (
+          <p role="status" className="rounded-xl border border-border bg-card/60 p-4 text-sm" data-helper-off>
+            The writing helper is turned off on this device. The breathing tool is below. If something is weighing on you, talk with a grown-up you trust. In the US, you can call or text 988 any time.
+          </p>
+        ) : (
+          <>
         <p className="text-sm">{HELPER_GREETING}</p>
         {status.open ? (
           <>
@@ -168,7 +178,13 @@ export default function WritingHelper({ colors, onBack, onBreathe }: { colors: {
             return true;
           }}
         />
-        <HelperReport />
+          </>
+        )}
+        {off ? null : <HelperReport />}
+        <p className="text-sm">
+          <button type="button" onClick={() => setParentsOpen(!parentsOpen)} aria-expanded={parentsOpen} className="min-h-11 text-muted-foreground underline underline-offset-2">For parents</button>
+        </p>
+        {parentsOpen && <HelperParents onClose={() => setParentsOpen(false)} onTurnedOff={() => { setOff(true); setParentsOpen(false); }} />}
         {onBreathe && <Button type="button" variant="outline" onClick={onBreathe}>The breathing tool</Button>}
       </main>
     </div>
