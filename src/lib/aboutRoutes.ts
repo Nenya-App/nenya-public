@@ -23,6 +23,7 @@ export const ABOUT_TITLES: Record<string, string> = {
   'how-checks-work': 'How the Checks Work',
   'coach-region': 'Where the Coach Is Open',
   'ai-safety-notice': 'Artificial Intelligence Safety Notice',
+  'ai-explained': 'What AI Is, and How the Coach Uses It',
   'partner-practice': 'Partner Practice (Planned)',
   structure: 'Our Structure',
   'support-us': 'Support Us',

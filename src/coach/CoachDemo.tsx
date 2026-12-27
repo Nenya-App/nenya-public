@@ -34,7 +34,7 @@ import type { SharedText } from '../lib/reportFragments';
 import { LearningOffer } from './LearningCard';
 import { WordPanel, type Picked } from './WordPanel';
 import { SentenceBuilder } from './SentenceBuilder';
-import { AiMinorsNotice } from './AiMinorsNotice';
+import { CoachAiNotice } from './CoachAiNotice';
 import { AI_NOT_A_PERSON } from '../lib/coachNotices';
 import { AI_REMINDER, reminderCount } from '../lib/aiReminder';
 import { HealthConsent } from './HealthConsent';
@@ -730,7 +730,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                 This is an early prototype. You get {MAX_TURNS} exchanges, then we breathe. It is built to help you
                 settle, not to keep you talking.
               </p>
-              <AiMinorsNotice />
+              <CoachAiNotice />
 
               {/* With the switch on, what the person would like to talk about comes first. */}
               {breathingShareOn() && reportPicker}
@@ -835,10 +835,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                   on or kept.
                 </li>
                 <li>Please leave out names, addresses, and other identifying details.</li>
-                <li>
-                  It is for people 13 and older, or the minimum age in your country. If you are under 18, please use it only
-                  with a parent&rsquo;s or guardian&rsquo;s consent.
-                </li>
+                <li>It is for people 18 and older. Anyone under 18 should not use it and should leave this site now.</li>
                 <li>
                   The replies are written by an AI model run by {svc.name}. They can be wrong, incomplete or offensive, and
                   they are not medical, legal, financial or mental health advice. {svc.name}&rsquo;s own{' '}

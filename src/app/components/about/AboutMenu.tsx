@@ -15,7 +15,7 @@ export const ABOUT_SECTIONS: { key: string; title: string; blurb: string; ids: s
   { key: 'nenya', title: 'About Nenya', blurb: 'What Nenya is, where the name comes from, and who makes it.', ids: ['mellonamin', 'name-philosophy', 'about-founder', 'structure', 'support-us', 'contact-us'] },
   { key: 'how', title: 'How It Works', blurb: 'The practice itself: breathing, the six lenses, color, needs and the approach behind them.', ids: ['breathing-tool', 'six-gateways', 'power-of-color', 'pantheon-of-needs', 'nvc-method'] },
   { key: 'ideas', title: 'Ideas Behind It', blurb: 'The research and thinking that shaped the design.', ids: ['bio-social-design', 'evolved-leader'] },
-  { key: 'coach', title: 'The Coach and What Is Planned', blurb: 'The optional AI coach demo, how it is checked, and what we hope to build next.', ids: ['about-coach', 'how-checks-work', 'ai-safety-notice', 'coach-region', 'venice-chat', 'witnessed', 'pii-scrubbing', 'partner-practice'] },
+  { key: 'coach', title: 'The Coach and What Is Planned', blurb: 'The optional AI coach demo, how it is checked, and what we hope to build next.', ids: ['about-coach', 'ai-explained', 'how-checks-work', 'ai-safety-notice', 'coach-region', 'venice-chat', 'witnessed', 'pii-scrubbing', 'partner-practice'] },
   { key: 'trust', title: 'Privacy, Safety and Where We Stand', blurb: 'What we collect, what we promise, and the lines we will not cross.', ids: ['privacy-promise', 'where-we-stand', 'terms'] },
   { key: 'smithy', title: 'The Smithy', blurb: 'Make your own, on your own device.', ids: ['smithy'] },
 ];
@@ -122,6 +122,12 @@ export default function AboutMenu({ onBack, onRestartDemo, onNavigateToSection }
       id: 'how-checks-work',
       title: 'How the Checks Work',
       description: 'What the coach checks, what each check can and cannot do, how well they work, and where they fall short',
+      icon: Shield,
+    },
+    {
+      id: 'ai-explained',
+      title: 'What AI Is, and How the Coach Uses It',
+      description: 'What an AI is, how the coach uses one, who can read what you type, and who the coach is for',
       icon: Shield,
     },
     {
