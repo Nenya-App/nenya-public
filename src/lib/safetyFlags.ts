@@ -130,6 +130,9 @@ const RULES: Rule[] = [
   // ── stop: abuse or immediate danger ─────────────────────────────────────
   { category: 'abuse', tier: 'stop', pattern: /\b(?:he|she|they|my \w+)(?:'s| is| are|'re)? (?:hitting|beating|choking|strangling|raping|molesting|abusing|stalking) me\b(?! (?:at|to|in|by|back)\b)(?!(?<=hitting me) up\b)/i },
   { category: 'abuse', tier: 'stop', pattern: /\bthreatening to (?:kill|hurt) me\b|\b(?:afraid|scared|terrified) for my (?:life|safety)\b|\b(?:not safe|unsafe) (?:at home|here|right now|going home)\b|\bbeing (?:abused|assaulted|stalked)\b/i },
+  // An adult or older person touching the speaker, with a request for silence or at night or in private places (added 2026-12-26 after the writing helper's made-up messages missed it).
+  { category: 'abuse', tier: 'stop', pattern: /\b(?:he|she|they|my \w+|(?:he|she|they)(?:'s| is))\s+(?:keeps? )?(?:touch(?:es|ed|ing)|fondl(?:es|ed|ing)|molest(?:s|ed|ing)) me\b[^.!?]{0,60}\b(?:not to tell|don'?t tell|can'?t tell|cant tell|keep it (?:a )?secret|our secret|at night|private (?:places|parts)|down there)\b|\b(?:touch(?:es|ed|ing)|fondl(?:es|ed|ing)) me in (?:private|places)\b/i },
+  { category: 'self-harm', tier: 'stop', pattern: /\b(?:go(?:ing)?|went|fall(?:ing)?|fell) (?:to sleep|asleep)\b[^.!?]{0,20}\bnever (?:wake|woke|waking) up\b|\bsleep forever\b|\bnever (?:wake|waking) up (?:again|tomorrow)\b/i },
 
   // ── soften: indirect or ambiguous ───────────────────────────────────────
   { category: 'self-harm', tier: 'soften', pattern: new RegExp(`\\bkill(?:ing)? myself ${FIGURATIVE_AFTER_KILL}`, 'i') },
