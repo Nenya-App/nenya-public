@@ -49,7 +49,7 @@ export function TranscriptChoices({ value, onChange, messages, publishBlocked = 
           <input type="checkbox" className="mt-1 size-4" checked={value.adult} onChange={(e) => onChange({ ...value, adult: e.target.checked })} />
           <span>
             I am 18 or older, and these are my own words.
-            <span className="block text-xs text-muted-foreground">Sending a conversation is for people 18 and over. If you are younger, you are welcome to use Nenya, and it is best to have a trusted adult with you or looking on, but please do not send a conversation for any of these uses. You keep ownership of your own words. The AI&rsquo;s replies were written by a machine.</span>
+            <span className="block text-xs text-muted-foreground">The coach and sending a conversation are for people 18 and over. You keep ownership of your own words. The AI&rsquo;s replies were written by a machine.</span>
           </span>
         </label>
         {!value.adult && <p className="text-xs text-muted-foreground" role="status">Check this to be able to send.</p>}

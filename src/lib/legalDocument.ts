@@ -34,14 +34,17 @@ export const LEGAL_TITLE = 'Terms of Use & Privacy Policy';
 
 /** The effective date for a given set of switches. A function declaration, so it can be used above and by src/lib/termsDate.ts. */
 export function termsDateFor(on: { picker: boolean; workersAi: boolean; cells: boolean; greenpt?: boolean; healthConsent?: boolean }): string {
-  // December 23, 2026, in a build with the separate consent box for health information (VITE_HEALTH_CONSENT=on; docs/coach-health-consent-design.md): everyone is asked to agree again. Kept later than the base date.
-  if (on.healthConsent) return 'December 23, 2026';
-  // December 22, 2026, in a build that offers GreenPT as a third service (owner, 2026-12-16; VITE_COACH_GREENPT=on with the picker): GreenPT is a new company that receives people's words, so everyone is asked to agree again. Kept later than the base date. Without it the date is the base date.
-  if (on.greenpt && on.picker) return 'December 22, 2026';
-  // December 21, 2026, whatever the switches (owner, 2026-12-21): the vehicle warning went live under the December 15 date, and Section 15 was corrected, so the date moves and everyone is asked to agree again. The outgoing text is archived in docs/legal/archive/terms-and-privacy-until-2026-12-21.md.
+  // December 27, 2026, whatever the switches (owner, 2026-12-27): the coach demo is for people 18 and older only, with no allowance for a younger person with a parent's or guardian's consent (Sections 2, 15 and 19), and Section 15 says it uses AI and is not a person. The date moves and everyone is asked to agree again. The outgoing text is archived in docs/legal/archive/terms-and-privacy-until-2026-12-27.md
+  // Before this: December 21 (Section 15 corrections), December 18 (vehicle warning; never reached the live site), December 15 (messages in other languages), picker December 14, Workers AI December 8, cells November 28, otherwise November 27.
+  // GreenPT and health consent stay later than the base date: December 28 and December 29.
+  // December 29, 2026, in a build with the separate consent box for health information (VITE_HEALTH_CONSENT=on; docs/coach-health-consent-design.md): everyone is asked to agree again. Kept later than the base date.
+  if (on.healthConsent) return 'December 29, 2026';
+  // December 28, 2026, in a build that offers GreenPT as a third service (owner, 2026-12-16; VITE_COACH_GREENPT=on with the picker): GreenPT is a new company that receives people's words, so everyone is asked to agree again. Kept later than the base date. Without it the date is the base date.
+  if (on.greenpt && on.picker) return 'December 28, 2026';
+  // (Earlier) December 21, 2026, whatever the switches (owner, 2026-12-21): the vehicle warning went live under the December 15 date, and Section 15 was corrected, so the date moves and everyone is asked to agree again. The outgoing text is archived in docs/legal/archive/terms-and-privacy-until-2026-12-21.md.
   // Before this: December 18 (vehicle warning; never reached the live site), December 15 (messages in other languages), picker December 14, Workers AI December 8, cells November 28, otherwise November 27.
   void on;
-  return 'December 21, 2026';
+  return 'December 27, 2026';
 }
 // The November 20, 2026 revision (docs/drafts/terms-screening-classifier-draft.md): the small hate-speech classifier, described in Sections 3, 13 and 15. Its sentences appear only in a build with
 // VITE_SCREEN_MODEL=on, turned on together with COACH_SCREEN on the live site, so these Terms are true whichever switches are live. With it off the text is the November 19 text, and so is the date;
@@ -130,7 +133,7 @@ export const LEGAL_PARTS: LegalPart[] = [
         number: 2,
         heading: 'Who may use Nenya',
         paragraphs: [
-          'Nenya is for people aged 13 and older, or the minimum age in your country for using online services on your own, whichever is higher. If you are younger, please use it only with a parent or guardian. If you are under 18, please use the coach demo only with a parent’s or guardian’s consent. Sending something to us (Section 14) is only for people 18 and older, even though using the site is open from 13.',
+          'Nenya is for people aged 13 and older, or the minimum age in your country for using online services on your own, whichever is higher. If you are younger, please use it only with a parent or guardian. The coach demo (Section 15) is only for people 18 and older: it is not intended for anyone under 18, and anyone under 18 who uses it is doing so in violation of these terms and should leave the site immediately. Sending something to us (Section 14) is also only for people 18 and older.',
         ],
       },
       {
@@ -253,7 +256,7 @@ export const LEGAL_PARTS: LegalPart[] = [
         number: 15,
         heading: 'The coach demo',
         paragraphs: [
-          'The coach demo is an optional early prototype of a conversational coach, at the end of the reflection tools or at nenya.biz/coach. It is the only place on the site where what you type is sent to an AI service. It is not therapy, cannot help in a crisis, and is not for anyone under 13 or the minimum age in your country (Section 2).',
+          'The coach demo is an optional early prototype of a conversational coach, at the end of the reflection tools or at nenya.biz/coach. It is the only place on the site where what you type is sent to an AI service. It uses artificial intelligence (AI) and is not a person; a plain explanation is on the About page “What AI Is, and How the Coach Uses It”. It is not therapy, cannot help in a crisis, and is only for people 18 and older (Section 2).',
           'For now, it is open only to connections our host places in the United States or its territories, ' + (PICKER ? 'because Venice AI’s terms say its service is intended for people located there, and we keep the same limit on ' + (GREENPT ? 'every service' : 'both services') + ' while we work out what offering it elsewhere would require' : WORKERS_AI ? 'while we work out what offering it elsewhere would require' : 'because Venice AI’s terms say its service is intended for people located there') + '. Our host works out the country from your IP address; our code receives only the two-letter country code, uses it for this check, sends it back only to your own page so it can tell you what was decided, and neither stores nor logs it. A message from elsewhere is refused before it is read, and we count only that a visit was turned away. The location lookup can be wrong (for example through a VPN), and we cannot change it by hand.',
         ],
         subsections: [
@@ -348,7 +351,7 @@ export const LEGAL_PARTS: LegalPart[] = [
         paragraphs: [],
         subsections: [
           { heading: 'Children', paragraphs: [
-            'Nenya does not knowingly collect personal information from anyone, including children. The form and the coach demo are not for anyone under 13, or the minimum age in your country (Section 2).',
+            'Nenya does not knowingly collect personal information from anyone, including children. The form is not for anyone under 13, or the minimum age in your country, and the coach demo is not for anyone under 18 (Section 2).',
           ] },
           { heading: 'Your rights', paragraphs: [
             'Apart from Netlify’s connection logs and visit statistics (Section 13), there is, for almost all visitors, nothing on file to access, correct or delete. If you sent us something through a form, you can delete it yourself with its deletion code (for a signed transcript, with your signed file at nenya.biz/my-transcript), or ask what we hold, ask us to correct or delete it, or object to how it is used; if you are in the EU/EEA or UK, you can also complain to your data protection authority. Email info@nenya.biz. You can object to the visit statistics by emailing us; because they are counted at the host and tied to no account, we can switch them off for everyone but cannot remove one person. The coach’s daily codes and transcript codes cannot be traced back to you, so we cannot find yours on request; they are deleted automatically.',
