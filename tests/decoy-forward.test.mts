@@ -29,6 +29,15 @@ assert.equal(await original.text(), 'log=a&pwd=b');
 
 // A redirect (the ending) goes to the visitor as it is.
 assert.equal((await forwardDecoy(req(), { ...opts, fetchFn: answering(302, { location: 'https://example.org/' }) }))?.status, 302);
+// The site's header rules don't reach edge function answers, so the protective ones are set here.
+const guarded = (await forwardDecoy(req(), { ...opts, fetchFn: answering(200, { 'content-type': 'text/html' }) }))!;
+assert.equal(guarded.headers.get('content-type'), 'text/html');
+assert.equal(guarded.headers.get('x-content-type-options'), 'nosniff');
+assert.equal(guarded.headers.get('x-frame-options'), 'DENY');
+assert.match(guarded.headers.get('strict-transport-security')!, /max-age=31536000/);
+assert.match(guarded.headers.get('content-security-policy')!, /default-src 'none'.*frame-ancestors 'none'/);
+assert.equal(await guarded.text(), 'decoy');
+
 // Over its limit, broken, refusing the secret, unreachable or slow to start: the normal page.
 for (const status of [404, 429, 500, 503]) assert.equal(await forwardDecoy(req(), { ...opts, fetchFn: answering(status) }), null, String(status));
 assert.equal(await forwardDecoy(req(), { ...opts, fetchFn: (async () => { throw new Error('down'); }) as unknown as typeof fetch }), null);

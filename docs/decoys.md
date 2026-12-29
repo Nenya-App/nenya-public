@@ -8,19 +8,20 @@ honeypot (its own database) with a clearly labelled decoy. Code: `src/lib/decoyF
 
 ## Switching it on (owner)
 1. Deploy the honeypot and give it a secret.
-2. In the Netlify site's settings add `DECOY_URL` (the honeypot's address) and `DECOY_SECRET` (the same secret),
-   for one site at a time, a preview first.
+2. In the Netlify site's settings add `DECOY_URL` (the honeypot's address) and `DECOY_SECRET` (the same secret,
+   marked as secret). Their scope must include **Functions**, or the edge function can't see them. Try a preview
+   first: set them for the preview deploy context only. Set for all contexts, a merge to `main` switches it on.
 3. Approve the privacy wording below and put it in the Terms **before** switching on the live site.
 
 ## What is sent and kept
 Sent: the address and query, method, up to 8 KB of the body, the browser or tool name, content type and any
 authorization headers, and the visitor's IP address. Cookies are not sent. Kept by the honeypot: labels for the kind
-of probe and tool, the decoy address, the time, and a code made from the IP address with a salt that is deleted each
+of probe and tool, the decoy address, the method, roughly how fast requests came, the time, and a code made from the IP address with a salt that is deleted each
 day. No IP address or request text is stored. Kept 30 days; hashes of the fake codes it hands out, 90 days.
 
 ## Proposed wording, not approved
-"A few addresses on this site are decoys that only automated probes look for. A request to one of them is passed to a
-separate service that records what kind of probe it was, not who made it. It keeps no IP address, and the record is
+"A few addresses on this site are decoys that only automated probes look for. A request to one of them is passed, with your IP
+address, to a separate service that records what kind of probe it was, not who made it. It keeps no IP address, and the record is
 deleted after 30 days."
 
 ## Not checked

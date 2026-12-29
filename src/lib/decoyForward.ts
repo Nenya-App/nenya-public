@@ -11,6 +11,14 @@ export const DECOY_PATHS = [
 ];
 
 const BODY_BYTES = 8192;
+// The netlify.toml header rules don't apply to what an edge function answers.
+const GUARDS = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'strict-transport-security': 'max-age=31536000; includeSubDomains; preload',
+  'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+};
 // What a probe carries that the honeypot looks at. Cookies are left out on purpose.
 const PASSED = ['user-agent', 'accept', 'content-type', 'authorization', 'x-api-key'];
 
@@ -60,7 +68,10 @@ export async function forwardDecoy(req: Request, o: ForwardOptions): Promise<Res
       redirect: 'manual',
       signal: stop.signal,
     });
-    return res.status === 404 || res.status === 429 || res.status >= 500 ? null : res;
+    if (res.status === 404 || res.status === 429 || res.status >= 500) return null;
+    const out = new Headers(res.headers);
+    for (const [k, v] of Object.entries(GUARDS)) out.set(k, v);
+    return new Response(res.body, { status: res.status, headers: out });
   } catch {
     return null;
   } finally {
