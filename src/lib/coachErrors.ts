@@ -38,6 +38,7 @@ const BY_CODE: Record<string, string> = {
   config: 'The coach is not fully set up on this site yet.',
   origin: 'This web address is not allowed to use the coach.',
   region: 'For now, the coach is available only to connections in the United States.',
+  age: 'The coach needs the adult check first. Go back to the coach page and start the check; your pass may have expired or been cleared.',
   human: 'The check that keeps automated traffic away from the coach did not go through. Try sending again; if it keeps happening, reload the page.',
   messages: 'The server could not read the message.',
   json: 'The server could not read the message.',

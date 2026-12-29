@@ -43,6 +43,8 @@ Everything Nenya keeps, where, for how long, and what deletes it. **Keep this cu
 | Host logs and visit statistics | Netlify | Netlify's practices | Netlify | Netlify; the owner sees totals |
 | Private configuration (method notes, module set, lexicon) | private store; backups in the owner's private folder | while in use | the owner | the server; the owner |
 | Owner-side copies (admin exports, the anonymized coach dataset, evaluation runs) | the owner's computer | see the private checklist | the owner | the owner |
+| Decoy-address records (only with `DECOY_URL` set; on for nenya.biz from release 1.2.0, owner 2026-12-29): probe kind, tool family, decoy address, time, a daily one-way code of the connection; no IP address or request text (`docs/decoys.md`) | the separate honeypot database | 30 days; fake-code hashes 90 days | the honeypot's hourly tidy | the owner |
+| Daily totals `decoy.code-tried.owner`, `decoy.code-tried.reviewer` (only with `DECOY_URL` set): a fake code was typed at a real check; only the typed value's hash is sent to the honeypot to find out, and is not kept | private store (counters) | as the other daily totals | as the other daily totals | the owner (admin page) |
 
 ## Quarterly review (15 minutes)
 1. This table matches the code (new store keys, new forms, new browser storage).

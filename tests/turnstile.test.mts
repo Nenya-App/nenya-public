@@ -146,7 +146,7 @@ ok('the check is active only before the first message', /useHumanCheck\(stage ==
 ok('the widget stays out of sight unless Cloudflare needs the person', hook.includes("appearance: 'interaction-only'"));
 ok('a first message resets the widget whatever the answer, so a retry gets a fresh token', /finally \{[\s\S]{0,200}if \(first\) human\.reset\(\)/.test(demo));
 const toml = readFileSync('netlify.toml', 'utf8');
-ok("the security policy allows Cloudflare's script and frame, and nothing else new", /script-src 'self' https:\/\/challenges\.cloudflare\.com;/.test(toml) && /frame-src https:\/\/challenges\.cloudflare\.com;/.test(toml) && /connect-src 'self';/.test(toml));
+ok("the security policy allows Cloudflare's script and frame, then only the adult check's additions (k-ID and reCAPTCHA, tests/headers.test.mts)", /script-src 'self' https:\/\/challenges\.cloudflare\.com /.test(toml) && /frame-src https:\/\/challenges\.cloudflare\.com /.test(toml) && /connect-src 'self' https:\/\/kai-api\.k-id\.com /.test(toml));
 {
   const { describeFailure } = await import('../src/lib/coachErrors.ts');
   ok('a refusal is explained in plain words', /automated traffic/.test(describeFailure({ status: 403, error: 'human' }).message));

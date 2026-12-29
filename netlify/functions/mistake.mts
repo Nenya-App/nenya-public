@@ -6,7 +6,8 @@ import { addCount } from '../../src/lib/counters.ts';
 import type { CounterStore } from '../../src/lib/dailyCap.ts';
 import { hostAllowed, storeNameFrom } from '../../src/lib/originHosts.ts';
 
-export const MISTAKE_KINDS = ['challenge', 'offer', 'form'] as const;
+export const HELPER_REASONS = ['helper-unclear', 'helper-added', 'helper-upsetting', 'helper-topic', 'helper-other'] as const;
+export const MISTAKE_KINDS = ['challenge', 'offer', 'form', ...HELPER_REASONS] as const;
 const ROUTE = '/api/mistake';
 
 let storeOverride: unknown = null;

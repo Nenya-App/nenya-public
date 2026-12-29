@@ -19,6 +19,7 @@ import { EmergencyExitDock } from './components/EmergencyExit';
 import { BreathTonesSwitch, TonesAnnouncer } from './components/BreathTonesSwitch';
 import { PortableBreath, useBreathRhythm } from './components/PortableBreath';
 import { preloadLogoAssets } from '../lib/preload';
+import { coachShape } from '../lib/coachShape';
 import { enableUsageCounts, countEvents, countEvent, countPageView } from '../lib/usageCounts';
 import { PRESETS, sameTechnique } from '../lib/breathingPresets';
 import { setBreathingPanel, toggleBreathingPanel, useBreathingPanel } from '../lib/breathingPanel';
@@ -53,6 +54,7 @@ const StoryGatewayPage = lazy(() => import('./components/pages/StoryGatewayPage'
 const SessionKeyPicker = lazy(() => import('../coach/SessionKeyPicker'));
 const GatewayReviewPage = lazy(() => import('./components/pages/GatewayReviewPage'));
 const CoachDemo = lazy(() => import('../coach/CoachDemo'));
+const WritingHelper = lazy(() => import('../coach/WritingHelper'));
 const GuestbookPage = lazy(() => import('./components/pages/GuestbookPage'));
 const PhraseWorkbenchPage = lazy(() => import('./components/pages/PhraseWorkbenchPage'));
 const RegionGate = lazy(() => import('../coach/RegionGate').then((m) => ({ default: m.RegionGate })));
@@ -923,6 +925,9 @@ export default function App() {
 
           {currentScreen === 'session' && (
             <RegionGate footer onBack={() => navigateBack('home')} onBreathe={() => handleGlobalNavigation('welcome')}>
+            {coachShape(import.meta.env, 'VITE_COACH_SHAPE') === 'helper' ? (
+              <WritingHelper colors={interfaceColors} onBack={() => navigateBack('home')} onBreathe={() => handleGlobalNavigation('welcome')} />
+            ) : (
             <CoachDemo
               colors={interfaceColors}
               report={gatewayData.length > 0 ? { gatewayData: gatewayData.map((gd) => ({ gateway: gd.gateway, data: gd.data })), bodyMap: reportBodyMap, examinedLine: lensTrayOn() ? reportShape(trayState).line : undefined } : undefined}
@@ -932,6 +937,7 @@ export default function App() {
               onGuestbook={guestbookOn() ? () => navigateTo('guestbook') : undefined}
               onPhrases={phraseWorkbenchOn() ? () => navigateTo('phrases') : undefined}
             />
+            )}
             </RegionGate>
           )}
           

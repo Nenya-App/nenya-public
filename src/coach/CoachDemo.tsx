@@ -1,3 +1,4 @@
+import { writingAidMode } from '../lib/writingAid';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Play, Send } from 'lucide-react';
 import NenyaLogo from '../app/components/NenyaLogo';
@@ -33,6 +34,9 @@ import type { SharedText } from '../lib/reportFragments';
 import { LearningOffer } from './LearningCard';
 import { WordPanel, type Picked } from './WordPanel';
 import { SentenceBuilder } from './SentenceBuilder';
+import { CoachAiNotice } from './CoachAiNotice';
+import { AI_NOT_A_PERSON } from '../lib/coachNotices';
+import { AI_REMINDER, reminderCount } from '../lib/aiReminder';
 import { HealthConsent } from './HealthConsent';
 import { consentField, giveConsent, healthConsentOn } from '../lib/healthConsent';
 import { addSentenceToDraft } from '../lib/sentenceBuilder';
@@ -133,6 +137,8 @@ function MistakeButton({ kind }: { kind: 'challenge' | 'offer' | 'form' }) {
 interface Msg {
   role: 'user' | 'assistant';
   free?: boolean; // a site-written answer that used no exchange
+  /** The writing aid's drafted sentence (version B): shown as a draft written by an AI, not as the coach speaking. */
+  draft?: boolean;
   content: string;
   /** With the AI voice on: the server's proof that it wrote this reply. */
   voiceProof?: string;
@@ -243,7 +249,10 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
   // "Soften?" first, and the answer is kept for the rest of the conversation in this page's memory only, and cleared when the person switches stance.
   const stretchAvailable = /\bstretch\b/i.test(String((import.meta as { env?: Record<string, string> }).env?.VITE_COACH_STANCES ?? ''));
   const choiceShown = learnAvailable || stretchAvailable;
+  const aidMode = writingAidMode((import.meta as { env?: Record<string, string> }).env); // off unless the build sets it (src/lib/writingAid.ts)
   const [stance, setStanceRaw] = useState<StanceChoice>('nenya');
+  const [aidNote, setAidNote] = useState<'refused' | null>(null);
+  const builderShown = (stretchAvailable && stance === 'narya') || aidMode === 'a'; // the guided sentence builder: no model, sends nothing
   const [softenChoice, setSoftenChoice] = useState<boolean | null>(null);
   const [askSoften, setAskSoften] = useState(false);
   const setStance = (v: StanceChoice) => { setStanceRaw(v); setSoftenChoice(null); setAskSoften(false); };
@@ -299,6 +308,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
   const [timeoutChoice, setTimeoutChoice] = useState<TimeoutChoice>(DEFAULT_TIMEOUT);
   const [activeAt, setActiveAt] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
+  const [startedAt, setStartedAt] = useState(() => Date.now()); // when the conversation opened, for the hourly AI reminder
   const [timedOut, setTimedOut] = useState(false);
   const [copyOpen, setCopyOpen] = useState(false);
   const touch = () => {
@@ -330,7 +340,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
     return () => clearInterval(id);
   }, [stage, timedOut, capped]);
   useEffect(() => {
-    if (stage === 'chat') touch(); // the clock starts when the conversation opens
+    if (stage === 'chat') { touch(); setStartedAt(Date.now()); } // the clocks start when the conversation opens
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);
   useEffect(() => {
@@ -378,7 +388,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
     return () => clearTimeout(later);
   }, [choosing, provider, modes === null]);
 
-  const send = async (soften: boolean | null = softenChoice, ackNow = false) => {
+  const send = async (soften: boolean | null = softenChoice, ackNow = false, asDraft = false) => {
     const text = draft.trim();
     if (!text || sending) return;
     voice.stop();
@@ -386,6 +396,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
     setBlocked(false);
     setBlockedCard(null);
     setFormProblem(null);
+    setAidNote(null);
     // The person says they are stuck for words: the feelings-and-needs list opens beside the box (for this visit only; the folded setting they chose is not changed).
     if (isStuck(text)) setWordsOpen(true);
 
@@ -438,7 +449,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...ownerHeader(), ...reviewerHeader() },
-        body: JSON.stringify({ messages: toWire(next), session, ticket, ...(humanToken ? { human: humanToken } : {}), shown: messages.flatMap((m) => (m.offers ?? []).map((o) => o.id)), ...(shared ? { context: shared.text } : {}), ...(languageAck || ackNow ? { languageAck: true } : {}), ...(stanceToSend ? { stance: stanceToSend } : {}), ...(stanceToSend === 'narya' && soften !== null ? { soften } : {}), ...overridesForRequest(), ...consentField() }),
+        body: JSON.stringify({ messages: toWire(next), session, ticket, ...(humanToken ? { human: humanToken } : {}), shown: messages.flatMap((m) => (m.offers ?? []).map((o) => o.id)), ...(shared ? { context: shared.text } : {}), ...(languageAck || ackNow ? { languageAck: true } : {}), ...(stanceToSend && !asDraft ? { stance: stanceToSend } : {}), ...(stanceToSend === 'narya' && !asDraft && soften !== null ? { soften } : {}), ...(asDraft ? { aid: 'draft' } : {}), ...overridesForRequest(), ...consentField() }),
       });
       if (!res.ok) {
         // Say what went wrong instead of a bare "failed". The server's answer carries a code, a reason and a reference.
@@ -470,6 +481,8 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
         ask?: string;
         stretchAside?: string;
         offerStretch?: boolean;
+        draft?: boolean;
+        refused?: string;
       };
       // Stretch asks first in the lighter cases (no reply, nothing counted): the message stays in the box until the person answers.
       if (data.ask === 'soften') {
@@ -500,11 +513,20 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
         if (data.card && typeof data.answer === 'string') setBlockedCard({ answer: data.answer, card: data.card });
         return;
       }
+      // The writing aid never drafts when a check applies to what was written: the notice is shown (if there is one), nothing was sent to the model, and no exchange was used.
+      if (data.refused === 'care') {
+        if (data.flag) {
+          setFlag(data.flag);
+          setFlaggedText(scrubbed.text);
+        }
+        setAidNote('refused');
+        return;
+      }
       if (data.contextFlag) setContextFlag(data.contextFlag);
-      setMessages(data.reply ? [...next, { role: 'assistant', content: data.reply, ...(data.free ? { free: true } : {}), ...(data.voiceProof ? { voiceProof: data.voiceProof } : {}), ...(data.card ? { card: data.card } : {}), ...(data.offers?.length ? { offers: data.offers } : data.offer ? { offers: [data.offer] } : {}), ...(data.checked?.length ? { checked: data.checked } : {}), ...(data.edits?.length ? { edits: data.edits } : {}), ...(data.stretchAside ? { aside: data.stretchAside } : {}), ...(data.offerStretch && stretchAvailable ? { offerStretch: true } : {}) }] : next);
+      setMessages(data.reply ? [...next, { role: 'assistant', content: data.reply, ...(data.draft ? { draft: true } : {}), ...(data.free ? { free: true } : {}), ...(data.voiceProof ? { voiceProof: data.voiceProof } : {}), ...(data.card ? { card: data.card } : {}), ...(data.offers?.length ? { offers: data.offers } : data.offer ? { offers: [data.offer] } : {}), ...(data.checked?.length ? { checked: data.checked } : {}), ...(data.edits?.length ? { edits: data.edits } : {}), ...(data.stretchAside ? { aside: data.stretchAside } : {}), ...(data.offerStretch && stretchAvailable ? { offerStretch: true } : {}) }] : next);
       setTicket(data.ticket);
       touch();
-      setDraft('');
+      setDraft(asDraft && data.reply ? data.reply : ''); // a draft goes into the box to change or throw away; it is never sent by itself
       if (data.flag) {
         setFlag(data.flag);
         setFlaggedText(scrubbed.text);
@@ -560,7 +582,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
         className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-bl-md border bg-card px-4 py-3 text-sm leading-relaxed shadow-sm"
         style={{ borderColor: `${color2}66` }}
       >
-        <span className="mb-1 block text-xs text-muted-foreground">Coach</span>
+        <span className="mb-1 block text-xs text-muted-foreground">Coach ({AI_NOT_A_PERSON})</span>
         <Spoken voice={voice} ai={{ text }}><LinkedText text={text} /></Spoken>
       </div>
     </div>
@@ -708,6 +730,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                 This is an early prototype. You get {MAX_TURNS} exchanges, then we breathe. It is built to help you
                 settle, not to keep you talking.
               </p>
+              <CoachAiNotice />
 
               {/* With the switch on, what the person would like to talk about comes first. */}
               {breathingShareOn() && reportPicker}
@@ -812,10 +835,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                   on or kept.
                 </li>
                 <li>Please leave out names, addresses, and other identifying details.</li>
-                <li>
-                  It is for people 13 and older, or the minimum age in your country. If you are under 18, please use it only
-                  with a parent&rsquo;s or guardian&rsquo;s consent.
-                </li>
+                <li>It is for people 18 and older. Anyone under 18 should not use it and should leave this site now.</li>
                 <li>
                   The replies are written by an AI model run by {svc.name}. They can be wrong, incomplete or offensive, and
                   they are not medical, legal, financial or mental health advice. {svc.name}&rsquo;s own{' '}
@@ -874,7 +894,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                       : 'Conversation complete'
                     : `Exchange ${turn} of ${MAX_TURNS}`}
                 </span>
-                <span>Not therapy</span>
+                <span>{AI_NOT_A_PERSON}. Not therapy</span>
               </div>
               {stage === 'chat' && !timedOut && (
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -883,9 +903,13 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                 </div>
               )}
 
+              {stage === 'chat' && reminderCount(now - startedAt) > 0 && (
+                <p key={reminderCount(now - startedAt)} role="status" className="text-sm font-medium text-foreground">{AI_REMINDER}</p>
+              )}
+
               <ReadAloudSwitch voice={voice} />
 
-              <div className="space-y-4" role="log" aria-live="polite" aria-label="Conversation">
+              <div className="space-y-4" role="log" aria-live="polite" aria-label="Conversation with an AI, not a person">
                 {pageBubble(shared ? openingText(shared.meta) : GREETING)}
                 {messages.map((m, i) => (
                   <Fragment key={i}>
@@ -910,7 +934,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                       }
                     >
                       <span className="mb-1 block text-xs text-muted-foreground">
-                        {m.role === 'user' ? 'You' : 'Coach'}
+                        {m.role === 'user' ? 'You' : m.draft ? <>Draft sentence (written by an AI, for you to change)</> : <>Coach ({AI_NOT_A_PERSON})</>}
                       </span>
                       {m.aside && <span className="mb-2 block text-xs italic text-muted-foreground">{m.aside}</span>}
                       {m.role === 'assistant' ? <Spoken voice={voice} ai={{ text: m.content, proof: m.voiceProof }}><LinkedText text={m.content} /></Spoken> : m.content}
@@ -1106,10 +1130,23 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                       </p>
                     ) : null;
                   })()}
+                  {aidMode === 'b' && (
+                    <p className="text-xs text-muted-foreground" data-writing-aid-note>
+                      Stuck for words? Type roughly what you mean, then press &ldquo;Draft one sentence for me.&rdquo; The words are written by an AI from what you typed, and each draft uses one of your {MAX_TURNS} exchanges. Change anything, or send your own words instead.
+                    </p>
+                  )}
+                  {aidNote === 'refused' && (
+                    <p className="text-xs text-muted-foreground" role="status">A draft is not offered for this message, and nothing was used. You can still send it to the coach.</p>
+                  )}
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-xs text-muted-foreground">
                       {draft.length} / {MAX_CHARS}
                     </span>
+                    {aidMode === 'b' && (
+                      <Button type="button" variant="outline" disabled={!draft.trim() || sending || messages.filter((m) => m.role === 'user').length >= MAX_TURNS} onClick={() => void send(softenChoice, false, true)}>
+                        Draft one sentence for me
+                      </Button>
+                    )}
                     <Button type="submit" disabled={!draft.trim() || sending} className="gap-2" style={gradientButton}>
                       <Send className="size-4" />
                       Send
@@ -1125,7 +1162,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                     </p>
                   )}
                   {/* From the first message on (owner, 2026-12-15; before, they waited for the second exchange). Below the box, and folded stays folded. */}
-                  {stretchAvailable && stance === 'narya' && (
+                  {builderShown && (
                     <SentenceBuilder
                       open={wordsOpen}
                       onToggle={rememberWordsOpen}
@@ -1138,7 +1175,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                       }}
                     />
                   )}
-                  {!(stretchAvailable && stance === 'narya') && (
+                  {!builderShown && (
                   <WordPanel
                     onPhrases={onPhrases}
                     open={wordsOpen}

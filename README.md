@@ -225,6 +225,7 @@ docs/legal/           Archive of earlier versions of the Terms and Privacy Polic
 | Coach | `mistake.mts` | `/api/mistake`: "This was a mistake", a count by kind |
 | Coach | `card-drafts.mts` | `/api/card-drafts`: draft learning cards, dev sites only (behind `COACH_CARD_DRAFTS`) |
 | Coach | `terms-agree.mts` | `/api/terms-agree`: signs a note of the visitor's agreement to the Terms; stores nothing |
+| Coach | `age-pass.mts` | `/api/age-pass`: turns k-ID's adult check into the coach's signed pass cookie; stores nothing (behind `AGE_CHECK`; `docs/age-check.md`) |
 | Coach | `coach-cleanup.mts` | Daily: deletes old connection records and 30-day receipt records |
 | Coach | `canary-nightly.mts` | Every minute 23:00-23:59 UTC (off unless `COACH_CANARY=on`): plays a few invented persona cases through the coach on Workers AI, saves its place, and writes a nightly digest to the private store; only the day's unused Neurons, at most 3,000; touches no visitor data |
 | Transcripts | `report.mts` | `/api/report`: accepts a genuine signed transcript a person chooses to send |
@@ -235,7 +236,7 @@ docs/legal/           Archive of earlier versions of the Terms and Privacy Polic
 | Partner practice | `cell.mts`, `cell-cleanup.mts` | The encrypted mailbox for two-person practice (behind `CELL_ENABLED`); hourly deletion |
 | Submissions | `submit.mts`, `submissions.mts`, `submission-expiry.mts` | Reports and messages kept 90 days and deletable by code; the owner's view; daily deletion |
 | Guestbook | `guestbook.mts` | "Sign Our Guestbook": keeps one centroid color and the day per signature, one per connection a day; lists them for the 3D view |
-| Counts | `count.mts`, `stats.mts` | Plain daily totals (`/api/count`), and the owner's view of them (`/api/stats`) |
+| Counts | `count.mts`, `stats.mts`, `counts-monthly-save.mts` | Plain daily totals (`/api/count`), and the owner's view of them (`/api/stats`); monthly, a private copy of the month's totals (off unless set) |
 | Core tool | `colors.mts` | `/api/colors`: optional palette from The Color API (behind `PALETTE_ENABLED`) |
 | Core tool | `words.mts` | `/api/words`: optional word look-up for "a word of your own" through Datamuse and the Free Dictionary API (behind `WORD_HELP_ENABLED`; English only) |
 

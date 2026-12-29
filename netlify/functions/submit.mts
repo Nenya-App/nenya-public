@@ -6,6 +6,7 @@
 // Sending needs the sender's confirmation that they are 18 or older (`adult: true`, from the consent screen): without it nothing is kept. An identical repeat (same
 // kind, same report, same comments) is refused with 409 {error:'duplicate'}: a marker keyed by a one-way code of that text (never the text) lives as long as the
 // submission and is deleted with it by every route (the sender's code, the owner, the daily job), so deleting lets the same words be sent again on purpose.
+import { coachShape } from '../../src/lib/coachShape.ts';
 import { getStore } from '@netlify/blobs';
 import { hostAllowed, storeNameFrom } from '../../src/lib/originHosts.ts';
 import { addCount } from '../../src/lib/counters.ts';
@@ -72,6 +73,8 @@ export default async (req: Request): Promise<Response> => {
   }
 
   if (typeof body.website === 'string' && body.website !== '') return reply(200, {}); // the honeypot: pretend, keep nothing
+  // The writing helper (COACH_SHAPE=helper) takes no reports about its notices: nothing is sent, and no age is asked.
+  if (coachShape(process.env) === 'helper' && body.type === 'error-report') return reply(503, { error: 'shape' });
   // The sender's confirmation that they are 18 or older, from the consent screen. Nothing else about their age is asked, sent or kept.
   if (body.adult !== true) {
     await count('submission.refused.no-adult');

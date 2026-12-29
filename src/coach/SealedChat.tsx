@@ -6,6 +6,7 @@ import { Lock } from 'lucide-react';
 import { Button } from '../app/components/ui/button';
 import { Card } from '../app/components/ui/card';
 import { FlagNotice } from './FlagNotice';
+import { CoachAiNotice } from './CoachAiNotice';
 import { SealedCoach, SealedError, MAX_SEALED_USER_CHARS } from '../lib/sealedCoach';
 import { RELIES_ON_VENICE } from '../lib/enclaveCheck';
 import type { SafetyFlag } from '../lib/safetyFlags';
@@ -106,6 +107,7 @@ export default function SealedChat({ colors, onBack }: { colors: { color1: strin
           {checked === 'checking' ? 'Checking the enclave…' : checked === 'ok' ? 'Sealed: enclave confirmed by your device' : 'Enclave not confirmed'}
         </p>
       </div>
+      <CoachAiNotice />
       <Card className="space-y-1 p-3 text-xs text-muted-foreground">
         <p>{MODES.sealed.checks}</p>
         <p>{MODES.sealed.limits[0]}</p>
@@ -126,10 +128,10 @@ export default function SealedChat({ colors, onBack }: { colors: { color1: strin
 
       <ReadAloudSwitch voice={voice} explain={lines.length === 0} />
 
-      <ol className="flex-1 space-y-3" aria-label="Conversation" aria-live="polite">
+      <ol className="flex-1 space-y-3" aria-label="Conversation with an AI, not a person" aria-live="polite">
         {lines.map((l, i) => (
           <li key={i} className={l.role === 'user' ? 'ml-auto max-w-[85%] rounded-lg p-3 text-sm' : l.role === 'assistant' ? 'max-w-[85%] rounded-lg border border-border p-3 text-sm' : 'rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground'} style={l.role === 'user' ? { background: `linear-gradient(135deg, ${colors.color1}33, ${colors.color2}33)` } : undefined}>
-            <p className="sr-only">{l.role === 'user' ? 'You' : l.role === 'assistant' ? 'The AI' : 'The site'}:</p>
+            <p className="sr-only">{l.role === 'user' ? 'You' : l.role === 'assistant' ? 'The AI, not a person' : 'The site'}:</p>
             {l.role === 'user' ? <p className="whitespace-pre-wrap">{l.text}</p> : <Spoken voice={voice}><p className="whitespace-pre-wrap">{l.text}</p></Spoken>}
           </li>
         ))}

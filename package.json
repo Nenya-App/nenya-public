@@ -1,14 +1,14 @@
 {
   "name": "nenya",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "license": "AGPL-3.0-or-later",
   "engines": {
     "node": ">=24"
   },
   "type": "module",
   "scripts": {
-    "build": "node scripts/write-build-info.mjs && vite build && node scripts/apply-lens-copy.mts && node scripts/apply-page-voice.mts",
+    "build": "node scripts/write-build-info.mjs && vite build && node scripts/apply-lens-copy.mts && node scripts/apply-page-voice.mts && node scripts/write-page-heads.mts",
     "mind-facts": "node scripts/build-mind-facts.mts",
     "find-line": "node scripts/build-find-line.mts",
     "smithy": "node scripts/build-smithy.mts",
@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@huggingface/tokenizers": "^0.2.0",
+    "@k-id/core-react": "1.0.1",
     "@netlify/blobs": "^11.1.7",
     "@netlify/identity": "^2.0.1",
     "@noble/curves": "^1.9.7",

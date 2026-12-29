@@ -5,7 +5,7 @@ import { capDay, type CounterStore } from './dailyCap.ts';
 import { TOPICS } from './moduleDescriptions.ts';
 
 /** Why a coach turn was refused. A code, never message text. */
-export const BLOCK_REASONS = ['manipulation', 'context', 'crisis', 'cap', 'ip', 'form.short', 'form.unclear', 'region'] as const;
+export const BLOCK_REASONS = ['manipulation', 'context', 'crisis', 'cap', 'ip', 'form.short', 'form.unclear', 'region', 'state'] as const;
 
 export const FIXED_EVENTS = [
   'coach.turn.sent', // a well-formed message reached the function
@@ -47,8 +47,28 @@ export const FIXED_EVENTS = [
   'coach.mistake.challenge',
   'coach.mistake.offer',
   'coach.mistake.form',
+  // The writing helper's "Something went wrong" button, by reason. A count and nothing else: no words, no age.
+  'coach.mistake.helper-unclear',
+  'coach.mistake.helper-added',
+  'coach.mistake.helper-upsetting',
+  'coach.mistake.helper-topic',
+  'coach.mistake.helper-other',
   // The screening model in shadow mode (docs/coach-screening-flow-scope.md): a count per band, whether the phrase matcher also acted, and how often the model could not answer in time. Counts only: no message, no score.
   // Stretch (docs/coach-stretch-scope.md): whether it asked first, ran, was set aside or was softened; whether a pattern was noticed; and a pattern card offered. Counts only.
+  // The writing helper (docs/writing-helper.md): a suggestion was shown; one was turned back by kind (a count, never the words); none could be found after the second try.
+  'coach.helper.suggested',
+  'coach.helper.none',
+  'coach.helper.declined.sexual',
+  'coach.helper.declined.drugs',
+  'coach.helper.declined.weight',
+  'coach.helper.declined.threat',
+  'coach.helper.declined.secret',
+  'coach.helper.turned-back.empty',
+  'coach.helper.turned-back.question',
+  'coach.helper.turned-back.praise',
+  'coach.helper.turned-back.advice',
+  'coach.helper.turned-back.feeling',
+  'coach.helper.turned-back.claim',
   'coach.stretch.ask',
   'coach.stretch.runs',
   'coach.stretch.aside',
@@ -81,6 +101,9 @@ export const FIXED_EVENTS = [
   'coach.reviewer.check.valid', // the coach page checked a reviewer code and it was valid
   'coach.reviewer.check.invalid', // it was not
   'coach.reviewer.check.limited', // too many wrong codes from one connection today: not checked
+  // A fake code from a decoy tried at a real check (src/lib/decoyCheck.ts): a count only.
+  'decoy.code-tried.owner',
+  'decoy.code-tried.reviewer',
   // The guestbook (src/lib/guestbook.ts): a signature, and a second one refused that day.
   'guestbook.signed',
   'guestbook.refused.once',

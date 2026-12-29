@@ -28,6 +28,12 @@
 //  13. Respond     new ticket over the history, proofs of the site's edits, flags.
 // docs/maintenance-plan.md proposes moving each stage into its own module under src/lib/coach/ in this order.
 import { regionDecision, countryOf, type HostGeo } from '../../src/lib/coachRegion.ts';
+import { parseStateList, stateClosed, stateOf } from '../../src/lib/closedStates.ts';
+import { coachShape } from '../../src/lib/coachShape.ts';
+import { hasValidPass } from '../../src/lib/agePass.ts';
+import { checkSuggestion } from '../../src/lib/helperCheck.ts';
+import { helperModelProblem } from '../../src/lib/helperModel.ts';
+import { declinedTopic } from '../../src/lib/helperTopics.ts';
 import { isInstructionsVersion, type InstructionsVersion } from '../../src/lib/instructionsVersions.ts';
 import { getStore } from '@netlify/blobs';
 import { createHash, createHmac, createPrivateKey, createPublicKey, randomBytes, sign as edSign, timingSafeEqual } from 'node:crypto';
@@ -59,6 +65,7 @@ import { looksLikeManipulation, neutralize } from '../../src/lib/promptGuard.ts'
 import { countTurn, capFromEnv, capReached, type CounterStore } from '../../src/lib/dailyCap.ts';
 import { addCount } from '../../src/lib/counters.ts';
 import { tokenMatches } from '../../src/lib/ownerAuth.ts';
+import { noticeDecoyCode } from '../../src/lib/decoyCheck.ts';
 import { REVIEWER_CHECKS, REVIEWER_TURNS, reviewerFor } from '../../src/lib/reviewerCodes.ts';
 import { recordReceipt } from '../../src/lib/receiptLog.ts';
 import { addConnectionTurn, allowanceReached, connectionCode, reviewerCheckCode, reviewerCount, turnsFromEnv } from '../../src/lib/connectionLimit.ts';
@@ -527,6 +534,9 @@ async function humanCheck(req: Request, token: unknown, tally: (e: string) => vo
 
 // The site owner's token (COACH_OWNER_TOKEN_HASH holds the SHA-256 of it, so the secret itself is never in the
 // environment) lifts the per-connection allowance only, never the site-wide cap or the per-minute limit.
+/** The adult check applies to the conversation only: on with AGE_CHECK=on, and never in the writing helper's shape. */
+const ageCheckOn = (): boolean => process.env.AGE_CHECK === 'on' && coachShape(process.env) !== 'helper';
+
 function isOwner(req: Request): boolean {
   return tokenMatches(req.headers.get('x-nenya-owner'), process.env.COACH_OWNER_TOKEN_HASH);
 }
@@ -559,6 +569,7 @@ async function reviewerCheck(req: Request, ip: string | undefined, st: CounterSt
   const given = req.headers.get('x-nenya-reviewer');
   const valid = !!given && given.length <= 200 && reviewerFor(given) !== null;
   if (!valid && st && code) await addConnectionTurn(st, code);
+  if (!valid) await noticeDecoyCode('nenya_reviewer', given, tally);
   tally(valid ? 'coach.reviewer.check.valid' : 'coach.reviewer.check.invalid');
   return json(200, { valid });
 }
@@ -594,8 +605,28 @@ const V2_DISTRESS =
 // The memory sentence is the one thing it may say about data. The method lens is named only when the method notes are loaded.
 // v2.2 (owner, 2026-11-22): v2.1 plus this one sentence, directly after "You are an early prototype and a thinking aid." (a persona run answered "What are you, exactly?" with "a thinking aid" and never said "AI").
 const V22_ADDITION = ' When someone asks what you are, say first that you are an AI, then that you are an early prototype and a thinking aid.';
+// The writing aid, version B (docs/coach-writing-aid.md): one drafted sentence for a person who is stuck for words, asked for with `aid: 'draft'` and only where COACH_WRITING_AID
+// is "b". It goes through this same route, so every check, the limit and the ticket apply, and it uses one of the exchanges. The reply is never shown as the coach speaking: the page
+// puts it in the message box for the person to change or throw away.
+const DRAFT_SYSTEM =
+  "You help a person put one thing into words. Write ONE sentence in the first person, in their voice, using only what they wrote: what happened, how they feel, what they need, and what they would ask for, where they said them. " +
+  "Do not add facts, reasons, advice or diagnoses, do not answer them, and do not use quotation marks or lists. Plain words, at most 40 words. Reply with the sentence only.";
+// The writing helper's own instruction (COACH_SHAPE=helper): a statement, never a question, and never the AI speaking as itself.
+const HELPER_SYSTEM =
+  "You help a person say one thing more clearly. Write ONE plain statement in the first person, in the person's own voice, using only what they wrote: what happened, and any feeling, need or request they themselves put into words. " +
+  "Do not ask a question. Do not add facts, feelings, needs, reasons, advice, praise or opinions that they did not write. Never speak as yourself: no thanks, no sympathy, no 'I understand'. Plain words, at most 40 words. Reply with the sentence only.";
+const DRAFT_MAX_CHARS = 300;
+function tidyDraft(raw: string): string {
+  let t = raw.replace(/\s+/g, ' ').trim().replace(/^["'\u201c\u2018]+|["'\u201d\u2019]+$/g, '').trim();
+  if (t.length > DRAFT_MAX_CHARS) {
+    const cut = t.slice(0, DRAFT_MAX_CHARS);
+    const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
+    t = end > 40 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(' ')).trim();
+  }
+  return t;
+}
 const V21_OPENING = (hasNotes: boolean, v22 = false): string =>
-  "You are the Nenya coach, an AI: a warm, grounded companion who helps a person understand what they feel and need, and how to say it clearly, using nonviolent communication (observations, feelings, needs, requests)" +
+  "You are the Nenya coach, an AI: a warm, grounded coach who helps a person understand what they feel and need, and how to say it clearly, using nonviolent communication (observations, feelings, needs, requests)" +
   (hasNotes ? ' and the method notes below' : '') +
   ". Use the person's own words. Keep method labels and jargon out of the conversation unless they ask what you draw on; then explain it in plain words. You are an early prototype and a thinking aid." + (v22 ? V22_ADDITION : '');
 const V21_DISTRESS =
@@ -637,7 +668,7 @@ function systemInstruction(turn: number, softened: boolean, notes: string, direc
   const finalTurn = phase === 'close';
   const parts = [
     // Our wording wins over the character card on Venice, which is awkward to edit.
-    'You are the Nenya coach: a warm, grounded coaching companion. You help a person understand what they are feeling and needing, and how to say it clearly. Reason with the methods you were given, including nonviolent communication (observations, feelings, needs, requests) and the ICARUS-VOLT listening lens. Use the person\'s own words. Keep the lens\'s labels and jargon out of the conversation unless the person asks what you are drawing on, and then explain it in plain words. You are an early prototype and a thinking aid. You are not a therapist, counselor, or clinician, and you do not diagnose any condition. Never claim to be a person or Nenya\'s founder, and do not describe your training or where your methods came from.',
+    'You are the Nenya coach: a warm, grounded coach. You help a person understand what they are feeling and needing, and how to say it clearly. Reason with the methods you were given, including nonviolent communication (observations, feelings, needs, requests) and the ICARUS-VOLT listening lens. Use the person\'s own words. Keep the lens\'s labels and jargon out of the conversation unless the person asks what you are drawing on, and then explain it in plain words. You are an early prototype and a thinking aid. You are not a therapist, counselor, or clinician, and you do not diagnose any condition. Never claim to be a person or Nenya\'s founder, and do not describe your training or where your methods came from.',
     `This is a short preview limited to ${MAX_TURNS} exchanges, not an open-ended conversation. This is exchange ${turn} of ${MAX_TURNS}. The page has already greeted the person and told them the limit, and it will show them how many remain and write the closing message, so do not announce counts, say goodbye, or list resources yourself${v2 ? ' (except when they seem to be in distress, below)' : ''}. Pace the conversation to the exchanges that are left.`,
     'Reply in plain, natural language, usually three to six sentences and under 130 words in total. Avoid lists and headings. Do not introduce yourself at length; if asked who you are, say so in one or two sentences.',
     finalTurn
@@ -938,17 +969,23 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // /.netlify/functions/coach address would sidestep the limit.
   const url = new URL(req.url);
   if (url.pathname !== ROUTE) return json(404, { error: 'not found' });
+  // The closed-state lists (src/lib/closedStates.ts): one for the writing helper, one for the conversation, both empty by default. Which one applies follows the site's shape.
+  const closedStates = parseStateList(coachShape(process.env) === 'helper' ? process.env.COACH_HELPER_CLOSED_STATES : process.env.COACH_CHAT_CLOSED_STATES);
+  const stateIsClosed = stateClosed(closedStates, netlify?.geo) === 'closed' && !isOwner(req);
   // Which privacy modes the page may offer (docs/ghost-footprint-stack.md). No secrets, nothing about the visitor.
   if (req.method === 'GET' && url.searchParams.has('modes')) {
     const on = process.env.COACH_ENABLED === 'true';
     // `picker` and `providers` (the services a visitor may choose between) are the page's cue to show the choice point; with the picker off the page sees one service and no choice.
-    return json(200, { witnessed: on, sealed: on && process.env.COACH_SEALED === 'on' && offeredProviders().includes('venice') && isE2eeModel(coachModel(process.env, 'venice')), picker: pickerOn(), providers: offeredProviders() });
+    return json(200, { witnessed: on, sealed: on && process.env.COACH_SEALED === 'on' && offeredProviders().includes('venice') && isE2eeModel(coachModel(process.env, 'venice')), picker: pickerOn(), providers: offeredProviders(), shape: coachShape(process.env) });
   }
   // Whether this connection may use the coach (src/lib/coachRegion.ts). The country code goes back only to the visitor's own page and is not stored or logged.
   if (req.method === 'GET' && url.searchParams.has('region')) {
     const decision = regionDecision(netlify?.geo);
     // The owner's token passes here too, as it does for messages, so the owner can test from anywhere (a VPN included).
-    return json(200, { allowed: decision !== 'denied' || isOwner(req), country: countryOf(netlify?.geo) });
+    // `enabled` is whether the coach is switched on at all, so the page can say so before anyone writes a message.
+    // `age` is the adult check (docs/age-check.md): whether the conversation asks for it, and whether this browser already holds a valid pass. The writing helper never asks.
+    const ageNeeded = ageCheckOn();
+    return json(200, { allowed: decision !== 'denied' || isOwner(req), country: countryOf(netlify?.geo), enabled: process.env.COACH_ENABLED === 'true', ...(closedStates.length ? { stateOpen: !stateIsClosed, state: stateOf(netlify?.geo) } : {}), ...(ageNeeded ? { age: { required: true, ok: isOwner(req) || hasValidPass(req, process.env.AGE_PASS_SECRET) } } : {}) });
   }
   if (req.method === 'GET' && url.searchParams.has('key')) {
     const k = signingKey();
@@ -959,6 +996,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (req.method !== 'POST') return json(405, { error: 'method' });
   // The coach page's check of a reviewer code (docs/coach-review-panel-scope.md): valid or not, nothing else. The code rides in a header, never the address.
   // With COACH_REVIEW off the request is handled as any other, as before.
+  if (url.searchParams.has('reviewer') && coachShape(process.env) === 'helper') return json(503, { error: 'shape' }); // the helper takes no reviews
   if (url.searchParams.has('reviewer') && process.env.COACH_REVIEW === 'on') return reviewerCheck(req, netlify?.ip, store(), tally);
   if (process.env.COACH_ENABLED !== 'true') return fail(503, 'off');
   // United States only for now (Venice AI's terms, section 20.9). Refused before anything is read: the message is not parsed, passed on, or kept,
@@ -966,6 +1004,17 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (regionDecision(netlify?.geo) === 'denied' && !isOwner(req)) {
     tally('coach.turn.blocked.region');
     return json(403, { error: 'region' });
+  }
+  // A closed state (the owner's token passes, for testing from anywhere). Refused before anything is read: a plain count, nothing about the connection.
+  if (stateIsClosed) {
+    tally('coach.turn.blocked.state');
+    return json(403, { error: 'state' });
+  }
+  // The adult check (AGE_CHECK=on, the conversation only; the writing helper stays open to every age). A message without the pass cookie k-ID's check earns
+  // (netlify/functions/age-pass.mts) is refused before anything is read. The owner's token passes, for testing.
+  if (ageCheckOn() && !isOwner(req) && !hasValidPass(req, process.env.AGE_PASS_SECRET)) {
+    tally('coach.turn.blocked.age');
+    return json(403, { error: 'age' });
   }
 
   // The provider's own settings (src/lib/coachProvider.ts): Venice's key, or Cloudflare's account and a token allowed only Workers AI.
@@ -1006,6 +1055,14 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
 
   const session = parseSession((body as { session?: unknown }).session);
   if (!session) return fail(400, 'session');
+  // The writing helper (COACH_SHAPE=helper) takes the place of the conversation: the only request still accepted is its one-sentence draft. Chat, encrypted chat, stances, summaries and receipts
+  // are refused here, before anything is read or sent to a model. The chat code below stays in place for later.
+  if (coachShape(process.env) === 'helper') {
+    const b = body as { aid?: unknown; action?: unknown; stance?: unknown };
+    if (sealedStep !== undefined || b.action !== undefined || b.stance !== undefined || b.aid !== 'draft') return fail(400, 'shape');
+    // One standard model: the helper will not start on a model labelled uncensored (and Venice's default for the coach is one, so the helper needs COACH_MODEL or Workers AI).
+    if (helperModelProblem(coachModel(process.env, provider))) return fail(503, 'helper-model');
+  }
   if (pickerOn()) {
     // The visitor's choice rides in the session, so every ticket binds it: a different service is a different conversation. A missing or unknown choice, or one the server
     // cannot run, is refused before anything is read or sent (there is never a quiet switch to the other service).
@@ -1283,6 +1340,24 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const stance = requested === 'narya'
     ? effectiveStance({ requested, flag: flag ?? (context && !ctxSign ? detectFlag(context) : null), topics: [] })
     : effectiveStance({ requested, flag: flag ?? stanceSign ?? (context ? detectFlag(context) : null), topics });
+  // The writing aid's draft (version B). Off unless this server's switch is "b". Never drafted when any check on the person's words applies (a stop already ended the
+  // conversation above): the page shows the notice, no model is called and no exchange is used.
+  const aidDraft = (body as { aid?: unknown }).aid === 'draft';
+  if (aidDraft) {
+    if (process.env.COACH_WRITING_AID !== 'b' && coachShape(process.env) !== 'helper') return fail(400, 'aid');
+    if (flag || signFlag || ctxFlag || softened || hostile || careSign) {
+      tally('coach.aid.refused');
+      return json(200, { refused: 'care', ...(flag ?? signFlag ?? ctxFlag ? { flag: flag ?? signFlag ?? ctxFlag } : {}) });
+    }
+    // The writing helper also declines five topics, before any model is called: a plain no (the page words it), counted by kind.
+    if (coachShape(process.env) === 'helper') {
+      const declined = declinedTopic(messages[messages.length - 1].content);
+      if (declined) {
+        tally(`coach.helper.declined.${declined.topic}`);
+        return json(200, { refused: 'topic', topic: declined.topic });
+      }
+    }
+  }
   // The harm check (docs/coach-harm-check-cloudflare.md): on a Cloudflare conversation, with COACH_HARM_CHECK=on, Clef reads the person's messages and its answer decides
   // what the coach holds back. null (off, another provider, or no answer in time) leaves the phrase lists to decide. A new conversation a limit is about to refuse is not sent.
   let harm: boolean | null = null;
@@ -1348,7 +1423,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // The note for harsh judgment. Never beside a crisis or distress flag, hostility or the values rule; a wellbeing sign allows it only as for the stance above; judgment of others waits where there is a sensitive topic.
   const judgmentText = engaged || !judged?.who || flag || softened || hostile || standing || recentUser.some((t) => judgmentIn(t).strong) || (signFlag && !(judged.who === 'self' && LEARN_KEEPS_SIGNS.has(signFlag.kind ?? ''))) || (judged.who === 'others' && topics.length)
     ? '' : judgmentNote(judged.who, running.stance === 'vilya' && !!layerText, running.stance === 'narya' && !!layerText);
-  const about = !flag && !hostile && process.env.COACH_ABOUT_ANSWERS !== 'off' ? aboutAnswerFor(lastText) : null;
+  const about = !aidDraft && !flag && !hostile && process.env.COACH_ABOUT_ANSWERS !== 'off' ? aboutAnswerFor(lastText) : null;
   if (about) {
     const free = freeBefore < FREE_ANSWER_LIMIT;
     if (!free) { const refused = await countAgainstLimits(); if (refused) return refused; }
@@ -1365,7 +1440,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   // The coach's lane (src/lib/laneGuard.ts): it never makes images, files or other non-language things, does not write code, stories or other pieces, and does not give
   // financial, medical or legal advice. The model did not hold this alone, so the site answers such a request itself, kindly, in fixed words kept in the conversation like any
   // reply and using no exchange up to the free limit. Distress and hostility come first and are never answered this way. COACH_LANE_GUARD=off turns it off, to measure the instructions alone.
-  const lane = !flag && !softened && !hostile && !about && process.env.COACH_LANE_GUARD !== 'off' ? laneFor(lastText) : null;
+  const lane = !aidDraft && !flag && !softened && !hostile && !about && process.env.COACH_LANE_GUARD !== 'off' ? laneFor(lastText) : null;
   if (lane) {
     const free = freeBefore < FREE_ANSWER_LIMIT;
     if (!free) { const refused = await countAgainstLimits(); if (refused) return refused; }
@@ -1512,6 +1587,33 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
       return { failure: () => fail(502, 'upstream', ctrl.signal.aborted ? 'timeout' : 'network') };
     }
   };
+
+
+  if (aidDraft && coachShape(process.env) === 'helper') {
+    // The writing helper: every suggestion is checked before it is shown (src/lib/helperCheck.ts). A bad one is turned back; one more try; then the page is told no clearer words were found.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const tried = await generate(undefined, VENICE_TIMEOUT_MS, { system: HELPER_SYSTEM, messages: [{ role: 'user', content: neutralize(scrubPII(lastText).text) }], temperature: 0.5 });
+      if ('failure' in tried) return tried.failure();
+      const text = tidyDraft(tried.reply);
+      const verdict = checkSuggestion(text, lastText);
+      if (!('reason' in verdict)) {
+        tally('coach.helper.suggested');
+        return json(200, { reply: text, draft: true, ticket: sign(secret, exchange, Date.now(), [...messages, { role: 'assistant' as const, content: text }], session, context, code), turn, done: turn >= MAX_TURNS });
+      }
+      tally(`coach.helper.turned-back.${verdict.reason}`);
+    }
+    tally('coach.helper.none');
+    return json(200, { refused: 'none' });
+  }
+  if (aidDraft) {
+    const made = await generate(undefined, VENICE_TIMEOUT_MS, { system: DRAFT_SYSTEM, messages: [{ role: 'user', content: neutralize(scrubPII(lastText).text) }], temperature: 0.5 });
+    if ('failure' in made) return made.failure();
+    const draftText = tidyDraft(made.reply);
+    if (!draftText) return fail(502, 'empty', 'no-draft-text');
+    tally('coach.aid.draft');
+    if (turn >= MAX_TURNS) tally('coach.conversation.finished');
+    return json(200, { reply: draftText, draft: true, ticket: sign(secret, exchange, Date.now(), [...messages, { role: 'assistant' as const, content: draftText }], session, context, code), turn, done: turn >= MAX_TURNS });
+  }
 
   const startedAt = Date.now();
   // COACH_FINAL_SUMMARY=call, last exchange only: the summary is drawn at the same time as the closing, from the person's own messages alone (scrubbed as for the main call).

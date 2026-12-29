@@ -5,8 +5,14 @@
 import { tokenMatches } from './ownerAuth.ts';
 import { hasOwnerRole } from './ownerAccess.ts';
 
-export async function ownerAllowed(req: Request, getUser: () => Promise<{ roles?: unknown } | null>): Promise<boolean> {
-  if (tokenMatches(req.headers.get('x-nenya-owner'), process.env.COACH_OWNER_TOKEN_HASH)) return true;
+export async function ownerAllowed(
+  req: Request,
+  getUser: () => Promise<{ roles?: unknown } | null>,
+  onWrongToken?: (token: string) => Promise<void>,
+): Promise<boolean> {
+  const token = req.headers.get('x-nenya-owner');
+  if (tokenMatches(token, process.env.COACH_OWNER_TOKEN_HASH)) return true;
+  if (token && onWrongToken) await onWrongToken(token);
   try {
     return hasOwnerRole(await getUser());
   } catch {

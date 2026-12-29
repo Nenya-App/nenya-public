@@ -7,6 +7,7 @@ export const GROUPS: { title: string; match: (e: string) => boolean }[] = [
   { title: 'Lenses', match: (e) => e.startsWith('lens.') },
   { title: 'Screens shown', match: (e) => e.startsWith('page.view.') },
   { title: 'Reports and messages', match: (e) => e.startsWith('submission.') },
+  { title: 'Decoys', match: (e) => e.startsWith('decoy.') },
   { title: 'Guestbook', match: (e) => e.startsWith('guestbook.') },
 ];
 
@@ -42,6 +43,8 @@ const LABELS: Record<string, string> = {
   'coach.report.review': 'Transcripts sent with a reviewer\'s scores',
   'coach.report.review.serious': 'Reviews marking a serious problem',
   'coach.review.accepted': 'Reviews accepted by the owner',
+  'decoy.code-tried.owner': 'Fake owner tokens (from a decoy) tried',
+  'decoy.code-tried.reviewer': 'Fake reviewer codes (from a decoy) tried',
   'coach.reviewer.check.valid': 'Reviewer codes checked: valid',
   'coach.reviewer.check.invalid': 'Reviewer codes checked: not valid',
   'coach.reviewer.check.limited': 'Reviewer code checks refused: too many wrong codes today',

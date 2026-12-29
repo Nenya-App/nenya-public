@@ -2,10 +2,12 @@
 // token's SHA-256 is in COACH_OWNER_TOKEN_HASH) or to a signed-in Netlify Identity user with the Owner role. It returns plain daily totals (see src/lib/counters.ts): numbers by
 // event name and day, and nothing else. A wrong or missing token gets the same bare 401, whatever the reason.
 import { getStore } from '@netlify/blobs';
-import { ALL_EVENTS, readRange, recentDays, type RangeStore } from '../../src/lib/counters.ts';
-import { capDay } from '../../src/lib/dailyCap.ts';
+import { noticeDecoyCode } from '../../src/lib/decoyCheck.ts';
+import { ALL_EVENTS, addCount, readRange, recentDays, type RangeStore } from '../../src/lib/counters.ts';
+import { capDay, type CounterStore } from '../../src/lib/dailyCap.ts';
 import { getUser } from '@netlify/identity';
 import { ownerAllowed } from '../../src/lib/ownerGate.ts';
+import { readMonth } from '../../src/lib/monthlySave.ts';
 import { storeNameFrom } from '../../src/lib/originHosts.ts';
 
 const ROUTE = '/api/stats';
@@ -23,7 +25,9 @@ export const __useUserForTests = (f: (() => Promise<{ roles?: string[] } | null>
   userOverride = f;
 };
 // The owner token in the header, or a signed-in Identity user with the Owner role (see src/lib/ownerGate.ts).
-const allowed = (req: Request): Promise<boolean> => ownerAllowed(req, (userOverride ?? getUser) as () => Promise<{ roles?: unknown } | null>);
+const allowed = (req: Request): Promise<boolean> => ownerAllowed(req, (userOverride ?? getUser) as () => Promise<{ roles?: unknown } | null>, (t) =>
+  noticeDecoyCode('nenya_owner', t, (e) => addCount(privateStore() as unknown as CounterStore, e)),
+);
 
 const json = (status: number, body: unknown): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -34,6 +38,12 @@ export default async (req: Request): Promise<Response> => {
   if (req.method !== 'GET') return json(405, { error: 'method' });
   if (!(await allowed(req))) return json(401, { error: 'no' });
 
+  // A month's saved copy (src/lib/monthlySave.ts), for the yearly report: ?month=YYYY-MM. Same owner check as above.
+  const month = url.searchParams.get('month');
+  if (month) {
+    const saved = await readMonth(privateStore() as unknown as Parameters<typeof readMonth>[0], month);
+    return saved ? json(200, saved) : json(404, { error: 'none' });
+  }
   const asked = Number.parseInt(url.searchParams.get('days') ?? '', 10);
   const n = Math.min(60, Math.max(1, Number.isFinite(asked) ? asked : 30));
   const days = recentDays(n);

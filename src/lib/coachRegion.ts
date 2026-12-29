@@ -10,6 +10,7 @@ export const COACH_COUNTRIES: readonly string[] = ['US', 'PR', 'GU', 'VI', 'AS',
 
 export interface HostGeo {
   country?: { code?: string };
+  subdivision?: { code?: string; name?: string };
 }
 
 export type RegionDecision =

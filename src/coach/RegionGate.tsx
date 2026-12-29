@@ -4,13 +4,17 @@ import { Button } from '../app/components/ui/button';
 import { ArrowLeft, Wind } from 'lucide-react';
 import { IpExplainer } from './IpExplainer';
 import { OWNER_TOKEN_KEY } from '../lib/deviceMemory';
+import { CoachOffNotice } from './CoachOffNotice';
+import { StateNotice } from './StateNotice';
+import { coachShape } from '../lib/coachShape';
+import { AgeGate } from './AgeGate';
 
 import { MinimalFooter } from '../app/components/MinimalFooter';
 import { AboutPageLink } from '../app/components/AboutPageLink';
 // The coach is open only to connections our host places in the United States (src/lib/coachRegion.ts). The page asks the
 // server once; the server enforces it on every message regardless, so a failed check here simply lets the page continue.
 
-type State = { kind: 'checking' } | { kind: 'allowed' } | { kind: 'denied'; country: string | null };
+type State = { kind: 'checking' } | { kind: 'allowed' } | { kind: 'off' } | { kind: 'denied'; country: string | null } | { kind: 'state' } | { kind: 'age' };
 
 export function countryName(code: string | null): string | null {
   if (!code) return null;
@@ -25,6 +29,7 @@ export function countryName(code: string | null): string | null {
 // `footer`: the page that holds the gate has no footer of its own to put under the notice (the app's coach screen), so the notice carries the small one.
 export function RegionGate({ children, onBack, onBreathe, footer = false }: { children: ReactNode; onBack?: () => void; onBreathe?: () => void; footer?: boolean }) {
   const [state, setState] = useState<State>({ kind: 'checking' });
+  const helperShape = coachShape(import.meta.env, 'VITE_COACH_SHAPE') === 'helper';
   useEffect(() => {
     let on = true;
     // The owner's token, if this browser has one, goes with the check (the same header the coach's messages carry), so the owner is let through anywhere.
@@ -37,9 +42,10 @@ export function RegionGate({ children, onBack, onBreathe, footer = false }: { ch
     }
     fetch('/api/coach?region', { cache: 'no-store', headers })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: { allowed?: boolean; country?: string | null } | null) => {
+      .then((j: { allowed?: boolean; country?: string | null; enabled?: boolean; stateOpen?: boolean; age?: { required?: boolean; ok?: boolean } } | null) => {
         if (!on) return;
-        setState(j && j.allowed === false ? { kind: 'denied', country: j.country ?? null } : { kind: 'allowed' });
+        // Off for everyone comes first: nobody is told about a country when the coach is not running at all.
+        setState(j && j.enabled === false ? { kind: 'off' } : j && j.allowed === false ? { kind: 'denied', country: j.country ?? null } : j && j.stateOpen === false ? { kind: 'state' } : j?.age?.required && !j.age.ok ? { kind: 'age' } : { kind: 'allowed' });
       })
       .catch(() => on && setState({ kind: 'allowed' }));
     return () => {
@@ -53,6 +59,9 @@ export function RegionGate({ children, onBack, onBreathe, footer = false }: { ch
       </p>
     );
   }
+  if (state.kind === 'off') return <CoachOffNotice onBack={onBack} onBreathe={onBreathe} footer={footer} />;
+  if (state.kind === 'state') return <StateNotice what={helperShape ? 'The writing helper' : 'The coach'} onBack={onBack} onBreathe={onBreathe} />;
+  if (state.kind === 'age') return <AgeGate onPass={() => setState({ kind: 'allowed' })} onBack={onBack} onBreathe={onBreathe} />;
   if (state.kind === 'denied') return <RegionNotice country={state.country} onBack={onBack} onBreathe={onBreathe} footer={footer} />;
   return <>{children}</>;
 }

@@ -13,7 +13,7 @@ ok('the sentence is added after what is already in the box, with one space, and 
 import { readFileSync } from 'node:fs';
 {
   const demo = readFileSync('src/coach/CoachDemo.tsx', 'utf8'), sb = readFileSync('src/coach/SentenceBuilder.tsx', 'utf8');
-  ok('Stretch shows the sentence builder and the other two keep the word panel', /stretchAvailable && stance === 'narya' && \(\s*<SentenceBuilder/.test(demo) && /!\(stretchAvailable && stance === 'narya'\) && \(\s*<WordPanel/.test(demo));
+  ok('Stretch (and the writing aid, version A) show the sentence builder and the other two keep the word panel', /builderShown && \(\s*<SentenceBuilder/.test(demo) && /!builderShown && \(\s*<WordPanel/.test(demo) && /const builderShown = \(stretchAvailable && stance === 'narya'\) \|\|/.test(demo));
   ok('the judgment question starts on and can be dismissed (Stop pointing these out)', /useState\(false\);\s*\n\s*const \[side/.test(sb) && /const nudge = cuesOff \? null/.test(sb) && /Stop pointing these out/.test(sb));
   ok('the builder sends nothing and says so (no fetch, no model)', !/fetch\(|\/api\//.test(sb) && /Nothing you fill in is sent until you send your message/.test(sb));
   ok('every blank has a label, a hint and a 44 px target', (sb.match(/htmlFor=/g) ?? []).length === 1 && /aria-describedby/.test(sb) && !/min-h-9|h-8\b/.test(sb));
