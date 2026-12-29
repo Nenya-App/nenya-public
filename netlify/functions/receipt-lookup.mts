@@ -3,6 +3,9 @@
 // was logged or nothing. Same gate as the numbers (see src/lib/ownerGate.ts); a wrong or missing credential is a bare 401.
 import { getStore } from '@netlify/blobs';
 import { getUser } from '@netlify/identity';
+import { noticeDecoyCode } from '../../src/lib/decoyCheck.ts';
+import { addCount } from '../../src/lib/counters.ts';
+import type { CounterStore } from '../../src/lib/dailyCap.ts';
 import { ownerAllowed } from '../../src/lib/ownerGate.ts';
 import { findReceipt, RECEIPT_KEEP_DAYS, type ReceiptListStore } from '../../src/lib/receiptLog.ts';
 import { storeNameFrom } from '../../src/lib/originHosts.ts';
@@ -28,7 +31,8 @@ export default async (req: Request): Promise<Response> => {
   const url = new URL(req.url);
   if (url.pathname !== ROUTE) return json(404, { error: 'not found' });
   if (req.method !== 'POST') return json(405, { error: 'method' });
-  if (!(await ownerAllowed(req, (userOverride ?? getUser) as () => Promise<{ roles?: unknown } | null>))) return json(401, { error: 'no' });
+  const fake = (t: string) => noticeDecoyCode('nenya_owner', t, (e) => addCount(privateStore() as unknown as CounterStore, e));
+  if (!(await ownerAllowed(req, (userOverride ?? getUser) as () => Promise<{ roles?: unknown } | null>, fake))) return json(401, { error: 'no' });
 
   let hash = '';
   try {

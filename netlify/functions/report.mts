@@ -5,6 +5,7 @@
 // (so what is read is what was signed), with a `checked` field only this function can produce (an HMAC of the hash under
 // the ticket secret) and whether the receipt is in the 30-day log. A valid transcript is kept in the site's private store (never in the form, never in logs or counts) together with a small record of the choices the person
 // made (src/lib/transcriptPolicy.ts), keyed by its fingerprint; the owner's notification email carries only the fingerprint and the choices.
+import { noticeDecoyCode } from '../../src/lib/decoyCheck.ts';
 import { coachShape } from '../../src/lib/coachShape.ts';
 import { getStore } from '@netlify/blobs';
 import { createHmac } from 'node:crypto';
@@ -98,7 +99,10 @@ export default async (req: Request): Promise<Response> => {
   let review: StoredReview | undefined;
   if (body.review !== undefined && process.env.COACH_REVIEW === 'on') {
     const reviewer = reviewerFor(req.headers.get('x-nenya-reviewer'));
-    if (!reviewer) return refuse('reviewer');
+    if (!reviewer) {
+      await noticeDecoyCode('nenya_reviewer', req.headers.get('x-nenya-reviewer'), count);
+      return refuse('reviewer');
+    }
     const parsed = parseReview(body.review);
     if (!parsed) return refuse('review');
     review = { ...parsed, reviewer };

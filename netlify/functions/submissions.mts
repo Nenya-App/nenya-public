@@ -2,6 +2,7 @@
 // token or a signed-in Identity user with the Owner role. Nothing is logged.
 import { getStore } from '@netlify/blobs';
 import { getUser } from '@netlify/identity';
+import { noticeDecoyCode } from '../../src/lib/decoyCheck.ts';
 import { storeNameFrom } from '../../src/lib/originHosts.ts';
 import { ownerAllowed } from '../../src/lib/ownerGate.ts';
 import { addCount } from '../../src/lib/counters.ts';
@@ -21,7 +22,8 @@ const json = (status: number, body: unknown): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 export default async (req: Request): Promise<Response> => {
-  if (!(await ownerAllowed(req, (userOverride ?? getUser) as () => Promise<{ roles?: unknown } | null>))) return json(401, { error: 'no' });
+  const fake = (t: string) => noticeDecoyCode('nenya_owner', t, (e) => addCount(store() as unknown as CounterStore, e));
+  if (!(await ownerAllowed(req, (userOverride ?? getUser) as () => Promise<{ roles?: unknown } | null>, fake))) return json(401, { error: 'no' });
   const st = store();
   if (req.method === 'GET') {
     const { blobs } = await st.list({ prefix: PREFIX });

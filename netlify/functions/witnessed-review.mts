@@ -10,6 +10,8 @@
 // Approving writes the reviewed copy to the store the public page reads, and deletes the signed original from the waiting store (it is no longer needed).
 import { getStore } from '@netlify/blobs';
 import { getUser } from '@netlify/identity';
+import { noticeDecoyCode } from '../../src/lib/decoyCheck.ts';
+import type { CounterStore } from '../../src/lib/dailyCap.ts';
 import { ownerAllowed } from '../../src/lib/ownerGate.ts';
 import { storeNameFrom } from '../../src/lib/originHosts.ts';
 import { anonymize, reviewProblem, stopLevelFlagged, type PublicItem } from '../../src/lib/publicCopy.ts';
@@ -30,7 +32,8 @@ const json = (status: number, body: unknown): Response => new Response(JSON.stri
 export default async (req: Request): Promise<Response> => {
   if (new URL(req.url).pathname !== ROUTE) return json(404, { error: 'not found' });
   if (req.method !== 'POST') return json(405, { error: 'method' });
-  if (!(await ownerAllowed(req, (userOverride ?? getUser) as () => Promise<{ roles?: unknown } | null>))) return json(401, { error: 'no' });
+  const fake = (t: string) => noticeDecoyCode('nenya_owner', t, (e) => addCount(store() as unknown as CounterStore, e));
+  if (!(await ownerAllowed(req, (userOverride ?? getUser) as () => Promise<{ roles?: unknown } | null>, fake))) return json(401, { error: 'no' });
   let body: { action?: unknown; hash?: unknown; items?: unknown };
   try { body = await req.json(); } catch { return json(400, { error: 'json' }); }
   const s = store();

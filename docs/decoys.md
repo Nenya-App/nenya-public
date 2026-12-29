@@ -13,6 +13,12 @@ honeypot (its own database) with a clearly labelled decoy. Code: `src/lib/decoyF
    first: set them for the preview deploy context only. Set for all contexts, a merge to `main` switches it on.
 3. Approve the privacy wording below and put it in the Terms **before** switching on the live site.
 
+## Fake codes tried at the real checks
+The decoys hand out fake owner tokens and reviewer codes. When a wrong one of that shape is typed at the reviewer
+check (the coach page, or sending a review) or at an owner-only endpoint, the site sends the honeypot its hash, never
+the value. If it was a fake, a plain daily total goes up on the admin page. The visitor sees the same answer as for
+any wrong code. The reviewer check only exists with `COACH_REVIEW=on`. Code: `src/lib/decoyCheck.ts`.
+
 ## What is sent and kept
 Sent: the address and query, method, up to 8 KB of the body, the browser or tool name, content type and any
 authorization headers, and the visitor's IP address. Cookies are not sent. Kept by the honeypot: labels for the kind
@@ -22,7 +28,8 @@ day. No IP address or request text is stored. Kept 30 days; hashes of the fake c
 ## Proposed wording, not approved
 "A few addresses on this site are decoys that only automated probes look for. A request to one of them is passed, with your IP
 address, to a separate service that records what kind of probe it was, not who made it. It keeps no IP address, and the record is
-deleted after 30 days."
+deleted after 30 days. If a wrong reviewer code or owner token is typed, a one-way code of it is sent to the same
+service to see whether it is one of its fakes."
 
 ## Not checked
 Netlify usage cost of bot traffic (the site's own rate-limit rule may not cover these addresses), and whether slow
