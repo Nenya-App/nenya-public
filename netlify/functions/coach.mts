@@ -30,6 +30,7 @@
 import { regionDecision, countryOf, type HostGeo } from '../../src/lib/coachRegion.ts';
 import { parseStateList, stateClosed, stateOf } from '../../src/lib/closedStates.ts';
 import { coachShape } from '../../src/lib/coachShape.ts';
+import { hasValidPass } from '../../src/lib/agePass.ts';
 import { checkSuggestion } from '../../src/lib/helperCheck.ts';
 import { helperModelProblem } from '../../src/lib/helperModel.ts';
 import { declinedTopic } from '../../src/lib/helperTopics.ts';
@@ -532,6 +533,9 @@ async function humanCheck(req: Request, token: unknown, tally: (e: string) => vo
 
 // The site owner's token (COACH_OWNER_TOKEN_HASH holds the SHA-256 of it, so the secret itself is never in the
 // environment) lifts the per-connection allowance only, never the site-wide cap or the per-minute limit.
+/** The adult check applies to the conversation only: on with AGE_CHECK=on, and never in the writing helper's shape. */
+const ageCheckOn = (): boolean => process.env.AGE_CHECK === 'on' && coachShape(process.env) !== 'helper';
+
 function isOwner(req: Request): boolean {
   return tokenMatches(req.headers.get('x-nenya-owner'), process.env.COACH_OWNER_TOKEN_HASH);
 }
@@ -977,7 +981,9 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     const decision = regionDecision(netlify?.geo);
     // The owner's token passes here too, as it does for messages, so the owner can test from anywhere (a VPN included).
     // `enabled` is whether the coach is switched on at all, so the page can say so before anyone writes a message.
-    return json(200, { allowed: decision !== 'denied' || isOwner(req), country: countryOf(netlify?.geo), enabled: process.env.COACH_ENABLED === 'true', ...(closedStates.length ? { stateOpen: !stateIsClosed, state: stateOf(netlify?.geo) } : {}) });
+    // `age` is the adult check (docs/age-check.md): whether the conversation asks for it, and whether this browser already holds a valid pass. The writing helper never asks.
+    const ageNeeded = ageCheckOn();
+    return json(200, { allowed: decision !== 'denied' || isOwner(req), country: countryOf(netlify?.geo), enabled: process.env.COACH_ENABLED === 'true', ...(closedStates.length ? { stateOpen: !stateIsClosed, state: stateOf(netlify?.geo) } : {}), ...(ageNeeded ? { age: { required: true, ok: isOwner(req) || hasValidPass(req, process.env.AGE_PASS_SECRET) } } : {}) });
   }
   if (req.method === 'GET' && url.searchParams.has('key')) {
     const k = signingKey();
@@ -1001,6 +1007,12 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (stateIsClosed) {
     tally('coach.turn.blocked.state');
     return json(403, { error: 'state' });
+  }
+  // The adult check (AGE_CHECK=on, the conversation only; the writing helper stays open to every age). A message without the pass cookie k-ID's check earns
+  // (netlify/functions/age-pass.mts) is refused before anything is read. The owner's token passes, for testing.
+  if (ageCheckOn() && !isOwner(req) && !hasValidPass(req, process.env.AGE_PASS_SECRET)) {
+    tally('coach.turn.blocked.age');
+    return json(403, { error: 'age' });
   }
 
   // The provider's own settings (src/lib/coachProvider.ts): Venice's key, or Cloudflare's account and a token allowed only Workers AI.

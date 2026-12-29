@@ -33,10 +33,12 @@ export interface LegalPart {
 export const LEGAL_TITLE = 'Terms of Use & Privacy Policy';
 
 /** The effective date for a given set of switches. A function declaration, so it can be used above and by src/lib/termsDate.ts. */
-export function termsDateFor(on: { picker: boolean; workersAi: boolean; cells: boolean; greenpt?: boolean; healthConsent?: boolean }): string {
+export function termsDateFor(on: { picker: boolean; workersAi: boolean; cells: boolean; greenpt?: boolean; healthConsent?: boolean; ageCheck?: boolean }): string {
   // December 27, 2026, whatever the switches (owner, 2026-12-27): the coach demo is for people 18 and older only, with no allowance for a younger person with a parent's or guardian's consent (Sections 2, 15 and 19), and Section 15 says it uses AI and is not a person. The date moves and everyone is asked to agree again. The outgoing text is archived in docs/legal/archive/terms-and-privacy-until-2026-12-27.md
   // Before this: December 21 (Section 15 corrections), December 18 (vehicle warning; never reached the live site), December 15 (messages in other languages), picker December 14, Workers AI December 8, cells November 28, otherwise November 27.
   // GreenPT and health consent stay later than the base date: December 28 and December 29.
+  // December 30, 2026, in a build with the adult check (VITE_AGE_CHECK=on, set together with the server's AGE_CHECK=on; docs/age-check.md): the coach asks visitors to show through k-ID that they are adults, k-ID is a new company that receives their email and proof of age, and Nenya sets one small cookie after a pass (Sections 15 and 16), so everyone is asked to agree again. Kept later than the other dates. Without it the text and date are the same as before; there is no outgoing text to archive for this change.
+  if (on.ageCheck) return 'December 30, 2026';
   // December 29, 2026, in a build with the separate consent box for health information (VITE_HEALTH_CONSENT=on; docs/coach-health-consent-design.md): everyone is asked to agree again. Kept later than the base date.
   if (on.healthConsent) return 'December 29, 2026';
   // December 28, 2026, in a build that offers GreenPT as a third service (owner, 2026-12-16; VITE_COACH_GREENPT=on with the picker): GreenPT is a new company that receives people's words, so everyone is asked to agree again. Kept later than the base date. Without it the date is the base date.
@@ -76,11 +78,13 @@ const WORKERS_AI = import.meta.env?.VITE_COACH_PROVIDER === 'workers-ai';
 // The outgoing text is the December 8 text, archived in docs/legal/archive/terms-and-privacy-until-2026-12-14.md.
 const PICKER = import.meta.env?.VITE_COACH_PICKER === 'on';
 const HEALTH_CONSENT = import.meta.env?.VITE_HEALTH_CONSENT === 'on';
+/** The coach asks for a k-ID adult check (VITE_AGE_CHECK=on, with the server's AGE_CHECK=on; docs/age-check.md). */
+const AGE_CHECK = import.meta.env?.VITE_AGE_CHECK === 'on';
 /** GreenPT is offered as a third service (VITE_COACH_GREENPT=on, with the picker, set together with the server's GREENPT_API_KEY). */
 const GREENPT = PICKER && import.meta.env?.VITE_COACH_GREENPT === 'on';
 const SERVICES_OR = GREENPT ? 'Venice AI, Cloudflare’s Workers AI or GreenPT' : 'Venice AI or Cloudflare’s Workers AI';
 // The date is December 15, 2026 in every build (see termsDateFor above): the text about messages in other languages is unconditional. The functions work out the same date (src/lib/termsDate.ts).
-export const LEGAL_EFFECTIVE_DATE = termsDateFor({ picker: PICKER, workersAi: WORKERS_AI, cells: CELLS, greenpt: GREENPT, healthConsent: HEALTH_CONSENT });
+export const LEGAL_EFFECTIVE_DATE = termsDateFor({ picker: PICKER, workersAi: WORKERS_AI, cells: CELLS, greenpt: GREENPT, healthConsent: HEALTH_CONSENT, ageCheck: AGE_CHECK });
 // November 28, 2026 (owner approved the sentence): Section 15 says breathing and look choices can be sent with a shared report, shown only in a build with VITE_BREATHING_SHARE=on, which today is
 // the dev preview alone. The date is not moved by the switch (the function that signs agreements cannot see page switches). BEFORE it is turned on for the live site, move the effective date for
 // everyone, archive the outgoing text, and add the row in docs/legal/README.md.
@@ -288,6 +292,11 @@ export const LEGAL_PARTS: LegalPart[] = [
           { heading: 'Other checks', paragraphs: [
             'A message that tries to give the coach instructions or change how it works (such as asking it to ignore its rules or reveal its setup) is not sent, and you can reword it. A message too short or unclear to read (a single word, a slip of the keys) is not sent and does not use a turn; your text stays in the box. That check never applies to a message that mentions distress or danger. These checks are simple and can be wrong. Under some replies a “This was a mistake” link lets you tell us a check was wrong; pressing it adds one to a daily total (Section 13) and sends nothing about your message.',
           ] },
+          ...(AGE_CHECK ? [{ heading: 'Adult check', paragraphs: [
+            'Before the conversation opens, you show that you are an adult, 18 or older, through k-ID (k-id.com), a company that checks ages. This applies only to the conversational coach. The breathing tool, the writing helper and the rest of Nenya need no check. When you press “Start the adult check”, your browser loads k-ID’s code and talks to k-ID directly. k-ID asks for your email, sends you a link, and on its page you choose a way to show your age: a selfie (an age estimate from your face), a photo ID, or an age key (a digital proof of age). Your email and what you show go to k-ID, not to us, and k-ID handles them under its own privacy policy (https://k-id.com/privacy-policy), which we do not control. k-ID learns that the check was for Nenya’s coach. On the live site, k-ID’s code also runs Google reCAPTCHA, a check that tells people from automated traffic; it receives your IP address and signals from your browser and may set its own cookie, under Google’s terms.',
+            'When k-ID has a result, your browser sends our server a one-time token. Our server sends it to k-ID with our secret key and learns whether you are an adult. k-ID’s record of your checked age comes back with the answer, and it may include your birth date. We use it to decide yes or no and keep none of it: not the token, your email, your photo, your ID, your birth date or your age. If the answer is yes, our server sets one cookie in your browser (Section 16), and the coach accepts your messages while it lasts. A message without it is refused before it is read. If k-ID cannot confirm that you are an adult, the coach stays closed to you.',
+            'A check like this is not a guarantee: someone can use another person’s phone or ID, and a mistake by k-ID or by us can let a person in or keep an adult out. A pass does not make the coach safe or suitable for you, and the rest of these Terms still apply.',
+          ] }] : []),
           { heading: 'Check for automated traffic', paragraphs: [
             'Before your first message in a conversation, the page runs Cloudflare Turnstile, a check that tells people from automated traffic. Usually you will not see it; sometimes it asks you to tick a box. To do this, Cloudflare receives your IP address and signals from your browser and connection, which Cloudflare lists as the “TLS fingerprint”, the User-Agent header and the site’s key and address, under its own Turnstile privacy policy (https://www.cloudflare.com/turnstile-privacy-policy/), which we do not control. Our server receives only a single-use token, sends it to Cloudflare with our key (not your address and nothing of what you write), and learns only whether the check passed. We do not store the result and do not log it. For now the result is not enforced: if the check fails or cannot load (some blockers stop it), you can still try sending. If we start enforcing it, we will say so here first. Later messages in the same conversation need no check. Cloudflare may process this data outside your country.',
           ] },
@@ -316,7 +325,9 @@ export const LEGAL_PARTS: LegalPart[] = [
         number: 16,
         heading: 'What stays on your device',
         paragraphs: [
-          'Nenya sets no cookies and uses no fingerprinting. The one exception is the coach demo’s check for automated traffic (Section 15): Cloudflare’s check, not ours, reads signals from your browser and connection before your first message, and may store data for its own check inside its frame; we receive none of it. If you find a cookie from this domain that isn’t explained here, tell us.',
+          AGE_CHECK
+            ? 'Nenya sets no tracking cookies and uses no fingerprinting. There are two exceptions, both on the coach demo (Section 15). First, Cloudflare’s check for automated traffic, not ours, reads signals from your browser and connection before your first message, and may store data for its own check inside its frame; we receive none of it. Second, after you pass the adult check, our server sets one small cookie named nenya_age. It says only that the check was passed, holds no name, email or birth date, is sent only to our coach, cannot be read by the page’s own scripts, and expires after 30 days; clearing it means doing the check again. While you do the check, k-ID and Google may set their own cookies, which we neither read nor control. If you find a cookie from this domain that isn’t explained here, tell us.'
+            : 'Nenya sets no cookies and uses no fingerprinting. The one exception is the coach demo’s check for automated traffic (Section 15): Cloudflare’s check, not ours, reads signals from your browser and connection before your first message, and may store data for its own check inside its frame; we receive none of it. If you find a cookie from this domain that isn’t explained here, tell us.',
           ...(TERMS_FIRST ? ['If you decline, nothing about you is counted or kept by us, and nothing is sent. Our web host still keeps its ordinary connection logs (Section 13), as it does for any visit.'] : []),
         ],
         bullets: [

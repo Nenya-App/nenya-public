@@ -225,6 +225,7 @@ docs/legal/           Archive of earlier versions of the Terms and Privacy Polic
 | Coach | `mistake.mts` | `/api/mistake`: "This was a mistake", a count by kind |
 | Coach | `card-drafts.mts` | `/api/card-drafts`: draft learning cards, dev sites only (behind `COACH_CARD_DRAFTS`) |
 | Coach | `terms-agree.mts` | `/api/terms-agree`: signs a note of the visitor's agreement to the Terms; stores nothing |
+| Coach | `age-pass.mts` | `/api/age-pass`: turns k-ID's adult check into the coach's signed pass cookie; stores nothing (behind `AGE_CHECK`; `docs/age-check.md`) |
 | Coach | `coach-cleanup.mts` | Daily: deletes old connection records and 30-day receipt records |
 | Coach | `canary-nightly.mts` | Every minute 23:00-23:59 UTC (off unless `COACH_CANARY=on`): plays a few invented persona cases through the coach on Workers AI, saves its place, and writes a nightly digest to the private store; only the day's unused Neurons, at most 3,000; touches no visitor data |
 | Transcripts | `report.mts` | `/api/report`: accepts a genuine signed transcript a person chooses to send |

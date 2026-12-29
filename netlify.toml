@@ -116,8 +116,9 @@
     #
     # Notes on each directive:
     #
-    # script-src 'self' https://challenges.cloudflare.com
-    #   Only self-hosted scripts, plus Cloudflare Turnstile (the coach's humanity check). Turnstile's script
+    # script-src 'self' https://challenges.cloudflare.com + Google reCAPTCHA (www.google.com/recaptcha, www.gstatic.com/recaptcha)
+    #   Only self-hosted scripts, plus Cloudflare Turnstile (the coach's humanity check) and, only after a visitor presses
+    #   "Start the adult check" on the coach's screen, the bot check k-ID's live key runs (docs/age-check.md; src/coach/KidFlow.tsx). Turnstile's script
     #   is loaded only by the coach, before the first message, and only when the build has a Turnstile site
     #   key (src/coach/useHumanCheck.ts); no other page loads it. No inline scripts exist in this build.
     #   UPGRADE PATH: Install the Netlify CSP Nonce extension in the dashboard
@@ -142,12 +143,12 @@
     #   report export.
     #   blob: kept for any future canvas/file export path.
     #
-    # connect-src 'self'
-    #   No external API calls. Venice AI opens in a new tab (navigation),
-    #   not a fetch/XHR, so it does not need to be listed here.
+    # connect-src 'self' + k-ID (kai-api.k-id.com, and its test address kai-api.test.k-id.com) + reCAPTCHA
+    #   Only the coach's adult check (src/coach/KidFlow.tsx) calls k-ID from the browser, after the visitor starts it. No other
+    #   external API calls. Venice AI opens in a new tab (navigation), not a fetch/XHR, so it does not need to be listed here.
     #
-    # frame-src https://challenges.cloudflare.com + frame-ancestors 'none'
-    #   The only frame the site embeds is Turnstile's widget, on the coach. The site cannot be framed.
+    # frame-src https://challenges.cloudflare.com + reCAPTCHA + frame-ancestors 'none'
+    #   The only frames the site embeds are Turnstile's widget and, on the adult check's live key, reCAPTCHA's, both on the coach. The site cannot be framed.
     #
     # worker-src 'none'
     #   No Web Workers or Service Workers in use.
@@ -159,7 +160,7 @@
     # manifest-src 'self'
     #   Web app manifest served from same origin.
     #
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; worker-src 'none'; form-action 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://kai-api.k-id.com https://kai-api.test.k-id.com https://www.google.com/recaptcha/; frame-src https://challenges.cloudflare.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; frame-ancestors 'none'; worker-src 'none'; form-action 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'"
 
     # ── CSP violation reporting ───────────────────────────────────────────────
     # Violations log automatically once the Netlify CSP extension is enabled

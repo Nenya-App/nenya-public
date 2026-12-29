@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@huggingface/tokenizers": "^0.2.0",
+    "@k-id/core-react": "1.0.1",
     "@netlify/blobs": "^11.1.7",
     "@netlify/identity": "^2.0.1",
     "@noble/curves": "^1.9.7",
