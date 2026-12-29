@@ -1,6 +1,6 @@
 # Decoy addresses
 
-**Status (2026-12-28): built, not switched on.** With no settings the edge function does nothing.
+**Status (2026-12-29): to be switched on for nenya.biz with release 1.2.0 (owner).** With no settings the edge function does nothing.
 
 Bots probe addresses such as `/.env` and `/wp-login.php`. With this on, those requests are answered by a separate
 honeypot (its own database) with a clearly labelled decoy. Code: `src/lib/decoyForward.ts`,

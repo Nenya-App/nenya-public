@@ -271,10 +271,11 @@ Some of what is listed below reached the live site in earlier merges without the
 - The coach says it is switched off before anyone writes a message.
 - New About pages: "What AI Is, and How the Coach Uses It" and the AI Safety Notice. Each About and Smithy address now has its own page title and canonical link.
 - The liability section names every service a visitor can choose.
+- Decoy addresses for automated probes: requests to them go to a separate honeypot service (Terms Section 13).
 - The browser security policy now allows the hosts an adult check would use; nothing loads them while the check is off.
 
 **Included but off**
-- The adult check, the writing aid, the writing helper, decoy addresses (each needs its own settings) and the monthly copy of daily totals.
+- The adult check, the writing aid, the writing helper (each needs its own settings) and the monthly copy of daily totals.
 
 ### Earlier 1.2.0 work (on `dev` from November 8, summarized November 13)
 
