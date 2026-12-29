@@ -266,16 +266,16 @@ Some of what is listed below reached the live site in earlier merges without the
 ### This release
 **What visitors will see**
 - Terms of Use and Privacy Policy dated **December 29, 2026**; everyone is asked to agree again.
-- The coach is for people **18 and older** (stated, not checked), says it is AI and not a person, reminds you each hour, and calls itself a coach, not a companion.
+- The coach is for people **18 and older** (checked through k-ID), says it is AI and not a person, reminds you each hour, and calls itself a coach, not a companion.
 - Two new kinds of message stop a conversation: an adult touching a child, and wishing to sleep and not wake.
 - The coach says it is switched off before anyone writes a message.
 - New About pages: "What AI Is, and How the Coach Uses It" and the AI Safety Notice. Each About and Smithy address now has its own page title and canonical link.
 - The liability section names every service a visitor can choose.
 - Decoy addresses for automated probes: requests to them go to a separate honeypot service (Terms Section 13).
-- The browser security policy now allows the hosts an adult check would use; nothing loads them while the check is off.
+- An adult check through k-ID before the conversational coach, good for 30 days on that browser (Terms Sections 15 and 16). The browser security policy allows the k-ID and reCAPTCHA addresses it uses.
 
 **Included but off**
-- The adult check, the writing aid, the writing helper (each needs its own settings) and the monthly copy of daily totals.
+- The writing aid, the writing helper (each needs its own settings) and the monthly copy of daily totals.
 
 ### Earlier 1.2.0 work (on `dev` from November 8, summarized November 13)
 

@@ -1,5 +1,7 @@
 # The coach's adult check (k-ID)
 
+**Status (2026-12-29): passed on staging with the test key; goes on for nenya.biz with release 1.2.0 (owner).**
+
 The conversational coach is for adults, 18 and older. When `AGE_CHECK=on`, the coach refuses every message that does not carry a valid pass,
 and the coach page asks the visitor to show through [k-ID](https://k-id.com) that they are an adult. The writing helper (`COACH_SHAPE=helper`),
 the breathing tool and everything else never ask: the check is only on the conversation.
@@ -28,7 +30,7 @@ The server keeps nothing: no token, request number, session, email, photo, birth
 | Server | `KID_SECRET_KEY` | k-ID secret key (`kgs_test_…` for staging, `kgs_live_…` for live). **Never in the page, files or chat.** |
 | Server | `KID_API_URL` | `https://kai-api.test.k-id.com/api/v1` (test) or `https://kai-api.k-id.com/api/v1` (live). A key and address that do not match are refused. |
 | Server | `AGE_PASS_SECRET` | long random string (32+ bytes), signs the pass and the ticket |
-| Page build | `VITE_AGE_CHECK` | `on`: the Terms and About page describe the check, and the Terms date moves to January 1, 2027 (set together with `AGE_CHECK`) |
+| Page build | `VITE_AGE_CHECK` | `on`: the Terms and About page describe the check (set together with `AGE_CHECK`); the Terms date stays December 29, 2026 |
 | Page build | `VITE_KID_PUBLISHABLE_KEY` | `kgp_test_…` or `kgp_live_…` (safe to ship) |
 | Page build | `VITE_KID_API_URL` | `https://kai-api.test.k-id.com/fapi/v1` or `https://kai-api.k-id.com/fapi/v1` |
 
