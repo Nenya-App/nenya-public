@@ -27,9 +27,11 @@ day. No IP address or request text is stored. Kept 30 days; hashes of the fake c
 
 ## Proposed wording, not approved
 "A few addresses on this site are decoys that only automated probes look for. A request to one of them is passed, with your IP
-address, to a separate service that records what kind of probe it was, not who made it. It keeps no IP address, and the record is
-deleted after 30 days. If a wrong reviewer code or owner token is typed, a one-way code of it is sent to the same
-service to see whether it is one of its fakes."
+address, to a separate service that records what kind of probe it was. That service does not keep your IP address: it keeps a
+code made from it, with a key that is deleted each day, so that one day's requests can be counted together. Its records are
+deleted after 30 days, and the fake codes it hands out are remembered, scrambled, for up to 90. If a wrong reviewer code or
+owner token is typed, a scrambled form of it is sent to the same service to see whether it is one of its fakes. Our web host
+logs connections to these addresses as it does for the rest of the site."
 
 ## Not checked
 Netlify usage cost of bot traffic (the site's own rate-limit rule may not cover these addresses), and whether slow
