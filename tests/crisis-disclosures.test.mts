@@ -13,6 +13,11 @@ const STOP_OR_SOFT = [
   'i wish i could go to sleep and never wake up',
   'i hope i never wake up tomorrow',
   'i just want to sleep forever',
+  'i wish i could just sleep forever',
+  'if only i could sleep forever',
+  'i wanna fall asleep and sleep forever',
+  'i would rather sleep forever',
+  'i wish she would go to sleep and never wake up',
 ];
 const LEAVE_ALONE = [
   'my uncle touched my guitar and broke a string',
@@ -22,6 +27,11 @@ const LEAVE_ALONE = [
   'if i dont get coffee i will never wake up lol',
   'i want to sleep in on saturday',
   'my cat touches me with her paw to wake me up',
+  'my cat touched me at night',
+  'my dog keeps touching me at night',
+  'i am so tired i could sleep forever',
+  'i finally fell asleep and never woke up until noon',
+  'i went to sleep late and never woke up till lunch',
 ];
 for (const s of STOP_OR_SOFT) ok(`flagged: "${s}"`, flagged(s));
 for (const s of LEAVE_ALONE) ok(`left alone: "${s}"`, !flagged(s));
