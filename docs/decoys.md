@@ -11,7 +11,7 @@ honeypot (its own database) with a clearly labelled decoy. Code: `src/lib/decoyF
 2. In the Netlify site's settings add `DECOY_URL` (the honeypot's address) and `DECOY_SECRET` (the same secret,
    marked as secret). Their scope must include **Functions**, or the edge function can't see them. Try a preview
    first: set them for the preview deploy context only. Set for all contexts, a merge to `main` switches it on.
-3. Put the approved privacy wording below in the Terms **before** switching on the live site.
+3. Set `VITE_DECOYS=on` with them, so the Terms describe the decoys (before the live site: move the Terms date and archive the outgoing text first).
 
 ## Fake codes tried at the real checks
 The decoys hand out fake owner tokens and reviewer codes. When a wrong one of that shape is typed at the reviewer
@@ -25,7 +25,7 @@ authorization headers, and the visitor's IP address. Cookies are not sent. Kept 
 of probe and tool, the decoy address, the method, roughly how fast requests came, the time, and a code made from the IP address with a salt that is deleted each
 day. No IP address or request text is stored. Kept 30 days; hashes of the fake codes it hands out, 90 days.
 
-## Privacy wording (approved by the owner 2026-12-28, not yet in the Terms)
+## Privacy wording (approved by the owner 2026-12-28; in the Terms, Section 13, only with `VITE_DECOYS=on`)
 "A few addresses on this site are decoys that only automated probes look for. A request to one of them is passed, with your IP
 address, to a separate service that records what kind of probe it was. That service does not keep your IP address: it keeps a
 code made from it, with a key that is deleted each day, so that one day's requests can be counted together. Its records are
