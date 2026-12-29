@@ -11,7 +11,7 @@ honeypot (its own database) with a clearly labelled decoy. Code: `src/lib/decoyF
 2. In the Netlify site's settings add `DECOY_URL` (the honeypot's address) and `DECOY_SECRET` (the same secret,
    marked as secret). Their scope must include **Functions**, or the edge function can't see them. Try a preview
    first: set them for the preview deploy context only. Set for all contexts, a merge to `main` switches it on.
-3. Set `VITE_DECOYS=on` with them, so the Terms describe the decoys (before the live site: move the Terms date and archive the outgoing text first).
+3. Set `VITE_DECOYS=on` with them, so the Terms describe the decoys (on the live site, in the same build that first shows the December 29, 2026 Terms).
 
 ## Fake codes tried at the real checks
 The decoys hand out fake owner tokens and reviewer codes. When a wrong one of that shape is typed at the reviewer

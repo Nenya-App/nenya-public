@@ -34,19 +34,17 @@ export const LEGAL_TITLE = 'Terms of Use & Privacy Policy';
 
 /** The effective date for a given set of switches. A function declaration, so it can be used above and by src/lib/termsDate.ts. */
 export function termsDateFor(on: { picker: boolean; workersAi: boolean; cells: boolean; greenpt?: boolean; healthConsent?: boolean; ageCheck?: boolean }): string {
-  // December 27, 2026, whatever the switches (owner, 2026-12-27): the coach demo is for people 18 and older only, with no allowance for a younger person with a parent's or guardian's consent (Sections 2, 15 and 19), and Section 15 says it uses AI and is not a person. The date moves and everyone is asked to agree again. The outgoing text is archived in docs/legal/archive/terms-and-privacy-until-2026-12-27.md
-  // Before this: December 21 (Section 15 corrections), December 18 (vehicle warning; never reached the live site), December 15 (messages in other languages), picker December 14, Workers AI December 8, cells November 28, otherwise November 27.
-  // GreenPT and health consent stay later than the base date: December 28 and December 29.
-  // December 30, 2026, in a build with the adult check (VITE_AGE_CHECK=on, set together with the server's AGE_CHECK=on; docs/age-check.md): the coach asks visitors to show through k-ID that they are adults, k-ID is a new company that receives their email and proof of age, and Nenya sets one small cookie after a pass (Sections 15 and 16), so everyone is asked to agree again. Kept later than the other dates. Without it the text and date are the same as before; there is no outgoing text to archive for this change.
-  if (on.ageCheck) return 'December 30, 2026';
-  // December 29, 2026, in a build with the separate consent box for health information (VITE_HEALTH_CONSENT=on; docs/coach-health-consent-design.md): everyone is asked to agree again. Kept later than the base date.
-  if (on.healthConsent) return 'December 29, 2026';
-  // December 28, 2026, in a build that offers GreenPT as a third service (owner, 2026-12-16; VITE_COACH_GREENPT=on with the picker): GreenPT is a new company that receives people's words, so everyone is asked to agree again. Kept later than the base date. Without it the date is the base date.
-  if (on.greenpt && on.picker) return 'December 28, 2026';
-  // (Earlier) December 21, 2026, whatever the switches (owner, 2026-12-21): the vehicle warning went live under the December 15 date, and Section 15 was corrected, so the date moves and everyone is asked to agree again. The outgoing text is archived in docs/legal/archive/terms-and-privacy-until-2026-12-21.md.
-  // Before this: December 18 (vehicle warning; never reached the live site), December 15 (messages in other languages), picker December 14, Workers AI December 8, cells November 28, otherwise November 27.
+  // December 29, 2026, whatever the switches (owner, 2026-12-29): the text prepared for the live site. It holds the December 27 change (the coach demo is for people 18 and older only, and says it uses AI and is not a person), which reached staging but never the live site, plus Section 9 naming every offered service and, in a build with VITE_DECOYS=on, the decoy paragraph in Section 13. The date moves and everyone is asked to agree again. The live text it replaces (December 21) is archived in docs/legal/archive/terms-and-privacy-until-2026-12-29.md.
+  // Before this: December 27 (staging only), December 21 (Section 15 corrections), December 18 (vehicle warning; never reached the live site), December 15 (messages in other languages), picker December 14, Workers AI December 8, cells November 28, otherwise November 27.
+  // The switch dates stay later than the base date: GreenPT December 30, health consent December 31, adult check January 1, 2027.
+  // January 1, 2027, in a build with the adult check (VITE_AGE_CHECK=on, set together with the server's AGE_CHECK=on; docs/age-check.md): the coach asks visitors to show through k-ID that they are adults, k-ID is a new company that receives their email and proof of age, and Nenya sets one small cookie after a pass (Sections 15 and 16), so everyone is asked to agree again. Without it the text and date are the same as before; there is no outgoing text to archive for this change.
+  if (on.ageCheck) return 'January 1, 2027';
+  // December 31, 2026, in a build with the separate consent box for health information (VITE_HEALTH_CONSENT=on; docs/coach-health-consent-design.md): everyone is asked to agree again.
+  if (on.healthConsent) return 'December 31, 2026';
+  // December 30, 2026, in a build that offers GreenPT as a third service (owner, 2026-12-16; VITE_COACH_GREENPT=on with the picker): GreenPT is a new company that receives people's words, so everyone is asked to agree again. Without it the date is the base date.
+  if (on.greenpt && on.picker) return 'December 30, 2026';
   void on;
-  return 'December 27, 2026';
+  return 'December 29, 2026';
 }
 // The November 20, 2026 revision (docs/drafts/terms-screening-classifier-draft.md): the small hate-speech classifier, described in Sections 3, 13 and 15. Its sentences appear only in a build with
 // VITE_SCREEN_MODEL=on, turned on together with COACH_SCREEN on the live site, so these Terms are true whichever switches are live. With it off the text is the November 19 text, and so is the date;
@@ -90,8 +88,8 @@ export const LEGAL_EFFECTIVE_DATE = termsDateFor({ picker: PICKER, workersAi: WO
 // everyone, archive the outgoing text, and add the row in docs/legal/README.md.
 const BREATHING = import.meta.env?.VITE_BREATHING_SHARE === 'on';
 // The decoy addresses (docs/decoys.md): Section 13 describes them only in a build with VITE_DECOYS=on, set together with the server's DECOY_URL and DECOY_SECRET.
-// The paragraph is the owner's approved wording of 2026-12-28. The switch does not move the effective date; BEFORE it is turned on for the live site, move the date
-// for everyone, archive the outgoing text and add the row in docs/legal/README.md.
+// The paragraph is the owner's approved wording of 2026-12-28. The switch does not move the date by itself; the December 29 date covers it, so on the live site set it in the
+// same build that first shows that date (docs/legal/README.md).
 const DECOYS = import.meta.env?.VITE_DECOYS === 'on';
 // The palette bands note (docs/palette-bands-scope.md, sections 6 and 7; VITE_PALETTE_BANDS, off, set nowhere): when it is on, the words sent for a palette also carry a very rough background note,
 // so the sentence below must be in the Terms first. DRAFT WORDING by the building session, NOT approved by the owner: the owner approves or rewrites it before the switch is ever set. As with
@@ -202,7 +200,7 @@ export const LEGAL_PARTS: LegalPart[] = [
         heading: 'Limitation of liability',
         paragraphs: [
           'To the fullest extent the law allows, we are not liable for indirect, incidental, special, consequential or punitive damages, or for any loss from using or being unable to use the site. Where liability cannot be excluded, our total liability to you is limited to USD $100. Nothing here limits liability that cannot lawfully be limited (in some places, for death or personal injury caused by negligence, or for fraud), or any rights you have as a consumer where you live.',
-          // Every company a visitor can be running the coach on is named (owner, 2026-12-29). Venice's terms ask for this; for Cloudflare and GreenPT it is our choice. No date change yet: move it and archive the outgoing text before this reaches the live site.
+          // Every company a visitor can be running the coach on is named (owner, 2026-12-29). Venice's terms ask for this; for Cloudflare and GreenPT it is our choice.
           'To the same extent, these disclaimers and limits also protect ' + (PICKER ? 'whichever of ' + SERVICES_OR.replace('Cloudflare’s Workers AI', 'Cloudflare') + ' you choose' : (WORKERS_AI ? 'Cloudflare' : 'Venice AI') + ', which provides') + (PICKER ? ' to provide' : '') + ' the model behind the coach demo, for anything arising from your use of the demo.',
         ],
       },

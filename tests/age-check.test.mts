@@ -183,8 +183,8 @@ ok('the words do not promise that Nenya never sees the answer or the birth date'
   const { termsDateFor } = await import('../src/lib/legalDocument.ts');
   const { serverTermsDate } = await import('../src/lib/termsDate.ts');
   const off = { picker: false, workersAi: false, cells: false };
-  ok('with the adult check on, the Terms date is December 30, 2026, later than every other date; with it off nothing moves', termsDateFor({ ...off, ageCheck: true }) === 'December 30, 2026' && termsDateFor({ ...off, healthConsent: true, ageCheck: true }) === 'December 30, 2026' && termsDateFor(off) === 'December 27, 2026' && termsDateFor({ ...off, healthConsent: true }) === 'December 29, 2026');
-  ok('the server reads the same switch (VITE_AGE_CHECK) for the date', serverTermsDate({ VITE_AGE_CHECK: 'on' }) === 'December 30, 2026' && serverTermsDate({}) === 'December 27, 2026');
+  ok('with the adult check on, the Terms date is January 1, 2027, later than every other date; with it off nothing moves', termsDateFor({ ...off, ageCheck: true }) === 'January 1, 2027' && termsDateFor({ ...off, healthConsent: true, ageCheck: true }) === 'January 1, 2027' && termsDateFor(off) === 'December 29, 2026' && termsDateFor({ ...off, healthConsent: true }) === 'December 31, 2026');
+  ok('the server reads the same switch (VITE_AGE_CHECK) for the date', serverTermsDate({ VITE_AGE_CHECK: 'on' }) === 'January 1, 2027' && serverTermsDate({}) === 'December 29, 2026');
   const src = read('src/lib/legalDocument.ts');
   ok('the Terms describe the adult check only in a build with it on (Sections 15 and 16), naming k-ID, reCAPTCHA, the cookie, its 30 days, what the server keeps, and that a check is no guarantee', /AGE_CHECK \? \[\{ heading: 'Adult check'/.test(src) && /nenya_age/.test(src) && /k-id\.com\/privacy-policy/.test(src) && /reCAPTCHA/.test(src) && /expires after 30 days/.test(src) && /keep none of it: not the token, your email, your photo, your ID, your birth date or your age/.test(src) && /not a guarantee/.test(src));
   const about = read('src/lib/aboutNenya.ts');
