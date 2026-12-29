@@ -20,3 +20,8 @@ src/generated/
 /venice-cost*
 /PRIVATE-*
 **/venice-cost.md
+
+# Local settings and keys (never committed)
+.env
+.env.local
+.env.*.local

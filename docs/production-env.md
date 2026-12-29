@@ -136,6 +136,12 @@ These exist for testing, diagnosis, or turning a guard off in an emergency. Unse
 | `VITE_COACH_VOICE` | unset (off) | `on` adds a "Read replies aloud" switch to the coach, using a voice that runs on the visitor's device (docs/coach-voice-scope.md). Nothing is sent or saved. A build-time switch (Builds scope). Not for production until the owner has tried it on staging. |
 | `COACH_AI_VOICE` | unset (off) | The AI voice for coach replies (`/api/speak`; Kokoro on Venice, Aura-1 on Cloudflare). `on`: anyone (staging only, behind its password; nothing charges yet). `owner`: only requests with the owner token (**the plan for production**). Anything else is off. |
 | `VITE_COACH_AI_VOICE` | unset (off) | Build switch for the voice choice on the page, same values; with `owner` it shows only in a browser holding the owner token. Needs `VITE_COACH_VOICE=on`. |
+| `VOICE_SALES` | unset (off) | Selling voice codes (docs/superpowers/specs/2026-12-29-paid-ai-voice-design.md). `test` works only with a Stripe test key; `live` is for real money. **Not for production yet:** the Terms and Privacy Policy do not cover it. |
+| `VITE_VOICE_SALES` | unset (off) | Build switch: `on` shows the buy button and code box (needs `VITE_COACH_VOICE=on`). |
+| `STRIPE_SECRET_KEY` | unset | Secret. The Stripe key the sales functions use. A test key everywhere for now. |
+| `STRIPE_WEBHOOK_SECRET` | unset | Secret. Checks that a message to `/api/voice-webhook` is from Stripe. |
+| `VOICE_CODE_SECRET` | unset | Secret. Voice codes are worked out from it: changing it stops the codes of new purchases matching old ones. Keep it. |
+| `COACH_VOICE_PAID_DAILY_CHARS` | 200000 | Most paid characters spoken a day on each service. |
 | `COACH_VOICE_DAILY_CHARS` | 20000 Venice, 3000 Cloudflare | Characters the AI voice may speak a day on each service, all visitors together; setting it changes both. Cloudflare's is small because its free daily allowance is shared with the coach. |
 | `COACH_VOICE_VENICE` | `af_sky` | Which Kokoro voice speaks on Venice. |
 | `COACH_VOICE_CLOUDFLARE` | `asteria` | Which Aura-1 speaker speaks on Cloudflare. |

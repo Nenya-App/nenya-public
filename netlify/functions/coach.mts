@@ -71,6 +71,7 @@ import { recordReceipt } from '../../src/lib/receiptLog.ts';
 import { addConnectionTurn, allowanceReached, connectionCode, reviewerCheckCode, reviewerCount, turnsFromEnv } from '../../src/lib/connectionLimit.ts';
 import { hostAllowed, originHint, storeNameFrom } from '../../src/lib/originHosts.ts';
 import { speakable, voiceProof } from '../../src/lib/voiceProof.ts';
+import { salesMode } from '../../src/lib/voiceSales.ts';
 import { checkTurnstile, turnstileHosts, turnstileMode } from '../../src/lib/turnstileCheck.ts';
 import { MODULE_IDS, buildNotes, selectModules, type ModuleSet, showsControlOrFear } from '../../src/lib/coachModules.ts';
 import { patternCardsFor } from '../../src/lib/cardTriggers.ts';
@@ -1989,10 +1990,10 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
 // while a script is cut off. Netlify takes up to ~10 seconds
 // to start enforcing, and invalid rules do not fail the deploy, so check the
 // deploy log's post-processing step after changing this.
-// With the AI voice on (COACH_AI_VOICE=on, staging only), each reply carries a proof that the coach wrote it, which /api/speak requires (src/lib/voiceProof.ts).
+// With the AI voice on (COACH_AI_VOICE=on, staging only, or VOICE_SALES), each reply carries a proof that the coach wrote it, which /api/speak requires (src/lib/voiceProof.ts).
 export default async (req: Request, netlify?: { ip?: string; geo?: HostGeo }): Promise<Response> => {
   const mode = process.env.COACH_AI_VOICE;
-  if (req.method !== 'POST' || (mode !== 'on' && !(mode === 'owner' && isOwner(req)))) return serveCoach(req, netlify);
+  if (req.method !== 'POST' || (salesMode(process.env) === 'off' && mode !== 'on' && !(mode === 'owner' && isOwner(req)))) return serveCoach(req, netlify);
   const asked = req.clone();
   const res = await serveCoach(req, netlify);
   const secret = process.env.COACH_TICKET_SECRET;

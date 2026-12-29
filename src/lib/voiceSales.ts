@@ -1,0 +1,66 @@
+// Selling the voice pack through Stripe Managed Payments (docs/superpowers/specs/2026-12-29-paid-ai-voice-design.md). Managed Payments cannot
+// hold a payment first, so the card is charged and, if it is not from the United States, refunded.
+import type Stripe from 'stripe';
+import { COACH_COUNTRIES } from './coachRegion.ts';
+import { PACK_CHARS, balanceOf, codeFor, grant } from './voiceBalance.ts';
+import type { CounterStore } from './dailyCap.ts';
+
+export const PACK_CENTS = 500;
+const SHOW_SECONDS = 3600;
+/** General electronically supplied services: accepted by Managed Payments in the sandbox. Confirm it fits before any live sale. */
+const TAX_CODE = 'txcd_10000000';
+
+export type SalesMode = 'off' | 'test' | 'live';
+
+/** Off unless VOICE_SALES says test or live and the keys are there. A live key works only when it says live. */
+export function salesMode(env: Record<string, string | undefined>): SalesMode {
+  const mode = env.VOICE_SALES;
+  if ((mode !== 'test' && mode !== 'live') || !env.STRIPE_SECRET_KEY || !env.VOICE_CODE_SECRET) return 'off';
+  return mode === 'test' && !/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY) ? 'off' : mode;
+}
+
+export function checkoutParams(origin: string, now = Math.floor(Date.now() / 1000)): Stripe.Checkout.SessionCreateParams {
+  return {
+    mode: 'payment',
+    managed_payments: { enabled: true },
+    line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: PACK_CENTS, tax_behavior: 'exclusive', product_data: { name: `Nenya AI voice, ${PACK_CHARS.toLocaleString('en-US')} characters`, tax_code: TAX_CODE } } }],
+    metadata: { product: 'voice' },
+    expires_at: now + 31 * 60, // Stripe's shortest is 30 minutes
+    success_url: `${origin}/coach#voice={CHECKOUT_SESSION_ID}`,
+  };
+}
+
+export interface SalesStripe {
+  checkout: { sessions: { retrieve: (id: string, params?: Stripe.Checkout.SessionRetrieveParams) => Promise<Stripe.Checkout.Session> } };
+  refunds: { create: (params: Stripe.RefundCreateParams, options?: Stripe.RequestOptions) => Promise<unknown> };
+}
+
+export type Settled =
+  | { status: 'granted'; code: string; shown: boolean }
+  | { status: 'pending' }
+  | { status: 'refused'; reason: 'not-voice' | 'reversed' | 'outside-us' };
+
+function fromUs(details: Stripe.Charge.PaymentMethodDetails | null): boolean {
+  if (details?.type === 'cashapp') return true; // Cash App Pay is US only
+  const country = details?.card?.country;
+  return !!country && COACH_COUNTRIES.includes(country);
+}
+
+/** Looks at a finished Checkout Session and grants, refunds or waits. Safe to run again and again: the return page and the webhook both call it. */
+export async function settle(sessionId: string, deps: { stripe: SalesStripe; store: CounterStore; secret: string; now?: () => number }): Promise<Settled> {
+  const session = await deps.stripe.checkout.sessions.retrieve(sessionId, { expand: ['payment_intent.latest_charge'] });
+  if (session.metadata?.product !== 'voice' || session.amount_subtotal !== PACK_CENTS) return { status: 'refused', reason: 'not-voice' };
+  const intent = session.payment_intent;
+  if (session.status !== 'complete' || session.payment_status !== 'paid' || !intent || typeof intent === 'string') return { status: 'pending' };
+  const charge = intent.latest_charge;
+  if (!charge || typeof charge === 'string') return { status: 'pending' };
+  if (charge.disputed || charge.amount_refunded > 0) return { status: 'refused', reason: 'reversed' };
+  if (session.currency !== 'usd' || !fromUs(charge.payment_method_details)) {
+    await deps.stripe.refunds.create({ payment_intent: intent.id }, { idempotencyKey: `refund-voice-${intent.id}` });
+    return { status: 'refused', reason: 'outside-us' };
+  }
+  const code = codeFor(deps.secret, intent.id);
+  await grant(deps.store, code);
+  const now = deps.now?.() ?? Math.floor(Date.now() / 1000);
+  return { status: 'granted', code, shown: now - session.created <= SHOW_SECONDS && (await balanceOf(deps.store, code)) === PACK_CHARS };
+}

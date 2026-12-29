@@ -13,7 +13,11 @@ export interface AiLine { text: string; proof?: string }
 export function useReadAloud(service?: { provider?: string; name: string }) {
   const synth = inBuild() && typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
   // The AI voice: not in the sealed chat (no `service` there), and only where the build offers it.
-  const ai = inBuild() && !!service && aiOffered(aiMode(import.meta.env?.VITE_COACH_AI_VOICE), ownerToken());
+  const free = aiOffered(aiMode(import.meta.env?.VITE_COACH_AI_VOICE), ownerToken());
+  const sales = inBuild() && !!service && import.meta.env?.VITE_VOICE_SALES === 'on';
+  const ai = inBuild() && !!service && (free || sales);
+  const [code, setCode] = useState(''); // a bought voice code: in memory only, gone when the page is
+  const [spent, setSpent] = useState(false);
   const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null);
   const [on, setOn] = useState(false);
   const [engine, setEngine] = useState<'device' | 'ai'>('device');
@@ -63,7 +67,9 @@ export function useReadAloud(service?: { provider?: string; name: string }) {
     if (!sound) {
       audio.current.request = new AbortController();
       const token = ownerToken();
-      const res = await fetch('/api/speak', { method: 'POST', signal: audio.current.request.signal, headers: { 'Content-Type': 'application/json', ...(token ? { 'x-nenya-owner': token } : {}) }, body: JSON.stringify({ text: line.text, proof: line.proof, ...(service?.provider ? { provider: service.provider } : {}) }) });
+      const res = await fetch('/api/speak', { // with a bought code, or else the test switch
+         method: 'POST', signal: audio.current.request.signal, headers: { 'Content-Type': 'application/json', ...(token ? { 'x-nenya-owner': token } : {}) }, body: JSON.stringify({ text: line.text, proof: line.proof, ...(code ? { code } : {}), ...(service?.provider ? { provider: service.provider } : {}) }) });
+      if (res.status === 402) setSpent(true);
       if (!res.ok) throw new Error('voice');
       sound = await context.decodeAudioData(await res.arrayBuffer());
       audio.current.heard.set(line.text, sound);
@@ -99,6 +105,11 @@ export function useReadAloud(service?: { provider?: string; name: string }) {
   return {
     offered: inBuild(),
     aiOffered: ai,
+    sales,
+    free,
+    hasCode: !!code,
+    spent,
+    useCode(next: string) { setCode(next.trim()); setSpent(false); setAiFailed(false); },
     serviceName: service?.name ?? '',
     engine,
     aiFailed,
@@ -175,14 +186,15 @@ export function ReadAloudSwitch({ voice, explain = false, stopButton = true }: {
               This device&rsquo;s voice (free)
             </Button>
             <Button type="button" size="sm" variant={voice.engine === 'ai' ? 'secondary' : 'ghost'} aria-pressed={voice.engine === 'ai'} onClick={() => voice.choose('ai')}>
-              AI voice (paid version)
+              {voice.sales ? 'AI voice (paid)' : 'AI voice (paid version)'}
             </Button>
           </div>
           {voice.engine === 'ai' && (
             <p className="text-xs text-muted-foreground">
-              With the AI voice, the words of the reply are sent to {voice.serviceName} to be turned into sound. It is the paid version; it is free while testing.
+              With the AI voice, the words of the reply are sent to {voice.serviceName} to be turned into sound. {voice.free ? 'It is the paid version; it is free while testing.' : ''}
             </p>
           )}
+          {voice.engine === 'ai' && voice.sales && <VoiceCodeBox voice={voice} />}
           {voice.aiFailed && <p className="text-xs text-muted-foreground" role="status">The AI voice was not available just now, so this device&rsquo;s voice was used.</p>}
         </div>
       )}
@@ -192,6 +204,41 @@ export function ReadAloudSwitch({ voice, explain = false, stopButton = true }: {
           Uses a voice on this device, so nothing extra is sent anywhere. If you already use a screen reader, leave it off so the two do not talk over each other. To speak your messages, you can use your device&rsquo;s dictation key; your device&rsquo;s maker may process that audio, under your device&rsquo;s settings.
         </p>
       )}
+    </div>
+  );
+}
+
+/** Buying a pack and entering its code. Checkout opens in a new tab so the conversation stays. */
+function VoiceCodeBox({ voice }: { voice: ReadAloud }) {
+  const [typed, setTyped] = useState('');
+  const [failed, setFailed] = useState('');
+  const inputId = useId();
+  const buy = async () => {
+    setFailed('');
+    const tab = window.open('', '_blank'); // opened from the press itself, or the browser blocks it
+    if (tab) tab.opener = null;
+    try {
+      const res = await fetch('/api/voice-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const out = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !out.url || !tab) throw new Error(out.error ?? 'checkout');
+      tab.location.href = out.url;
+    } catch (e) {
+      tab?.close();
+      setFailed((e as Error).message === 'region' ? 'The voice is only sold in the United States.' : 'The payment page could not be opened. Nothing was charged.');
+    }
+  };
+  return (
+    <div className="space-y-1 text-xs text-muted-foreground">
+      <p>100,000 characters cost $5 once, plus any tax, for people in the United States. Link, Stripe&rsquo;s payment service, is the seller.</p>
+      <Button type="button" size="sm" variant="outline" onClick={() => void buy()}>Buy voice characters</Button>
+      <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); voice.useCode(typed); }}>
+        <label htmlFor={inputId}>Voice code</label>
+        <input id={inputId} className="rounded-md border border-border bg-background px-2 py-1 font-mono" autoComplete="off" spellCheck={false} value={typed} onChange={(e) => setTyped(e.target.value)} />
+        <Button type="submit" size="sm" variant="outline" disabled={!typed.trim()}>Use code</Button>
+      </form>
+      {voice.hasCode && !voice.spent && <p role="status">Code entered. It is kept only while this page is open.</p>}
+      {voice.spent && <p role="status">That code has no characters left, or is not recognised.</p>}
+      {failed && <p role="status">{failed}</p>}
     </div>
   );
 }
