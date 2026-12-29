@@ -202,7 +202,8 @@ export const LEGAL_PARTS: LegalPart[] = [
         heading: 'Limitation of liability',
         paragraphs: [
           'To the fullest extent the law allows, we are not liable for indirect, incidental, special, consequential or punitive damages, or for any loss from using or being unable to use the site. Where liability cannot be excluded, our total liability to you is limited to USD $100. Nothing here limits liability that cannot lawfully be limited (in some places, for death or personal injury caused by negligence, or for fraud), or any rights you have as a consumer where you live.',
-          ...(PICKER ? ['To the same extent, these disclaimers and limits also protect Venice AI' + (GREENPT ? ' and GreenPT' : '') + ', if you choose ' + (GREENPT ? 'one of them' : 'it') + ' to provide the model behind the coach demo, for anything arising from your use of the demo.'] : WORKERS_AI ? [] : ['To the same extent, these disclaimers and limits also protect Venice AI, which provides the model behind the coach demo, for anything arising from your use of the demo.']),
+          // Every company a visitor can be running the coach on is named (owner, 2026-12-29). Venice's terms ask for this; for Cloudflare and GreenPT it is our choice. No date change yet: move it and archive the outgoing text before this reaches the live site.
+          'To the same extent, these disclaimers and limits also protect ' + (PICKER ? 'whichever of ' + SERVICES_OR.replace('Cloudflare’s Workers AI', 'Cloudflare') + ' you choose' : (WORKERS_AI ? 'Cloudflare' : 'Venice AI') + ', which provides') + (PICKER ? ' to provide' : '') + ' the model behind the coach demo, for anything arising from your use of the demo.',
         ],
       },
       {
