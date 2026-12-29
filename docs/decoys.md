@@ -11,7 +11,13 @@ honeypot (its own database) with a clearly labelled decoy. Code: `src/lib/decoyF
 2. In the Netlify site's settings add `DECOY_URL` (the honeypot's address) and `DECOY_SECRET` (the same secret,
    marked as secret). Their scope must include **Functions**, or the edge function can't see them. Try a preview
    first: set them for the preview deploy context only. Set for all contexts, a merge to `main` switches it on.
-3. Approve the privacy wording below and put it in the Terms **before** switching on the live site.
+3. Put the approved privacy wording below in the Terms **before** switching on the live site.
+
+## Fake codes tried at the real checks
+The decoys hand out fake owner tokens and reviewer codes. When a wrong one of that shape is typed at the reviewer
+check (the coach page, or sending a review) or at an owner-only endpoint, the site sends the honeypot its hash, never
+the value. If it was a fake, a plain daily total goes up on the admin page. The visitor sees the same answer as for
+any wrong code. The reviewer check only exists with `COACH_REVIEW=on`. Code: `src/lib/decoyCheck.ts`.
 
 ## What is sent and kept
 Sent: the address and query, method, up to 8 KB of the body, the browser or tool name, content type and any
@@ -19,10 +25,13 @@ authorization headers, and the visitor's IP address. Cookies are not sent. Kept 
 of probe and tool, the decoy address, the method, roughly how fast requests came, the time, and a code made from the IP address with a salt that is deleted each
 day. No IP address or request text is stored. Kept 30 days; hashes of the fake codes it hands out, 90 days.
 
-## Proposed wording, not approved
+## Privacy wording (approved by the owner 2026-12-28, not yet in the Terms)
 "A few addresses on this site are decoys that only automated probes look for. A request to one of them is passed, with your IP
-address, to a separate service that records what kind of probe it was, not who made it. It keeps no IP address, and the record is
-deleted after 30 days."
+address, to a separate service that records what kind of probe it was. That service does not keep your IP address: it keeps a
+code made from it, with a key that is deleted each day, so that one day's requests can be counted together. Its records are
+deleted after 30 days, and the fake codes it hands out are remembered, scrambled, for up to 90. If a wrong reviewer code or
+owner token is typed, a scrambled form of it is sent to the same service to see whether it is one of its fakes. Our web host
+logs connections to these addresses as it does for the rest of the site."
 
 ## Not checked
 Netlify usage cost of bot traffic (the site's own rate-limit rule may not cover these addresses), and whether slow

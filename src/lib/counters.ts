@@ -101,6 +101,9 @@ export const FIXED_EVENTS = [
   'coach.reviewer.check.valid', // the coach page checked a reviewer code and it was valid
   'coach.reviewer.check.invalid', // it was not
   'coach.reviewer.check.limited', // too many wrong codes from one connection today: not checked
+  // A fake code from a decoy tried at a real check (src/lib/decoyCheck.ts): a count only.
+  'decoy.code-tried.owner',
+  'decoy.code-tried.reviewer',
   // The guestbook (src/lib/guestbook.ts): a signature, and a second one refused that day.
   'guestbook.signed',
   'guestbook.refused.once',

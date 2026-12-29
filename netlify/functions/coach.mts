@@ -65,6 +65,7 @@ import { looksLikeManipulation, neutralize } from '../../src/lib/promptGuard.ts'
 import { countTurn, capFromEnv, capReached, type CounterStore } from '../../src/lib/dailyCap.ts';
 import { addCount } from '../../src/lib/counters.ts';
 import { tokenMatches } from '../../src/lib/ownerAuth.ts';
+import { noticeDecoyCode } from '../../src/lib/decoyCheck.ts';
 import { REVIEWER_CHECKS, REVIEWER_TURNS, reviewerFor } from '../../src/lib/reviewerCodes.ts';
 import { recordReceipt } from '../../src/lib/receiptLog.ts';
 import { addConnectionTurn, allowanceReached, connectionCode, reviewerCheckCode, reviewerCount, turnsFromEnv } from '../../src/lib/connectionLimit.ts';
@@ -568,6 +569,7 @@ async function reviewerCheck(req: Request, ip: string | undefined, st: CounterSt
   const given = req.headers.get('x-nenya-reviewer');
   const valid = !!given && given.length <= 200 && reviewerFor(given) !== null;
   if (!valid && st && code) await addConnectionTurn(st, code);
+  if (!valid) await noticeDecoyCode('nenya_reviewer', given, tally);
   tally(valid ? 'coach.reviewer.check.valid' : 'coach.reviewer.check.invalid');
   return json(200, { valid });
 }
