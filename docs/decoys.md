@@ -25,7 +25,7 @@ authorization headers, and the visitor's IP address. Cookies are not sent. Kept 
 of probe and tool, the decoy address, the method, roughly how fast requests came, the time, and a code made from the IP address with a salt that is deleted each
 day. No IP address or request text is stored. Kept 30 days; hashes of the fake codes it hands out, 90 days.
 
-## Privacy wording (approved by the owner 2026-12-28; in the Terms, Section 13, only with `VITE_DECOYS=on`)
+## Privacy wording (approved by the owner 2026-12-28; in the Terms, Section 13, only with `VITE_DECOYS=on`, with two added clauses the owner approved the same day)
 "A few addresses on this site are decoys that only automated probes look for. A request to one of them is passed, with your IP
 address, to a separate service that records what kind of probe it was. That service does not keep your IP address: it keeps a
 code made from it, with a key that is deleted each day, so that one day's requests can be counted together. Its records are
