@@ -32,6 +32,9 @@ The server keeps nothing: no token, request number, session, email, photo, birth
 | Page build | `VITE_KID_PUBLISHABLE_KEY` | `kgp_test_…` or `kgp_live_…` (safe to ship) |
 | Page build | `VITE_KID_API_URL` | `https://kai-api.test.k-id.com/fapi/v1` or `https://kai-api.k-id.com/fapi/v1` |
 
+The live publishable key and address are set in `netlify.toml` for builds of `main` only (`[context.main.environment]`); values there override the site's
+settings, so change them in that file. Staging and dev use the test pair.
+
 Each environment's origin (for example the staging address) must be listed on the k-ID key in Kai. A live key also needs a billing card, the privacy and Terms links, and
 runs an invisible reCAPTCHA Enterprise check.
 

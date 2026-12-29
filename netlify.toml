@@ -26,6 +26,12 @@
   VITE_BREATHING_SHARE = "on"
   VITE_PAGE_VOICE = "on"
 
+# Builds of main (nenya.biz): k-ID's live publishable key and address for the coach's adult check. Both are safe to ship. They do nothing until
+# VITE_AGE_CHECK=on (docs/age-check.md). The live secret key is set only in the site's settings, never here. Staging and dev keep their test pair.
+[context.main.environment]
+  VITE_KID_PUBLISHABLE_KEY = "kgp_live_e6js3aymppaaafnuyovfyevolqpoq6fw2zygldak6dd7vrvxzfibzmeyyl7yoqi"
+  VITE_KID_API_URL = "https://kai-api.k-id.com/fapi/v1"
+
 # The /coach demo's relay function (see netlify/functions/coach.mts).
 [functions]
   directory = "netlify/functions"
