@@ -1,7 +1,7 @@
 // The live k-ID publishable key and address are set for builds of main only; dev and staging keep their test pair from their own settings.
 import { readFileSync } from 'node:fs';
 let passed = 0, failed = 0;
-const ok = (name: string, cond: boolean) => { if (cond) passed++; else { failed++; console.log('FAIL', name); } };
+const ok = (name: string, cond: boolean) => { if (cond) passed++; else failed++; console.log(cond ? 'PASS' : 'FAIL', name); };
 const toml = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
 const section = (head: string) => toml.split(/^(?=\[)/m).find((s) => s.startsWith(head)) ?? '';
 const main = section('[context.main.environment]');
