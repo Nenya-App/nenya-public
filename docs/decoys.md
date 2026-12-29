@@ -1,0 +1,28 @@
+# Decoy addresses
+
+**Status (2026-12-28): built, not switched on.** With no settings the edge function does nothing.
+
+Bots probe addresses such as `/.env` and `/wp-login.php`. With this on, those requests are answered by a separate
+honeypot (its own database) with a clearly labelled decoy. Code: `src/lib/decoyForward.ts`,
+`netlify/edge-functions/decoys.ts`. If the honeypot fails, the visitor gets the normal page.
+
+## Switching it on (owner)
+1. Deploy the honeypot and give it a secret.
+2. In the Netlify site's settings add `DECOY_URL` (the honeypot's address) and `DECOY_SECRET` (the same secret),
+   for one site at a time, a preview first.
+3. Approve the privacy wording below and put it in the Terms **before** switching on the live site.
+
+## What is sent and kept
+Sent: the address and query, method, up to 8 KB of the body, the browser or tool name, content type and any
+authorization headers, and the visitor's IP address. Cookies are not sent. Kept by the honeypot: labels for the kind
+of probe and tool, the decoy address, the time, and a code made from the IP address with a salt that is deleted each
+day. No IP address or request text is stored. Kept 30 days; hashes of the fake codes it hands out, 90 days.
+
+## Proposed wording, not approved
+"A few addresses on this site are decoys that only automated probes look for. A request to one of them is passed to a
+separate service that records what kind of probe it was, not who made it. It keeps no IP address, and the record is
+deleted after 30 days."
+
+## Not checked
+Netlify usage cost of bot traffic (the site's own rate-limit rule may not cover these addresses), and whether slow
+answers arrive a little at a time through Netlify.
