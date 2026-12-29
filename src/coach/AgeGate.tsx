@@ -12,7 +12,7 @@ export function AgeGate({ onPass, onBack, onBreathe }: { onPass: () => void; onB
   const [started, setStarted] = useState(false);
   const configured = !!KEY && !!BASE;
   return (
-    <main className="mx-auto w-full max-w-2xl space-y-4 p-6" data-age-gate>
+    <main className="mx-auto h-full min-h-0 w-full max-w-2xl space-y-4 overflow-y-auto p-6" data-age-gate>
       <h1 className="text-xl font-semibold">{AGE_CHECK_TITLE}</h1>
       <p className="text-sm">{AGE_CHECK_WHY}</p>
       <p className="text-sm">{AGE_CHECK_HOW}</p>
