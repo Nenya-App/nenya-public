@@ -199,3 +199,9 @@ ok('the words do not promise that Nenya never sees the answer or the birth date'
   const m = /iconUrl: '(https:\/\/nenya\.biz\/icons\/[a-z0-9-]+\.png)'/.exec(flow);
   ok("the declaration gives k-ID the app icon: a public https address of a square PNG we ship", !!m && existsSync('public' + m[1].replace('https://nenya.biz', '')));
 }
+{
+  // Netlify's link checker (installed on the staging site) reads the built static pages as files and fails on a root-relative link to a page that exists only as an app route (/about/terms).
+  const html = readFileSync('public/app-privacy.html', 'utf8');
+  const bad = [...html.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]).filter((h) => h !== '/' && !existsSync('public' + h) && !existsSync('public' + h + '/index.html'));
+  ok('the static privacy page links to app routes with a full address, so the link checker finds a file for every root-relative link', bad.length === 0);
+}
