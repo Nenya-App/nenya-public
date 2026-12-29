@@ -1,6 +1,6 @@
 // The coach's adult check (docs/age-check.md): the pass cookie, the server's exchange with k-ID, the age-pass function, and the coach refusing messages without a pass.
 import { randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 process.env.COACH_ENABLED = 'true';
 process.env.VENICE_API_KEY = 'k';
 process.env.COACH_PROVIDER = 'venice';
@@ -193,4 +193,9 @@ ok('the words do not promise that Nenya never sees the answer or the birth date'
 {
   const { describeFailure } = await import('../src/lib/coachErrors.ts');
   ok('a message refused for want of a pass is explained in plain words', /adult check/.test(describeFailure({ status: 403, error: 'age' }).message));
+}
+{
+  const flow = readFileSync('src/coach/KidFlow.tsx', 'utf8');
+  const m = /iconUrl: '(https:\/\/nenya\.biz\/icons\/[a-z0-9-]+\.png)'/.exec(flow);
+  ok("the declaration gives k-ID the app icon: a public https address of a square PNG we ship", !!m && existsSync('public' + m[1].replace('https://nenya.biz', '')));
 }

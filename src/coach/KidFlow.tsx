@@ -59,7 +59,7 @@ export default function KidFlow({ publishableKey, baseUrl, onPass, onLeave }: { 
   };
 
   const declare = publishableKey.startsWith('kgp_test_')
-    ? { permissions: [{ name: 'ai-chat' as const }], privacyPolicyUrl: 'https://nenya.biz/about/terms', termsOfServiceUrl: 'https://nenya.biz/about/terms', supportEmail: 'info@nenya.biz' }
+    ? { permissions: [{ name: 'ai-chat' as const }], privacyPolicyUrl: 'https://nenya.biz/about/terms', termsOfServiceUrl: 'https://nenya.biz/about/terms', supportEmail: 'info@nenya.biz', iconUrl: 'https://nenya.biz/icons/icon-512.png' }
     : undefined;
 
   const leave = (
