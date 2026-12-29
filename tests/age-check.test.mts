@@ -190,3 +190,7 @@ ok('the words do not promise that Nenya never sees the answer or the birth date'
   const about = read('src/lib/aboutNenya.ts');
   ok('the About page\'s cookie answer says the same in a build with the check on', /AGE_CHECK \? 'Nenya sets no tracking cookies/.test(about) && /nenya_age/.test(about));
 }
+{
+  const { describeFailure } = await import('../src/lib/coachErrors.ts');
+  ok('a message refused for want of a pass is explained in plain words', /adult check/.test(describeFailure({ status: 403, error: 'age' }).message));
+}
