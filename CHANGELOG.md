@@ -259,7 +259,24 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) loosely. Nenya is
 - 2026-11-09 `d2d6a37` NVC page: an invitation to critical feedback; the report form names it
 - 2026-11-09 `4b030b1` Docs: image candidates from the Met and Openverse, and live search from the gateways scoped
 
-## 1.2.0 (the work on `dev` since the 1.1.0 merge; unreleased; summarized by area, not by commit)
+## 1.2.0 (2026-12-29; summarized by area, not by commit)
+
+Some of what is listed below reached the live site in earlier merges without the version number changing. The first part is what this release adds to the site as it stood on December 22.
+
+### This release
+**What visitors will see**
+- Terms of Use and Privacy Policy dated **December 29, 2026**; everyone is asked to agree again.
+- The coach is for people **18 and older** (stated, not checked), says it is AI and not a person, reminds you each hour, and calls itself a coach, not a companion.
+- Two new kinds of message stop a conversation: an adult touching a child, and wishing to sleep and not wake.
+- The coach says it is switched off before anyone writes a message.
+- New About pages: "What AI Is, and How the Coach Uses It" and the AI Safety Notice. Each About and Smithy address now has its own page title and canonical link.
+- The liability section names every service a visitor can choose.
+- The browser security policy now allows the hosts an adult check would use; nothing loads them while the check is off.
+
+**Included but off**
+- The adult check, the writing aid, the writing helper, decoy addresses (each needs its own settings) and the monthly copy of daily totals.
+
+### Earlier 1.2.0 work (on `dev` from November 8, summarized November 13)
 
 Dated 2026-11-13. About 110 commits. **Switched off until the owner turns them on:** the coach on production, the practice arc, the stance on mass violence and the new challenge, card offers, the distress sentences, the screening model, the Learn stance, sealed mode and partner cells. Nothing here has been reviewed by an outside professional; review by counselors, advocates, trainers, translators and others is invited (see "Contributing" in the repository).
 
