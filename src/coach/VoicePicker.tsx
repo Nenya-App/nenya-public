@@ -2,7 +2,7 @@
 import { useId, useState } from 'react';
 import { Play, Square } from 'lucide-react';
 import { Button } from '../app/components/ui/button';
-import { shortlist, voicesFor, type PaidVoice, type Tier } from '../lib/voiceCatalog';
+import { shortlist, spokenName, voicesFor, type PaidVoice, type Tier } from '../lib/voiceCatalog';
 
 interface Props {
   provider: string;
@@ -33,7 +33,7 @@ export function VoicePicker({ provider, chosen, codeTier, sampling, onChoose, on
           const locked = basicOnly && v.tier === 'premium';
           return (
             <li key={v.id} className="flex items-center gap-2">
-              <Button type="button" size="sm" variant="ghost" aria-label={`${sampling === v.id ? 'Stop the sample of' : 'Play a sample of'} ${v.label}`} onClick={() => onSample(v)}>
+              <Button type="button" size="sm" variant="ghost" aria-label={`${sampling === v.id ? 'Stop the sample of' : 'Play a sample of'} ${spokenName(v)}`} onClick={() => onSample(v)}>
                 {sampling === v.id ? <Square className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
               </Button>
               <label className="flex items-center gap-2">

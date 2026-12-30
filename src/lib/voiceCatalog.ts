@@ -63,6 +63,9 @@ const SHORTLISTS: Record<string, string[]> = {
 /** The few voices shown before "Show all voices". */
 export const shortlist = (provider: string): PaidVoice[] => (SHORTLISTS[provider] ?? []).map(byId);
 
+/** A voice's name where it is read out alone: a name can be in both tiers of a service. */
+export const spokenName = (v: PaidVoice): string => (v.tier === 'premium' ? `${v.label}, Premium` : v.label);
+
 /** The fixed recording of a voice, stored on the site. */
 export const sampleUrl = (v: PaidVoice): string => `/voice-samples/${v.model}-${v.voice}.mp3`;
 

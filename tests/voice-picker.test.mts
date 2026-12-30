@@ -2,7 +2,7 @@
 // a browser is run; the page's wiring is read from its source.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { ok } from './helpers.mts';
-import { PAID_VOICES, chosenVoice, normalizeCode, sampleUrl } from '../src/lib/voiceCatalog.ts';
+import { PAID_VOICES, chosenVoice, normalizeCode, sampleUrl, spokenName, voicesFor } from '../src/lib/voiceCatalog.ts';
 import { normalizeCode as serverNormalize } from '../src/lib/voiceBalance.ts';
 import { createPlayer } from '../src/lib/voicePlayer.ts';
 import { SERVICES, serviceIdOf } from '../src/lib/coachService.ts';
@@ -30,8 +30,9 @@ ok('the service of a conversation is read from what the page names, never guesse
 // The player: one element, pitch kept, the speed only where it applies
 const made: any[] = [], revoked: string[] = [];
 let refuse = false, n = 0;
-const make = () => { const a = { src: '', preservesPitch: false, playbackRate: 1, defaultPlaybackRate: 1, onended: null as any, onerror: null as any, paused: true,
-  play() { a.paused = false; return refuse ? Promise.reject(new Error('no')) : Promise.resolve(); }, pause() { a.paused = true; } }; made.push(a); return a; };
+const make = () => { const a = { src: '', preservesPitch: false, playbackRate: 1, defaultPlaybackRate: 1, onended: null as any, onerror: null as any, onpause: null as any, paused: true, ended: false,
+  play() { a.paused = false; a.ended = false; return refuse ? Promise.reject(new Error('no')) : Promise.resolve(); },
+  pause() { if (a.paused) return; a.paused = true; queueMicrotask(() => a.onpause?.()); } }; made.push(a); return a; }; // the event comes later, as in a browser
 const player = createPlayer(make, { createObjectURL: () => `blob:${++n}`, revokeObjectURL: (u: string) => { revoked.push(u); } });
 player.unlock();
 await new Promise((r) => setTimeout(r, 0));
@@ -55,8 +56,32 @@ ok('one thing at a time, in one element', made.length === 1 && el.playbackRate =
 player.stop();
 await third;
 ok('stopping pauses it and ends the wait', el.paused && revoked.includes('blob:3'));
+const settled = async (p: Promise<void>) => { let is = false; void p.then(() => { is = true; }, () => { is = true; }); await new Promise((r) => setTimeout(r, 0)); return is; };
+const interrupted = player.play(new Blob(['p']), 'kokoro');
+el.pause(); // headphones unplugged, a media key, another app's sound
+ok('a pause the page did not ask for ends the wait, so later replies are not held behind it', await settled(interrupted) && revoked.includes(`blob:${n}`) && el.onpause === null);
+const stopped = player.play(new Blob(['q']), 'kokoro');
+player.stop();
+const next = player.play(new Blob(['r']), 'kokoro'); // the pause event of the stop above has not arrived yet
+ok('a late pause event from a stop or a changed source does not end what plays next', await settled(stopped) && !(await settled(next)));
+el.onpause(); // a source change in some browsers: an event while the element is already playing again
+ok('nor does one that arrives while the element is playing', !(await settled(next)));
+el.ended = true; el.pause();
+ok('the pause a browser sends at the end is left to the ended event', !(await settled(next)));
+el.onended();
+await next;
+player.unlock();
+const after = player.play(new Blob(['s']), 'kokoro');
+ok('the silent clip cannot end the reply that follows it', !(await settled(after)));
+player.stop();
+await after;
 refuse = true;
 ok('audio that cannot play is reported, so the device voice can take over', await player.play(new Blob(['z']), 'kokoro').then(() => false, () => true));
+
+// Screen readers hear one name for each play button
+const names = (p: string) => voicesFor(p, 'premium').map(spokenName);
+ok('no two voices of a service are spoken the same', ['venice', 'workers-ai'].every((p) => new Set(names(p)).size === names(p).length));
+ok('a Premium voice is named as Premium', names('workers-ai').includes('Athena, Premium') && names('workers-ai').includes('Athena'));
 
 // The page
 const ui = src('src/coach/ReadAloud.tsx'), picker = src('src/coach/VoicePicker.tsx'), demo = src('src/coach/CoachDemo.tsx');
@@ -67,7 +92,7 @@ ok('each button says the price and what the tier includes', /Buy Basic, \{price\
 ok('the page says what is left on a code carries over', /Characters left on a code carry over/.test(ui));
 ok('the speed slider is labelled, runs from 0.7 to 1 and is hidden for an xAI voice', /model !== 'xai'/.test(ui) && /type="range"/.test(ui) && /min=\{0\.7\}/.test(ui) && /max=\{1\}/.test(ui) && /step=\{0\.05\}/.test(ui) && />Speed</.test(ui) && /useState\(1\)/.test(ui));
 ok('neither the code, the voice nor the speed is stored', [ui, picker, src('src/lib/voicePlayer.ts')].every((s) => !/localStorage|sessionStorage|indexedDB|document\.cookie/.test(s)));
-ok('the picker is labelled and worked by keyboard', /<fieldset/.test(picker) && /<legend/.test(picker) && /type="radio"/.test(picker) && /aria-label=\{/.test(picker) && /aria-expanded=/.test(picker) && /Show all voices/.test(picker) && /Premium/.test(picker));
+ok('the picker is labelled and worked by keyboard', /<fieldset/.test(picker) && /<legend/.test(picker) && /type="radio"/.test(picker) && /aria-label=\{[^\n]*spokenName\(v\)/.test(picker) && /aria-expanded=/.test(picker) && /Show all voices/.test(picker) && /Premium/.test(picker));
 ok('the page names the service from the same source as the rest of the conversation page', /serviceIdOf\(svc\)/.test(demo));
 const csp = /Content-Security-Policy = "([^"]*)"/.exec(src('netlify.toml'))![1];
 ok('the policy lets the page play its own and its blob audio, nothing else', csp.split(';').map((d) => d.trim()).includes("media-src 'self' blob:"));

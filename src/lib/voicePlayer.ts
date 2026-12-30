@@ -4,7 +4,8 @@ import type { VoiceModel } from './voiceCatalog.ts';
 
 export interface AudioLike {
   src: string; preservesPitch: boolean; playbackRate: number; defaultPlaybackRate: number;
-  onended: any; onerror: any; // loose, so the browser's own element fits
+  onended: any; onerror: any; onpause: any; // loose, so the browser's own element fits
+  readonly paused: boolean; readonly ended: boolean;
   play: () => Promise<void>; pause: () => void;
 }
 interface Urls { createObjectURL: (b: Blob) => string; revokeObjectURL: (u: string) => void }
@@ -51,13 +52,16 @@ export function createPlayer(make: () => AudioLike, urls: Urls) {
           if (over) return;
           over = true;
           end = null;
-          a.onended = a.onerror = null;
+          a.onended = a.onerror = a.onpause = null;
           if (url) urls.revokeObjectURL(url);
           if (failed) reject(new Error('audio')); else resolve();
         };
         end = () => { a.pause(); finish(false); };
         a.onended = () => finish(false);
         a.onerror = () => finish(true);
+        // Paused from outside (headphones unplugged, media keys, an interruption): neither of the above comes, and the replies behind this one would wait
+        // for ever. A late event from an earlier stop or source finds the element playing again, and the one at the end is left to `onended`.
+        a.onpause = () => { if (a.paused && !a.ended) finish(false); };
         a.src = url ?? (source as string);
         a.preservesPitch = true;
         model = of;
