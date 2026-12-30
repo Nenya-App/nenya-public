@@ -49,3 +49,8 @@ ok('findings are ordered: turn off first, then missing, review, ok', JSON.string
   ok('COACH_PROVIDER=greenpt on production is flagged to turn off', g?.level === 'TURN OFF' && /picker/i.test(g.note), JSON.stringify(g));
   ok('and it is not flagged when set only for another context', !find(reviewEnv([...BASE, v('COACH_PROVIDER', 'greenpt', { inProduction: false })]), 'COACH_PROVIDER'));
 }
+
+{
+  const g = find(reviewEnv([...BASE, v('VOICE_SALES', 'live'), v('VITE_VOICE_SALES', 'on')]), 'VOICE_SALES');
+  ok('selling the voice on production is a thing to review, not to turn off, now that the Terms can cover it', g?.level === 'REVIEW' && /VITE_VOICE_SALES/.test(g.note), JSON.stringify(g));
+}

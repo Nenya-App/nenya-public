@@ -67,7 +67,7 @@ export function reviewEnv(vars: EnvVar[]): Finding[] {
   const out: Finding[] = [];
   for (const [key, why] of Object.entries(MUST_BE_UNSET)) if (prod.has(key)) out.push({ level: 'TURN OFF', key, note: `set on production: ${why}` });
   for (const key of ['VOICE_SALES', 'VITE_VOICE_SALES']) {
-    if (prod.get(key)) out.push({ level: 'TURN OFF', key, note: 'selling the voice is a sandbox build: the Terms and Privacy Policy do not cover it yet' });
+    if (prod.get(key)) out.push({ level: 'REVIEW', key, note: 'selling the voice: set VOICE_SALES and VITE_VOICE_SALES together, so the Terms cover it (docs/voice-go-live.md)' });
   }
   // The AI voice has no payment step: on production it may only be open to the owner (the owner's plan of 2026-12-12).
   for (const key of ['COACH_AI_VOICE', 'VITE_COACH_AI_VOICE']) {
