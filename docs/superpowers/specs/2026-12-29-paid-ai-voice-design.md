@@ -31,7 +31,7 @@ Also seen in that test: Managed Payments is enabled on the sandbox; it offers ca
 
 ## To check in the sandbox before anyone relies on it
 - A test purchase shows the card country on the charge. **Link payments** may not show one, which would refund real US buyers.
-- We can refund a Managed Payments charge ourselves, and what fees come back.
+- We can refund a Managed Payments charge ourselves, and what fees come back. (Answered below.)
 - The tax code is the right one for an AI voice pack, and Stripe accepts the product as eligible (live eligibility is Stripe's review).
 - `{CHECKOUT_SESSION_ID}` is filled in inside a fragment; the staging password does not block the webhook.
 
@@ -40,7 +40,8 @@ Run with the two voice functions served locally and the balance in memory; not o
 - A US test card typed on the checkout page showed its card country (US) on the charge, and the return page showed a code. A card saved in Link is still untested.
 - $5.00 plus $0.49 sales tax (a Minnesota address) = $5.49. The charge showed a $0.46 Stripe processing fee and the $0.49 tax withheld; no separate Managed Payments fee line appeared, so the 3.5% is unconfirmed.
 - `{CHECKOUT_SESSION_ID}` was filled in inside the fragment. The card statement reads `LINK.COM* NENYA SANDBO`. Stripe's page collected name, email and billing address.
-- Still open: refunds and returned fees, live product eligibility, the webhook.
+- A Canada test card was charged $5.65 ($0.65 tax), refunded in full by our own code, and got no code. The tax came back; the $0.55 processing fee did not, so each refused buyer costs Nenya about that much (sandbox figure).
+- Still open: live product eligibility, the webhook, the 3.5% fee.
 
 ## Before any live sale (not part of this build)
 Terms, Privacy and `docs/data-register.md` (list in the scoping note); Cloudflare Workers Paid; listen to the voices; refund wording.
