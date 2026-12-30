@@ -105,6 +105,7 @@ ok('test mode needs a key and a code secret, and refuses a live key', salesMode(
 const p = checkoutParams('https://nenya.biz', 'code-secret', NOW, 'ref_1') as any;
 ok('the session is a $5 Managed Payments sale returning in the fragment, with nothing Managed Payments refuses', p.mode === 'payment' && p.managed_payments.enabled === true && p.line_items[0].price_data.unit_amount === 500 && p.line_items[0].price_data.currency === 'usd' && p.line_items[0].price_data.tax_behavior === 'exclusive' && p.metadata.product === 'voice' && p.success_url === 'https://nenya.biz/coach#voice={CHECKOUT_SESSION_ID}' && !('payment_method_types' in p) && !('capture_method' in p.payment_intent_data) && !('adaptive_pricing' in p));
 ok('the code is on the item line, so Stripe\'s invoice carries it, and the payment remembers which code it was', p.line_items[0].price_data.product_data.name === `Nenya AI voice, 100,000 characters. Code ${code} (US cards only)` && p.metadata.voice_ref === 'ref_1' && p.payment_intent_data.metadata.voice_ref === 'ref_1');
+ok('the payment page wears the site\'s cream, gold and nearest font, the same for every buyer', JSON.stringify(p.branding_settings) === JSON.stringify({ background_color: '#F5F1ED', button_color: '#DDB88C', font_family: 'inter', border_style: 'rounded' }));
 const two = [checkoutParams('https://nenya.biz', 'code-secret') as any, checkoutParams('https://nenya.biz', 'code-secret') as any];
 ok('each checkout gets its own code', two[0].metadata.voice_ref !== two[1].metadata.voice_ref);
 

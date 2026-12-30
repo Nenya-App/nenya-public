@@ -18,6 +18,8 @@ Also seen in that test: Managed Payments is enabled on the sandbox; it offers ca
 3. **Code.** `HMAC(VOICE_CODE_SECRET, a random reference)`, 20 readable characters, made before checkout; the reference is kept on the session and the payment. The code is on the item line ("… Code NVA-… (US cards only)"), so Stripe's invoice carries it; it does nothing until a US payment settles. Stripe and Link therefore hold the code next to the buyer's details. The balance is stored under a one-way hash of the code, written only if absent: a number, nothing else.
 4. **Show.** `POST /api/voice-claim`. The page's main button makes a Nenya PDF of the code on the device (`src/lib/voiceCodePdf.ts`), and says the invoice from Link has it too. Shown again only within an hour of buying and while unused. The fragment stays in the address bar so a reload works, and is removed once the code can no longer be shown. No cookie, nothing written to the device.
 5. **Use.** The code stays in tab memory. `/api/speak` takes the characters from the balance, sends only the text to the voice service, and gives them back if no audio comes.
+**Look of Stripe's page** (owner's choice, 2026-12-29): brand colors only, set per session with `branding_settings`: cream `#F5F1ED`, gold button `#DDB88C`, rounded corners, Inter (Stripe offers none of the site's fonts). Session colors are not sent to Stripe: they are also the ID for "Save and return later". Not yet tried against Managed Payments in the sandbox.
+
 6. **Webhook** `/api/voice-webhook`, signature checked on the raw body: `checkout.session.completed` settles; `charge.refunded` (any amount) and `charge.dispute.created` set the balance to zero.
 
 ## Parts

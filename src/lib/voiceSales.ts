@@ -10,6 +10,8 @@ export const PACK_CENTS = 500;
 const SHOW_SECONDS = 3600;
 /** General electronically supplied services: accepted by Managed Payments in the sandbox. Confirm it fits before any live sale. */
 const TAX_CODE = 'txcd_10000000';
+/** The site's cream and gold. Stripe has none of the site's fonts; Inter is the nearest to Manrope. Never the buyer's session colors: nothing about them goes to Stripe. */
+const BRANDING: Stripe.Checkout.SessionCreateParams.BrandingSettings = { background_color: '#F5F1ED', button_color: '#DDB88C', font_family: 'inter', border_style: 'rounded' };
 
 export type SalesMode = 'off' | 'test' | 'live';
 
@@ -29,6 +31,7 @@ export function checkoutParams(origin: string, secret: string, now = Math.floor(
   return {
     mode: 'payment',
     managed_payments: { enabled: true },
+    branding_settings: BRANDING,
     line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: PACK_CENTS, tax_behavior: 'exclusive', product_data: { name, tax_code: TAX_CODE } } }],
     metadata: { product: 'voice', voice_ref: ref },
     payment_intent_data: { metadata: { voice_ref: ref } },
