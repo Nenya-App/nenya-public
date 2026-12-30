@@ -41,6 +41,7 @@ Run with the two voice functions served locally and the balance in memory; not o
 - $5.00 plus $0.49 sales tax (a Minnesota address) = $5.49. The charge showed a $0.46 Stripe processing fee and the $0.49 tax withheld; no separate Managed Payments fee line appeared, so the 3.5% is unconfirmed.
 - `{CHECKOUT_SESSION_ID}` was filled in inside the fragment. The card statement reads `LINK.COM* NENYA SANDBO`. Stripe's page collected name, email and billing address.
 - A Canada test card was charged $5.65 ($0.65 tax), refunded in full by our own code, and got no code. The tax came back; the $0.55 processing fee did not, so each refused buyer costs Nenya about that much (sandbox figure).
+- With the code on the item line, a further US test purchase showed the same code on the return page and on the session's line item, and the payment carried its reference. The emailed receipt itself has not been seen.
 - Still open: live product eligibility, the webhook, the 3.5% fee.
 
 ## Before any live sale (not part of this build)
