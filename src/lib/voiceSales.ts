@@ -12,7 +12,7 @@ const SHOW_SECONDS = 3600;
 const TAX_CODE = 'txcd_10000000';
 /** Shown under the item name on Stripe's page. Claim nothing about how it sounds: nobody has tested that. */
 const DESCRIPTION = 'Reads the coach\u2019s replies aloud in an AI voice. Paste your code into the coach at nenya.biz/coach. Your device\u2019s own voice is free and stays on your device; the AI voice sends the words being read to an AI service to make the sound. Spaces and punctuation count as characters. It does not work in the sealed chat or with GreenPT.';
-/** The site's cream and gold. Stripe has none of the site's fonts; Inter is the nearest to Manrope. Never the buyer's session colors: nothing about them goes to Stripe. */
+/** The site's cream and gold (in the sandbox the Pay button stayed Link's green, though Stripe accepts the gold). Stripe has none of the site's fonts; Inter is the nearest to Manrope. Never the buyer's session colors: nothing about them goes to Stripe. */
 const BRANDING: Stripe.Checkout.SessionCreateParams.BrandingSettings = { background_color: '#F5F1ED', button_color: '#DDB88C', font_family: 'inter', border_style: 'rounded' };
 
 export type SalesMode = 'off' | 'test' | 'live';
