@@ -1,12 +1,12 @@
 # DRAFT: Terms and Privacy wording for the paid AI voice
 
-Status (2026-12-29): **not approved and not live.** Model-drafted; no lawyer has reviewed it. `src/lib/legalDocument.ts` is unchanged.
+Status (2026-12-29): **not approved and not live.** The owner accepted the five choices below on 2026-12-29; the wording as a whole has not been approved. Model-drafted; no lawyer has reviewed it. `src/lib/legalDocument.ts` is unchanged.
 Facts are from the code on this branch, a Stripe sandbox, and Stripe's "How Managed Payments works" page, read 2026-12-29.
 
-## Choices for the owner
-Each is written into the text below as proposed. Change the text if you choose otherwise.
+## Choices the owner accepted (2026-12-29)
+Each is written into the text below.
 
-| # | Question | Proposed |
+| # | Question | Decided |
 | --- | --- | --- |
 | A | When do you refund? | Nothing used: on request within 30 days. Otherwise only if the voice does not work, or the law requires. |
 | B | Does a code expire? | No. |
@@ -16,10 +16,14 @@ Each is written into the text below as proposed. Change the text if you choose o
 
 C and D are promises you would have to keep by hand: no script or button does either today.
 
-## Before this can be true
-- **[CHECK]** What Venice AI and Cloudflare keep of text sent to be spoken. Section 15's statements are about writing replies; do not assume they cover speech (Cloudflare's voice model is from Deepgram).
-- **[CHECK]** The addresses of Link's terms and privacy policy. They are linked at the foot of the checkout page.
-- **[CHECK]** Stripe's Managed Payments terms for anything a seller's own terms must say. Also add the Terms and Privacy addresses in the Stripe Checkout settings.
+## Facts checked on 2026-12-29
+- **Venice, speech.** Its Kokoro page says: "This model is private and no prompt data is stored in any capacity." (docs.venice.ai/models/kokoro-text-to-speech). No page read says anything about training on speech input.
+- **Cloudflare, speech.** Its data page (modified 2026-10-16) says it does not train on what Workers AI processes and does not keep it once the request is done, with limited exceptions. The Aura-1 page lists zero data retention and marks it a partner model; Deepgram's own terms were not read.
+- **Link.** Terms: https://link.com/terms (effective 2026-12-21; has "Sold Through Link Terms"). Privacy: https://link.com/privacy. For US residents those terms have an arbitration agreement and California law.
+- **Stripe.** No requirement was found for what a seller's own terms must say. This was a reading of its Managed Payments docs, not of its services agreement. A support email must be set in the Dashboard.
+
+## Still to do
+- Put the Terms and Privacy addresses in the Stripe Checkout settings, and check the support email there (owner).
 - A qualified person (none available): income tax; whether a code is a gift certificate, which would affect B and C.
 
 ## New section: The paid AI voice (Terms)
@@ -27,7 +31,7 @@ C and D are promises you would have to keep by hand: no script or button does ei
 
 **Who can buy.** Adults, 18 or older, connected from the United States or its territories, paying with a card issued there or with Cash App. A payment from another card is refunded and no code is given.
 
-**Who sells it.** Link, Stripe's payment service, is the seller (the "merchant of record"). It takes your payment, sends your receipt and invoice, and handles payment questions, refunds and disputes under its own terms. Your card statement shows "LINK.COM*" followed by Nenya's name. The voice itself is provided by Nenya.
+**Who sells it.** Link, Stripe's payment service, is the seller (the "merchant of record"). It takes your payment, sends your receipt and invoice, and handles payment questions, refunds and disputes under its own terms (https://link.com/terms). Those terms, not Section 10 here, cover your dealings with Link; for US residents they include an arbitration agreement. Your card statement shows "LINK.COM*" followed by Nenya's name. The voice itself is provided by Nenya.
 
 **Your code.** You get a code to paste into the coach. It is shown after payment, you can download it as a PDF, and it is on your invoice. Anyone who has it can use what is left on it, so keep it private. It does not expire. If you lose the PDF and the invoice, write to info@nenya.biz from the email you paid with and we will look for your purchase.
 
@@ -48,10 +52,10 @@ C and D are promises you would have to keep by hand: no script or button does ei
 | 15, limits | Daily limits for the coach | Add: "The paid AI voice has its own daily limit." |
 
 ## Privacy: add to Section 15, "The AI voice"
-If you choose the AI voice, the words of each reply read aloud, and of the coach's greeting and closing lines, are sent through our server to the service running your conversation, which turns them into sound. A reply can repeat what you told the coach. We do not store the words or the sound; the sound stays in your open page until you close it. [CHECK: what that service keeps.] GreenPT has no voice, so a GreenPT conversation uses your device's voice.
+If you choose the AI voice, the words of each reply read aloud, and of the coach's greeting and closing lines, are sent through our server to the service running your conversation, which turns them into sound. A reply can repeat what you told the coach. We do not store the words or the sound; the sound stays in your open page until you close it. Venice AI says its speech model stores no prompt data. Cloudflare says it does not train on what it processes and does not keep it once the request is done; the exceptions it lists are for storage features we do not use for the voice. We cannot check this ourselves. GreenPT has no voice, so a GreenPT conversation uses your device's voice.
 
 ## Privacy: new part, "Buying the voice"
-**What Link and Stripe collect.** You pay on a page run by Stripe, not on nenya.biz. Link collects your name, email, billing address and payment details, under its own terms and privacy policy. Your invoice also holds your voice code, so the code is stored there beside those details.
+**What Link and Stripe collect.** You pay on a page run by Stripe, not on nenya.biz. Link collects your name, email, billing address and payment details, under its own terms and privacy policy (https://link.com/privacy). Your invoice also holds your voice code, so the code is stored there beside those details.
 
 **What we can see.** As the business whose product you bought, we can see your purchase in our Stripe account, including your name, email, billing address and code. We use this for support, refunds and our tax and business records. We do not add it to any mailing list, sell it, or connect it to anything you typed to the coach.
 
@@ -59,7 +63,7 @@ If you choose the AI voice, the words of each reply read aloud, and of the coach
 
 **Your code on your device.** The coach holds it only while the page is open. The page you return to after paying keeps a payment reference in its address, so a reload can show the code again for up to an hour while it is unused.
 
-**How long.** The balance is kept until it is used up or refunded, and is not deleted after that today. [CHECK: decide whether empty balances are removed.] Link and Stripe keep purchase records as their terms and tax law require.
+**How long.** The number is kept, also after it reaches zero; nothing removes it today. Link and Stripe keep purchase records as their terms and tax law require.
 
 **Legal basis (GDPR).** Art. 6(1)(b), to provide what you bought; 6(1)(c), tax records; 6(1)(a), your choice to have a reply read aloud.
 
