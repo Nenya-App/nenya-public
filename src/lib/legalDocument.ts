@@ -39,11 +39,11 @@ export function termsDateFor(on: { picker: boolean; workersAi: boolean; cells: b
   // The switch dates stay later than the base date: GreenPT December 30, health consent December 31.
   // The adult check (VITE_AGE_CHECK=on with the server's AGE_CHECK=on; docs/age-check.md) does not move the date: it goes live with the December 29, 2026 release (owner, 2026-12-29),
   // so that date's text holds its paragraphs in a build with the switch on.
-  // January 2, 2027, in a build that sells the AI voice (VITE_VOICE_SALES=on; docs/drafts/terms-paid-voice-draft.md): a purchase, and a new company that receives buyers' details, so everyone is
-  // asked to agree again. It is the latest of the switch dates, so it wins over them.
-  if (on.voiceSales) return 'January 2, 2027';
   // December 31, 2026, in a build with the separate consent box for health information (VITE_HEALTH_CONSENT=on; docs/coach-health-consent-design.md): everyone is asked to agree again.
   if (on.healthConsent) return 'December 31, 2026';
+  // December 30, 2026, in a build that sells the AI voice (VITE_VOICE_SALES=on; docs/drafts/terms-paid-voice-draft.md; owner, 2026-12-29): a purchase, and a new company that receives buyers' details, so everyone is
+  // asked to agree again. GreenPT's switch date is the same day and is not offered today: give it a later one before it is turned on, or people will not be asked again.
+  if (on.voiceSales) return 'December 30, 2026';
   // December 30, 2026, in a build that offers GreenPT as a third service (owner, 2026-12-16; VITE_COACH_GREENPT=on with the picker): GreenPT is a new company that receives people's words, so everyone is asked to agree again. Without it the date is the base date.
   if (on.greenpt && on.picker) return 'December 30, 2026';
   void on;
