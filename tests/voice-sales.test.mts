@@ -108,6 +108,7 @@ ok('the code is on the item line, so Stripe\'s invoice carries it, and the payme
 ok('the payment page is asked for the site\'s cream, gold and nearest font, the same for every buyer', JSON.stringify(p.branding_settings) === JSON.stringify({ background_color: '#F5F1ED', button_color: '#DDB88C', font_family: 'inter', border_style: 'rounded' }));
 const about = p.line_items[0].price_data.product_data.description ?? '';
 ok('the description says how to use it, that unlike the free voice it sends the words away, and where it does not work', ['nenya.biz/coach', 'free', 'sends the words', 'sealed chat', 'GreenPT'].every((s) => about.includes(s)));
+ok('it opens with the words leaving for an AI service, since Stripe cuts the description off after about two lines', about.startsWith('The AI voice sends the words being read to an AI service'));
 const two = [checkoutParams('https://nenya.biz', 'code-secret') as any, checkoutParams('https://nenya.biz', 'code-secret') as any];
 ok('each checkout gets its own code', two[0].metadata.voice_ref !== two[1].metadata.voice_ref);
 
