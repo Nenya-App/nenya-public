@@ -49,5 +49,7 @@ Run with the two voice functions served locally and the balance in memory; not o
 ## Before any live sale (not part of this build)
 Terms, Privacy and `docs/data-register.md` (list in the scoping note); Cloudflare Workers Paid; listen to the voices; refund wording.
 
+**Stripe page settings, live account (2026-12-29).** Done with the owner's yes: Terms and Privacy addresses (`nenya.biz/about/terms`), support page (`nenya.biz/about/contact-us`), and Checkout settings "Legal policies" on. Left: publish the paid-voice Terms and Privacy wording at that address, including the phone number Link asks for when a buyer saves their details; decide whether the public support address and phone are the ones buyers should see ("Contact information" is off); check the card statement text after a purchase; check the icon, logo and business name on a live checkout page. The sandbox has no public details unless products are activated there, so its page has no Terms link.
+
 ## For a qualified person (none available; said once)
 Income and self-employment tax; whether the code counts as a gift certificate.
