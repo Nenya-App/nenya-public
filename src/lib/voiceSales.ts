@@ -34,6 +34,8 @@ export function checkoutParams(origin: string, secret: string, now = Math.floor(
     mode: 'payment',
     managed_payments: { enabled: true },
     branding_settings: BRANDING,
+    // Codes are made in the Stripe Dashboard. A 100% code would take no card payment, and settle() grants nothing without one.
+    allow_promotion_codes: true,
     // Live only: Stripe refuses the session without a Terms address in its public details, and the sandbox cannot store one.
     ...(live ? { consent_collection: { terms_of_service: 'required' as const } } : {}),
     line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: PACK_CENTS, tax_behavior: 'exclusive', product_data: { name, description: DESCRIPTION, tax_code: TAX_CODE } } }],
