@@ -106,3 +106,9 @@ const words = async (env: string) => {
 ok('tiers off: the code page says there is no choice yet', (await words('')).startsWith('There is no choice of AI voice yet.'));
 const choice = await words('on');
 ok('tiers on: it says where to choose, what each code uses, and that the voice can be changed', !/no choice/.test(choice) && choice.includes('“Voice for the AI reading”') && picker.includes('Voice for the AI reading') && /NVA-/.test(choice) && /NVP-/.test(choice) && /change the voice during a conversation/.test(choice));
+const notes = async (env: string) => {
+  const code = src('src/lib/voiceInstructions.ts').replace(/import\.meta\.env\?\.VITE_VOICE_TIERS/g, JSON.stringify(env));
+  return ((await import(`data:text/javascript,${encodeURIComponent(stripTypeScriptTypes(code))}`)).USE_NOTES as string[]).join(' ');
+};
+ok('the code page says to paste it again after a new conversation, only with the tiers on', (await notes('on')).includes('after you start a new conversation, or open or reload the coach') && (await notes('')).includes('Paste it again each time you open or reload the coach.'));
+ok('the code box says the same with the tiers on', /voice\.tiers \? [^\n]*until you start a new conversation[^\n]*: [^\n]*only while this page is open/.test(ui));

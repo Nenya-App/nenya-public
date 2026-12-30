@@ -8,7 +8,10 @@ export const USE_STEPS = [
 ];
 
 export const USE_NOTES = [
-  'The page does not keep your code. Paste it again each time you open or reload the coach.',
+  // With the two tiers on it also names a new conversation, which drops the code too.
+  import.meta.env?.VITE_VOICE_TIERS === 'on'
+    ? 'The page does not keep your code. Paste it again after you start a new conversation, or open or reload the coach.'
+    : 'The page does not keep your code. Paste it again each time you open or reload the coach.',
   'The AI voice does not work in the sealed chat.',
 ];
 

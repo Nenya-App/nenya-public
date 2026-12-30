@@ -73,7 +73,9 @@ export function reviewEnv(vars: EnvVar[]): Finding[] {
   }
   // The two voice tiers. The page's switch without the server's sends a Premium buyer to a $5 Basic checkout.
   for (const key of ['VOICE_TIERS', 'VITE_VOICE_TIERS']) {
-    if (!prod.get(key)) continue;
+    const set = prod.get(key);
+    if (!set) continue;
+    if (key === 'VITE_VOICE_TIERS' && showsValue(set) && String(set.value).trim() !== 'on') continue; // shown and not on: the page offers nothing new
     if (key === 'VITE_VOICE_TIERS' && prod.get('VOICE_TIERS')?.value !== 'on') out.push({ level: 'TURN OFF', key, note: 'the page offers Premium but VOICE_TIERS is not on, so a Premium buyer would get a $5 Basic checkout: switch VOICE_TIERS on first (docs/voice-go-live.md)' });
     else out.push({ level: 'REVIEW', key, note: 'the two voice tiers: set VOICE_TIERS before or together with VITE_VOICE_TIERS, and follow docs/voice-go-live.md' });
   }

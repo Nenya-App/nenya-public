@@ -331,7 +331,7 @@ function VoiceCodeBox({ voice }: { voice: ReadAloud }) {
         <input id={inputId} className="rounded-md border border-border bg-background px-2 py-1 font-mono" autoComplete="off" spellCheck={false} value={typed} onChange={(e) => setTyped(e.target.value)} />
         <Button type="submit" size="sm" variant="outline" disabled={!typed.trim()}>Use code</Button>
       </form>
-      {voice.hasCode && !voice.spent && <p role="status">Code entered. It is kept only while this page is open.</p>}
+      {voice.hasCode && !voice.spent && <p role="status">{voice.tiers ? 'Code entered. It is kept only while this page is open, until you start a new conversation.' : 'Code entered. It is kept only while this page is open.'}</p>}
       {voice.spent && <p role="status">That code has no characters left, or is not recognised.</p>}
       {failed && <p role="status">{failed}</p>}
     </div>
