@@ -103,6 +103,8 @@ export const FIXED_EVENTS = [
   'coach.reviewer.check.limited', // too many wrong codes from one connection today: not checked
   'reviewer.apply.received', // a reviewer code application was kept (docs/reviewer-applications-design.md); a count, nothing about the person
   'reviewer.apply.limited', // one connection sent more applications than it may in a day
+  'reviewer.apply.capped', // the day's total for everyone was full (APPLY_PER_DAY)
+  'reviewer.apply.bot-field', // the hidden form field was filled: a bot
   'reviewer.apply.approved', // the owner approved one and a code was made
   'reviewer.apply.declined', // the owner declined one
   'reviewer.revoked', // the owner revoked a code made from an application

@@ -8,7 +8,7 @@ A person who wants to review the coach asks for a reviewer code on the site. The
 ## The form
 - A page at `/about/reviewer-code` (an About page, in the sitemap) with: name or what to call them, email, what they do and what they would like to look at (short text), "I am 18 or older", and a tick to accept the reviewer agreement, which is shown on the page with its versioned links (see below).
 - It asks them to leave out anything about clients or real people. Honeypot field; Turnstile is not used.
-- Submitting sends one `POST /api/reviewer-apply`. The answer is the same whether or not the person has applied before. Rate-limited per connection.
+- Submitting sends one `POST /api/reviewer-apply`. The answer is the same whether or not the person has applied before. Rate-limited per connection, and at most 10 applications a day are kept from everyone together (2026-12-29); past that the page says requests are full for today. That cap means someone can use up a day’s places. Daily counts show refusals and hits on the hidden bot field.
 
 ## Keeping applications
 - Stored in the site's private storage as `reviewer-apply/<random id>`: the fields above, the agreement version and the date it was accepted, and the date received. No IP address or other connection detail is kept.

@@ -14,6 +14,9 @@ import { APPLY_KEEP_DAYS, LIMITS } from './reviewerApplyLimits.ts';
 export { APPLY_KEEP_DAYS, LIMITS };
 /** Applications one connection may send in a day. */
 export const APPLY_PER_CONNECTION = 3;
+/** Applications kept in a day from everyone together (owner, 2026-12-29), so rotating addresses cannot bury the queue. */
+export const APPLY_PER_DAY = 10;
+export const APPLY_TOTAL_KEY = 'reviewer-apply-count';
 
 export const APPLY_PREFIX = 'reviewer-apply/';
 export const CODE_PREFIX = 'reviewer-code/';

@@ -50,6 +50,8 @@ const LABELS: Record<string, string> = {
   'coach.reviewer.check.limited': 'Reviewer code checks refused: too many wrong codes today',
   'reviewer.apply.received': 'Reviewer code requests received',
   'reviewer.apply.limited': 'Reviewer code requests refused: too many from one connection today',
+  'reviewer.apply.capped': 'Reviewer code requests refused: the day’s total was full',
+  'reviewer.apply.bot-field': 'Reviewer code requests from a bot (hidden field filled)',
   'reviewer.apply.approved': 'Reviewer code requests approved',
   'reviewer.apply.declined': 'Reviewer code requests declined',
   'reviewer.revoked': 'Reviewer codes revoked',

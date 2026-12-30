@@ -23,6 +23,7 @@ const SAID: Record<string, string> = {
   agreement: 'Please tick the box to accept the agreement, or leave the form.',
   version: 'The agreement was updated while this page was open. Please reload the page and read it again.',
   limit: 'Too many requests were sent from this connection today. Please try again tomorrow.',
+  full: 'Requests for a reviewer code are full for today. Please try again tomorrow.',
   off: 'Requests are not open right now.',
   store: 'The request could not be kept just now. Nothing was sent. Please try again later.',
 };

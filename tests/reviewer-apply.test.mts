@@ -69,6 +69,29 @@ ok('another origin is refused', (await apply.default(new Request('https://nenya.
 ok('a connection may send three a day, and the fourth is refused', await (async () => { const ip = '203.0.113.9'; const s = []; for (let i = 0; i < 4; i++) s.push((await call(good, ip)).status); return JSON.stringify(s) === '[200,200,200,429]'; })());
 ok('the answer is the same for a person who already applied', (await (await call(good, '203.0.113.10')).json()).ok === true);
 
+// --- the daily total for everyone, and the counts that show probing (owner, 2026-12-29) ---
+{
+  const { capDay } = await import('../src/lib/dailyCap.ts');
+  const total = (e: string) => Number(counts.get(`m/${capDay()}/${e}`)?.v ?? 0);
+  const day = (n: number) => counts.set('reviewer-apply-count', { v: `${capDay()}:${n}`, e: 99 });
+  const kept = () => [...blobs.keys()].filter((k) => k.startsWith('reviewer-apply/')).length;
+  const hits = total('reviewer.apply.bot-field');
+  await call({ ...good, website: 'http://x' }, '203.0.113.20');
+  ok('a filled hidden field is counted', total('reviewer.apply.bot-field') === hits + 1);
+  day(9);
+  ok('the tenth application of the day is kept', (await call(good, '203.0.113.21')).status === 200);
+  const before = kept();
+  const full = await call(good, '203.0.113.22');
+  ok('the eleventh is refused as full, kept nowhere, and counted', full.status === 429 && (await full.json()).error === 'full' && kept() === before && total('reviewer.apply.capped') === 1);
+  counts.set('reviewer-apply-count', { v: '2000-01-01:500', e: 1 });
+  ok('yesterday\'s total does not count today', (await call(good, '203.0.113.23')).status === 200);
+  const read = store.getWithMetadata;
+  store.getWithMetadata = async (k: string) => { if (k === 'reviewer-apply-count') throw new Error('down'); return read(k); };
+  ok('if the total cannot be read, nothing is kept', (await call(good, '203.0.113.24')).status === 503);
+  store.getWithMetadata = read;
+  counts.delete('reviewer-apply-count');
+}
+
 // --- the owner ---
 const post = async (body: object, owner = true) => { const res = await admin.default(new Request('https://nenya.biz/api/witnessed-review', { method: 'POST', headers: { 'content-type': 'application/json', ...(owner ? { 'x-nenya-owner': 'owner-token' } : {}) }, body: JSON.stringify(body) })); return { status: res.status, body: await res.json() }; };
 ok('the queue and the codes are for the owner only', (await post({ action: 'apply-list' }, false)).status === 401 && (await post({ action: 'codes' }, false)).status === 401 && (await post({ action: 'apply-approve', id: key.slice(15), label: 'x' }, false)).status === 401);
