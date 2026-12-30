@@ -6,6 +6,7 @@ import { ReturnToTop } from '../ReturnToTop';
 import { ScrollHint } from '../ScrollHint';
 import { AppFooter } from '../AppFooter';
 import { Cite, ReferenceList } from './AboutReferences';
+import { VOICE_NOTE } from '../../../lib/paidVoiceNote';
 
 interface StructureProps {
   onBack: () => void;
@@ -43,7 +44,7 @@ export default function Structure({ onBack }: StructureProps) {
                   Nenya is an independent artistic and technology project. It is a privately held creative work. It aims to build tools for personal reflection and social restoration. We want them to be safe, accessible and ethical.
                 </p>
                 <p>
-                  It is not a startup or a platform company. It is free today.
+                  It is not a startup or a platform company. It is free today.{VOICE_NOTE}
                 </p>
                 <p>
                   It is built around our values: design that does not extract, privacy first, and the belief that your inner world belongs to you.
@@ -174,7 +175,7 @@ export default function Structure({ onBack }: StructureProps) {
               </Card>
               <Card className="p-5 bg-gradient-to-br from-background-secondary to-background">
                 <h3 className="mb-2 text-foreground">Provided Free</h3>
-                <p className="text-sm text-muted-foreground">Nenya is provided free, with no advertising. The plan is for the core breathing and reflection tools to stay free.</p>
+                <p className="text-sm text-muted-foreground">Nenya is provided free, with no advertising. The plan is for the core breathing and reflection tools to stay free.{VOICE_NOTE}</p>
               </Card>
               <Card className="p-5 bg-gradient-to-br from-background-secondary to-background">
                 <h3 className="mb-2 text-foreground">Independent Direction</h3>

@@ -2,6 +2,7 @@ import { ExternalLink, Heart } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { ShareNenya } from './ShareNenya';
+import { VOICE_NOTE } from '../../lib/paidVoiceNote';
 
 // The "Support This Work" section shown on the front page and on the coach page.
 // One copy, so the wording and the donation link cannot drift apart.
@@ -14,7 +15,7 @@ export function SupportThisWork() {
         </h2>
         <p className="text-xl text-muted-foreground leading-relaxed">
           Nenya is free to use and privately run — no advertising, no account required,
-          no subscription required. It stays that way because people choose to support it.
+          no subscription required. It stays that way because people choose to support it.{VOICE_NOTE}
         </p>
       </div>
 
