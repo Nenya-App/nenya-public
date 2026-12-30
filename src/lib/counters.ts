@@ -111,6 +111,10 @@ export const FIXED_EVENTS = [
   // A fake code from a decoy tried at a real check (src/lib/decoyCheck.ts): a count only.
   'decoy.code-tried.owner',
   'decoy.code-tried.reviewer',
+  'decoy.code-tried.voice',
+  // The paid voice (docs/superpowers/specs/2026-12-29-paid-ai-voice-design.md): a checkout refused at the daily cap, and a well-formed code that was never sold. Counts only.
+  'voice.checkout.capped',
+  'voice.code.unknown',
   // The guestbook (src/lib/guestbook.ts): a signature, and a second one refused that day.
   'guestbook.signed',
   'guestbook.refused.once',
