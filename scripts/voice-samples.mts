@@ -3,6 +3,7 @@
 //
 //   node scripts/voice-samples.mts            every voice
 //   node scripts/voice-samples.mts kokoro     one model: kokoro, xai, aura-1 or aura-2
+//   node scripts/voice-samples.mts delivery   one xAI voice plain, slower and with tags (needs the Venice key only)
 //
 // Keys are read from VENICE_API_KEY, CF_AI_TOKEN and CF_AI_ACCOUNT_ID, or asked for without showing what you type. They are not saved.
 // Press Return at a question to skip that service. A sample already made is not recorded again.
@@ -11,11 +12,12 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';
-import { VOICES, sampleRequest, samplePage, fileFor, onVenice, type Keys } from './lib/voiceSamples.mts';
+import { VOICES, DELIVERY, sampleRequest, samplePage, fileFor, onVenice, type Keys } from './lib/voiceSamples.mts';
 
 const only = process.argv[2];
-const wanted = VOICES.filter((v) => !only || v.model === only);
-if (!wanted.length) { console.error('No such model. Use kokoro, xai, aura-1 or aura-2.'); process.exit(1); }
+const all = [...VOICES, ...DELIVERY];
+const wanted = only === 'delivery' ? DELIVERY : all.filter((v) => !only || v.model === only);
+if (!wanted.length) { console.error('No such choice. Use kokoro, xai, aura-1, aura-2 or delivery.'); process.exit(1); }
 
 async function ask(question: string): Promise<string> {
   if (!process.stdin.isTTY) return '';
@@ -55,6 +57,6 @@ for (const v of todo) {
   }
 }
 
-const made = VOICES.filter((v) => existsSync(join(out, fileFor(v))));
+const made = all.filter((v) => existsSync(join(out, fileFor(v))));
 writeFileSync(join(out, 'index.html'), samplePage(made));
-console.log(`\n${made.length} of ${VOICES.length} samples. Open ${join(out, 'index.html')}`);
+console.log(`\n${made.length} of ${all.length} samples. Open ${join(out, 'index.html')}`);
