@@ -10,6 +10,8 @@ export const PACK_CENTS = 500;
 const SHOW_SECONDS = 3600;
 /** General electronically supplied services: accepted by Managed Payments in the sandbox. Confirm it fits before any live sale. */
 const TAX_CODE = 'txcd_10000000';
+/** Shown under the item name on Stripe's page. Claim nothing about how it sounds: nobody has tested that. */
+const DESCRIPTION = 'Reads the coach\u2019s replies aloud in an AI voice. Paste your code into the coach at nenya.biz/coach. Your device\u2019s own voice is free and stays on your device; the AI voice sends the words being read to an AI service to make the sound. Spaces and punctuation count as characters. It does not work in the sealed chat or with GreenPT.';
 /** The site's cream and gold. Stripe has none of the site's fonts; Inter is the nearest to Manrope. Never the buyer's session colors: nothing about them goes to Stripe. */
 const BRANDING: Stripe.Checkout.SessionCreateParams.BrandingSettings = { background_color: '#F5F1ED', button_color: '#DDB88C', font_family: 'inter', border_style: 'rounded' };
 
@@ -32,7 +34,7 @@ export function checkoutParams(origin: string, secret: string, now = Math.floor(
     mode: 'payment',
     managed_payments: { enabled: true },
     branding_settings: BRANDING,
-    line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: PACK_CENTS, tax_behavior: 'exclusive', product_data: { name, tax_code: TAX_CODE } } }],
+    line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: PACK_CENTS, tax_behavior: 'exclusive', product_data: { name, description: DESCRIPTION, tax_code: TAX_CODE } } }],
     metadata: { product: 'voice', voice_ref: ref },
     payment_intent_data: { metadata: { voice_ref: ref } },
     expires_at: now + 31 * 60, // Stripe's shortest is 30 minutes
