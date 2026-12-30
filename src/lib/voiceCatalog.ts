@@ -8,6 +8,23 @@ export const PRICE_CENTS: Record<Tier, number> = { basic: 500, premium: 800 };
 /** The tier is part of the code. Expects a code as normalizeCode (voiceBalance.ts) writes it. */
 export const tierOfCode = (code: string): Tier => (code.startsWith('NVP-') ? 'premium' : 'basic');
 
+export const CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // no I, L, O or U: they are misread
+export const formatCode = (body: string, tier: Tier): string => `${tier === 'premium' ? 'NVP' : 'NVA'}-${body.match(/.{5}/g)!.join('-')}`;
+
+/** A code as typed, in the one written form, or null if it cannot be a code. The page and the server read codes the same way. */
+export function normalizeCode(raw: unknown): string | null {
+  if (typeof raw !== 'string' || raw.length > 80) return null;
+  let body = raw.toUpperCase().replace(/[\s-]/g, '');
+  let tier: Tier = 'basic';
+  // Only a 23-character code carries a prefix: a bare 20-character one may itself begin NVA or NVP.
+  if (body.length === 23 && /^NV[AP]/.test(body)) {
+    if (body.startsWith('NVP')) tier = 'premium';
+    body = body.slice(3);
+  }
+  body = body.replace(/O/g, '0').replace(/[IL]/g, '1');
+  return body.length === 20 && [...body].every((c) => CODE_ALPHABET.includes(c)) ? formatCode(body, tier) : null;
+}
+
 const MODELS: Record<VoiceModel, { provider: PaidVoice['provider']; tier: Tier; voices: string }> = {
   kokoro: { provider: 'venice', tier: 'basic', voices: 'af_aoede af_heart af_nicole af_sarah af_sky am_adam am_echo am_eric am_fenrir am_liam am_michael am_onyx am_puck am_santa bf_alice bf_emma bf_lily bm_fable bm_george bm_lewis' },
   xai: { provider: 'venice', tier: 'premium', voices: 'altair ara atlas carina castor celeste cosmo eve helios helix iris kepler leo lumen luna lux naksh orion rex rigel sal ursa zagan zenith' },
@@ -45,3 +62,12 @@ const SHORTLISTS: Record<string, string[]> = {
 };
 /** The few voices shown before "Show all voices". */
 export const shortlist = (provider: string): PaidVoice[] => (SHORTLISTS[provider] ?? []).map(byId);
+
+/** The fixed recording of a voice, stored on the site. */
+export const sampleUrl = (v: PaidVoice): string => `/voice-samples/${v.model}-${v.voice}.mp3`;
+
+/** The voice a conversation reads with: the visitor's pick while their code (none yet: either tier) allows it, otherwise the service's default. */
+export function chosenVoice(provider: string | undefined, code: string, picked: string | null): PaidVoice | undefined {
+  if (!provider || !DEFAULTS[provider]) return undefined;
+  return voicesFor(provider, code ? tierOfCode(code) : 'premium').find((v) => v.id === picked) ?? defaultVoice(provider, code ? tierOfCode(code) : 'basic');
+}

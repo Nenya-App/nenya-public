@@ -41,7 +41,13 @@ true.
   marked.
 - Two buy buttons, Basic and Premium, and one box that takes either kind of code.
 - With a Basic code, Premium voices can be played as samples but not chosen.
-- Samples are fixed recordings stored on the site, so playing one costs nothing and sends nothing to an AI service.
+- Samples are fixed recordings stored on the site, so playing one costs nothing and sends nothing to an AI service. They
+  are the recordings as made when the owner picked the voices (owner, 2026-12-30): none was recorded again, so the xAI
+  samples lack the soft tags that replies get, and can sound different from a reply.
+- The voice can be changed while a conversation is running. Nothing already bought is stopped; the change applies from the
+  next thing read, which is fetched in the new voice.
+- A balance belongs to the code and carries over between conversations. The page keeps the code, the chosen voice and the
+  speed in memory only, so the code is pasted again after the page is reopened or a new conversation is started.
 - The shortlist (my proposal): Premium `eve`, `ara`, `leo`, `rex` and Basic `af_heart`, `am_michael` on Venice; Premium
   `asteria`, `thalia`, `orion`, `apollo` and Basic `athena`, `arcas` on Cloudflare.
 

@@ -3,29 +3,13 @@
 import { createHash, createHmac } from 'node:crypto';
 import type { CounterStore } from './dailyCap.ts';
 import { PACK_CHARS } from './voicePack.ts';
-import { tierOfCode, type Tier } from './voiceCatalog.ts';
+import { CODE_ALPHABET, formatCode, normalizeCode, tierOfCode, type Tier } from './voiceCatalog.ts';
 
-export { PACK_CHARS, tierOfCode };
-const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // no I, L, O or U: they are misread
-const format = (body: string, tier: Tier): string => `${tier === 'premium' ? 'NVP' : 'NVA'}-${body.match(/.{5}/g)!.join('-')}`;
-
+export { PACK_CHARS, normalizeCode, tierOfCode };
 // The tiers are worked out separately, so editing a code's prefix gives a code that does not exist.
 export function codeFor(secret: string, ref: string, tier: Tier = 'basic'): string {
   const bytes = createHmac('sha256', secret).update(tier === 'premium' ? `voice-code|premium|${ref}` : `voice-code|${ref}`).digest();
-  return format(Array.from(bytes.subarray(0, 20), (b) => ALPHABET[b % 32]).join(''), tier);
-}
-
-export function normalizeCode(raw: unknown): string | null {
-  if (typeof raw !== 'string' || raw.length > 80) return null;
-  let body = raw.toUpperCase().replace(/[\s-]/g, '');
-  let tier: Tier = 'basic';
-  // Only a 23-character code carries a prefix: a bare 20-character one may itself begin NVA or NVP.
-  if (body.length === 23 && /^NV[AP]/.test(body)) {
-    if (body.startsWith('NVP')) tier = 'premium';
-    body = body.slice(3);
-  }
-  body = body.replace(/O/g, '0').replace(/[IL]/g, '1');
-  return body.length === 20 && [...body].every((c) => ALPHABET.includes(c)) ? format(body, tier) : null;
+  return formatCode(Array.from(bytes.subarray(0, 20), (b) => CODE_ALPHABET[b % 32]).join(''), tier);
 }
 
 const keyFor = (code: string): string => `voice-${createHash('sha256').update(code).digest('hex')}`;
