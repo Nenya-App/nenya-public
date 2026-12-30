@@ -9,7 +9,7 @@ State on 2026-12-29. Model-drafted. Design: `superpowers/specs/2026-12-29-paid-a
 
 ## Left, in order
 1. **Approve the Terms and Privacy wording.** It is written, in `src/lib/legalDocument.ts`, behind the sales switch (dated January 2, 2027). Live buyers are asked to tick that they agree to it.
-2. **Upgrade to Cloudflare Workers Paid**, and listen to both voices.
+2. **Listen to both voices.** Cloudflare Workers Paid is on the Apiary account (owner, 2026-12-29). Check that `CF_AI_ACCOUNT_ID` in Netlify is that account's ID and that `CF_AI_TOKEN` belongs to it.
 3. **Regenerate `public/mind-facts.txt` with sales on**, so it does not only say "free".
 4. **Merge and deploy** the code (owner asks for it). `npm run env:review` and `production-env.md` still say not to sell in production: update them in the same change.
 5. **Webhook** (owner): in Stripe, Developers, add a destination `https://nenya.biz/api/voice-webhook` with events `checkout.session.completed`, `charge.refunded`, `charge.dispute.created`.
@@ -21,6 +21,7 @@ State on 2026-12-29. Model-drafted. Design: `superpowers/specs/2026-12-29-paid-a
 7. **One real purchase** with your own card: the page shows the terms box, the code arrives, the invoice carries it, a reply is read aloud. Then refund it and check the code stops working.
 
 ## Worth knowing
+- The Terms in force before the sale are saved as `legal/archive/terms-and-privacy-until-2027-01-02.md`. The sales text is dated January 2, 2027, so switching on that day avoids Terms dated in the future.
 - At most 50 checkouts are started a day, all visitors together (`VOICE_DAILY_CHECKOUTS` changes it).
 - Tax category: the owner chose on 2026-12-29 to keep `txcd_10000000` (General electronically supplied services). The account's preset differs; the code sends its own with each checkout.
 - Refund requests are set to "Refund without emailing me": Link refunds eligible requests by itself.
