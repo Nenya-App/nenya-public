@@ -224,7 +224,7 @@ function VoiceCodeBox({ voice }: { voice: ReadAloud }) {
       tab.location.href = out.url;
     } catch (e) {
       tab?.close();
-      setFailed((e as Error).message === 'region' ? 'The voice is only sold in the United States.' : 'The payment page could not be opened. Nothing was charged.');
+      setFailed((e as Error).message === 'region' ? 'The voice is only sold in the United States.' : (e as Error).message === 'full' ? 'Sales are full for today.' : 'The payment page could not be opened. Nothing was charged.');
     }
   };
   return (
