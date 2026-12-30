@@ -15,7 +15,10 @@ ok('only the fixed sentences are sent', [k, x].every((r) => JSON.parse(String(r.
 const page = samplePage([{ model: 'kokoro', voice: 'af_sky' }]);
 ok('the page plays each file made, and holds no key', page.includes('<audio') && page.includes(fileFor({ model: 'kokoro', voice: 'af_sky' })) && !page.includes('vk'));
 
-const trials = DELIVERY.map((d) => ({ v: d, r: sampleRequest(d, keys), body: JSON.parse(String(sampleRequest(d, keys).init.body)) }));
-ok('the delivery test tries one xAI voice plain, slower and with tags', DELIVERY.length === 3 && DELIVERY.every((d) => d.model === 'xai' && d.voice === 'eve') && new Set(DELIVERY.map(fileFor)).size === 3);
-ok('plain sends the sample as it is, slow sends a speed, tags sends the tagged words', trials[0].body.input === SAMPLE_TEXT && trials[0].body.speed === undefined && trials[1].body.speed === 0.85 && /\[pause\]/.test(trials[2].body.input) && /<soft>/.test(trials[2].body.input));
-ok('the page lists the three trials apart from the voices', /How it reads/.test(samplePage(DELIVERY)) && DELIVERY.every((d) => samplePage(DELIVERY).includes(fileFor(d))) && !/How it reads/.test(page));
+const trials = DELIVERY.map((v) => ({ v, body: JSON.parse(String(sampleRequest(v, keys).init.body)) }));
+const of = (m: string) => trials.filter((t) => t.v.model === m).map((t) => t.v.trial).join(' ');
+ok('each model is tried, with a speed only where the service takes one', of('xai') === 'plain slow tags' && of('kokoro') === 'plain slow tags punct' && of('aura-1') === 'plain tags punct' && of('aura-2') === 'plain tags punct' && new Set(DELIVERY.map(fileFor)).size === DELIVERY.length);
+ok('one voice for each model', DELIVERY.every((d) => d.voice === ({ xai: 'eve', kokoro: 'af_sky', 'aura-1': 'athena', 'aura-2': 'asteria' })[d.model]));
+const said = (t: (typeof trials)[number]): string => t.body.input ?? t.body.text;
+ok('each trial sends its own words, to Venice or Cloudflare alike', trials.every((t) => t.v.trial === 'tags' ? /\[pause\].*<slow>/s.test(said(t)) && said(t).includes('<soft>') : t.v.trial === 'punct' ? / - /.test(said(t)) && said(t).includes('...') && !/[<\[]/.test(said(t)) : said(t) === SAMPLE_TEXT) && trials.every((t) => (t.body.speed === 0.85) === (t.v.trial === 'slow')));
+ok('the page lists the trials by model, apart from the voices', /How it reads/.test(samplePage(DELIVERY)) && ['Kokoro', 'xAI', 'Aura-1', 'Aura-2'].every((n) => samplePage(DELIVERY).includes(`<h3>${n}`)) && DELIVERY.every((d) => samplePage(DELIVERY).includes(fileFor(d))) && !/How it reads/.test(page));

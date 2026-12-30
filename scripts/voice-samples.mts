@@ -3,7 +3,7 @@
 //
 //   node scripts/voice-samples.mts            every voice
 //   node scripts/voice-samples.mts kokoro     one model: kokoro, xai, aura-1 or aura-2
-//   node scripts/voice-samples.mts delivery   one xAI voice plain, slower and with tags (needs the Venice key only)
+//   node scripts/voice-samples.mts delivery   one voice of each model read several ways (skip a key to leave its service out)
 //
 // Keys are read from VENICE_API_KEY, CF_AI_TOKEN and CF_AI_ACCOUNT_ID, or asked for without showing what you type. They are not saved.
 // Press Return at a question to skip that service. A sample already made is not recorded again.
