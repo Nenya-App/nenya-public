@@ -1,6 +1,6 @@
 # Terms of Use & Privacy Policy: archived version
 
-**Status:** in effect on nenya.biz until the January 2, 2027 text replaces it (the build that sells the AI voice, `VITE_VOICE_SALES=on`).
+**Status:** in effect on nenya.biz until the December 30, 2026 text replaces it (the build that sells the AI voice, `VITE_VOICE_SALES=on`).
 **Effective:** December 29, 2026.
 **Source:** `src/lib/legalDocument.ts` as of `de079d0` (origin/main), rendered with the December 21 archive's production switches that the Terms read, plus `VITE_AGE_CHECK=on` and `VITE_DECOYS=on`; its passages were compared with nenya.biz/about/terms on 2026-12-29 and matched.
 

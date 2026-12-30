@@ -1,6 +1,6 @@
 # DRAFT: Terms and Privacy wording for the paid AI voice
 
-Status (2026-12-29): **in `src/lib/legalDocument.ts` behind `VITE_VOICE_SALES=on`** (the owner asked for it to be added), dated January 2, 2027 in that build; not live anywhere. Model-drafted; no lawyer has reviewed it. Where this page and the code differ, the code is right.
+Status (2026-12-29): **in `src/lib/legalDocument.ts` behind `VITE_VOICE_SALES=on`** (the owner asked for it to be added), dated December 30, 2026 in that build; not live anywhere. Model-drafted; no lawyer has reviewed it. Where this page and the code differ, the code is right.
 Facts are from the code on this branch, a Stripe sandbox, and Stripe's "How Managed Payments works" page, read 2026-12-29.
 
 ## Choices the owner accepted (2026-12-29)
@@ -77,4 +77,4 @@ If you choose the AI voice, the words of each reply read aloud, and of the coach
 - `src/coach/ReadAloud.tsx`: "With the AI voice, the words of the reply are sent to…" still fits.
 
 ## Before sales are switched on for the live site
-Archive the Terms in force at that moment (`docs/legal/README.md`), and check that January 2, 2027 is still the date you want.
+Archive the Terms in force at that moment (`docs/legal/README.md`), and check that December 30, 2026 is still the date you want.
