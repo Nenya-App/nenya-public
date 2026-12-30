@@ -140,6 +140,7 @@ These exist for testing, diagnosis, or turning a guard off in an emergency. Unse
 | `VITE_COACH_AI_VOICE` | unset (off) | Build switch for the voice choice on the page, same values; with `owner` it shows only in a browser holding the owner token. Needs `VITE_COACH_VOICE=on`. |
 | `VOICE_SALES` | unset (off) | Selling voice codes (docs/superpowers/specs/2026-12-29-paid-ai-voice-design.md). `test` works only with a Stripe test key; `live` is for real money. On production, set it together with `VITE_VOICE_SALES` (the Terms wording that covers it) and follow `docs/voice-go-live.md`. |
 | `VITE_VOICE_SALES` | unset (off) | Build switch: `on` shows the buy button and code box (needs `VITE_COACH_VOICE=on`), and adds the voice wording to the Terms, dated December 30, 2026. The functions need the same value to sign agreements with that date. Archive the outgoing Terms first (docs/legal/README.md). |
+| `VOICE_TIERS` | unset (off) | `on`: a paid request that names no voice gets the default voice of the code's tier (docs/superpowers/specs/2026-12-30-voice-tiers-design.md). A named voice is honoured either way. |
 | `STRIPE_SECRET_KEY` | unset | Secret. The Stripe key the sales functions use. A test key everywhere for now. |
 | `STRIPE_WEBHOOK_SECRET` | unset | Secret. Checks that a message to `/api/voice-webhook` is from Stripe. |
 | `VOICE_CODE_SECRET` | unset | Secret. Voice codes are worked out from it: changing it stops the codes of new purchases matching old ones. Keep it. |
