@@ -57,8 +57,11 @@ true.
   picked). Premium `eve` and `asteria` (Aura-2).
 - **Reading style:** xAI voices read softly, with a pause between paragraphs (the owner heard `<soft>` and `[pause]` work
   through Venice). The server adds the tags after it has checked the reply, removes any that were already in the text, and
-  does not count them against the buyer's balance. No setting for listeners, and no tags for the other models (my
-  proposal). `speed` is not used.
+  does not count them against the buyer's balance.
+- **Other models:** no tags, punctuation changes or speed sent to the service; the owner heard them and they sounded worse.
+  Instead the page has a **Speed** slider for Kokoro and Aura voices, from 0.7 to 1.0 (my proposal), that slows playback in
+  the browser without lowering the pitch. It takes effect at once, on replies and samples, costs nothing, sends nothing and
+  is not remembered after the page closes.
 - Discount codes, the daily limits and the 30-minute checkout are unchanged. A discount code applies to either tier.
 
 ## Words and Terms
