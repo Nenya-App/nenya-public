@@ -1,6 +1,6 @@
 # A buying page for the AI voice: design
 
-Status (2026-12-29): approach chosen by the owner; this document is **not yet approved**. Model-drafted. Extends `2026-12-29-paid-ai-voice-design.md`.
+Status (2026-12-29): **dropped by the owner before anything was built**; Stripe's hosted page stays. Model-drafted. Extends `2026-12-29-paid-ai-voice-design.md`.
 
 ## Intent
 The buyer pays on a Nenya page that looks like Nenya, instead of on a separate Stripe page. Conversations must stay out of reach of Stripe's script.
