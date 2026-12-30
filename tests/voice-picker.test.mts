@@ -1,6 +1,7 @@
 // The voice picker, the samples and the speed slider (docs/superpowers/specs/2026-12-30-voice-tiers-design.md). The behaviour that can run without
 // a browser is run; the page's wiring is read from its source.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
 import { ok } from './helpers.mts';
 import { PAID_VOICES, chosenVoice, normalizeCode, sampleUrl, spokenName, voicesFor } from '../src/lib/voiceCatalog.ts';
 import { normalizeCode as serverNormalize } from '../src/lib/voiceBalance.ts';
@@ -96,3 +97,12 @@ ok('the picker is labelled and worked by keyboard', /<fieldset/.test(picker) && 
 ok('the page names the service from the same source as the rest of the conversation page', /serviceIdOf\(svc\)/.test(demo));
 const csp = /Content-Security-Policy = "([^"]*)"/.exec(src('netlify.toml'))![1];
 ok('the policy lets the page play its own and its blob audio, nothing else', csp.split(';').map((d) => d.trim()).includes("media-src 'self' blob:"));
+
+// The words a buyer gets after paying. With the tiers off they are as they were.
+const words = async (env: string) => {
+  const code = src('src/lib/voiceInstructions.ts').replace(/import\.meta\.env\?\.VITE_VOICE_TIERS/g, JSON.stringify(env));
+  return (await import(`data:text/javascript,${encodeURIComponent(stripTypeScriptTypes(code))}`)).VOICE_CHOICE as string;
+};
+ok('tiers off: the code page says there is no choice yet', (await words('')).startsWith('There is no choice of AI voice yet.'));
+const choice = await words('on');
+ok('tiers on: it says where to choose, what each code uses, and that the voice can be changed', !/no choice/.test(choice) && choice.includes('“Voice for the AI reading”') && picker.includes('Voice for the AI reading') && /NVA-/.test(choice) && /NVP-/.test(choice) && /change the voice during a conversation/.test(choice));

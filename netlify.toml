@@ -25,6 +25,9 @@
   VITE_WORD_HELP = "on"
   VITE_BREATHING_SHARE = "on"
   VITE_PAGE_VOICE = "on"
+  # The two voice tiers. A build setting only: the functions need VOICE_TIERS and VITE_VOICE_TIERS in the site's own settings (docs/voice-go-live.md). Without VOICE_TIERS there,
+  # the Premium button opens a $5 Basic checkout.
+  VITE_VOICE_TIERS = "on"
 
 # Builds of main (nenya.biz): k-ID's live publishable key and address for the coach's adult check. Both are safe to ship. They do nothing until
 # VITE_AGE_CHECK=on (docs/age-check.md). The live secret key is set only in the site's settings, never here. Staging and dev keep their test pair.

@@ -20,6 +20,15 @@ State on 2026-12-29. Model-drafted. Design: `superpowers/specs/2026-12-29-paid-a
    - `VOICE_SALES` = `live`, `VITE_VOICE_SALES` = `on`, `VITE_COACH_VOICE` = `on`. Then redeploy.
 7. **One real purchase** with your own card: the page shows the terms box, the code arrives, the invoice carries it, a reply is read aloud. Then refund it and check the code stops working.
 
+## The two tiers (Basic and Premium)
+Added 2026-12-30. Design: `superpowers/specs/2026-12-30-voice-tiers-design.md`. Both switches are off in production.
+
+1. **Approve the new Terms and Privacy wording and its date.** It is in `src/lib/legalDocument.ts`, behind `VITE_VOICE_TIERS`, dated January 4, 2027. That date is a proposal: change it to the go-live day, in `termsDateFor`, in the Section 3 sentence about codes bought earlier, in the tests, and in the name of the archive file (`legal/archive/terms-and-privacy-until-2027-01-04.md`).
+2. **Staging.** The `dev` build sets `VITE_VOICE_TIERS` itself. Set `VOICE_TIERS` = `on` and `VITE_VOICE_TIERS` = `on` in that site's settings, so the functions have them too (a value in `netlify.toml` reaches the build only).
+3. **Production: switch `VOICE_TIERS` on before or together with `VITE_VOICE_TIERS`, never `VITE_VOICE_TIERS` alone.** With the page's switch only, the Premium button opens a $5 Basic checkout. The simplest way: set both, then redeploy once. `VITE_VOICE_TIERS` must reach the functions as well as the build.
+4. **Turning it off after a Premium pack has sold:** turn `VOICE_TIERS` off (and `VITE_VOICE_TIERS`, then redeploy). Do not redeploy an older build: it does not know `NVP-` codes, so a Premium buyer's code would stop working.
+5. **Before the switch:** check that both services allow their generated audio to be published as the samples, and try an Aura-2 and an xAI voice through the site.
+
 ## Worth knowing
 - The Terms in force before the sale are saved as `legal/archive/terms-and-privacy-until-2026-12-30.md`. The sales text is dated December 30, 2026 (owner, 2026-12-29).
 - At most 50 checkouts are started a day, all visitors together (`VOICE_DAILY_CHECKOUTS` changes it).

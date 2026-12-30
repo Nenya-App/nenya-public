@@ -74,6 +74,7 @@ decision is set in `maintenance-plan.md`.
 | `COACH_STANCES` (contains `learn`), with `VITE_COACH_STANCES` (`learn`) | The Learn layer (gentle teaching) | Wording approved by the owner 2026-11-15 and switched on in production with that deploy; the ICARUS part waits for its private wording | `coach-lenses-scope.md` |
 | `COACH_MODULES` (`on`) | Method notes chosen in parts per reply, instead of one text | Private module set uploaded | `coach-modules-scope.md` |
 | `COACH_TURNSTILE` (`shadow`, then `on`) | Humanity check on the first message | Terms change | `production-env.md` |
+| `VOICE_TIERS` (`on`), with `VITE_VOICE_TIERS` (`on`) | The paid voice in two tiers, Basic and Premium, with a choice of voice. Needs voice sales (`VOICE_SALES`, `VITE_VOICE_SALES`) | Owner approval of the Terms wording and date; a try on staging | `superpowers/specs/2026-12-30-voice-tiers-design.md`, `voice-go-live.md` |
 | `COACH_SEALED` (`on`) | Sealed mode: the browser encrypts for the enclave, and the relay cannot read | Terms draft, hardware evidence in the browser | `ghost-footprint-stack.md`, `drafts/terms-sealed-and-partner-draft.md` |
 | `CELL_ENABLED` (`true`) | Partner practice (`/cell`), not the coach itself | Terms draft, minimum age, report handling | `ghost-footprint-stack.md` |
 | `PALETTE_ENABLED` (`true`) | "Ask The Color API" in Sight, not the coach | Owner decision | `color-tools-scope.md` |

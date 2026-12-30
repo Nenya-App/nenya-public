@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ok } from './helpers.mts';
 import { serverTermsDate } from '../src/lib/termsDate.ts';
+import { voicesFor } from '../src/lib/voiceCatalog.ts';
 
 const SRC = resolve('src/lib/legalDocument.ts');
 const VOCAB = resolve('src/lib/vocabulary.ts');
@@ -36,3 +37,22 @@ ok('the sentences that would be untrue are changed', !/Nenya is free and provide
 const decoysOnly = await render({ VITE_DECOYS: 'on' });
 const both = await render({ VITE_DECOYS: 'on', VITE_VOICE_SALES: 'on' });
 ok('the decoy sentence names voice codes only where the voice is sold', /If a wrong reviewer code or owner token is typed/.test(decoysOnly.text) && /If a wrong reviewer code, voice code or owner token is typed/.test(both.text) && !/reviewer code or owner token/.test(both.text));
+
+// The two voice tiers (VITE_VOICE_TIERS=on, with sales): both packs described, and a new date. Without the switch the text and the date are the sales text.
+const tiers = await render({ VITE_COACH_PICKER: 'on', VITE_VOICE_SALES: 'on', VITE_VOICE_TIERS: 'on' });
+const tiersAlone = await render({ VITE_COACH_PICKER: 'on', VITE_VOICE_TIERS: 'on' });
+const tiersLater = await render({ VITE_COACH_PICKER: 'on', VITE_HEALTH_CONSENT: 'on', VITE_VOICE_SALES: 'on', VITE_VOICE_TIERS: 'on' });
+const off2 = await render({ VITE_COACH_PICKER: 'on', VITE_VOICE_SALES: 'on', VITE_VOICE_TIERS: 'off' });
+ok('tiers off: the sales text and date are unchanged, and tiers without sales change nothing', off2.text === on.text && off2.date === 'December 30, 2026' && tiersAlone.text === off.text && tiersAlone.date === off.date && !/Premium|NVP|January 4, 2027/.test(on.text));
+ok('tiers on: the date is January 4, 2027, ahead of any other switch date', tiers.date === 'January 4, 2027' && tiersLater.date === 'January 4, 2027');
+ok('the server works out the same tiers date', serverTermsDate({ VITE_VOICE_TIERS: 'on', VITE_VOICE_SALES: 'on' }) === 'January 4, 2027' && serverTermsDate({ VITE_VOICE_TIERS: 'on' }) === 'December 29, 2026');
+ok('both packs: prices, size, once', [/Basic, USD \$5/, /Premium, USD \$8/, /100,000 characters/, /not a subscription/].every((r) => r.test(tiers.text)) && !/for USD \$5 once/.test(tiers.text));
+ok('both code types, and older codes are Basic', /NVA-/.test(tiers.text) && /NVP-/.test(tiers.text) && /bought before January 4, 2027 is a Basic code/.test(tiers.text));
+const count = (provider: string, tier: 'basic' | 'premium') => voicesFor(provider, tier).length;
+const basicV = count('venice', 'basic'), basicW = count('workers-ai', 'basic');
+ok('what Premium includes, with counts that match the voice list', tiers.text.includes(`Basic includes the Basic voices: ${basicV} in a Venice AI conversation and ${basicW} in a Cloudflare one.`) && tiers.text.includes(`Premium includes those and the Premium voices: ${count('venice', 'premium') - basicV} more on Venice AI and ${count('workers-ai', 'premium') - basicW} more on Cloudflare.`));
+ok('one code on either service, the balance carries over and does not expire', /works in a conversation on either service/.test(tiers.text) && /carries over from one conversation to the next/.test(tiers.text) && /does not expire/.test(tiers.text));
+ok('the voice can be changed, a repeat in another voice is charged, samples and speed stay off the AI service', [/change the voice during a conversation/, /in the same voice, is not charged again/, /playing one sends nothing to an AI service/, /slows playback in your browser/].every((r) => r.test(tiers.text)));
+ok('privacy: the voice name is sent, xAI gets soft and pause marks that are not charged, the pack is sent to Stripe, the page keeps the code in memory only', [/name of the voice you chose/, /soft voice and pauses/, /not counted as characters/, /xAI/, /Deepgram/, /which pack you chose/, /only while the page is open/].every((r) => r.test(tiers.text)));
+const claims = (t: string) => (t.match(/lawyer|clinician|calming|relax|soothing|helps you/gi) ?? []).length;
+ok('the tier wording adds no claim of benefit or review', claims(tiers.text) === claims(on.text));

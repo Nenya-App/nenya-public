@@ -12,5 +12,7 @@ export const USE_NOTES = [
   'The AI voice does not work in the sealed chat.',
 ];
 
-/** Update this when there are voices to pick from. A saved PDF keeps the words it was made with. */
-export const VOICE_CHOICE = 'There is no choice of AI voice yet. If more voices are added, you will find them in the coach, under “AI voice”.';
+/** A saved PDF keeps the words it was made with. With the two tiers (VITE_VOICE_TIERS=on) there are voices to pick from. */
+export const VOICE_CHOICE = import.meta.env?.VITE_VOICE_TIERS === 'on'
+  ? 'In the coach, choose “AI voice (paid)”, then pick a voice under “Voice for the AI reading”. Each one has a sample to play first. A Basic code (NVA-) can use the Basic voices; a Premium code (NVP-) can use the Premium and Basic voices. You can change the voice during a conversation.'
+  : 'There is no choice of AI voice yet. If more voices are added, you will find them in the coach, under “AI voice”.';
