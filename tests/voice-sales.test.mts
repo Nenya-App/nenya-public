@@ -1,5 +1,7 @@
 // Selling the AI voice (docs/superpowers/specs/2026-12-29-paid-ai-voice-design.md): the code and its balance, and what a paid Checkout Session is allowed to become.
+import { readFileSync } from 'node:fs';
 import { ok } from './helpers.mts';
+import { USE_STEPS } from '../src/lib/voiceInstructions.ts';
 import { PACK_CHARS, balanceOf, codeFor, giveBack, grant, normalizeCode, spend, voidCode } from '../src/lib/voiceBalance.ts';
 import { checkoutParams, salesMode, settle, type SalesStripe } from '../src/lib/voiceSales.ts';
 
@@ -22,8 +24,9 @@ const NOW = 1_800_000_000;
 function fake(over: { session?: object; charge?: object; details?: object } = {}) {
   const refunds: { params: any; options: any }[] = [];
   const charge = { amount_refunded: 0, disputed: false, payment_method_details: over.details ?? { type: 'card', card: { country: 'US' } }, ...over.charge };
-  const session = { id: 'cs_test_1', status: 'complete', payment_status: 'paid', currency: 'usd', amount_subtotal: 500, created: NOW - 60, metadata: { product: 'voice' }, payment_intent: { id: 'pi_1', latest_charge: charge }, ...over.session };
+  const session = { id: 'cs_test_1', status: 'complete', payment_status: 'paid', currency: 'usd', amount_subtotal: 500, created: NOW - 60, metadata: { product: 'voice', voice_ref: 'ref_1' }, payment_intent: { id: 'pi_1', latest_charge: charge }, ...over.session };
   const stripe: SalesStripe = {
+    paymentIntents: { retrieve: async () => ({ metadata: { voice_ref: 'ref_1' } }) as any },
     checkout: { sessions: { retrieve: async () => session as any } },
     refunds: { create: async (params: any, options: any) => { refunds.push({ params, options }); charge.amount_refunded = 500; return {}; } },
   };
@@ -31,8 +34,8 @@ function fake(over: { session?: object; charge?: object; details?: object } = {}
 }
 const deps = (stripe: SalesStripe, store = memory()) => ({ stripe, store, secret: 'code-secret', now: () => NOW });
 
-const code = codeFor('code-secret', 'pi_1');
-ok('the code is readable, repeatable and tied to the secret', /^NVA(-[0-9A-HJKMNP-TV-Z]{5}){4}$/.test(code) && code === codeFor('code-secret', 'pi_1') && code !== codeFor('other', 'pi_1'), code);
+const code = codeFor('code-secret', 'ref_1');
+ok('the code is readable, repeatable and tied to the secret', /^NVA(-[0-9A-HJKMNP-TV-Z]{5}){4}$/.test(code) && code === codeFor('code-secret', 'ref_1') && code !== codeFor('other', 'ref_1'), code);
 ok('a code typed loosely is understood', normalizeCode(`  ${code.toLowerCase().replace(/-/g, ' ')} `) === code && normalizeCode('NVA-12345') === null && normalizeCode(7) === null);
 
 {
@@ -67,7 +70,7 @@ ok('Cash App Pay, which is US only, is accepted', (await settle('cs_test_1', dep
   const { stripe, refunds } = fake({ session: { currency: 'cad' } });
   ok('another currency is refunded', (await settle('cs_test_1', deps(stripe))).status === 'refused' && refunds.length === 1);
 }
-for (const [name, over] of [['another product', { session: { metadata: {} } }], ['another amount', { session: { amount_subtotal: 100 } }]] as const) {
+for (const [name, over] of [['another product', { session: { metadata: {} } }], ['another amount', { session: { amount_subtotal: 100 } }], ['a session with no code reference', { session: { metadata: { product: 'voice' } } }]] as const) {
   const { stripe, refunds } = fake(over);
   const store = memory();
   ok(`${name} gets nothing and is left alone`, (await settle('cs_test_1', deps(stripe, store))).status === 'refused' && refunds.length === 0 && store.data.size === 0);
@@ -99,5 +102,12 @@ ok('an unfinished payment waits', (await settle('cs_test_1', deps(fake({ session
 ok('sales are off unless switched on', salesMode({}) === 'off' && salesMode({ VOICE_SALES: 'on', STRIPE_SECRET_KEY: 'sk_test_x', VOICE_CODE_SECRET: 's' }) === 'off');
 ok('test mode needs a key and a code secret, and refuses a live key', salesMode({ VOICE_SALES: 'test', STRIPE_SECRET_KEY: 'sk_test_x', VOICE_CODE_SECRET: 's' }) === 'test' && salesMode({ VOICE_SALES: 'test', STRIPE_SECRET_KEY: 'sk_live_x', VOICE_CODE_SECRET: 's' }) === 'off' && salesMode({ VOICE_SALES: 'test', STRIPE_SECRET_KEY: 'rk_live_x', VOICE_CODE_SECRET: 's' }) === 'off' && salesMode({ VOICE_SALES: 'test', STRIPE_SECRET_KEY: 'sk_test_x' }) === 'off');
 
-const p = checkoutParams('https://nenya.biz') as any;
-ok('the session is a $5 Managed Payments sale returning in the fragment, with nothing Managed Payments refuses', p.mode === 'payment' && p.managed_payments.enabled === true && p.line_items[0].price_data.unit_amount === 500 && p.line_items[0].price_data.currency === 'usd' && p.line_items[0].price_data.tax_behavior === 'exclusive' && p.metadata.product === 'voice' && p.success_url === 'https://nenya.biz/coach#voice={CHECKOUT_SESSION_ID}' && !('payment_method_types' in p) && !('payment_intent_data' in p) && !('adaptive_pricing' in p));
+const p = checkoutParams('https://nenya.biz', 'code-secret', NOW, 'ref_1') as any;
+ok('the session is a $5 Managed Payments sale returning in the fragment, with nothing Managed Payments refuses', p.mode === 'payment' && p.managed_payments.enabled === true && p.line_items[0].price_data.unit_amount === 500 && p.line_items[0].price_data.currency === 'usd' && p.line_items[0].price_data.tax_behavior === 'exclusive' && p.metadata.product === 'voice' && p.success_url === 'https://nenya.biz/coach#voice={CHECKOUT_SESSION_ID}' && !('payment_method_types' in p) && !('capture_method' in p.payment_intent_data) && !('adaptive_pricing' in p));
+ok('the code is on the item line, so Stripe\'s invoice carries it, and the payment remembers which code it was', p.line_items[0].price_data.product_data.name === `Nenya AI voice, 100,000 characters. Code ${code} (US cards only)` && p.metadata.voice_ref === 'ref_1' && p.payment_intent_data.metadata.voice_ref === 'ref_1');
+const two = [checkoutParams('https://nenya.biz', 'code-secret') as any, checkoutParams('https://nenya.biz', 'code-secret') as any];
+ok('each checkout gets its own code', two[0].metadata.voice_ref !== two[1].metadata.voice_ref);
+
+const coach = readFileSync(new URL('../src/coach/ReadAloud.tsx', import.meta.url), 'utf8').replaceAll('&rsquo;', '’');
+const labels = ['Read replies aloud', 'AI voice (paid)', 'Voice code', 'Use code', 'Read this aloud'];
+ok('the buyer\'s instructions use the coach\'s own labels', labels.every((l) => coach.includes(l) && USE_STEPS.join(' ').includes(`“${l}”`)));

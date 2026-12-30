@@ -26,7 +26,9 @@ export async function handleWebhook(req: Request, deps: Deps): Promise<Response>
     } else if (event.type === 'charge.refunded' || event.type === 'charge.dispute.created') {
       const intent = event.data.object.payment_intent;
       const id = typeof intent === 'string' ? intent : intent?.id;
-      if (id) await voidCode(deps.store(), codeFor(secret, id));
+      // The payment holds the reference its code came from; anything without one is not a voice pack.
+      const ref = id ? (await deps.stripe().paymentIntents.retrieve(id)).metadata?.voice_ref : undefined;
+      if (ref) await voidCode(deps.store(), codeFor(secret, ref));
     }
     return reply(200);
   } catch (e) {

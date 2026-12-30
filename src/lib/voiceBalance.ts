@@ -2,13 +2,14 @@
 // never stored: the store holds a number under a one-way hash of the code. No name, email, payment id or words.
 import { createHash, createHmac } from 'node:crypto';
 import type { CounterStore } from './dailyCap.ts';
+import { PACK_CHARS } from './voicePack.ts';
 
-export const PACK_CHARS = 100_000;
+export { PACK_CHARS };
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // no I, L, O or U: they are misread
 const format = (body: string): string => `NVA-${body.match(/.{5}/g)!.join('-')}`;
 
-export function codeFor(secret: string, paymentId: string): string {
-  const bytes = createHmac('sha256', secret).update(`voice-code|${paymentId}`).digest();
+export function codeFor(secret: string, ref: string): string {
+  const bytes = createHmac('sha256', secret).update(`voice-code|${ref}`).digest();
   return format(Array.from(bytes.subarray(0, 20), (b) => ALPHABET[b % 32]).join(''));
 }
 

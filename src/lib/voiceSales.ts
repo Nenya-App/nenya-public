@@ -1,5 +1,6 @@
 // Selling the voice pack through Stripe Managed Payments (docs/superpowers/specs/2026-12-29-paid-ai-voice-design.md). Managed Payments cannot
 // hold a payment first, so the card is charged and, if it is not from the United States, refunded.
+import { randomBytes } from 'node:crypto';
 import type Stripe from 'stripe';
 import { COACH_COUNTRIES } from './coachRegion.ts';
 import { PACK_CHARS, balanceOf, codeFor, grant } from './voiceBalance.ts';
@@ -19,12 +20,18 @@ export function salesMode(env: Record<string, string | undefined>): SalesMode {
   return mode === 'test' && !/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY) ? 'off' : mode;
 }
 
-export function checkoutParams(origin: string, now = Math.floor(Date.now() / 1000)): Stripe.Checkout.SessionCreateParams {
+/**
+ * The code is made before the payment, so its item line can carry it onto Stripe's invoice. It is worked out from a random reference kept on the
+ * payment, and does nothing until a US payment is settled.
+ */
+export function checkoutParams(origin: string, secret: string, now = Math.floor(Date.now() / 1000), ref = randomBytes(16).toString('hex')): Stripe.Checkout.SessionCreateParams {
+  const name = `Nenya AI voice, ${PACK_CHARS.toLocaleString('en-US')} characters. Code ${codeFor(secret, ref)} (US cards only)`;
   return {
     mode: 'payment',
     managed_payments: { enabled: true },
-    line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: PACK_CENTS, tax_behavior: 'exclusive', product_data: { name: `Nenya AI voice, ${PACK_CHARS.toLocaleString('en-US')} characters`, tax_code: TAX_CODE } } }],
-    metadata: { product: 'voice' },
+    line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: PACK_CENTS, tax_behavior: 'exclusive', product_data: { name, tax_code: TAX_CODE } } }],
+    metadata: { product: 'voice', voice_ref: ref },
+    payment_intent_data: { metadata: { voice_ref: ref } },
     expires_at: now + 31 * 60, // Stripe's shortest is 30 minutes
     success_url: `${origin}/coach#voice={CHECKOUT_SESSION_ID}`,
   };
@@ -32,6 +39,7 @@ export function checkoutParams(origin: string, now = Math.floor(Date.now() / 100
 
 export interface SalesStripe {
   checkout: { sessions: { retrieve: (id: string, params?: Stripe.Checkout.SessionRetrieveParams) => Promise<Stripe.Checkout.Session> } };
+  paymentIntents: { retrieve: (id: string) => Promise<Stripe.PaymentIntent> };
   refunds: { create: (params: Stripe.RefundCreateParams, options?: Stripe.RequestOptions) => Promise<unknown> };
 }
 
@@ -49,7 +57,8 @@ function fromUs(details: Stripe.Charge.PaymentMethodDetails | null): boolean {
 /** Looks at a finished Checkout Session and grants, refunds or waits. Safe to run again and again: the return page and the webhook both call it. */
 export async function settle(sessionId: string, deps: { stripe: SalesStripe; store: CounterStore; secret: string; now?: () => number }): Promise<Settled> {
   const session = await deps.stripe.checkout.sessions.retrieve(sessionId, { expand: ['payment_intent.latest_charge'] });
-  if (session.metadata?.product !== 'voice' || session.amount_subtotal !== PACK_CENTS) return { status: 'refused', reason: 'not-voice' };
+  const ref = session.metadata?.voice_ref;
+  if (session.metadata?.product !== 'voice' || !ref || session.amount_subtotal !== PACK_CENTS) return { status: 'refused', reason: 'not-voice' };
   const intent = session.payment_intent;
   if (session.status !== 'complete' || session.payment_status !== 'paid' || !intent || typeof intent === 'string') return { status: 'pending' };
   const charge = intent.latest_charge;
@@ -59,7 +68,7 @@ export async function settle(sessionId: string, deps: { stripe: SalesStripe; sto
     await deps.stripe.refunds.create({ payment_intent: intent.id }, { idempotencyKey: `refund-voice-${intent.id}` });
     return { status: 'refused', reason: 'outside-us' };
   }
-  const code = codeFor(deps.secret, intent.id);
+  const code = codeFor(deps.secret, ref);
   await grant(deps.store, code);
   const now = deps.now?.() ?? Math.floor(Date.now() / 1000);
   return { status: 'granted', code, shown: now - session.created <= SHOW_SECONDS && (await balanceOf(deps.store, code)) === PACK_CHARS };

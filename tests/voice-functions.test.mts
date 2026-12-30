@@ -25,8 +25,8 @@ const post = (path: string, body: unknown, headers: Record<string, string> = {})
 
 let made = 0;
 const checkout = { create: async () => { made++; return { url: 'https://checkout.stripe.test/x' }; } };
-const session = { id: 'cs_test_abc', status: 'complete', payment_status: 'paid', currency: 'usd', amount_subtotal: 500, created: Math.floor(Date.now() / 1000), metadata: { product: 'voice' }, payment_intent: { id: 'pi_9', latest_charge: { amount_refunded: 0, disputed: false, payment_method_details: { type: 'card', card: { country: 'US' } } } } };
-const stripe = () => ({ checkout: { sessions: { retrieve: async () => session as any } }, refunds: { create: async () => ({}) } });
+const session = { id: 'cs_test_abc', status: 'complete', payment_status: 'paid', currency: 'usd', amount_subtotal: 500, created: Math.floor(Date.now() / 1000), metadata: { product: 'voice', voice_ref: 'ref_9' }, payment_intent: { id: 'pi_9', latest_charge: { amount_refunded: 0, disputed: false, payment_method_details: { type: 'card', card: { country: 'US' } } } } };
+const stripe = () => ({ checkout: { sessions: { retrieve: async () => session as any } }, refunds: { create: async () => ({}) }, paymentIntents: { retrieve: async (id: string) => ({ metadata: id === 'pi_other' ? {} : { voice_ref: id.replace('pi_', 'ref_') } }) as any } });
 const HOOK = 'whsec_test_secret';
 const signer = new Stripe('sk_test_unused');
 const hookDeps = { verify: (b: string, s: string, k: string) => signer.webhooks.constructEvent(b, s, k), stripe, store: () => store };
@@ -42,7 +42,7 @@ Object.assign(process.env, { VOICE_SALES: 'test', STRIPE_SECRET_KEY: 'sk_test_x'
 ok('a US visitor gets the checkout address', (await handleCheckout(post('/api/voice-checkout', {}), US, checkout)).status === 200 && made === 1);
 ok('outside the US and from another site are refused', (await handleCheckout(post('/api/voice-checkout', {}), { geo: { country: { code: 'CA' } } }, checkout)).status === 403 && (await handleCheckout(post('/api/voice-checkout', {}, { Origin: 'https://example.com' }), US, checkout)).status === 403 && made === 1);
 
-const code = codeFor('code-secret', 'pi_9');
+const code = codeFor('code-secret', 'ref_9');
 let r = await handleClaim(post('/api/voice-claim', { session: 'cs_test_abc' }), { stripe, store: () => store });
 ok('a paid session is turned into its code', r.status === 200 && (await r.json()).code === code && r.headers.get('cache-control') === 'no-store');
 ok('a made-up session id is refused', (await handleClaim(post('/api/voice-claim', { session: 'pi_9' }), { stripe, store: () => store })).status === 400);
@@ -52,7 +52,7 @@ let audio = () => new Response(new Uint8Array([1]), { status: 200, headers: { 'C
 const speak = (extra: object) => handleSpeak(post('/api/speak', { text, proof: voiceProof('ticket', 'venice', text), ...extra }), US, { fetch: async () => audio(), store, voice: store });
 ok('a voice code speaks with the free switch off, and is charged the characters', (await speak({ code })).status === 200 && (await balanceOf(store, code)) === PACK_CHARS - text.length);
 ok('without a code the free voice stays off', (await speak({})).status === 503);
-ok('a wrong code gets nothing', (await speak({ code: 'nonsense' })).status === 402 && (await speak({ code: codeFor('code-secret', 'pi_none') })).status === 402);
+ok('a wrong code gets nothing', (await speak({ code: 'nonsense' })).status === 402 && (await speak({ code: codeFor('code-secret', 'ref_none') })).status === 402);
 audio = () => new Response('{}', { status: 500, headers: { 'Content-Type': 'application/json' } });
 ok('characters come back when no audio comes', (await speak({ code })).status === 502 && (await balanceOf(store, code)) === PACK_CHARS - text.length);
 process.env.COACH_VOICE_PAID_DAILY_CHARS = '1';
@@ -61,5 +61,6 @@ delete process.env.COACH_VOICE_PAID_DAILY_CHARS;
 
 ok('a webhook with a wrong signature is refused', (await send('charge.refunded', { payment_intent: 'pi_9' }, 'whsec_other')).status === 400 && (await balanceOf(store, code))! > 0);
 ok('a refund empties the code', (await send('charge.refunded', { payment_intent: 'pi_9' })).status === 200 && (await balanceOf(store, code)) === 0);
-await grant(store, codeFor('code-secret', 'pi_10'));
-ok('a dispute empties the code, and a finished-payment message cannot bring a voided one back', (await send('charge.dispute.created', { payment_intent: 'pi_10' })).status === 200 && (await balanceOf(store, codeFor('code-secret', 'pi_10'))) === 0 && (await send('checkout.session.completed', session)).status === 200 && (await balanceOf(store, code)) === 0);
+ok('a refund of something else is left alone', (await send('charge.refunded', { payment_intent: 'pi_other' })).status === 200);
+await grant(store, codeFor('code-secret', 'ref_10'));
+ok('a dispute empties the code, and a finished-payment message cannot bring a voided one back', (await send('charge.dispute.created', { payment_intent: 'pi_10' })).status === 200 && (await balanceOf(store, codeFor('code-secret', 'ref_10'))) === 0 && (await send('checkout.session.completed', session)).status === 200 && (await balanceOf(store, code)) === 0);
