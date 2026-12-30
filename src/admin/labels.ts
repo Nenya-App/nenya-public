@@ -1,7 +1,7 @@
 // Plain names and groups for the usage totals, shared by the admin page and its spreadsheet export.
 
 export const GROUPS: { title: string; match: (e: string) => boolean }[] = [
-  { title: 'Coach demo', match: (e) => e.startsWith('coach.') || e.startsWith('transcript.') },
+  { title: 'Coach demo', match: (e) => e.startsWith('coach.') || e.startsWith('transcript.') || e.startsWith('reviewer.') },
   { title: 'Partner practice', match: (e) => e.startsWith('cell.') },
   { title: 'Opening and tour', match: (e) => e.startsWith('onboarding.') || e.startsWith('tour.') },
   { title: 'Lenses', match: (e) => e.startsWith('lens.') },
@@ -48,6 +48,11 @@ const LABELS: Record<string, string> = {
   'coach.reviewer.check.valid': 'Reviewer codes checked: valid',
   'coach.reviewer.check.invalid': 'Reviewer codes checked: not valid',
   'coach.reviewer.check.limited': 'Reviewer code checks refused: too many wrong codes today',
+  'reviewer.apply.received': 'Reviewer code requests received',
+  'reviewer.apply.limited': 'Reviewer code requests refused: too many from one connection today',
+  'reviewer.apply.approved': 'Reviewer code requests approved',
+  'reviewer.apply.declined': 'Reviewer code requests declined',
+  'reviewer.revoked': 'Reviewer codes revoked',
   'tour.accepted': 'Tour accepted',
   'tour.declined': 'Tour declined',
   'tour.completed': 'Tour completed',

@@ -51,6 +51,7 @@ type AboutSection =
   | 'how-checks-work'
   | 'ai-safety-notice'
   | 'ai-explained'
+  | 'reviewer-code'
   | 'coach-region'
   | 'partner-practice'
   | 'structure' 
@@ -64,6 +65,7 @@ import HowChecksWork from './about/HowChecksWork';
 import CoachRegion from './about/CoachRegion';
 import AiSafetyNotice from './about/AiSafetyNotice';
 import AiExplained from './about/AiExplained';
+import ReviewerCode from './about/ReviewerCode';
 import AboutCoach from './about/AboutCoach';
 import { aboutPath, aboutSectionFromLocation, aboutTitle, setCanonical, smithySlugFromPath } from '../../lib/aboutRoutes';
 import Smithy from './about/Smithy';
@@ -202,6 +204,9 @@ export default function AboutNenya({ onBack, onRestartDemo, initialSection, onOp
       )}
       {currentSection === 'ai-explained' && (
         <AiExplained onBack={handleBackToMenu} onOpenSafety={() => setCurrentSection('ai-safety-notice')} onOpenChecks={() => setCurrentSection('how-checks-work')} onOpenTerms={() => setCurrentSection('terms')} />
+      )}
+      {currentSection === 'reviewer-code' && (
+        <ReviewerCode onBack={handleBackToMenu} />
       )}
       {currentSection === 'about-coach' && (
         <AboutCoach onBack={handleBackToMenu} onOpenSection={(s) => setCurrentSection(s as AboutSection)} />

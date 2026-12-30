@@ -5,6 +5,7 @@ import { storeNameFrom } from '../../src/lib/originHosts.ts';
 import { cleanupConnectionRecords } from '../../src/lib/connectionLimit.ts';
 import { cleanupReceiptRecords } from '../../src/lib/receiptLog.ts';
 import { runSteps } from '../../src/lib/deletionJobs.ts';
+import { cleanupApplications, type ApplyStore } from '../../src/lib/reviewerApply.ts';
 
 let storeOverride: unknown = null;
 export const __useStoreForTests = (s: unknown): void => {
@@ -18,6 +19,8 @@ export default (): Promise<Response> =>
   runSteps('coach-cleanup', [
     async () => `deleted ${await cleanupConnectionRecords(store())} old daily-code record(s)`,
     async () => `deleted ${await cleanupReceiptRecords(store())} old receipt record(s)`,
+    // Reviewer applications nobody decided in 30 days (docs/reviewer-applications-design.md). Reads only the date received.
+    async () => `deleted ${await cleanupApplications(store() as unknown as ApplyStore)} old reviewer application(s)`,
   ]);
 
 // Literal values on purpose: Netlify reads this block by static analysis. 08:00 UTC is after the Minnesota day has

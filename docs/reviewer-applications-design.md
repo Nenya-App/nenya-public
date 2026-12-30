@@ -1,6 +1,6 @@
 # Reviewer applications (design, not built)
 
-Status (2026-12-29): the owner chose the approach below; the design awaits approval before anything is built. Switched off unless `REVIEWER_APPLY=on` (server) and `VITE_REVIEWER_APPLY=on` (build), staging first. Builds on `docs/coach-review-panel-scope.md`.
+Status (2026-12-30): approved by the owner and built on `dev` (not pushed). Codes expire (30 days by default; the owner picks 0 to 365 days, 0 for none) because the owner asked on 2026-12-30. A cap on total uses was considered and not built: it needs a write on every conversation start, and the 60 a day limit and the expiry already bound a code. Switched off unless `REVIEWER_APPLY=on` (server) and `VITE_REVIEWER_APPLY=on` (build), staging first. Builds on `docs/coach-review-panel-scope.md`.
 
 ## What it is for
 A person who wants to review the coach asks for a reviewer code on the site. The owner approves or declines on the admin page. Approving makes the code. Nothing is sent by the site: the owner gives the code to the reviewer.
@@ -19,7 +19,7 @@ A person who wants to review the coach asks for a reviewer code on the site. The
 ## The admin page
 - A queue "Reviewer applications": each shows the fields and the agreement version. Buttons: Approve (asks for a label, letters, digits and hyphens), Decline.
 - Approve makes a random code, stores its SHA-256 under `reviewer-code/<label>`, with the applicant's contact and agreement record, and shows the code once on the screen. It is never stored or shown again. The owner sends it by hand.
-- A list "Reviewer codes": label, date made, last used day (a day number, not a count), Revoke. Revoke deletes the entry: the code stops working at once. Stored reviews are not deleted by it.
+- A list "Codes made here": label, date made, expiry, contact, agreement record, Revoke now. Revoke deletes the entry: the code stops working at once. Stored reviews are not deleted by it.
 - Owner only, the same gate as the rest of the admin page.
 
 ## Using a code
@@ -37,5 +37,4 @@ A person who wants to review the coach asks for a reviewer code on the site. The
 Form refusals (missing tick, under 18, too long, bad email, honeypot); the same answer for every submission; nothing but the listed fields stored; expiry after 30 days; admin only; approve makes a working code shown once and only its hash is kept; revoke stops it at once; the old environment codes still work; counts only (`reviewer.apply`, `.approved`, `.declined`, `.revoked`).
 
 ## Not decided
-- Whether a rate-limit slot is free for the new function (to check in the build, as for the other functions).
-- The agreement wording and its lawyer's read.
+- Whether the Terms date should move when VITE_REVIEWER_APPLY goes on for the live site (the owner's call). The switch does not move it.

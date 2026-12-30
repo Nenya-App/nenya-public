@@ -66,7 +66,7 @@ import { countTurn, capFromEnv, capReached, type CounterStore } from '../../src/
 import { addCount } from '../../src/lib/counters.ts';
 import { tokenMatches } from '../../src/lib/ownerAuth.ts';
 import { noticeDecoyCode } from '../../src/lib/decoyCheck.ts';
-import { REVIEWER_CHECKS, REVIEWER_TURNS, reviewerFor } from '../../src/lib/reviewerCodes.ts';
+import { REVIEWER_CHECKS, REVIEWER_TURNS, reviewerLabel } from '../../src/lib/reviewerCodes.ts';
 import { recordReceipt } from '../../src/lib/receiptLog.ts';
 import { addConnectionTurn, allowanceReached, connectionCode, reviewerCheckCode, reviewerCount, turnsFromEnv } from '../../src/lib/connectionLimit.ts';
 import { hostAllowed, originHint, storeNameFrom } from '../../src/lib/originHosts.ts';
@@ -161,6 +161,14 @@ export const __useStoreForTests = (s: unknown): void => {
   storeOverride = s as ReturnType<typeof getStore> | null;
 };
 const privateStore = () => storeOverride ?? getStore(storeNameFrom(process.env.COACH_STORE_NAME));
+// The approved reviewer codes live in the private store; a store that cannot be reached means no approved code is recognised, never an error for the visitor.
+const reviewerStore = (): { get(key: string, opts?: { type: 'json' }): Promise<unknown> } | null => {
+  try {
+    return privateStore() as unknown as { get(key: string, opts?: { type: 'json' }): Promise<unknown> };
+  } catch {
+    return null;
+  }
+};
 
 // Draft learning cards, for TESTING on a dev site only: with COACH_CARD_DRAFTS=on the unapproved cards (written to the private store by the owner, never kept in the repository) are loaded and used like
 // approved ones, shown with a "draft" mark. Without the variable (production) nothing is read and nothing changes.
@@ -543,9 +551,9 @@ function isOwner(req: Request): boolean {
 
 // Whose daily allowance this request draws on. A reviewer code (src/lib/reviewerCodes.ts) has its own count and limit; anyone else is counted by
 // connection. The owner is not counted. No usable address or no secret means nothing is counted, as before.
-function allowanceFor(req: Request, ip: string | undefined): { code: string; limit: number } | null {
+async function allowanceFor(req: Request, ip: string | undefined): Promise<{ code: string; limit: number } | null> {
   if (isOwner(req)) return null;
-  const reviewer = reviewerFor(req.headers.get('x-nenya-reviewer'));
+  const reviewer = await reviewerLabel(req.headers.get('x-nenya-reviewer'), reviewerStore());
   const code = reviewer ? reviewerCount(process.env.COACH_IP_SECRET, reviewer) : connectionCode(process.env.COACH_IP_SECRET, ip);
   return code ? { code, limit: reviewer ? REVIEWER_TURNS : turnsFromEnv(process.env.COACH_IP_TURNS) } : null;
 }
@@ -567,7 +575,7 @@ async function reviewerCheck(req: Request, ip: string | undefined, st: CounterSt
     return json(429, { error: 'checks' });
   }
   const given = req.headers.get('x-nenya-reviewer');
-  const valid = !!given && given.length <= 200 && reviewerFor(given) !== null;
+  const valid = !!given && given.length <= 200 && (await reviewerLabel(given, reviewerStore())) !== null;
   if (!valid && st && code) await addConnectionTurn(st, code);
   if (!valid) await noticeDecoyCode('nenya_reviewer', given, tally);
   tally(valid ? 'coach.reviewer.check.valid' : 'coach.reviewer.check.invalid');
@@ -847,7 +855,7 @@ async function handleSealed(
   const st = store();
   if (st) {
     if (turn === 1) {
-      const a = allowanceFor(req, netlify?.ip);
+      const a = await allowanceFor(req, netlify?.ip);
       if (a) {
         if (await allowanceReached(st, a.code, a.limit)) {
           tally('coach.turn.blocked.ip');
@@ -1289,7 +1297,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const countAgainstLimits = async (): Promise<Response | null> => {
     if (!st) return null;
     if (turn === 1) {
-      const a = allowanceFor(req, netlify?.ip);
+      const a = await allowanceFor(req, netlify?.ip);
       if (a) {
         if (await allowanceReached(st, a.code, a.limit)) {
           tally('coach.turn.blocked.ip');
@@ -1364,7 +1372,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (harmCheckOn() && provider === 'workers-ai') {
     let refusing = false;
     if (st && turn === 1) {
-      const a = allowanceFor(req, netlify?.ip);
+      const a = await allowanceFor(req, netlify?.ip);
       refusing = (!!a && (await allowanceReached(st, a.code, a.limit))) || (await capReached(st, capFromEnv(dailyCapSetting(provider)), undefined, dailyCountKey(provider)));
     }
     if (!refusing) {

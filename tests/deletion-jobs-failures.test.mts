@@ -104,7 +104,7 @@ const noKeys = (lines: string[]) => lines.every((l) => !/\/|store failed|[0-9a-f
   breakStore(s, 'delete', (k) => k === keys[0] || k === receipts[0]);
   const r = await runJob(coachJob);
   ok('coach-cleanup: when one record cannot be deleted, every other old code and receipt record still is', JSON.stringify([...s.m.keys()].sort()) === JSON.stringify([keys[0], receipts[0]].sort()), [...s.m.keys()].join(' '));
-  ok('coach-cleanup: that run answers 500 with counts only', r.status === 500 && JSON.stringify(r.lines) === JSON.stringify(['coach-cleanup: failed SomeNotDeleted (deleted 5, failures 1, first Error)', 'coach-cleanup: failed SomeNotDeleted (deleted 1, failures 1, first Error)']) && noKeys(r.lines), JSON.stringify(r.lines));
+  ok('coach-cleanup: that run answers 500 with counts only', r.status === 500 && JSON.stringify(r.lines) === JSON.stringify(['coach-cleanup: failed SomeNotDeleted (deleted 5, failures 1, first Error)', 'coach-cleanup: failed SomeNotDeleted (deleted 1, failures 1, first Error)', 'coach-cleanup: deleted 0 old reviewer application(s)']) && noKeys(r.lines), JSON.stringify(r.lines));
 }
 {
   const s = jobStore();

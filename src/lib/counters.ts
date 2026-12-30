@@ -101,6 +101,11 @@ export const FIXED_EVENTS = [
   'coach.reviewer.check.valid', // the coach page checked a reviewer code and it was valid
   'coach.reviewer.check.invalid', // it was not
   'coach.reviewer.check.limited', // too many wrong codes from one connection today: not checked
+  'reviewer.apply.received', // a reviewer code application was kept (docs/reviewer-applications-design.md); a count, nothing about the person
+  'reviewer.apply.limited', // one connection sent more applications than it may in a day
+  'reviewer.apply.approved', // the owner approved one and a code was made
+  'reviewer.apply.declined', // the owner declined one
+  'reviewer.revoked', // the owner revoked a code made from an application
   // A fake code from a decoy tried at a real check (src/lib/decoyCheck.ts): a count only.
   'decoy.code-tried.owner',
   'decoy.code-tried.reviewer',

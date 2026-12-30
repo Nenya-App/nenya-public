@@ -89,7 +89,7 @@ const left = (m: Map<string, string>) => [...m.keys()].sort().join(' ');
   const down = await runJob(coachJob);
   ok(
     'coach-cleanup: with the store unreachable it answers 500, deletes nothing, and logs only the kind of error',
-    down.status === 500 && s.m.size === stays.length + others.length && down.lines.length === 2 && down.lines.every((l) => /^coach-cleanup: failed (Error|SomeNotDeleted \(deleted 0, failures \d+, first Error\))$/.test(l)),
+    down.status === 500 && s.m.size === stays.length + others.length && down.lines.length === 3 && down.lines.every((l) => /^coach-cleanup: failed (Error|SomeNotDeleted \(deleted 0, failures \d+, first Error\))$/.test(l)),
     JSON.stringify(down.lines),
   );
 }

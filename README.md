@@ -232,6 +232,7 @@ docs/legal/           Archive of earlier versions of the Terms and Privacy Polic
 | Transcripts | `transcript-revoke.mts` | `/api/transcript-revoke`: takes back what a person allowed |
 | Transcripts | `transcript-expiry.mts` | Daily: deletes transcripts that are due |
 | Transcripts | `witnessed.mts`, `witnessed-review.mts` | The public "witnessed conversations" page and the owner's review of it |
+| Reviewers | `reviewer-apply.mts` | `/api/reviewer-apply`: a request for a reviewer code, kept privately until the owner decides it (behind `REVIEWER_APPLY`) |
 | Transcripts | `receipt-lookup.mts` | `/api/receipt`: owner check of a receipt hash |
 | Partner practice | `cell.mts`, `cell-cleanup.mts` | The encrypted mailbox for two-person practice (behind `CELL_ENABLED`); hourly deletion |
 | Submissions | `submit.mts`, `submissions.mts`, `submission-expiry.mts` | Reports and messages kept 90 days and deletable by code; the owner's view; daily deletion |
