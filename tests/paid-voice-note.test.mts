@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { PAID_VOICE_NOTE, voiceIsSold } from '../src/lib/paidVoiceNote.ts';
 
 let passed = 0, failed = 0;
-const ok = (name: string, good: boolean) => { if (good) passed++; else { failed++; console.log(`FAIL  ${name}`); } };
+const ok = (name: string, good: boolean) => { if (good) passed++; else failed++;
+  console.log(`${good ? 'PASS' : 'FAIL'}  ${name}`); };
 const src = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 ok('off by default, on for the build switch or the server switch', !voiceIsSold(undefined, undefined) && voiceIsSold('on', undefined) && voiceIsSold(undefined, 'live') && voiceIsSold(undefined, 'test') && !voiceIsSold(undefined, 'on'));

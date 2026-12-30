@@ -45,11 +45,11 @@ Object.assign(process.env, { VOICE_SALES: 'test', STRIPE_SECRET_KEY: 'sk_test_x'
 ok('a US visitor gets the checkout address', (await handleCheckout(post('/api/voice-checkout', {}), US, checkout)).status === 200 && made === 1);
 ok('outside the US and from another site are refused', (await handleCheckout(post('/api/voice-checkout', {}), { geo: { country: { code: 'CA' } } }, checkout)).status === 403 && (await handleCheckout(post('/api/voice-checkout', {}, { Origin: 'https://example.com' }), US, checkout)).status === 403 && made === 1);
 
-let asked: any;
-const capture = { create: async (params: any) => { asked = params; return { url: 'https://checkout.stripe.test/x' }; } };
+let liveParams: any;
+const capture = { create: async (params: any) => { liveParams = params; return { url: 'https://checkout.stripe.test/x' }; }, store };
 Object.assign(process.env, { VOICE_SALES: 'live', STRIPE_SECRET_KEY: 'sk_live_x' });
 await handleCheckout(post('/api/voice-checkout', {}), US, capture);
-ok('a live sale asks for the terms box', asked?.consent_collection?.terms_of_service === 'required');
+ok('a live sale asks for the terms box', liveParams?.consent_collection?.terms_of_service === 'required');
 Object.assign(process.env, { VOICE_SALES: 'test', STRIPE_SECRET_KEY: 'sk_test_x' });
 
 const code = codeFor('code-secret', 'ref_9');
