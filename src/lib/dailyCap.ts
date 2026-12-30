@@ -64,3 +64,20 @@ export async function capReached(store: CounterStore, cap: number, now = new Dat
     return false;
   }
 }
+
+/**
+ * Takes one from a day's total for everyone, for things that cost money or a person's time. Unlike countTurn it
+ * does not let a request through when the store fails: it throws, and the caller refuses. False means the day is full.
+ */
+export async function takeDaily(store: CounterStore, key: string, cap: number, now = new Date()): Promise<boolean> {
+  const day = capDay(now);
+  for (let i = 0; i < ATTEMPTS; i++) {
+    const cur = await store.getWithMetadata(key, { type: 'text' });
+    const [d, c] = (cur?.data ?? '').split(':');
+    const count = d === day ? Number(c) || 0 : 0;
+    if (count >= cap) return false;
+    const res = await store.set(key, `${day}:${count + 1}`, cur?.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
+    if (res.modified) return true;
+  }
+  return false;
+}

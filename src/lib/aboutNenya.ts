@@ -15,6 +15,7 @@
 // Nothing here may claim more than the Terms (src/lib/legalDocument.ts) and the About pages say, or promise anything will be remembered,
 // passed on, or kept. Where the About pages and the Terms disagree, the Terms are followed and the disagreement is listed in DISCREPANCIES.
 
+import { VOICE_NOTE } from './paidVoiceNote.ts';
 /** The coach asks for a k-ID adult check (VITE_AGE_CHECK=on; docs/age-check.md): the one cookie Nenya sets is then described here as the Terms (Section 16) describe it. */
 const AGE_CHECK = import.meta.env?.VITE_AGE_CHECK === 'on';
 export type Part = 'nenya' | 'coach';
@@ -152,9 +153,9 @@ export const ANSWERS: Answer[] = [
   {
     id: 'n-free', part: 'nenya', title: 'Is it free, and who pays for it',
     asked: ['is this free', 'how much does it cost', 'who pays for this', 'how do you make money', 'is there a paid version'],
-    short: 'Yes, Nenya is provided free, with no advertising. The plan is for the core breathing and reflection tools to stay free. Donations go through our fiscal sponsor, Fractured Atlas, which charges an administrative fee.',
+    short: 'Yes, Nenya is provided free, with no advertising. The plan is for the core breathing and reflection tools to stay free. Donations go through our fiscal sponsor, Fractured Atlas, which charges an administrative fee.' + VOICE_NOTE,
     full: [
-      'Nenya is provided free of charge, with no advertising. The plan is for the core breathing and reflection tools to stay free indefinitely.',
+      'Nenya is provided free of charge, with no advertising. The plan is for the core breathing and reflection tools to stay free indefinitely.' + VOICE_NOTE,
       'Donations go through Fractured Atlas, our fiscal sponsor, and are tax-deductible to the extent permitted by law. Fractured Atlas charges sponsored projects an administrative fee on donations. What is left after the fee is meant for keeping the core tools free and the site running, including servers and the ongoing work on the reflection and coaching tools. Nenya does not publish separate accounts; Fractured Atlas publishes its own Form 990 and audit.',
       'Each coach reply costs real money to produce, which is why the free demo is limited to five exchanges, rests after a conversation, and has daily limits. There is no referral link on the site.',
     ],
@@ -936,9 +937,9 @@ export const ANSWERS: Answer[] = [
   {
     id: 'c-scam', part: 'coach', title: 'Is this a scam? Are you collecting my data?',
     asked: ['is this a scam', 'are you collecting my data', 'what do you do with my information', 'are you selling my data', 'can I trust this'],
-    short: 'It\'s fair to ask. Nenya is free, has no advertising, and doesn\'t sell or share data. I\'m an AI, and Nenya doesn\'t keep this conversation. The full details are in the Terms, which also say what the web host and the AI service do.',
+    short: 'It\'s fair to ask. Nenya is free, has no advertising, and doesn\'t sell or share data. I\'m an AI, and Nenya doesn\'t keep this conversation. The full details are in the Terms, which also say what the web host and the AI service do.' + VOICE_NOTE,
     full: [
-      'Wanting to know whether you can trust this is reasonable, and there is a straight answer. Nenya is provided free of charge. It has no advertising, no tracking cookies, and no accounts, and it does not sell, share, or monetize data. The project is supported by donations, and it says so.',
+      'Wanting to know whether you can trust this is reasonable, and there is a straight answer. Nenya is provided free of charge. It has no advertising, no tracking cookies, and no accounts, and it does not sell, share, or monetize data. The project is supported by donations, and it says so.' + VOICE_NOTE,
       'For the coach specifically: Nenya does not keep the conversation. Your messages pass through our server to Venice AI, which writes the replies and handles what it receives under its own policy. Our web host keeps ordinary connection logs, Nenya keeps plain daily totals with no information about who produced them, and a one-way daily code applies the daily limit. The Terms describe each of these, and the code is public, so you can check rather than take our word for it.',
       'If something still doesn\'t sit right with you, that is worth listening to. What would help you feel able to trust it, or not?',
     ],
@@ -953,7 +954,7 @@ export const ANSWERS: Answer[] = [
     ownerNote: 'Approved 2026-11-08: keep the closing question and the mention of donations and Venice referral credits. Changed 2026-11-24 (owner): the referral links and code were removed from the site, so the answer says only that the project is supported by donations.',
     workersAi: {
       full: [
-        'Wanting to know whether you can trust this is reasonable, and there is a straight answer. Nenya is provided free of charge. It has no advertising, no tracking cookies, and no accounts, and it does not sell, share, or monetize data. The project is supported by donations, and it says so.',
+        'Wanting to know whether you can trust this is reasonable, and there is a straight answer. Nenya is provided free of charge. It has no advertising, no tracking cookies, and no accounts, and it does not sell, share, or monetize data. The project is supported by donations, and it says so.' + VOICE_NOTE,
         'For the coach specifically: Nenya does not keep the conversation. Your messages pass through our server to Cloudflare\'s Workers AI service, which runs the model that writes the replies; Cloudflare says it does not keep them once a reply is made or train AI on them. Our web host keeps ordinary connection logs, Nenya keeps plain daily totals with no information about who produced them, and a one-way daily code applies the daily limit. The Terms describe each of these, and the code is public, so you can check rather than take our word for it.',
         'If something still doesn\'t sit right with you, that is worth listening to. What would help you feel able to trust it, or not?',
       ],
@@ -963,7 +964,7 @@ export const ANSWERS: Answer[] = [
     },
     greenpt: {
       full: [
-        'Wanting to know whether you can trust this is reasonable, and there is a straight answer. Nenya is provided free of charge. It has no advertising, no tracking cookies, and no accounts, and it does not sell, share, or monetize data. The project is supported by donations, and it says so.',
+        'Wanting to know whether you can trust this is reasonable, and there is a straight answer. Nenya is provided free of charge. It has no advertising, no tracking cookies, and no accounts, and it does not sell, share, or monetize data. The project is supported by donations, and it says so.' + VOICE_NOTE,
         'For the coach specifically: Nenya does not keep the conversation. Your messages pass through our server to GreenPT, which runs the model that writes the replies; GreenPT says it keeps requests only in memory and does not train AI on them. Our web host keeps ordinary connection logs, Nenya keeps plain daily totals with no information about who produced them, and a one-way daily code applies the daily limit. The Terms describe each of these, and the code is public, so you can check rather than take our word for it.',
         'If something still doesn\'t sit right with you, that is worth listening to. What would help you feel able to trust it, or not?',
       ],

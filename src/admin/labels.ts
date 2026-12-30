@@ -1,13 +1,14 @@
 // Plain names and groups for the usage totals, shared by the admin page and its spreadsheet export.
 
 export const GROUPS: { title: string; match: (e: string) => boolean }[] = [
-  { title: 'Coach demo', match: (e) => e.startsWith('coach.') || e.startsWith('transcript.') },
+  { title: 'Coach demo', match: (e) => e.startsWith('coach.') || e.startsWith('transcript.') || e.startsWith('reviewer.') },
   { title: 'Partner practice', match: (e) => e.startsWith('cell.') },
   { title: 'Opening and tour', match: (e) => e.startsWith('onboarding.') || e.startsWith('tour.') },
   { title: 'Lenses', match: (e) => e.startsWith('lens.') },
   { title: 'Screens shown', match: (e) => e.startsWith('page.view.') },
   { title: 'Reports and messages', match: (e) => e.startsWith('submission.') },
   { title: 'Decoys', match: (e) => e.startsWith('decoy.') },
+  { title: 'Paid voice', match: (e) => e.startsWith('voice.') },
   { title: 'Guestbook', match: (e) => e.startsWith('guestbook.') },
 ];
 
@@ -45,9 +46,19 @@ const LABELS: Record<string, string> = {
   'coach.review.accepted': 'Reviews accepted by the owner',
   'decoy.code-tried.owner': 'Fake owner tokens (from a decoy) tried',
   'decoy.code-tried.reviewer': 'Fake reviewer codes (from a decoy) tried',
+  'decoy.code-tried.voice': 'Fake voice codes (from a decoy) tried',
+  'voice.checkout.capped': 'Voice checkouts refused at the daily cap',
+  'voice.code.unknown': 'Voice codes tried that were never sold',
   'coach.reviewer.check.valid': 'Reviewer codes checked: valid',
   'coach.reviewer.check.invalid': 'Reviewer codes checked: not valid',
   'coach.reviewer.check.limited': 'Reviewer code checks refused: too many wrong codes today',
+  'reviewer.apply.received': 'Reviewer code requests received',
+  'reviewer.apply.limited': 'Reviewer code requests refused: too many from one connection today',
+  'reviewer.apply.capped': 'Reviewer code requests refused: the day’s total was full',
+  'reviewer.apply.bot-field': 'Reviewer code requests from a bot (hidden field filled)',
+  'reviewer.apply.approved': 'Reviewer code requests approved',
+  'reviewer.apply.declined': 'Reviewer code requests declined',
+  'reviewer.revoked': 'Reviewer codes revoked',
   'tour.accepted': 'Tour accepted',
   'tour.declined': 'Tour declined',
   'tour.completed': 'Tour completed',

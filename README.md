@@ -100,7 +100,7 @@ How much of Nenya was itself written by AI, and which models, is stated in [`AI-
   Venice (slug set by `COACH_CHARACTER_SLUG`) is not used when the model is an
   encrypted one (see the comment in `netlify/functions/coach.mts`).
 
-An AI voice for the coach's replies is built but off by default: [`netlify/functions/speak.mts`](./netlify/functions/speak.mts) (`/api/speak`, switched by `COACH_AI_VOICE`; see [docs/coach-voice-scope.md](./docs/coach-voice-scope.md)).
+An AI voice for the coach's replies is built but off by default: [`netlify/functions/speak.mts`](./netlify/functions/speak.mts) (`/api/speak`, switched by `COACH_AI_VOICE`; see [docs/coach-voice-scope.md](./docs/coach-voice-scope.md)). A sandbox build of selling it is off unless `VOICE_SALES` is set: `voice-checkout.mts`, `voice-claim.mts` and `voice-webhook.mts` ([design](./docs/superpowers/specs/2026-12-29-paid-ai-voice-design.md)).
 
   The demo also includes, all as small shared code in `src/lib`:
   - **Identifier scrubbing** ([`piiScrub.ts`](./src/lib/piiScrub.ts)): common
@@ -232,6 +232,7 @@ docs/legal/           Archive of earlier versions of the Terms and Privacy Polic
 | Transcripts | `transcript-revoke.mts` | `/api/transcript-revoke`: takes back what a person allowed |
 | Transcripts | `transcript-expiry.mts` | Daily: deletes transcripts that are due |
 | Transcripts | `witnessed.mts`, `witnessed-review.mts` | The public "witnessed conversations" page and the owner's review of it |
+| Reviewers | `reviewer-apply.mts` | `/api/reviewer-apply`: a request for a reviewer code, kept privately until the owner decides it (behind `REVIEWER_APPLY`) |
 | Transcripts | `receipt-lookup.mts` | `/api/receipt`: owner check of a receipt hash |
 | Partner practice | `cell.mts`, `cell-cleanup.mts` | The encrypted mailbox for two-person practice (behind `CELL_ENABLED`); hourly deletion |
 | Submissions | `submit.mts`, `submissions.mts`, `submission-expiry.mts` | Reports and messages kept 90 days and deletable by code; the owner's view; daily deletion |

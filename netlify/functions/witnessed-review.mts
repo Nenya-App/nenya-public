@@ -7,6 +7,8 @@
 //   {action:'run-deletions'}              run the nightly deletion job now
 //   {action:'reviews'}                    reviewers' scores sent with transcripts (docs/coach-review-panel-scope.md), serious problems first
 //   {action:'review-accept', hash}        accept one review (dated)
+//   {action:'apply-list'} {action:'apply-approve', id, label, days} {action:'apply-decline', id} {action:'codes'} {action:'code-revoke', id}
+//                                         reviewer applications and the codes made from them (docs/reviewer-applications-design.md); only with REVIEWER_APPLY=on
 // Approving writes the reviewed copy to the store the public page reads, and deletes the signed original from the waiting store (it is no longer needed).
 import { getStore } from '@netlify/blobs';
 import { getUser } from '@netlify/identity';
@@ -20,6 +22,7 @@ import { HASH, inboxKey, pendingKey, publicKey, publicUntilFor, recordKey, dueFo
 import type { Receipt, SignedTranscript } from '../../src/lib/transcript.ts';
 import { sortReviews, type ReviewItem } from '../../src/lib/coachReview.ts';
 import { addCount } from '../../src/lib/counters.ts';
+import { APPLY_PREFIX, CODE_PREFIX, DEFAULT_CODE_DAYS, ID_SHAPE, LABEL_SHAPE, applicationKey, codeKey, makeCode, type Application, type ApplyStore, type StoredCode } from '../../src/lib/reviewerApply.ts';
 
 const ROUTE = '/api/witnessed-review';
 let storeOverride: ReturnType<typeof getStore> | null = null;
@@ -87,6 +90,7 @@ export default async (req: Request): Promise<Response> => {
       }
       return json(200, { waiting });
     }
+    if (typeof body.action === 'string' && /^(apply-(list|approve|decline)|codes|code-revoke)$/.test(body.action)) return reviewerApplications(s as unknown as ApplyStore, body as { action: string; id?: unknown; label?: unknown; days?: unknown }, now);
     const hash = typeof body.hash === 'string' ? body.hash : '';
     if (!HASH.test(hash)) return json(400, { error: 'hash' });
     if (body.action === 'mark-deleted' || body.action === 'inbox-delete') {
@@ -125,5 +129,66 @@ export default async (req: Request): Promise<Response> => {
     return json(503, { error: 'store' });
   }
 };
+
+// The owner's side of reviewer applications (docs/reviewer-applications-design.md). Approving makes a code, stores only its hash, and shows the code once in the answer.
+async function reviewerApplications(s: ApplyStore, body: { action: string; id?: unknown; label?: unknown; days?: unknown }, now: Date): Promise<Response> {
+  if (process.env.REVIEWER_APPLY !== 'on' || process.env.COACH_REVIEW !== 'on') return json(404, { error: 'off' });
+  const tally = async (e: string) => { try { await addCount(s as unknown as Parameters<typeof addCount>[0], e); } catch { /* counts are a convenience */ } };
+  if (body.action === 'apply-list') {
+    const { blobs } = await s.list({ prefix: APPLY_PREFIX });
+    const items = [];
+    for (const { key } of blobs) {
+      const a = (await s.get(key, { type: 'json' })) as Application | null;
+      if (a) items.push({ id: key.slice(APPLY_PREFIX.length), ...a });
+    }
+    items.sort((x, y) => (x.receivedAt < y.receivedAt ? -1 : 1));
+    return json(200, { items });
+  }
+  if (body.action === 'codes') {
+    const { blobs } = await s.list({ prefix: CODE_PREFIX });
+    const items = [];
+    for (const { key } of blobs) {
+      const c = (await s.get(key, { type: 'json' })) as StoredCode | null;
+      if (c) items.push({ id: key.slice(CODE_PREFIX.length), ...c });
+    }
+    items.sort((x, y) => (x.createdAt < y.createdAt ? -1 : 1));
+    return json(200, { items });
+  }
+  if (body.action === 'code-revoke') {
+    const id = typeof body.id === 'string' ? body.id : '';
+    if (!/^[0-9a-f]{64}$/.test(id)) return json(400, { error: 'id' });
+    if (!(await s.get(codeKey(id), { type: 'json' }))) return json(404, { error: 'not found' });
+    await s.delete(codeKey(id));
+    await tally('reviewer.revoked');
+    return json(200, { status: 'revoked' });
+  }
+  const id = typeof body.id === 'string' ? body.id : '';
+  if (!ID_SHAPE.test(id)) return json(400, { error: 'id' });
+  const a = (await s.get(applicationKey(id), { type: 'json' })) as Application | null;
+  if (!a) return json(404, { error: 'not found' });
+  if (body.action === 'apply-decline') {
+    await s.delete(applicationKey(id));
+    await tally('reviewer.apply.declined');
+    return json(200, { status: 'declined' });
+  }
+  // apply-approve: a label nobody else has, from the codes made here and from the list in the settings
+  const label = typeof body.label === 'string' ? body.label.trim() : '';
+  if (!LABEL_SHAPE.test(label)) return json(400, { error: 'label' });
+  const taken = new Set<string>((process.env.COACH_REVIEWER_CODES ?? '').split(',').map((e) => e.slice(0, Math.max(0, e.indexOf(':'))).trim().toLowerCase()).filter(Boolean));
+  const { blobs } = await s.list({ prefix: CODE_PREFIX });
+  for (const { key } of blobs) {
+    const c = (await s.get(key, { type: 'json' })) as StoredCode | null;
+    if (c?.label) taken.add(c.label.toLowerCase());
+  }
+  if (taken.has(label.toLowerCase())) return json(409, { error: 'label taken' });
+  const days = body.days === undefined ? DEFAULT_CODE_DAYS : body.days;
+  if (typeof days !== 'number' || !Number.isInteger(days) || days < 0 || days > 365) return json(400, { error: 'days' });
+  const { code, hash } = makeCode();
+  const record: StoredCode = { label, createdAt: now.toISOString(), ...(days > 0 ? { expiresAt: new Date(now.getTime() + days * 86400000).toISOString() } : {}), contact: { name: a.name, email: a.email }, agreement: a.agreement };
+  await s.setJSON(codeKey(hash), record);
+  await s.delete(applicationKey(id));
+  await tally('reviewer.apply.approved');
+  return json(200, { code, label, expiresAt: record.expiresAt ?? null });
+}
 
 export const config = { path: '/api/witnessed-review' };

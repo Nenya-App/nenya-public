@@ -8,6 +8,8 @@ import TranscriptChecker, { type LookupResult } from '../verify/TranscriptChecke
 import WitnessedPanel from './WitnessedPanel';
 import SubmissionsPanel from './SubmissionsPanel';
 import ReviewsPanel from './ReviewsPanel';
+import ApplicationsPanel from './ApplicationsPanel';
+import { REVIEWER_APPLY_ON } from '../lib/reviewerApplyFlag.ts';
 
 // Reviewers' scores (docs/coach-review-panel-scope.md): shown only in a build with the reviewer switch on.
 const REVIEWS_ON = import.meta.env?.VITE_COACH_REVIEW === 'on';
@@ -347,6 +349,7 @@ export default function AdminPage() {
       {(phase === 'in' || stats) && <WitnessedPanel getToken={() => token.trim() || readToken()} />}
       {(phase === 'in' || stats) && <SubmissionsPanel getToken={() => token.trim() || readToken()} />}
       {REVIEWS_ON && (phase === 'in' || stats) && <ReviewsPanel getToken={() => token.trim() || readToken()} />}
+      {REVIEWS_ON && REVIEWER_APPLY_ON && (phase === 'in' || stats) && <ApplicationsPanel getToken={() => token.trim() || readToken()} />}
 
       {stats && (
         <section className="space-y-8" aria-label="Totals">

@@ -11,7 +11,7 @@ const files = readdirSync(dir).filter((f) => /\.test\.m?[tj]s$/.test(f)).sort();
 let pass = 0, fail = 0, crashed = 0;
 // The site's own settings are left out, so a test gives the same result on a laptop with a .env, in a Netlify shell and in CI.
 // A test that needs one of them sets it itself.
-const SITE_VARS = /^(COACH_|CELL_|PALETTE_|TURNSTILE_|VENICE_|VITE_|NENYA_)/;
+const SITE_VARS = /^(COACH_|CELL_|PALETTE_|TURNSTILE_|VENICE_|VITE_|NENYA_|VOICE_|STRIPE_)/;
 const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !SITE_VARS.test(k)));
 
 for (const f of files) {

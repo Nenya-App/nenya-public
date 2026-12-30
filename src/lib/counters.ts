@@ -101,9 +101,20 @@ export const FIXED_EVENTS = [
   'coach.reviewer.check.valid', // the coach page checked a reviewer code and it was valid
   'coach.reviewer.check.invalid', // it was not
   'coach.reviewer.check.limited', // too many wrong codes from one connection today: not checked
+  'reviewer.apply.received', // a reviewer code application was kept (docs/reviewer-applications-design.md); a count, nothing about the person
+  'reviewer.apply.limited', // one connection sent more applications than it may in a day
+  'reviewer.apply.capped', // the day's total for everyone was full (APPLY_PER_DAY)
+  'reviewer.apply.bot-field', // the hidden form field was filled: a bot
+  'reviewer.apply.approved', // the owner approved one and a code was made
+  'reviewer.apply.declined', // the owner declined one
+  'reviewer.revoked', // the owner revoked a code made from an application
   // A fake code from a decoy tried at a real check (src/lib/decoyCheck.ts): a count only.
   'decoy.code-tried.owner',
   'decoy.code-tried.reviewer',
+  'decoy.code-tried.voice',
+  // The paid voice (docs/superpowers/specs/2026-12-29-paid-ai-voice-design.md): a checkout refused at the daily cap, and a well-formed code that was never sold. Counts only.
+  'voice.checkout.capped',
+  'voice.code.unknown',
   // The guestbook (src/lib/guestbook.ts): a signature, and a second one refused that day.
   'guestbook.signed',
   'guestbook.refused.once',

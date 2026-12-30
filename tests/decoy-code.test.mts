@@ -45,7 +45,19 @@ assert.equal(await ask(), false);
 assert.equal(await ask(code), false);
 assert.deepEqual(tried, [code]);
 
-for (const e of ['decoy.code-tried.reviewer', 'decoy.code-tried.owner']) {
+// A voice code has its own shape; the other kinds keep theirs.
+sent = []; counted = [];
+const voice = 'NVA-ABCDE-FGH12-34567-89JKM';
+const hear = (given: string) => noticeDecoyCode('nenya_voice', given, count, { env, fetchFn: says({ tripwire: true }) });
+await hear(voice);
+assert.deepEqual(counted, ['decoy.code-tried.voice']);
+assert.deepEqual(JSON.parse(String(sent[0].init.body)), { kind: 'nenya_voice', code_hash: createHash('sha256').update('tripwire|nenya_voice|' + voice).digest('hex') });
+sent = [];
+for (const other of [code, voice.toLowerCase(), voice.slice(0, -1), voice.replace(/-/g, '')]) await hear(other);
+await run(voice);
+assert.equal(sent.length, 0);
+
+for (const e of ['decoy.code-tried.reviewer', 'decoy.code-tried.owner', 'decoy.code-tried.voice', 'voice.code.unknown', 'voice.checkout.capped']) {
   assert.ok(isKnownEvent(e) && ALL_EVENTS.includes(e), e);
 }
 console.log('decoy-code: ok');

@@ -2,4 +2,4 @@
 import { termsDateFor } from './legalDocument.ts';
 
 export const serverTermsDate = (env: Record<string, string | undefined>): string =>
-  termsDateFor({ picker: env.COACH_PICKER === 'on', workersAi: env.COACH_PROVIDER === 'workers-ai', cells: env.CELL_ENABLED === 'true', greenpt: env.VITE_COACH_GREENPT === 'on', healthConsent: env.VITE_HEALTH_CONSENT === 'on', ageCheck: env.VITE_AGE_CHECK === 'on' });
+  termsDateFor({ picker: env.COACH_PICKER === 'on', workersAi: env.COACH_PROVIDER === 'workers-ai', cells: env.CELL_ENABLED === 'true', greenpt: env.VITE_COACH_GREENPT === 'on', healthConsent: env.VITE_HEALTH_CONSENT === 'on', ageCheck: env.VITE_AGE_CHECK === 'on', voiceSales: env.VITE_VOICE_SALES === 'on' });

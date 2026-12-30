@@ -19,7 +19,7 @@ import { stopLevelFlagged } from '../../src/lib/publicCopy.ts';
 import { signConsent } from '../../src/lib/consentReceipt.ts';
 import { findOverlaps, indexOverlap, overlapCodes, type Overlap } from '../../src/lib/overlap.ts';
 import { parseReview, REVIEW_ALERT, type StoredReview } from '../../src/lib/coachReview.ts';
-import { reviewerFor } from '../../src/lib/reviewerCodes.ts';
+import { reviewerLabel } from '../../src/lib/reviewerCodes.ts';
 import { describeChoices, inboxKey, isIdenticalResend, mergeResend, newRecord, parseChoices, pendingKey, recordKey, type InboxEntry, type TranscriptRecord } from '../../src/lib/transcriptPolicy.ts';
 import { formHeaders } from '../../src/lib/formPostKey.ts';
 
@@ -98,7 +98,7 @@ export default async (req: Request): Promise<Response> => {
   // Kept under the code's label, never the code. Checked field by field, its free text cleaned as the note is.
   let review: StoredReview | undefined;
   if (body.review !== undefined && process.env.COACH_REVIEW === 'on') {
-    const reviewer = reviewerFor(req.headers.get('x-nenya-reviewer'));
+    const reviewer = await reviewerLabel(req.headers.get('x-nenya-reviewer'), (() => { try { return privateStore() as unknown as { get(key: string, opts?: { type: 'json' }): Promise<unknown> }; } catch { return null; } })());
     if (!reviewer) {
       await noticeDecoyCode('nenya_reviewer', req.headers.get('x-nenya-reviewer'), count);
       return refuse('reviewer');
