@@ -159,6 +159,19 @@ ok('a message with a good pass is answered', (await msg(goodCookie)).status === 
 ok('the region answer says the check is required, and whether this browser holds a pass', await (async () => { const a = (await (await region()).json()).age; const b = (await (await region(goodCookie)).json()).age; return a?.required === true && a.ok === false && b?.required === true && b.ok === true; })());
 ok('without a pass secret the coach stays closed (it fails closed)', await (async () => { const keep = process.env.AGE_PASS_SECRET; delete process.env.AGE_PASS_SECRET; const s = (await msg(goodCookie)).status; process.env.AGE_PASS_SECRET = keep; return s === 403; })());
 
+// A reviewer code (docs/coach-review-panel-scope.md) raises the daily allowance and opens nothing else: it is not a way past the adult check.
+{
+  const { createHash } = await import('node:crypto');
+  process.env.COACH_REVIEW = 'on';
+  process.env.COACH_REVIEWER_CODES = `tester:${createHash('sha256').update('reviewer-secret').digest('hex')}`;
+  const reviewer = { 'x-nenya-reviewer': 'reviewer-secret' };
+  modelCalls = 0;
+  const refused = await msg(reviewer);
+  ok('a valid reviewer code does not get past the adult check', refused.status === 403 && (await refused.json()).error === 'age' && modelCalls === 0);
+  ok('a reviewer with a pass is answered like anyone else', (await msg({ ...reviewer, ...goodCookie })).status === 200);
+  delete process.env.COACH_REVIEW; delete process.env.COACH_REVIEWER_CODES;
+}
+
 process.env.COACH_SHAPE = 'helper';
 ok('in the writing helper\'s shape the check is never asked for, so the helper stays open to every age', !('age' in (await (await region()).json())) && (await msg()).status !== 403);
 delete process.env.COACH_SHAPE;

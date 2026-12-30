@@ -42,3 +42,13 @@ const out = execFileSync('node', ['scripts/make-reviewer-code.mjs', 'river'], { 
 const code = /Code for the reviewer: (\S+)/.exec(out)?.[1] ?? '';
 const entry = /COACH_REVIEWER_CODES entry: (\S+)/.exec(out)?.[1] ?? '';
 ok('the script makes a long code and the matching entry', code.length >= 20 && reviewerFor(code, { COACH_REVIEW: 'on', COACH_REVIEWER_CODES: entry }) === 'river');
+
+// The Terms describe reviewers only in a build with them on (VITE_COACH_REVIEW=on), without moving the Terms date.
+{
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('src/lib/legalDocument.ts', 'utf8');
+  ok('the Terms name invited reviewers, the label, that safety and the adult check still apply, and that a review is not a study, only in a build with the switch on', /COACH_REVIEW \? \[\{ heading: 'Invited reviewers'/.test(src) && /does not turn off any safety check, and it does not replace the adult check/.test(src) && /stored with the code’s label/.test(src) && /It is not an endorsement, a clinical review or a study/.test(src) && /VITE_COACH_REVIEW === 'on'/.test(src));
+  ok('the reviewer code is listed among what stays on the device, only in that build', /COACH_REVIEW \? \['Only if you are an invited reviewer/.test(src));
+  const { termsDateFor } = await import('../src/lib/legalDocument.ts');
+  ok('reviewers do not move the Terms date', termsDateFor({ picker: false, workersAi: false, cells: false }) === 'December 29, 2026');
+}
