@@ -1,6 +1,6 @@
 # Paid AI voice: Basic and Premium, with a choice of voice
 
-Status (2026-12-30): design written from the owner's choices, waiting for the owner to read it. Nothing here is built. It
+Status (2026-12-30): design written from the owner's choices, approved by the owner; reading style added the same day. Nothing here is built. It
 changes `2026-12-29-paid-ai-voice-design.md`, which stays right about everything not named below.
 
 ## Why
@@ -55,7 +55,10 @@ true.
   code of the right tier.
 - **Default voice:** Basic `af_sky` on Venice and `athena` on Cloudflare (the current `asteria` Aura-1 voice was not
   picked). Premium `eve` and `asteria` (Aura-2).
-- **Reading style:** no controls in this change. See "To check".
+- **Reading style:** xAI voices read softly, with a pause between paragraphs (the owner heard `<soft>` and `[pause]` work
+  through Venice). The server adds the tags after it has checked the reply, removes any that were already in the text, and
+  does not count them against the buyer's balance. No setting for listeners, and no tags for the other models (my
+  proposal). `speed` is not used.
 - Discount codes, the daily limits and the 30-minute checkout are unchanged. A discount code applies to either tier.
 
 ## Words and Terms
@@ -72,9 +75,6 @@ staging, then turns it on.
 - Both services allow their generated audio to be published as samples.
 - Whether Terms or other pages name the current voice models.
 - Aura-2 and xAI through the functions: the sample script has made audio with them, the site has not.
-- Whether `speed` or xAI's tags (`[pause]`, `<soft>`, `<slow>`) do anything through Venice
-  (`node scripts/voice-samples.mts delivery`). Venice documents `speed`, ignores style prompts for these models and says
-  nothing about the tags. If something works and is wanted, it is added to this design first.
 - Whether anyone besides the owner has bought a code (the design keeps such codes working either way).
 
 ## Not in this change
