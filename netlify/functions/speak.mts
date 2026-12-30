@@ -10,7 +10,9 @@ import { checkVoiceProof, speakable } from '../../src/lib/voiceProof.ts';
 import { greetingText, CLOSING_TEXT } from '../../src/lib/siteMessages.ts';
 import { capDay, type CounterStore } from '../../src/lib/dailyCap.ts';
 import { forSpeech } from '../../src/lib/forSpeech.ts';
-import { giveBack, normalizeCode, spend } from '../../src/lib/voiceBalance.ts';
+import { balanceOf, giveBack, normalizeCode, spend } from '../../src/lib/voiceBalance.ts';
+import { addCount } from '../../src/lib/counters.ts';
+import { noticeDecoyCode } from '../../src/lib/decoyCheck.ts';
 import { salesMode } from '../../src/lib/voiceSales.ts';
 
 const ROUTE = '/api/speak';
@@ -93,7 +95,14 @@ export async function handleSpeak(req: Request, netlify: { geo?: HostGeo } | und
   const call = request(provider, forSpeech(text)); // after the proof check, which is against the text as shown
   if (!call) return json(500, 'config');
   // The buyer's balance first, so a request with an empty code cannot use up the day's limit.
-  if (code && !(await spend(deps.voice!, code, text.length).catch(() => false))) return json(402, 'balance');
+  if (code && !(await spend(deps.voice!, code, text.length).catch(() => false))) {
+    // A well-formed code that was never granted: a plain count, and a question to the decoys (docs/decoys.md). The answer is the same either way.
+    if ((await balanceOf(deps.voice!, code).catch(() => undefined)) === null) {
+      await addCount(deps.store, 'voice.code.unknown');
+      await noticeDecoyCode('nenya_voice', code, (e) => addCount(deps.store, e), { fetchFn: deps.fetch });
+    }
+    return json(402, 'balance');
+  }
   const refund = async () => { if (code) await giveBack(deps.voice!, code, text.length).catch(() => console.error('speak: could not return characters')); };
   if (!(await take(deps.store, provider, text.length, paid))) { await refund(); return json(429, 'cap'); }
   try {

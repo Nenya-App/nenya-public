@@ -141,6 +141,7 @@ These exist for testing, diagnosis, or turning a guard off in an emergency. Unse
 | `STRIPE_SECRET_KEY` | unset | Secret. The Stripe key the sales functions use. A test key everywhere for now. |
 | `STRIPE_WEBHOOK_SECRET` | unset | Secret. Checks that a message to `/api/voice-webhook` is from Stripe. |
 | `VOICE_CODE_SECRET` | unset | Secret. Voice codes are worked out from it: changing it stops the codes of new purchases matching old ones. Keep it. |
+| `VOICE_DAILY_CHECKOUTS` | 50 | Most voice checkouts started a day, all visitors together. When full, or if the total cannot be read, nothing is sent to Stripe. |
 | `COACH_VOICE_PAID_DAILY_CHARS` | 200000 | Most paid characters spoken a day on each service. |
 | `COACH_VOICE_DAILY_CHARS` | 20000 Venice, 3000 Cloudflare | Characters the AI voice may speak a day on each service, all visitors together; setting it changes both. Cloudflare's is small because its free daily allowance is shared with the coach. |
 | `COACH_VOICE_VENICE` | `af_sky` | Which Kokoro voice speaks on Venice. |

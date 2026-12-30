@@ -30,3 +30,7 @@ ok('the offer: price, size, once, adults, US, Link as seller', [/USD \$5/, /100,
 ok('the choices the owner accepted: 30 days unused, no expiry, 30 days notice, lost code, any refund ends the code', [/used none of the characters.{0,80}30 days/, /does not expire/, /at least 30 days ahead/, /from the email you paid with/, /even of part of the amount, ends the code/].every((r) => r.test(on.text)));
 ok('privacy: the words are sent to be spoken, what Link holds, what we can see and keep, and that we could work out a balance only to help', [/sent through our server to the service running your conversation/, /https:\/\/link\.com\/privacy/, /we can see your purchase/, /one-way fingerprint of the code/, /we could work out its balance; we do that only to help/, /not donations/].every((r) => r.test(on.text)));
 ok('the sentences that would be untrue are changed', !/Nenya is free and provided/.test(on.text) && !/We collect no contact details/.test(on.text) && /One extra is paid/.test(on.text) && /We do not keep a contact list/.test(on.text) && /the paid AI voice \(Section 15\)/.test(on.text));
+
+const decoysOnly = await render({ VITE_DECOYS: 'on' });
+const both = await render({ VITE_DECOYS: 'on', VITE_VOICE_SALES: 'on' });
+ok('the decoy sentence names voice codes only where the voice is sold', /If a wrong reviewer code or owner token is typed/.test(decoysOnly.text) && /If a wrong reviewer code, voice code or owner token is typed/.test(both.text) && !/reviewer code or owner token/.test(both.text));

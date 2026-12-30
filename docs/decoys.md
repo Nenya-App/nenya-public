@@ -14,8 +14,8 @@ honeypot (its own database) with a clearly labelled decoy. Code: `src/lib/decoyF
 3. Set `VITE_DECOYS=on` with them, so the Terms describe the decoys (on the live site, in the same build that first shows the December 29, 2026 Terms).
 
 ## Fake codes tried at the real checks
-The decoys hand out fake owner tokens and reviewer codes. When a wrong one of that shape is typed at the reviewer
-check (the coach page, or sending a review) or at an owner-only endpoint, the site sends the honeypot its hash, never
+The decoys hand out fake owner tokens, reviewer codes and voice codes (`NVA-` and four groups of five). When a wrong one of that shape is typed at the reviewer
+check (the coach page, or sending a review), at an owner-only endpoint, or as a voice code that was never sold (`/api/speak`), the site sends the honeypot its hash, never
 the value. If it was a fake, a plain daily total goes up on the admin page. The visitor sees the same answer as for
 any wrong code. The reviewer check only exists with `COACH_REVIEW=on`. Code: `src/lib/decoyCheck.ts`.
 
@@ -32,6 +32,9 @@ code made from it, with a key that is deleted each day, so that one day's reques
 deleted after 30 days, and the fake codes it hands out are remembered, scrambled, for up to 90. If a wrong reviewer code or
 owner token is typed, a scrambled form of it is sent to the same service to see whether it is one of its fakes. Our web host
 logs connections to these addresses as it does for the rest of the site."
+
+Where the voice is sold (`VITE_VOICE_SALES=on`), that sentence reads "If a wrong reviewer code, voice code or owner token is
+typed" (approved by the owner 2026-12-29).
 
 ## Not checked
 Netlify usage cost of bot traffic (the site's own rate-limit rule may not cover these addresses), and whether slow
