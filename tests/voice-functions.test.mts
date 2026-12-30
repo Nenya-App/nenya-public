@@ -105,7 +105,7 @@ audio = () => new Response(new Uint8Array([1]), { status: 200, headers: { 'Conte
 const fakeHash = createHash('sha256').update(`tripwire|nenya_voice|${fake}`).digest('hex');
 const probe = (code: string) => handleSpeak(post('/api/speak', { text, proof: voiceProof('ticket', 'venice', text), code }), US, {
   fetch: (async (url: string, init?: RequestInit) => {
-    if (!String(url).startsWith('https://hp.example')) return audio();
+    if (new URL(String(url)).hostname !== 'hp.example') return audio();
     const body = JSON.parse(String(init!.body));
     asked.push(body);
     return Response.json({ tripwire: body.code_hash === fakeHash });
