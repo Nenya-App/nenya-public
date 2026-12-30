@@ -36,7 +36,7 @@ export function VoiceReturn({ session }: { session: string }) {
 
   return (
     <main className="mx-auto max-w-md space-y-4 p-6" role="status">
-      <h1 className="text-xl font-semibold">Your voice code</h1>
+      <h1 className="text-xl font-semibold">{state.is === 'refused' ? 'No voice code' : 'Your voice code'}</h1>
       {state.is === 'checking' && <p>Checking the payment…</p>}
       {state.is === 'code' && (
         <>
