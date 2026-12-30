@@ -110,6 +110,8 @@ const about = p.line_items[0].price_data.product_data.description ?? '';
 ok('the description says how to use it, that unlike the free voice it sends the words away, and where it does not work', ['nenya.biz/coach', 'free', 'sends the words', 'sealed chat', 'GreenPT'].every((s) => about.includes(s)));
 ok('it opens with the words leaving for an AI service, since Stripe cuts the description off after about two lines', about.startsWith('The AI voice sends the words being read to an AI service'));
 const two = [checkoutParams('https://nenya.biz', 'code-secret') as any, checkoutParams('https://nenya.biz', 'code-secret') as any];
+const liveP = checkoutParams('https://nenya.biz', 'code-secret', NOW, 'ref_1', true) as any;
+ok('a live buyer has to tick that they agree to the terms; a test sale does not ask, since the sandbox has no Terms address', liveP.consent_collection?.terms_of_service === 'required' && !('consent_collection' in p));
 ok('each checkout gets its own code', two[0].metadata.voice_ref !== two[1].metadata.voice_ref);
 
 const coach = readFileSync(new URL('../src/coach/ReadAloud.tsx', import.meta.url), 'utf8').replaceAll('&rsquo;', '’');

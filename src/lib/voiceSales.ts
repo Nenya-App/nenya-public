@@ -28,12 +28,14 @@ export function salesMode(env: Record<string, string | undefined>): SalesMode {
  * The code is made before the payment, so its item line can carry it onto Stripe's invoice. It is worked out from a random reference kept on the
  * payment, and does nothing until a US payment is settled.
  */
-export function checkoutParams(origin: string, secret: string, now = Math.floor(Date.now() / 1000), ref = randomBytes(16).toString('hex')): Stripe.Checkout.SessionCreateParams {
+export function checkoutParams(origin: string, secret: string, now = Math.floor(Date.now() / 1000), ref = randomBytes(16).toString('hex'), live = false): Stripe.Checkout.SessionCreateParams {
   const name = `Nenya AI voice, ${PACK_CHARS.toLocaleString('en-US')} characters. Code ${codeFor(secret, ref)} (US cards only)`;
   return {
     mode: 'payment',
     managed_payments: { enabled: true },
     branding_settings: BRANDING,
+    // Live only: Stripe refuses the session without a Terms address in its public details, and the sandbox cannot store one.
+    ...(live ? { consent_collection: { terms_of_service: 'required' as const } } : {}),
     line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: PACK_CENTS, tax_behavior: 'exclusive', product_data: { name, description: DESCRIPTION, tax_code: TAX_CODE } } }],
     metadata: { product: 'voice', voice_ref: ref },
     payment_intent_data: { metadata: { voice_ref: ref } },

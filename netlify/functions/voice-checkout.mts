@@ -19,7 +19,7 @@ export async function handleCheckout(req: Request, netlify: { geo?: HostGeo } | 
   try { from = new URL(req.headers.get('origin') ?? ''); } catch { from = null; }
   if (!from || !hostAllowed(from.hostname, process.env.COACH_EXTRA_HOSTS)) return json(403, { error: 'origin' });
   try {
-    const session = await deps.create(checkoutParams(from.origin, process.env.VOICE_CODE_SECRET!));
+    const session = await deps.create(checkoutParams(from.origin, process.env.VOICE_CODE_SECRET!, undefined, undefined, salesMode(process.env) === 'live'));
     return session.url ? json(200, { url: session.url }) : json(502, { error: 'checkout' });
   } catch (e) {
     console.error(`voice-checkout: ${(e as { type?: string }).type ?? 'failed'}`);
