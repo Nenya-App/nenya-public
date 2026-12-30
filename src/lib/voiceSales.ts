@@ -8,7 +8,7 @@ import type { CounterStore } from './dailyCap.ts';
 
 export const PACK_CENTS = 500;
 const SHOW_SECONDS = 3600;
-/** General electronically supplied services: accepted by Managed Payments in the sandbox. Confirm it fits before any live sale. */
+/** General electronically supplied services: eligible for Managed Payments. The owner chose to keep it (2026-12-29). */
 const TAX_CODE = 'txcd_10000000';
 /** Shown under the item name on Stripe's page. Claim nothing about how it sounds: nobody has tested that. */
 const DESCRIPTION = 'The AI voice sends the words being read to an AI service to make the sound. Your device\u2019s own voice is free and stays on your device. Paste your code into the coach at nenya.biz/coach to have its replies read aloud in the AI voice. Spaces and punctuation count as characters. It does not work in the sealed chat or with GreenPT.';
