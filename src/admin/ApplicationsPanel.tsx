@@ -81,6 +81,7 @@ export default function ApplicationsPanel({ getToken }: { getToken: () => string
       const r = await post({ action: 'code-revoke', id: c.id });
       if (r.status !== 200) return setNote('That could not be revoked just now.');
       setCodes((list) => (list ?? []).filter((x) => x.id !== c.id));
+      setShown((cur) => (cur && cur.label === c.label ? null : cur)); // a revoked code is not left on the screen
       setNote(`The code for ${c.label} no longer works. Its stored reviews stay until they are deleted. Tell the person yourself.`);
     } finally {
       setBusy(false);

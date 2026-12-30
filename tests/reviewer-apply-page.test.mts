@@ -29,3 +29,4 @@ ok('the Terms describe applications only with the switch on, and say what is kep
 ok('the Terms switch needs the reviewer switch too', /REVIEWER_APPLY = COACH_REVIEW && import\.meta\.env\?\.VITE_REVIEWER_APPLY === 'on'/.test(terms));
 const { termsDateFor } = await import('../src/lib/legalDocument.ts');
 ok('applications do not move the Terms date', termsDateFor({ picker: false, workersAi: false, cells: false }) === 'December 29, 2026');
+ok('revoking a code also clears it from the screen if it is still shown', /setShown\(\(cur\) => \(cur && cur\.label === c\.label \? null : cur\)\)/.test(panel));
