@@ -1,4 +1,5 @@
-// Starts a $5 voice-pack purchase on Stripe's page (docs/superpowers/specs/2026-12-29-paid-ai-voice-design.md). Off unless VOICE_SALES is set.
+// Starts a voice-pack purchase on Stripe's page (docs/superpowers/specs/2026-12-29-paid-ai-voice-design.md). Off unless VOICE_SALES is set.
+// With VOICE_TIERS on, the page says which tier (docs/superpowers/specs/2026-12-30-voice-tiers-design.md); no tier means Basic.
 // At most a set number of checkouts a day, for everyone together; only plain daily numbers are kept here, and nothing about the visitor is stored or logged.
 // Stripe's Link is the seller and collects the buyer's details on its own page.
 import Stripe from 'stripe';
@@ -8,6 +9,7 @@ import { takeDaily, type CounterStore } from '../../src/lib/dailyCap.ts';
 import { regionDecision, type HostGeo } from '../../src/lib/coachRegion.ts';
 import { hostAllowed, storeNameFrom } from '../../src/lib/originHosts.ts';
 import { checkoutParams, salesMode } from '../../src/lib/voiceSales.ts';
+import type { Tier } from '../../src/lib/voiceCatalog.ts';
 
 const ROUTE = '/api/voice-checkout';
 const json = (status: number, body: object): Response => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -23,6 +25,13 @@ export async function handleCheckout(req: Request, netlify: { geo?: HostGeo } | 
   let from: URL | null = null;
   try { from = new URL(req.headers.get('origin') ?? ''); } catch { from = null; }
   if (!from || !hostAllowed(from.hostname, process.env.COACH_EXTRA_HOSTS)) return json(403, { error: 'origin' });
+  let tier: Tier | null = null; // tiers off: the body is not read
+  if (process.env.VOICE_TIERS === 'on') {
+    const body = (await req.json().catch(() => null)) as { tier?: unknown } | null;
+    const asked = body?.tier === undefined ? 'basic' : body.tier;
+    if (!body || (asked !== 'basic' && asked !== 'premium')) return json(400, { error: 'tier' });
+    tier = asked;
+  }
   const set = Number(process.env.VOICE_DAILY_CHECKOUTS);
   try {
     if (!(await takeDaily(deps.store, 'voice-checkouts', Number.isInteger(set) && set > 0 ? set : DEFAULT_DAILY_CHECKOUTS))) {
@@ -34,7 +43,7 @@ export async function handleCheckout(req: Request, netlify: { geo?: HostGeo } | 
     return json(503, { error: 'store' });
   }
   try {
-    const session = await deps.create(checkoutParams(from.origin, process.env.VOICE_CODE_SECRET!, undefined, undefined, salesMode(process.env) === 'live'));
+    const session = await deps.create(checkoutParams(from.origin, process.env.VOICE_CODE_SECRET!, undefined, undefined, salesMode(process.env) === 'live', tier));
     return session.url ? json(200, { url: session.url }) : json(502, { error: 'checkout' });
   } catch (e) {
     console.error(`voice-checkout: ${(e as { type?: string }).type ?? 'failed'}`);

@@ -172,3 +172,30 @@ ok('an Aura-2 voice goes to Aura-2 without tags', (await say(two, { code: premiu
 ok('an Aura-1 voice goes to Aura-1', (await say(text, { code: basic, voice: 'aura-1:athena' }, 'workers-ai')).status === 200 && sent[0].url.endsWith('/@cf/deepgram/aura-1') && sent[0].body.speaker === 'athena');
 ok('Cloudflare with no voice and tiers off is as before', (await say(text, { code: basic }, 'workers-ai')).status === 200 && sent[0].url.endsWith('/@cf/deepgram/aura-1') && JSON.stringify(sent[0].body) === JSON.stringify({ text, speaker: 'asteria', encoding: 'mp3' }));
 delete process.env.COACH_PROVIDER;
+
+// Selling the two tiers.
+const sold: any[] = [];
+const seller = { create: async (params: any) => { sold.push(params); return { url: 'https://checkout.stripe.test/x' }; }, store };
+const buy = (body: unknown) => { sold.length = 0; return handleCheckout(post('/api/voice-checkout', body), US, seller); };
+const unit = () => sold[0].line_items[0].price_data.unit_amount;
+delete process.env.VOICE_TIERS;
+total('2000-01-01:0');
+ok('with tiers off the tier is ignored', (await buy({ tier: 'premium' })).status === 200 && unit() === 500 && !('voice_tier' in sold[0].metadata) && (await buy({ tier: 'gold' })).status === 200 && unit() === 500);
+process.env.VOICE_TIERS = 'on';
+ok('tiers on: premium is $8 and basic $5', (await buy({ tier: 'premium' })).status === 200 && unit() === 800 && sold[0].metadata.voice_tier === 'premium' && (await buy({ tier: 'basic' })).status === 200 && unit() === 500 && sold[0].metadata.voice_tier === 'basic');
+ok('tiers on: no tier means basic', (await buy({})).status === 200 && unit() === 500 && sold[0].metadata.voice_tier === 'basic');
+const totalBefore = data.get('voice-checkouts')!.data;
+const refused: number[] = [];
+for (const body of [{ tier: 'gold' }, { tier: null }, { tier: 800 }, 'not json', 'null']) refused.push((await buy(body)).status === 400 && sold.length === 0 ? 400 : 0);
+ok('tiers on: an unknown tier or unreadable body gets 400, and nothing is counted or sent to Stripe', refused.every((s) => s === 400) && data.get('voice-checkouts')!.data === totalBefore, refused.join());
+delete process.env.VOICE_TIERS;
+
+// A refund voids the code of the tier that was bought.
+const boughtPremium = codeFor('code-secret', 'ref_11', 'premium');
+const otherTier = codeFor('code-secret', 'ref_11');
+await grant(store, boughtPremium);
+await grant(store, otherTier);
+const premiumStripe = () => ({ ...stripe(), paymentIntents: { retrieve: async () => ({ metadata: { voice_ref: 'ref_11', voice_tier: 'premium' } }) as any } });
+const refund = JSON.stringify({ id: 'evt_2', object: 'event', type: 'charge.refunded', data: { object: { payment_intent: 'pi_11' } } });
+const refundRes = await handleWebhook(post('/api/voice-webhook', refund, { 'stripe-signature': signer.webhooks.generateTestHeaderString({ payload: refund, secret: HOOK }) }), { ...hookDeps, stripe: premiumStripe });
+ok('a refunded premium pack voids the NVP code, not the NVA one', refundRes.status === 200 && (await balanceOf(store, boughtPremium)) === 0 && (await balanceOf(store, otherTier)) === PACK_CHARS);
