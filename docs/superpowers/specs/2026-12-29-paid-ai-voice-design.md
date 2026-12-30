@@ -53,5 +53,7 @@ Terms, Privacy and `docs/data-register.md` (list in the scoping note); Cloudflar
 
 **Found later on 2026-12-29.** Managed Payments is not yet set up on the live account (its settings page still offers "Get started"), so live checkout would not work. The owner wants an agreement checkbox (`consent_collection.terms_of_service: 'required'`): not added yet, because Stripe refuses it without a Terms address in public details and the sandbox cannot take one without activating products. An embedded form was considered and dropped the same day: Stripe's hosted page stays (`2026-12-29-voice-buy-page-design.md`).
 
+**Later the same day.** Managed Payments was set up on the live account, and live checkout now asks for the agreement box (test mode does not). What is left: `docs/voice-go-live.md`.
+
 ## For a qualified person (none available; said once)
 Income and self-employment tax; whether the code counts as a gift certificate.
