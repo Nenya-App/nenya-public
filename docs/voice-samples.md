@@ -3,7 +3,7 @@
 One recording of each paid voice is in `public/voice-samples/`, made with `scripts/voice-samples.mts` from one fixed sentence. They are AI-generated.
 This is the record of what was made, when, and which terms had been looked at. Add a row, or change its date, whenever a sample is made again.
 
-Venice voices: on 2026-12-30 the owner read Venice's terms as allowing these to be published. There is no written answer from Venice. Aura voices (Cloudflare): **not confirmed** (see `voice-go-live.md`). Nothing here is legal advice.
+Venice voices: on 2026-12-30 the owner read Venice's terms as allowing these to be published. There is no written answer from Venice. Aura voices (Cloudflare): on 2026-12-30 the owner judged these fine to publish, after Deepgram's terms of 2026-08-06 were read in part (see `voice-go-live.md`). Nothing here is legal advice.
 The picker credits "Premium voices powered by xAI". Whether xAI requires that wording has not been checked.
 
 | Model | Voice | Recorded | Made through | Terms looked at |
@@ -52,36 +52,36 @@ The picker credits "Premium voices powered by xAI". Whether xAI requires that wo
 | xai | ursa | 2026-12-30 | Venice (tts-xai-v1) | Venice terms of 2026-11-15; xAI terms not read |
 | xai | zagan | 2026-12-30 | Venice (tts-xai-v1) | Venice terms of 2026-11-15; xAI terms not read |
 | xai | zenith | 2026-12-30 | Venice (tts-xai-v1) | Venice terms of 2026-11-15; xAI terms not read |
-| aura-1 | angus | 2026-12-30 | Cloudflare Workers AI (aura-1) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-1 | arcas | 2026-12-30 | Cloudflare Workers AI (aura-1) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-1 | athena | 2026-12-30 | Cloudflare Workers AI (aura-1) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-1 | zeus | 2026-12-30 | Cloudflare Workers AI (aura-1) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-1 | helios | 2026-12-30 | Cloudflare Workers AI (aura-1) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-1 | stella | 2026-12-30 | Cloudflare Workers AI (aura-1) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | amalthea | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | apollo | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | arcas | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | aries | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | asteria | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | athena | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | callista | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | cora | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | cordelia | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | delia | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | draco | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | electra | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | hyperion | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | iris | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | janus | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | jupiter | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | minerva | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | neptune | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | odysseus | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | orion | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | pandora | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | phoebe | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | pluto | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | saturn | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | thalia | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | theia | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
-| aura-2 | vesta | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms not read |
+| aura-1 | angus | 2026-12-30 | Cloudflare Workers AI (aura-1) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-1 | arcas | 2026-12-30 | Cloudflare Workers AI (aura-1) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-1 | athena | 2026-12-30 | Cloudflare Workers AI (aura-1) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-1 | zeus | 2026-12-30 | Cloudflare Workers AI (aura-1) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-1 | helios | 2026-12-30 | Cloudflare Workers AI (aura-1) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-1 | stella | 2026-12-30 | Cloudflare Workers AI (aura-1) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | amalthea | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | apollo | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | arcas | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | aries | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | asteria | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | athena | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | callista | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | cora | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | cordelia | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | delia | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | draco | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | electra | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | hyperion | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | iris | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | janus | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | jupiter | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | minerva | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | neptune | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | odysseus | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | orion | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | pandora | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | phoebe | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | pluto | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | saturn | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | thalia | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | theia | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
+| aura-2 | vesta | 2026-12-30 | Cloudflare Workers AI (aura-2-en) | Cloudflare terms of 2026-12-14; Deepgram terms of 2026-08-06 |
