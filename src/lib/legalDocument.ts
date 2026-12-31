@@ -33,9 +33,9 @@ export interface LegalPart {
 export const LEGAL_TITLE = 'Terms of Use & Privacy Policy';
 
 /** The effective date for a given set of switches. A function declaration, so it can be used above and by src/lib/termsDate.ts. */
-export function termsDateFor(on: { picker: boolean; workersAi: boolean; cells: boolean; greenpt?: boolean; healthConsent?: boolean; ageCheck?: boolean; voiceSales?: boolean; voiceTiers?: boolean; rephrase?: boolean; select?: boolean; harmCheck?: boolean }): string {
+export function termsDateFor(on: { picker: boolean; workersAi: boolean; cells: boolean; greenpt?: boolean; healthConsent?: boolean; ageCheck?: boolean; voiceSales?: boolean; voiceTiers?: boolean; rephrase?: boolean; select?: boolean; harmCheck?: boolean; writingAid?: boolean; stretchCards?: boolean }): string {
   // December 31, 2026 too for rephrasing in a cell, the selection model and the harm check (owner, 2026-12-30: one date for the release, no further out than needed).
-  if ((on.rephrase && on.cells) || on.select || on.harmCheck) return 'December 31, 2026';
+  if ((on.rephrase && on.cells) || on.select || on.harmCheck || on.writingAid || on.stretchCards) return 'December 31, 2026';
   // December 31, 2026, in a build that sells the two voice tiers (VITE_VOICE_SALES=on and VITE_VOICE_TIERS=on): a second price, a choice of voice, xAI named as a maker of one, so everyone is asked to
   // agree again. The same date as the health consent box below: they go out in one release (owner, 2026-12-30: no dates further out than needed). If that release slips, change it to the go-live day. A switch turned on later (GreenPT) needs a later one, or people will not be asked again.
   if (on.voiceTiers && on.voiceSales) return 'December 31, 2026';
@@ -102,9 +102,12 @@ const VOICE_TIERS = VOICE_SALES && import.meta.env?.VITE_VOICE_TIERS === 'on';
 const REPHRASE = CELLS && import.meta.env?.VITE_REPHRASE === 'on';
 const SELECT = import.meta.env?.VITE_COACH_SELECT === 'shadow';
 const HARM_CHECK = import.meta.env?.VITE_COACH_HARM_CHECK === 'on';
+// The AI-drafted sentence (VITE_WRITING_AID=b with COACH_WRITING_AID=b) and Stretch's cards (VITE_COACH_STRETCH_CARDS=on with COACH_STRETCH_CARDS). NOT yet approved by the owner.
+const DRAFTED = import.meta.env?.VITE_WRITING_AID === 'b';
+const STRETCH_CARDS = import.meta.env?.VITE_COACH_STRETCH_CARDS === 'on';
 const SERVICES_OR = GREENPT ? 'Venice AI, Cloudflare’s Workers AI or GreenPT' : 'Venice AI or Cloudflare’s Workers AI';
 // The date is December 15, 2026 in every build (see termsDateFor above): the text about messages in other languages is unconditional. The functions work out the same date (src/lib/termsDate.ts).
-export const LEGAL_EFFECTIVE_DATE = termsDateFor({ picker: PICKER, workersAi: WORKERS_AI, cells: CELLS, greenpt: GREENPT, healthConsent: HEALTH_CONSENT, ageCheck: AGE_CHECK, voiceSales: VOICE_SALES, voiceTiers: VOICE_TIERS, rephrase: REPHRASE, select: SELECT, harmCheck: HARM_CHECK });
+export const LEGAL_EFFECTIVE_DATE = termsDateFor({ picker: PICKER, workersAi: WORKERS_AI, cells: CELLS, greenpt: GREENPT, healthConsent: HEALTH_CONSENT, ageCheck: AGE_CHECK, voiceSales: VOICE_SALES, voiceTiers: VOICE_TIERS, rephrase: REPHRASE, select: SELECT, harmCheck: HARM_CHECK, writingAid: DRAFTED, stretchCards: STRETCH_CARDS });
 // November 28, 2026 (owner approved the sentence): Section 15 says breathing and look choices can be sent with a shared report, shown only in a build with VITE_BREATHING_SHARE=on, which today is
 // the dev preview alone. The date is not moved by the switch (the function that signs agreements cannot see page switches). BEFORE it is turned on for the live site, move the effective date for
 // everyone, archive the outgoing text, and add the row in docs/legal/README.md.
@@ -333,6 +336,10 @@ export const LEGAL_PARTS: LegalPart[] = [
             ...(SELECT ? ['A second small model, running on our own server, reads each message you send to the coach (except one the safety check has already stopped) to compare its meaning with short descriptions of the site’s teaching topics. It does not decide anything about your message or the reply: for now it only adds one to a daily count of how often its guess agrees with the simple phrase matching, so we can judge whether it would help. It does not keep your message, and the only thing it produces is the name of a topic.'] : []),
             ...(HARM_CHECK ? ['In a conversation on Cloudflare, a second model (Cloudflare’s Clef) also reads what you have written in the conversation, with names and numbers removed as for the reply, to notice signs that someone may be controlling, frightening or hurting you or another person. When it does, the coach holds back some suggestions. It can miss things and can be wrong. Its answer is not stored; only a daily count is kept.'] : []),
           ] },
+          ...(DRAFTED || STRETCH_CARDS ? [{ heading: 'Extra requests to the AI', paragraphs: [
+            ...(DRAFTED ? ['“Draft one sentence for me”: if you press it, what you typed is sent to the AI service for your conversation, with names and numbers removed as for a message, and one sentence written by an AI comes back into the message box for you to change or throw away. It is not sent as your message unless you send it. It uses one of your exchanges.'] : []),
+            ...(STRETCH_CARDS ? ['In a Stretch conversation, the same AI model may read your latest message a second time, with names and numbers removed, to see whether it matches a common thinking pattern that one of Nenya’s cards describes. This only decides whether to offer a card. We keep a daily count, not your words.'] : []),
+          ] }] : []),
           { heading: 'Other checks', paragraphs: [
             'A message that tries to give the coach instructions or change how it works (such as asking it to ignore its rules or reveal its setup) is not sent, and you can reword it. A message too short or unclear to read (a single word, a slip of the keys) is not sent and does not use a turn; your text stays in the box. That check never applies to a message that mentions distress or danger. These checks are simple and can be wrong. Under some replies a “This was a mistake” link lets you tell us a check was wrong; pressing it adds one to a daily total (Section 13) and sends nothing about your message.',
           ] },

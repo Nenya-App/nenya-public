@@ -35,3 +35,11 @@ ok('harm check: only on Cloudflare, names and numbers removed, answer not stored
 ok('each of them asks people to agree again, on December 31, 2026', [rephrase, select, harm].every((r) => r.date === 'December 31, 2026'));
 const server = (e: Record<string, string>) => serverTermsDate(e);
 ok('the server works out the same date', [{ CELL_ENABLED: 'true', VITE_REPHRASE: 'on' }, { VITE_COACH_SELECT: 'shadow' }, { VITE_COACH_HARM_CHECK: 'on' }].every((e) => server(e) === 'December 31, 2026') && server({ VITE_REPHRASE: 'on' }) === 'December 29, 2026');
+
+const aid = await render({ ...base, VITE_WRITING_AID: 'b' });
+const builder = await render({ ...base, VITE_WRITING_AID: 'a' });
+const stretch = await render({ ...base, VITE_COACH_STRETCH_CARDS: 'on' });
+ok('drafted sentence: only with the AI version of the writing aid', !/Draft one sentence for me/.test(off.text + builder.text) && builder.date === off.date);
+ok('drafted sentence: what is sent, what comes back, and that it uses an exchange', /Draft one sentence for me/.test(aid.text) && /what you typed is sent/.test(aid.text) && /uses one of your exchanges/.test(aid.text));
+ok('Stretch cards: a second read of the latest message, only to offer a card', !/second time/.test(off.text) && /read your latest message a second time/.test(stretch.text) && /whether to offer a card/.test(stretch.text));
+ok('both ask people to agree again on December 31, 2026, and the server agrees', aid.date === 'December 31, 2026' && stretch.date === 'December 31, 2026' && server({ VITE_WRITING_AID: 'b' }) === 'December 31, 2026' && server({ VITE_COACH_STRETCH_CARDS: 'on' }) === 'December 31, 2026' && server({ VITE_WRITING_AID: 'a' }) === 'December 29, 2026');
