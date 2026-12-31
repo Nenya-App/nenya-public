@@ -43,11 +43,11 @@ const tiers = await render({ VITE_COACH_PICKER: 'on', VITE_VOICE_SALES: 'on', VI
 const tiersAlone = await render({ VITE_COACH_PICKER: 'on', VITE_VOICE_TIERS: 'on' });
 const tiersLater = await render({ VITE_COACH_PICKER: 'on', VITE_HEALTH_CONSENT: 'on', VITE_VOICE_SALES: 'on', VITE_VOICE_TIERS: 'on' });
 const off2 = await render({ VITE_COACH_PICKER: 'on', VITE_VOICE_SALES: 'on', VITE_VOICE_TIERS: 'off' });
-ok('tiers off: the sales text and date are unchanged, and tiers without sales change nothing', off2.text === on.text && off2.date === 'December 30, 2026' && tiersAlone.text === off.text && tiersAlone.date === off.date && !/Premium|NVP|January 4, 2027/.test(on.text));
-ok('tiers on: the date is January 4, 2027, ahead of any other switch date', tiers.date === 'January 4, 2027' && tiersLater.date === 'January 4, 2027');
-ok('the server works out the same tiers date', serverTermsDate({ VITE_VOICE_TIERS: 'on', VITE_VOICE_SALES: 'on' }) === 'January 4, 2027' && serverTermsDate({ VITE_VOICE_TIERS: 'on' }) === 'December 29, 2026');
+ok('tiers off: the sales text and date are unchanged, and tiers without sales change nothing', off2.text === on.text && off2.date === 'December 30, 2026' && tiersAlone.text === off.text && tiersAlone.date === off.date && !/Premium|NVP|December 31, 2026/.test(on.text));
+ok('tiers on: the date is December 31, 2026, ahead of any other switch date', tiers.date === 'December 31, 2026' && tiersLater.date === 'December 31, 2026');
+ok('the server works out the same tiers date', serverTermsDate({ VITE_VOICE_TIERS: 'on', VITE_VOICE_SALES: 'on' }) === 'December 31, 2026' && serverTermsDate({ VITE_VOICE_TIERS: 'on' }) === 'December 29, 2026');
 ok('both packs: prices, size, once', [/Basic, USD \$5/, /Premium, USD \$8/, /100,000 characters/, /not a subscription/].every((r) => r.test(tiers.text)) && !/for USD \$5 once/.test(tiers.text));
-ok('both code types, and older codes are Basic', /NVA-/.test(tiers.text) && /NVP-/.test(tiers.text) && /bought before January 4, 2027 is a Basic code/.test(tiers.text));
+ok('both code types, and older codes are Basic', /NVA-/.test(tiers.text) && /NVP-/.test(tiers.text) && /bought before December 31, 2026 is a Basic code/.test(tiers.text));
 const count = (provider: string, tier: 'basic' | 'premium') => voicesFor(provider, tier).length;
 const basicV = count('venice', 'basic'), basicW = count('workers-ai', 'basic');
 ok('what Premium includes, with counts that match the voice list', tiers.text.includes(`Basic includes the Basic voices: ${basicV} in a Venice AI conversation and ${basicW} in a Cloudflare one.`) && tiers.text.includes(`Premium includes those and the Premium voices: ${count('venice', 'premium') - basicV} more on Venice AI and ${count('workers-ai', 'premium') - basicW} more on Cloudflare.`));
