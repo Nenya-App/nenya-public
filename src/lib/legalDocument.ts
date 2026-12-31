@@ -98,7 +98,7 @@ const VOICE_SALES = import.meta.env?.VITE_VOICE_SALES === 'on';
 // The two voice tiers (docs/superpowers/specs/2026-12-30-voice-tiers-design.md; VITE_VOICE_TIERS=on, with sales). The voice counts below are checked against src/lib/voiceCatalog.ts by tests/voice-terms.test.mts.
 const VOICE_TIERS = VOICE_SALES && import.meta.env?.VITE_VOICE_TIERS === 'on';
 // Rephrasing in a cell (VITE_REPHRASE=on, only with cells), the selection model counting in shadow mode (VITE_COACH_SELECT=shadow with the server's COACH_SELECT) and the harm check
-// (VITE_COACH_HARM_CHECK=on with the server's COACH_HARM_CHECK). Wording from docs/drafts and docs/coach-harm-check-cloudflare.md, NOT yet approved by the owner.
+// (VITE_COACH_HARM_CHECK=on with the server's COACH_HARM_CHECK). Wording from docs/drafts and docs/coach-harm-check-cloudflare.md, approved by the owner on 2026-12-30 (no AI in cells).
 const REPHRASE = CELLS && import.meta.env?.VITE_REPHRASE === 'on';
 const SELECT = import.meta.env?.VITE_COACH_SELECT === 'shadow';
 const HARM_CHECK = import.meta.env?.VITE_COACH_HARM_CHECK === 'on';
