@@ -102,7 +102,7 @@ const VOICE_TIERS = VOICE_SALES && import.meta.env?.VITE_VOICE_TIERS === 'on';
 const REPHRASE = CELLS && import.meta.env?.VITE_REPHRASE === 'on';
 const SELECT = import.meta.env?.VITE_COACH_SELECT === 'shadow';
 const HARM_CHECK = import.meta.env?.VITE_COACH_HARM_CHECK === 'on';
-// The AI-drafted sentence (VITE_WRITING_AID=b with COACH_WRITING_AID=b) and Stretch's cards (VITE_COACH_STRETCH_CARDS=on with COACH_STRETCH_CARDS). NOT yet approved by the owner.
+// The AI-drafted sentence (VITE_WRITING_AID=b with COACH_WRITING_AID=b) and Stretch's cards (VITE_COACH_STRETCH_CARDS=on with COACH_STRETCH_CARDS). Approved by the owner on 2026-12-30.
 const DRAFTED = import.meta.env?.VITE_WRITING_AID === 'b';
 const STRETCH_CARDS = import.meta.env?.VITE_COACH_STRETCH_CARDS === 'on';
 const SERVICES_OR = GREENPT ? 'Venice AI, Cloudflare’s Workers AI or GreenPT' : 'Venice AI or Cloudflare’s Workers AI';
