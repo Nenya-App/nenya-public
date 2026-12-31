@@ -64,6 +64,9 @@ export const chosenService = (): ServiceId | null => (onPicker() ? chosen : null
 /** The service a conversation page should name: the visitor's choice in a picker build, otherwise the site's one service. */
 export const currentService = (): ServiceInfo => (chosen && onPicker() ? SERVICES[chosen] : COACH_SERVICE);
 
+/** Which service a description is of, or undefined when it names no single one (the picker before a choice). */
+export const serviceIdOf = (service: ServiceInfo): ServiceId | undefined => (Object.keys(SERVICES) as ServiceId[]).find((id) => SERVICES[id] === service);
+
 /** Why the coach is US-only, in a clause that follows "…people located in the United States" style sentences. */
 export const REGION_REASON = onPicker()
   ? 'For now the coach is open only in the United States. Venice AI says its service is intended for people located there, and our own terms promise to respect theirs. We keep the same limit on both services while we work out what offering the coach elsewhere would require.'

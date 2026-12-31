@@ -3,20 +3,13 @@
 import { createHash, createHmac } from 'node:crypto';
 import type { CounterStore } from './dailyCap.ts';
 import { PACK_CHARS } from './voicePack.ts';
+import { CODE_ALPHABET, formatCode, normalizeCode, tierOfCode, type Tier } from './voiceCatalog.ts';
 
-export { PACK_CHARS };
-const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // no I, L, O or U: they are misread
-const format = (body: string): string => `NVA-${body.match(/.{5}/g)!.join('-')}`;
-
-export function codeFor(secret: string, ref: string): string {
-  const bytes = createHmac('sha256', secret).update(`voice-code|${ref}`).digest();
-  return format(Array.from(bytes.subarray(0, 20), (b) => ALPHABET[b % 32]).join(''));
-}
-
-export function normalizeCode(raw: unknown): string | null {
-  if (typeof raw !== 'string' || raw.length > 80) return null;
-  const body = raw.toUpperCase().replace(/[\s-]/g, '').replace(/^NVA/, '').replace(/O/g, '0').replace(/[IL]/g, '1');
-  return body.length === 20 && [...body].every((c) => ALPHABET.includes(c)) ? format(body) : null;
+export { PACK_CHARS, normalizeCode, tierOfCode };
+// The tiers are worked out separately, so editing a code's prefix gives a code that does not exist.
+export function codeFor(secret: string, ref: string, tier: Tier = 'basic'): string {
+  const bytes = createHmac('sha256', secret).update(tier === 'premium' ? `voice-code|premium|${ref}` : `voice-code|${ref}`).digest();
+  return formatCode(Array.from(bytes.subarray(0, 20), (b) => CODE_ALPHABET[b % 32]).join(''), tier);
 }
 
 const keyFor = (code: string): string => `voice-${createHash('sha256').update(code).digest('hex')}`;

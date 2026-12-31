@@ -118,3 +118,37 @@ ok('each checkout gets its own code', two[0].metadata.voice_ref !== two[1].metad
 const coach = readFileSync(new URL('../src/coach/ReadAloud.tsx', import.meta.url), 'utf8').replaceAll('&rsquo;', '’');
 const labels = ['Read replies aloud', 'AI voice (paid)', 'Voice code', 'Use code', 'Read this aloud'];
 ok('the buyer\'s instructions use the coach\'s own labels', labels.every((l) => coach.includes(l) && USE_STEPS.join(' ').includes(`“${l}”`)));
+
+// The two tiers. A null tier means tiers are off: exactly what is sold today.
+const at = (tier: 'basic' | 'premium' | null, live = false) => checkoutParams('https://nenya.biz', 'code-secret', NOW, 'ref_1', live, tier) as any;
+const item = (params: any) => params.line_items[0].price_data;
+const premiumCode = codeFor('code-secret', 'ref_1', 'premium');
+const prem = at('premium');
+ok('a premium checkout is $8, says Premium, and carries the premium code', item(prem).unit_amount === 800 && item(prem).product_data.name === `Nenya AI voice Premium, 100,000 characters. Code ${premiumCode} (US cards only)` && premiumCode.startsWith('NVP-'), item(prem).product_data.name);
+ok('the session and the payment remember it was premium', prem.metadata.voice_tier === 'premium' && prem.metadata.voice_ref === 'ref_1' && prem.payment_intent_data.metadata.voice_tier === 'premium' && prem.payment_intent_data.metadata.voice_ref === 'ref_1');
+const bas = at('basic');
+ok('a basic checkout is $5, says Basic, and is remembered as basic', item(bas).unit_amount === 500 && item(bas).product_data.name === `Nenya AI voice Basic, 100,000 characters. Code ${code} (US cards only)` && bas.metadata.voice_tier === 'basic' && bas.payment_intent_data.metadata.voice_tier === 'basic', item(bas).product_data.name);
+ok('with tiers off the checkout is exactly today\u2019s', JSON.stringify(at(null)) === JSON.stringify(p) && !('voice_tier' in p.metadata) && !('voice_tier' in p.payment_intent_data.metadata) && item(p).product_data.description === about);
+ok('each tier\u2019s description adds what it includes to today\u2019s words', item(bas).product_data.description === `${about} Basic includes the Basic voices of each AI service.` && item(prem).product_data.description === `${about} Premium includes the Premium voices and the Basic voices of each AI service.`);
+ok('a tiered checkout has nothing Managed Payments refuses', [bas, at('premium', true)].every((q) => ['custom_text', 'invoice_creation', 'payment_method_types', 'automatic_tax', 'adaptive_pricing'].every((k) => !(k in q)) && !('statement_descriptor' in q.payment_intent_data) && !('receipt_email' in q.payment_intent_data)));
+
+const tiered = (voice_tier: string, amount_subtotal: number) => fake({ session: { amount_subtotal, metadata: { product: 'voice', voice_ref: 'ref_1', voice_tier } } });
+{
+  const store = memory();
+  const r = await settle('cs_test_1', deps(tiered('premium', 800).stripe, store));
+  ok('a paid premium session gets the premium code', r.status === 'granted' && r.code === premiumCode && r.shown && (await balanceOf(store, premiumCode)) === PACK_CHARS && (await balanceOf(store, code)) === null);
+}
+{
+  const r = await settle('cs_test_1', deps(tiered('basic', 500).stripe));
+  ok('a paid basic session gets the basic code', r.status === 'granted' && r.code === code);
+}
+for (const [name, tier, amount] of [['premium at the basic price', 'premium', 500], ['basic at the premium price', 'basic', 800], ['an unknown tier', 'gold', 500]] as const) {
+  const { stripe, refunds } = tiered(tier, amount);
+  const store = memory();
+  ok(`${name} gets nothing and is left alone`, (await settle('cs_test_1', deps(stripe, store))).status === 'refused' && store.data.size === 0 && refunds.length === 0);
+}
+{
+  const store = memory();
+  const r = await settle('cs_test_1', deps(fake().stripe, store));
+  ok('a session begun before tiers, with no voice_tier, still settles as basic', r.status === 'granted' && r.code === code);
+}

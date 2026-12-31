@@ -11,7 +11,7 @@ import { notConfidentlyEnglish, LANGUAGE_NOTICE, LANGUAGE_ACK_LABEL, LANGUAGE_SC
 import { scrubPII, describeScrub } from '../lib/piiScrub';
 import { playSignature, signatureNotes } from '../lib/sessionSound';
 import { NO_SOUND_HINT } from '../lib/soundWake';
-import { currentService, onPicker, setChosenService, type ServiceId } from '../lib/coachService';
+import { currentService, onPicker, serviceIdOf, setChosenService, type ServiceId } from '../lib/coachService';
 import { useCoachModes } from '../lib/coachModes';
 import { headerLine } from '../lib/providerChoice';
 import ProviderChoice from './ProviderChoice';
@@ -294,7 +294,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
     return () => window.clearInterval(id);
   }, [sending]);
   const [failure, setFailure] = useState<FailureInfo | null>(null);
-  const voice = useReadAloud({ provider: provider ?? undefined, name: svc.name }); // "Read replies aloud" (VITE_COACH_VOICE); a voice on the device, nothing sent
+  const voice = useReadAloud({ provider: provider ?? undefined, name: svc.name, id: serviceIdOf(svc) }); // "Read replies aloud" (VITE_COACH_VOICE); a voice on the device, nothing sent
   const [blocked, setBlocked] = useState(false);
   // A blocked message that is also a question the site answers shows the notice AND the pre-written answer (the owner's decision of 2026-11-22; src/lib/blockedCard.ts).
   const [blockedCard, setBlockedCard] = useState<BlockedCard | null>(null);

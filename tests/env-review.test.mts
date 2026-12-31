@@ -53,4 +53,10 @@ ok('findings are ordered: turn off first, then missing, review, ok', JSON.string
 {
   const g = find(reviewEnv([...BASE, v('VOICE_SALES', 'live'), v('VITE_VOICE_SALES', 'on')]), 'VOICE_SALES');
   ok('selling the voice on production is a thing to review, not to turn off, now that the Terms can cover it', g?.level === 'REVIEW' && /VITE_VOICE_SALES/.test(g.note), JSON.stringify(g));
+  const t = reviewEnv([...BASE, v('VITE_VOICE_TIERS', 'on')]);
+  ok('the page\'s tiers without the server\'s is to turn off: the Premium button would be refused', find(t, 'VITE_VOICE_TIERS')?.level === 'TURN OFF' && /Premium checkout is refused/.test(find(t, 'VITE_VOICE_TIERS')!.note), JSON.stringify(t));
+  ok('the page\'s switch set to off is not raised', !find(reviewEnv([...BASE, v('VITE_VOICE_TIERS', 'off')]), 'VITE_VOICE_TIERS'));
+  ok('a page switch whose value cannot be read is raised', find(reviewEnv([...BASE, v('VITE_VOICE_TIERS', 'on', { isSecret: true })]), 'VITE_VOICE_TIERS')?.level === 'TURN OFF');
+  const both = reviewEnv([...BASE, v('VOICE_TIERS', 'on'), v('VITE_VOICE_TIERS', 'on')]);
+  ok('both on, or the server alone, is to review', both.filter((f) => /VOICE_TIERS/.test(f.key)).every((f) => f.level === 'REVIEW') && find(both, 'VOICE_TIERS')?.level === 'REVIEW' && find(reviewEnv([...BASE, v('VOICE_TIERS', 'on')]), 'VOICE_TIERS')?.level === 'REVIEW');
 }

@@ -5,13 +5,18 @@ import type Stripe from 'stripe';
 import { COACH_COUNTRIES } from './coachRegion.ts';
 import { PACK_CHARS, balanceOf, codeFor, grant } from './voiceBalance.ts';
 import type { CounterStore } from './dailyCap.ts';
+import { PRICE_CENTS, type Tier } from './voiceCatalog.ts';
 
-export const PACK_CENTS = 500;
 const SHOW_SECONDS = 3600;
 /** General electronically supplied services: eligible for Managed Payments. The owner chose to keep it (2026-12-29). */
 const TAX_CODE = 'txcd_10000000';
 /** Shown under the item name on Stripe's page. Claim nothing about how it sounds: nobody has tested that. */
 const DESCRIPTION = 'The AI voice sends the words being read to an AI service to make the sound. Your device\u2019s own voice is free and stays on your device. Paste your code into the coach at nenya.biz/coach to have its replies read aloud in the AI voice. Spaces and punctuation count as characters. It does not work in the sealed chat or with GreenPT.';
+/** One more sentence for a tiered pack: what it includes, and nothing about how the voices sound. */
+const INCLUDES: Record<Tier, string> = {
+  basic: 'Basic includes the Basic voices of each AI service.',
+  premium: 'Premium includes the Premium voices and the Basic voices of each AI service.',
+};
 /** The site's cream and gold (in the sandbox the Pay button stayed Link's green, though Stripe accepts the gold). Stripe has none of the site's fonts; Inter is the nearest to Manrope. Never the buyer's session colors: nothing about them goes to Stripe. */
 const BRANDING: Stripe.Checkout.SessionCreateParams.BrandingSettings = { background_color: '#F5F1ED', button_color: '#DDB88C', font_family: 'inter', border_style: 'rounded' };
 
@@ -26,10 +31,14 @@ export function salesMode(env: Record<string, string | undefined>): SalesMode {
 
 /**
  * The code is made before the payment, so its item line can carry it onto Stripe's invoice. It is worked out from a random reference kept on the
- * payment, and does nothing until a US payment is settled.
+ * payment, and does nothing until a US payment is settled. A null tier means tiers are off.
  */
-export function checkoutParams(origin: string, secret: string, now = Math.floor(Date.now() / 1000), ref = randomBytes(16).toString('hex'), live = false): Stripe.Checkout.SessionCreateParams {
-  const name = `Nenya AI voice, ${PACK_CHARS.toLocaleString('en-US')} characters. Code ${codeFor(secret, ref)} (US cards only)`;
+export function checkoutParams(origin: string, secret: string, now = Math.floor(Date.now() / 1000), ref = randomBytes(16).toString('hex'), live = false, tier: Tier | null = null): Stripe.Checkout.SessionCreateParams {
+  const bought: Tier = tier ?? 'basic';
+  const title = tier === null ? 'Nenya AI voice' : `Nenya AI voice ${tier === 'premium' ? 'Premium' : 'Basic'}`;
+  const name = `${title}, ${PACK_CHARS.toLocaleString('en-US')} characters. Code ${codeFor(secret, ref, bought)} (US cards only)`;
+  const description = tier === null ? DESCRIPTION : `${DESCRIPTION} ${INCLUDES[tier]}`;
+  const kept: Record<string, string> = tier === null ? { voice_ref: ref } : { voice_ref: ref, voice_tier: tier };
   return {
     mode: 'payment',
     managed_payments: { enabled: true },
@@ -38,9 +47,9 @@ export function checkoutParams(origin: string, secret: string, now = Math.floor(
     allow_promotion_codes: true,
     // Live only: Stripe refuses the session without a Terms address in its public details, and the sandbox cannot store one.
     ...(live ? { consent_collection: { terms_of_service: 'required' as const } } : {}),
-    line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: PACK_CENTS, tax_behavior: 'exclusive', product_data: { name, description: DESCRIPTION, tax_code: TAX_CODE } } }],
-    metadata: { product: 'voice', voice_ref: ref },
-    payment_intent_data: { metadata: { voice_ref: ref } },
+    line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: PRICE_CENTS[bought], tax_behavior: 'exclusive', product_data: { name, description, tax_code: TAX_CODE } } }],
+    metadata: { product: 'voice', ...kept },
+    payment_intent_data: { metadata: kept },
     expires_at: now + 31 * 60, // Stripe's shortest is 30 minutes
     success_url: `${origin}/coach#voice={CHECKOUT_SESSION_ID}`,
   };
@@ -67,7 +76,9 @@ function fromUs(details: Stripe.Charge.PaymentMethodDetails | null): boolean {
 export async function settle(sessionId: string, deps: { stripe: SalesStripe; store: CounterStore; secret: string; now?: () => number }): Promise<Settled> {
   const session = await deps.stripe.checkout.sessions.retrieve(sessionId, { expand: ['payment_intent.latest_charge'] });
   const ref = session.metadata?.voice_ref;
-  if (session.metadata?.product !== 'voice' || !ref || session.amount_subtotal !== PACK_CENTS) return { status: 'refused', reason: 'not-voice' };
+  // A session begun before there were tiers says none: it is Basic.
+  const tier = session.metadata?.voice_tier ?? 'basic';
+  if (session.metadata?.product !== 'voice' || !ref || (tier !== 'basic' && tier !== 'premium') || session.amount_subtotal !== PRICE_CENTS[tier]) return { status: 'refused', reason: 'not-voice' };
   const intent = session.payment_intent;
   if (session.status !== 'complete' || session.payment_status !== 'paid' || !intent || typeof intent === 'string') return { status: 'pending' };
   const charge = intent.latest_charge;
@@ -77,7 +88,7 @@ export async function settle(sessionId: string, deps: { stripe: SalesStripe; sto
     await deps.stripe.refunds.create({ payment_intent: intent.id }, { idempotencyKey: `refund-voice-${intent.id}` });
     return { status: 'refused', reason: 'outside-us' };
   }
-  const code = codeFor(deps.secret, ref);
+  const code = codeFor(deps.secret, ref, tier);
   await grant(deps.store, code);
   const now = deps.now?.() ?? Math.floor(Date.now() / 1000);
   return { status: 'granted', code, shown: now - session.created <= SHOW_SECONDS && (await balanceOf(deps.store, code)) === PACK_CHARS };
