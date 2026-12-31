@@ -180,7 +180,13 @@ const buy = (body: unknown) => { sold.length = 0; return handleCheckout(post('/a
 const unit = () => sold[0].line_items[0].price_data.unit_amount;
 delete process.env.VOICE_TIERS;
 total('2000-01-01:0');
-ok('with tiers off the tier is ignored', (await buy({ tier: 'premium' })).status === 200 && unit() === 500 && !('voice_tier' in sold[0].metadata) && (await buy({ tier: 'gold' })).status === 200 && unit() === 500);
+// A page with the tiers on, in front of a server with them off: Premium must not be sold as a Basic pack.
+const offTotal = data.get('voice-checkouts')!.data;
+const premiumOff = await buy({ tier: 'premium' });
+ok('tiers off: asking for Premium gets 409, and nothing is counted or sent to Stripe', premiumOff.status === 409 && (await premiumOff.json()).error === 'tier' && sold.length === 0 && data.get('voice-checkouts')!.data === offTotal);
+const todays: number[] = [];
+for (const body of [{}, { tier: 'basic' }, { tier: 'gold' }, 'not json', 'null', '']) todays.push((await buy(body)).status === 200 && unit() === 500 && !('voice_tier' in sold[0].metadata) ? 200 : 0);
+ok('tiers off: an absent tier or an unreadable body still buys today\u2019s pack', todays.every((s) => s === 200), todays.join());
 process.env.VOICE_TIERS = 'on';
 ok('tiers on: premium is $8 and basic $5', (await buy({ tier: 'premium' })).status === 200 && unit() === 800 && sold[0].metadata.voice_tier === 'premium' && (await buy({ tier: 'basic' })).status === 200 && unit() === 500 && sold[0].metadata.voice_tier === 'basic');
 ok('tiers on: no tier means basic', (await buy({})).status === 200 && unit() === 500 && sold[0].metadata.voice_tier === 'basic');

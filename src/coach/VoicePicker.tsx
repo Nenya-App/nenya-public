@@ -26,7 +26,7 @@ export function VoicePicker({ provider, chosen, codeTier, sampling, onChoose, on
   return (
     <fieldset className="space-y-1 text-sm">
       <legend className="font-medium">Voice for the AI reading</legend>
-      <p className="text-xs text-muted-foreground">Each play button plays a stored recording. It costs nothing and sends nothing to an AI service.</p>
+      <p className="text-xs text-muted-foreground">Each play button plays a stored recording. It costs nothing and sends nothing to an AI service. Hearing a reply again in a different voice uses characters again.</p>
       {basicOnly && <p id={noteId} className="text-xs text-muted-foreground">With a Basic code, Premium voices can be played but not chosen.</p>}
       <ul id={listId} className="grid gap-1 sm:grid-cols-2">
         {shown.map((v) => {

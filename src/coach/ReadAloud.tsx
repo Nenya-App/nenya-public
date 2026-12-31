@@ -253,7 +253,7 @@ export function ReadAloudSwitch({ voice, explain = false, stopButton = true }: {
           </div>
           {voice.engine === 'ai' && (
             <p className="text-xs text-muted-foreground">
-              With the AI voice, the words of the reply are sent to {voice.serviceName} to be turned into sound. {voice.free ? 'It is the paid version; it is free while testing.' : ''}
+              With the AI voice, the words of the reply are sent to {voice.serviceName} to be turned into sound. {voice.chosenVoice?.model === 'xai' && 'This voice is made with a model from xAI, so the words may reach xAI. '}{voice.free ? 'It is the paid version; it is free while testing.' : ''}
             </p>
           )}
           {voice.tiers && voice.engine === 'ai' && (
@@ -268,7 +268,8 @@ export function ReadAloudSwitch({ voice, explain = false, stopButton = true }: {
       {!voice.available && <p className="text-xs text-muted-foreground">This browser has no voice that runs on this device, so replies cannot be read aloud here.</p>}
       {explain && voice.available && (
         <p className="text-xs text-muted-foreground">
-          Uses a voice on this device, so nothing extra is sent anywhere. If you already use a screen reader, leave it off so the two do not talk over each other. To speak your messages, you can use your device&rsquo;s dictation key; your device&rsquo;s maker may process that audio, under your device&rsquo;s settings.
+          {voice.engine === 'device' && 'Uses a voice on this device, so nothing extra is sent anywhere. '}
+          If you already use a screen reader, leave it off so the two do not talk over each other. To speak your messages, you can use your device&rsquo;s dictation key; your device&rsquo;s maker may process that audio, under your device&rsquo;s settings.
         </p>
       )}
     </div>

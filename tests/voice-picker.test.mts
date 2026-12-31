@@ -92,6 +92,9 @@ ok('each tier is bought by name', /body: JSON\.stringify\(\{ tier \}\)/.test(ui)
 ok('each button says the price and what the tier includes', /Buy Basic, \{price\('basic'\)\}/.test(ui) && /Buy Premium, \{price\('premium'\)\}/.test(ui) && /100,000 characters/.test(ui) && /Premium voices and the /.test(ui));
 ok('the page says what is left on a code carries over', /Characters left on a code carry over/.test(ui));
 ok('the speed slider is labelled, runs from 0.7 to 1 and is hidden for an xAI voice', /model !== 'xai'/.test(ui) && /type="range"/.test(ui) && /min=\{0\.7\}/.test(ui) && /max=\{1\}/.test(ui) && /step=\{0\.05\}/.test(ui) && />Speed</.test(ui) && /useState\(1\)/.test(ui));
+ok('the sentence that nothing is sent is shown only for the device voice; the other advice is shown for both', /\{voice\.engine === 'device' (&& |\? )'Uses a voice on this device, so nothing extra is sent anywhere\. '[^}]*\}\s*If you already use a screen reader/.test(ui) && /dictation key/.test(ui));
+ok('an xAI voice adds that the words may reach xAI', /voice\.chosenVoice\?\.model === 'xai' (&& |\? )'[^'}]*the words may reach xAI\./.test(ui));
+ok('the picker says that another voice uses characters again', /sends nothing to an AI service\. Hearing a reply again in a different voice uses characters again\./.test(picker));
 ok('neither the code, the voice nor the speed is stored', [ui, picker, src('src/lib/voicePlayer.ts')].every((s) => !/localStorage|sessionStorage|indexedDB|document\.cookie/.test(s)));
 ok('the picker is labelled and worked by keyboard', /<fieldset/.test(picker) && /<legend/.test(picker) && /type="radio"/.test(picker) && /aria-label=\{[^\n]*spokenName\(v\)/.test(picker) && /aria-expanded=/.test(picker) && /Show all voices/.test(picker) && /Premium/.test(picker));
 ok('the page names the service from the same source as the rest of the conversation page', /serviceIdOf\(svc\)/.test(demo));

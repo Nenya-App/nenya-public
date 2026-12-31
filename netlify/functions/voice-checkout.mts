@@ -25,12 +25,16 @@ export async function handleCheckout(req: Request, netlify: { geo?: HostGeo } | 
   let from: URL | null = null;
   try { from = new URL(req.headers.get('origin') ?? ''); } catch { from = null; }
   if (!from || !hostAllowed(from.hostname, process.env.COACH_EXTRA_HOSTS)) return json(403, { error: 'origin' });
-  let tier: Tier | null = null; // tiers off: the body is not read
+  let tier: Tier | null = null;
   if (process.env.VOICE_TIERS === 'on') {
     const body = (await req.json().catch(() => null)) as { tier?: unknown } | null;
     const asked = body?.tier === undefined ? 'basic' : body.tier;
     if (!body || (asked !== 'basic' && asked !== 'premium')) return json(400, { error: 'tier' });
     tier = asked;
+  } else {
+    // Tiers off: any body buys the one pack there is, except a page with the tiers on asking for Premium, which must not be charged for Basic.
+    const body = (await req.json().catch(() => null)) as { tier?: unknown } | null;
+    if (body?.tier === 'premium') return json(409, { error: 'tier' });
   }
   const set = Number(process.env.VOICE_DAILY_CHECKOUTS);
   try {

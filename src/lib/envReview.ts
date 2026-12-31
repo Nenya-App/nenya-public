@@ -71,12 +71,12 @@ export function reviewEnv(vars: EnvVar[]): Finding[] {
   for (const key of ['VOICE_SALES', 'VITE_VOICE_SALES']) {
     if (prod.get(key)) out.push({ level: 'REVIEW', key, note: 'selling the voice: set VOICE_SALES and VITE_VOICE_SALES together, so the Terms cover it (docs/voice-go-live.md)' });
   }
-  // The two voice tiers. The page's switch without the server's sends a Premium buyer to a $5 Basic checkout.
+  // The two voice tiers. With the page's switch and not the server's, the Premium button gets no checkout.
   for (const key of ['VOICE_TIERS', 'VITE_VOICE_TIERS']) {
     const set = prod.get(key);
     if (!set) continue;
     if (key === 'VITE_VOICE_TIERS' && showsValue(set) && String(set.value).trim() !== 'on') continue; // shown and not on: the page offers nothing new
-    if (key === 'VITE_VOICE_TIERS' && prod.get('VOICE_TIERS')?.value !== 'on') out.push({ level: 'TURN OFF', key, note: 'the page offers Premium but VOICE_TIERS is not on, so a Premium buyer would get a $5 Basic checkout: switch VOICE_TIERS on first (docs/voice-go-live.md)' });
+    if (key === 'VITE_VOICE_TIERS' && prod.get('VOICE_TIERS')?.value !== 'on') out.push({ level: 'TURN OFF', key, note: 'the page offers Premium but VOICE_TIERS is not on, so a Premium checkout is refused and nobody can buy it: switch VOICE_TIERS on first (docs/voice-go-live.md)' });
     else out.push({ level: 'REVIEW', key, note: 'the two voice tiers: set VOICE_TIERS before or together with VITE_VOICE_TIERS, and follow docs/voice-go-live.md' });
   }
   // The AI voice has no payment step: on production it may only be open to the owner (the owner's plan of 2026-12-12).
