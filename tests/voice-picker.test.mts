@@ -115,3 +115,9 @@ const notes = async (env: string) => {
 };
 ok('the code page says to paste it again after a new conversation, only with the tiers on', (await notes('on')).includes('after you start a new conversation, or open or reload the coach') && (await notes('')).includes('Paste it again each time you open or reload the coach.'));
 ok('the code box says the same with the tiers on', /voice\.tiers \? [^\n]*until you start a new conversation[^\n]*: [^\n]*only while this page is open/.test(ui));
+
+// Saying the voices are AI, crediting xAI, and keeping a record of each published sample.
+ok('the picker says the voices are AI-generated', />These voices and their samples are AI-generated\.</.test(picker.replace(/\{[^}]*\}/g, '')) || picker.includes('These voices and their samples are AI-generated.'));
+ok('xAI is credited where its voices are offered', /provider === 'venice' && ' Premium voices powered by xAI\.'/.test(picker));
+const record = src('docs/voice-samples.md');
+ok('the record has a row for every sample, with its date', PAID_VOICES.every((v) => new RegExp(`^\\| ${v.model} \\| ${v.voice} \\|[^\\n]*2026-12-30`, 'm').test(record)));
