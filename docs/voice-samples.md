@@ -3,7 +3,7 @@
 One recording of each paid voice is in `public/voice-samples/`, made with `scripts/voice-samples.mts` from one fixed sentence. They are AI-generated.
 This is the record of what was made, when, and which terms had been looked at. Add a row, or change its date, whenever a sample is made again.
 
-Permission to publish them is **not confirmed** (see `voice-go-live.md`): no written answer from Venice yet, and nothing here is legal advice.
+Venice voices: on 2026-12-30 the owner read Venice's terms as allowing these to be published. There is no written answer from Venice. Aura voices (Cloudflare): **not confirmed** (see `voice-go-live.md`). Nothing here is legal advice.
 The picker credits "Premium voices powered by xAI". Whether xAI requires that wording has not been checked.
 
 | Model | Voice | Recorded | Made through | Terms looked at |
