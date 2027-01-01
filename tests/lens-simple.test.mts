@@ -60,3 +60,7 @@ ok('typed text, and choices with a word added, are kept as saved', ownDescriptio
 ok('nothing saved gives an empty box', ownDescription(undefined, 'current') === '' && ownDescription({ currentDescription: null }, 'current') === '');
 ok('the lens opens its description boxes that way', /useAutoDescription\(ownDescription\(initial, prefix\)/.test(lens));
 ok('old-page words come from what the lens opened with, so Remove then Add keeps them', /const \[saved\] = useState\(initial\)/.test(lens) && /saved\?\.\[`\$\{side\.prefix\}Patterns`\]/.test(lens) && !/initial\?\.\[`\$\{side\.prefix\}/.test(lens));
+
+const acts = source('LensActivities.tsx');
+ok('the woven picture uses see-through drawings with the switch on', /TAPESTRY_SHAPES\[l\]/.test(acts) && /lensSimpleOn\(\)/.test(acts));
+ok('the drawings draw themselves, stop with the pause button, and shrink going up', /animatedArt\(/.test(acts) && /SHAPE_ANIM_CSS/.test(acts) && /shape-paused/.test(acts) && /Math\.max\(22, 100 - i \* 16\)/.test(acts) && /--len/.test(acts));

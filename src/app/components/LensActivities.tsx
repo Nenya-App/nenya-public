@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from './ui/button';
 import { FewerWarning } from './LensCardParts';
-import { TAPESTRY_PATTERNS, tapestryNeedsWarning, tapestryWords, stepPoint, pathWords, pathLook, simplifyPoints, type PathPoint, type PathDir } from '../../lib/lensActivities';
+import { TAPESTRY_PATTERNS, tapestryNeedsWarning, tapestryWords, TAPESTRY_SHAPES, stepPoint, pathWords, pathLook, simplifyPoints, type PathPoint, type PathDir } from '../../lib/lensActivities';
+import { lensSimpleOn } from '../../lib/lensState';
+import { shapeById } from '../../lib/gatewayShapes';
+import { animatedArt, SHAPE_ANIM_CSS } from '../../lib/shapeAnimation';
 
 // The two optional activities (wireframes: docs/wireframes/lens/pattern-tapestry.html and movement-path.html). Each is controlled by its lens page, lives inside
 // "More descriptions", never blocks Add this to my report, and says everything it draws in words. Nothing is sent anywhere.
@@ -32,9 +35,34 @@ const WEAVE_CSS = `@keyframes tapWeave { from { background-position: 0 0; } to {
 @media (prefers-reduced-motion: reduce) { .tap-layer { animation: none; } }`;
 
 /** The tapestry as a picture (also used by the PDF thumbnail request: see the hand-over note). */
-export function TapestryPicture({ layers, label }: { layers: string[]; label?: string }) {
+export function TapestryPicture({ layers, label, paused = false }: { layers: string[]; label?: string; paused?: boolean }) {
+  const root = useRef<HTMLDivElement>(null);
+  // A line draws itself by its own length, measured here (as in DrawingChoices.tsx).
+  useLayoutEffect(() => {
+    root.current?.querySelectorAll<SVGGeometryElement>('.sa-draw').forEach((el) => {
+      if (typeof el.getTotalLength === 'function') el.style.setProperty('--len', String(Math.ceil(el.getTotalLength()) + 2));
+    });
+  });
+  const name = label ?? `A small woven design. ${tapestryWords(layers)}.`;
+  // VITE_LENS_SIMPLE: each layer is its word's own drawing, see-through and smaller than the one under it, so all stay in view.
+  if (lensSimpleOn()) {
+    return (
+      <div ref={root} role="img" aria-label={name} className={`shape-anim${paused ? ' shape-paused' : ''} relative mx-auto h-44 w-full max-w-xs overflow-hidden rounded border-2 border-foreground bg-background text-foreground`}>
+        <style>{SHAPE_ANIM_CSS}</style>
+        {layers.map((l, i) => {
+          const svg = shapeById(TAPESTRY_SHAPES[l])?.svg ?? '';
+          return (
+            <span key={`${l}-${i}`} className="shape-art absolute left-1/2 top-1/2 aspect-square -translate-x-1/2 -translate-y-1/2" style={{ height: `${Math.max(22, 100 - i * 16)}%` }}>
+              <span className="shape-still block size-full" dangerouslySetInnerHTML={{ __html: svg }} />
+              <span className="shape-live" dangerouslySetInnerHTML={{ __html: animatedArt(svg).svg }} />
+            </span>
+          );
+        })}
+      </div>
+    );
+  }
   return (
-    <div role="img" aria-label={label ?? `A small woven design. ${tapestryWords(layers)}.`} className="tap-root relative mx-auto h-44 w-full max-w-xs overflow-hidden rounded border-2 border-foreground bg-background text-foreground">
+    <div role="img" aria-label={name} className="tap-root relative mx-auto h-44 w-full max-w-xs overflow-hidden rounded border-2 border-foreground bg-background text-foreground">
       <style>{WEAVE_CSS}</style>
       {layers.map((l, i) => (
         <div key={i} className={`tap-layer absolute rounded border-2 border-foreground bg-background ${reduced() ? '' : 'animate-in fade-in duration-300 motion-reduce:animate-none'}`} style={{ ['--wx' as string]: `${i % 2 ? -40 : 40}px`, ['--wy' as string]: `${i % 3 === 0 ? 0 : i % 3 === 1 ? 30 : -30}px`, ['--wd' as string]: `${7 + i * 2}s`, inset: i * 14, backgroundImage: PATTERN_BG[l.toLowerCase()] ?? 'none', backgroundSize: l === 'Fractal' ? '24px 24px' : undefined, opacity: l === 'Unified' ? 0.55 : 1 }} />
@@ -53,7 +81,7 @@ export function TapestryActivity({ layers, onChange }: { layers: string[]; onCha
     <section className="space-y-3" aria-labelledby="tapestry-h" data-tapestry>
       <h3 id="tapestry-h" className="text-sm font-medium">Weave a tapestry (optional)</h3>
       <p className="text-sm text-muted-foreground">Pick a pattern for the base. Then add layers on top, one at a time. There is no right tapestry.</p>
-      <div className={`rounded-md border border-border bg-muted p-3 ${paused ? 'tap-paused' : ''}`}><TapestryPicture layers={layers} /></div>
+      <div className={`rounded-md border border-border bg-muted p-3 ${paused ? 'tap-paused' : ''}`}><TapestryPicture layers={layers} paused={paused} /></div>
       {layers.length > 0 && <button type="button" onClick={() => setPaused((p) => !p)} aria-pressed={paused} className="min-h-11 text-xs underline underline-offset-4 text-muted-foreground">{paused ? 'Play the weaving' : 'Pause the weaving'}</button>}
       <p className="text-sm">Your tapestry: <span role="status" data-tapestry-words>{tapestryWords(layers)}</span></p>
       <div className="flex flex-wrap items-end gap-2">

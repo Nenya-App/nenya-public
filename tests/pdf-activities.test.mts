@@ -21,6 +21,16 @@ t = spy();
 drawTapestryThumb(t.doc, Array(9).fill(P[0]), 0, 0);
 ok('no more than six layers are drawn', t.calls.filter((c) => c.n === 'roundedRect').length === 6);
 
+// With pictures (VITE_LENS_SIMPLE): each layer is its word's drawing.
+t = spy();
+drawTapestryThumb(t.doc, ['Circular', 'Spiraling'], 0, 0, 28, new Map([['p-concentric', 'a'], ['p-spiral', 'b']]));
+const imgs = t.calls.filter((c) => c.n === 'addImage');
+ok('with pictures, each layer is its drawing, smaller than the one under it, with no fill over it', imgs.length === 2 && (imgs[1].a[4] as number) < (imgs[0].a[4] as number) && !t.calls.some((c) => c.n === 'setFillColor'));
+ok('the drawings are the words\' own, centred on one another', imgs[0]?.a[0] === 'a' && imgs[1]?.a[0] === 'b' && imgs.every((c) => Math.abs((c.a[2] as number) + (c.a[4] as number) / 2 - 14) < 0.001 && Math.abs((c.a[3] as number) + (c.a[5] as number) / 2 - 14) < 0.001));
+t = spy();
+drawTapestryThumb(t.doc, ['Circular', 'Spiraling'], 0, 0, 28, new Map([['p-concentric', 'a']]));
+ok('if a drawing is missing, the squares are drawn instead, so no layer is lost', t.calls.filter((c) => c.n === 'roundedRect').length === 2 && !t.calls.some((c) => c.n === 'addImage'));
+
 t = spy();
 ok('a path of fewer than two points draws nothing', drawPathThumb(t.doc, [[10, 50]], 0, 0) === 0 && drawPathThumb(t.doc, null, 0, 0) === 0 && t.calls.length === 0);
 t = spy();
@@ -36,5 +46,6 @@ ok('a document without dash support still draws', (() => { const calls: string[]
 
 const pdf = readFileSync('src/lib/nenyaPdfReport.ts', 'utf8');
 ok('the PDF draws the tapestry only in the Pattern section and the path only in the Movement section, before the words', /gd\.gateway === 'insight' \? cleanLayers\(gd\.data\?\.tapestryLayers\)/.test(pdf) && /gd\.gateway === 'movement' \? cleanPoints\(gd\.data\?\.movementPath\)/.test(pdf) && pdf.indexOf('drawTapestryThumb(doc') < pdf.indexOf('dataLines.forEach((line)'));
+ok('the PDF passes see-through drawings to the tapestry only with the switch on', /lensSimpleOn\(\)/.test(pdf) && /shapeToPng\(sh, 240, true\)/.test(pdf) && /drawTapestryThumb\(doc as any, tapestry, margin \+ 4, y, 28, tapestryPngs\)/.test(pdf) && /if \(!seeThrough\)/.test(readFileSync('src/lib/shapeImages.ts', 'utf8')));
 const code = readFileSync('src/lib/pdfActivities.ts', 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
 ok('the thumbnails fetch and store nothing', !/fetch\(|localStorage|sessionStorage|document\.|window\./.test(code));
