@@ -9,6 +9,11 @@ export const lensPathOn = (): boolean => lensTrayOn() && import.meta.env?.VITE_L
 
 // ── Tapestry: layers[0] is the base, the rest sit above it.
 export const TAPESTRY_PATTERNS: string[] = ORIGINAL_WORDS.pattern;
+/** The drawing (an id in gatewayShapes.ts) for each tapestry word. */
+export const TAPESTRY_SHAPES: Record<string, string> = {
+  Linear: 'p-lines', Branching: 'p-branching', Circular: 'p-concentric', Layered: 'p-layered', 'Web-like': 'p-web', Crystalline: 'p-hex',
+  Fractal: 'p-triangles', Spiraling: 'p-spiral', Fragmented: 'p-cracked', Chaotic: 'p-tangled', Unified: 'p-unified',
+};
 /** The soft limit counts the layers above the base: a base and three layers, then a warning (never a block). */
 export const tapestryNeedsWarning = (layers: string[]): boolean => layers.length > SOFT_LIMIT;
 export function tapestryWords(layers: string[] | null | undefined): string {
