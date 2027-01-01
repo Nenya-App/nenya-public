@@ -1356,6 +1356,8 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const aidDraft = (body as { aid?: unknown }).aid === 'draft';
   if (aidDraft) {
     if (process.env.COACH_WRITING_AID !== 'b' && coachShape(process.env) !== 'helper') return fail(400, 'aid');
+    // Never as the last exchange: it would end the conversation with the draft unsendable.
+    if (turn >= MAX_TURNS) return fail(400, 'turns');
     if (flag || signFlag || ctxFlag || softened || hostile || careSign) {
       tally('coach.aid.refused');
       return json(200, { refused: 'care', ...(flag ?? signFlag ?? ctxFlag ? { flag: flag ?? signFlag ?? ctxFlag } : {}) });

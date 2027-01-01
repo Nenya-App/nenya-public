@@ -1151,7 +1151,7 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
                       {draft.length} / {MAX_CHARS}
                     </span>
                     {aidMode === 'b' && (
-                      <Button type="button" variant="outline" disabled={!draft.trim() || sending || messages.filter((m) => m.role === 'user').length >= MAX_TURNS} onClick={() => void send(softenChoice, false, true)}>
+                      <Button type="button" variant="outline" disabled={!draft.trim() || sending || charged >= MAX_TURNS - 1} onClick={() => void send(softenChoice, false, true)}>
                         Draft one sentence for me
                       </Button>
                     )}
