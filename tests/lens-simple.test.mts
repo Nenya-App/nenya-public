@@ -4,6 +4,7 @@ import { lensSimpleOn } from '../src/lib/lensState.ts';
 import { buildPatternData, ownDescription, PATTERN_MAIN } from '../src/lib/lensSimple.ts';
 import { TAPESTRY_PATTERNS, TAPESTRY_SHAPES } from '../src/lib/lensActivities.ts';
 import { shapeById } from '../src/lib/gatewayShapes.ts';
+import { formatGatewayData } from '../src/lib/reportText.ts';
 import { ok } from './helpers.mts';
 
 ok('simple lenses are off by default', !lensSimpleOn({}));
@@ -13,8 +14,9 @@ const empty = { shapes: [], clarity: null, depth: null, perspectives: [], descri
 ok('eight main drawings, each a real drawing with an example', PATTERN_MAIN.length === 8 && PATTERN_MAIN.every((c) => shapeById(c.id)?.label === c.label && c.example.length > 0));
 ok('every tapestry word has a drawing', TAPESTRY_PATTERNS.every((w) => !!shapeById(TAPESTRY_SHAPES[w])));
 ok('nothing chosen saves nulls and no tapestry', Object.values(buildPatternData(empty, empty, [], undefined)).every((v) => v === null) && !('tapestryLayers' in buildPatternData(empty, empty, [], undefined)));
-const old = buildPatternData(empty, empty, [], { currentPatterns: ['Linear'], potentialPatternOther: 'knots' });
-ok('words saved by the old page stay', (old.currentPatterns as string[])[0] === 'Linear' && old.potentialPatternOther === 'knots');
+const carried = { currentPatterns: ['Linear'], currentPatternOther: 'ladders', currentPerspectiveOther: 'sideways', potentialPatterns: ['Circular'], potentialPatternOther: 'knots', potentialPerspectiveOther: 'from above' };
+const old = buildPatternData(empty, empty, [], carried);
+ok('all six things saved by the old page stay', Object.entries(carried).every(([k, v]) => JSON.stringify(old[k]) === JSON.stringify(v)));
 ok('layers are saved with their words', buildPatternData(empty, empty, ['Circular'], undefined).tapestryWords === 'base: circular');
 const full = buildPatternData(
   { shapes: ['p-web'], clarity: 0, depth: 2, perspectives: ['a'], description: 'now', drawing: 'data:now' },
@@ -24,6 +26,22 @@ ok('chosen values are saved under the names the report reads, zero included', JS
   full.currentPatternShapes, full.currentClarity, full.currentDepth, full.currentPerspectives, full.currentDescription, full.currentPatternDrawing,
   full.potentialPatternShapes, full.potentialClarity, full.potentialDepth, full.potentialPerspectives, full.potentialDescription, full.potentialPatternDrawing,
 ]) === JSON.stringify([['p-web'], 0, 2, ['a'], 'now', 'data:now', ['p-spiral'], 3, 0, ['b'], 'wish', 'data:wish']));
+
+// The report says which answers are Now and which are Wish, though the new lens asks for no pattern words. The third argument is the switch, which node tests cannot set.
+const full0 = (description: string) => ({ ...empty, description });
+const report = (data: unknown, on = true): string[] => formatGatewayData('insight', data, on);
+const both = report(full);
+ok('each state with answers has its own heading, with its lines indented under it', both[0] === 'Now Pattern:' && both.indexOf('Wish Pattern:') > 1 && both.filter((l) => !l.startsWith('  ')).join('|') === 'Now Pattern:|Wish Pattern:' && both.indexOf('  Description: now') < both.indexOf('Wish Pattern:') && both.indexOf('  Description: wish') > both.indexOf('Wish Pattern:'));
+ok('with the switch off the text is what it was', JSON.stringify(report(full, false)) === JSON.stringify(both.filter((l) => !/^(Now|Wish) Pattern:$/.test(l))) && JSON.stringify(formatGatewayData('insight', full)) === JSON.stringify(report(full, false)));
+const one = (key: 'clarity' | 'depth' | 'perspectives' | 'description' | 'drawing' | 'shapes', value: unknown) => ({ ...empty, [key]: value });
+const each = [one('clarity', 0), one('depth', 5), one('perspectives', ['a']), one('description', 'x'), one('drawing', 'data:x'), one('shapes', ['p-web'])];
+ok('any one answer is enough for a heading, and the other state gets none', each.every((s) => {
+  const now = report(buildPatternData(s, empty, [], undefined)), wish = report(buildPatternData(empty, s, [], undefined));
+  return now.length === 2 && now[0] === 'Now Pattern:' && wish.length === 2 && wish[0] === 'Wish Pattern:';
+}));
+ok('no answers, no heading', report(buildPatternData(empty, empty, [], undefined)).join() === 'No data captured' && report(buildPatternData(empty, empty, ['Circular'], undefined)).join() === 'Tapestry: base: circular');
+const words = report(buildPatternData(full0('now'), full0('wish'), [], carried));
+ok('a state with pattern words keeps its own heading only', words.includes('Present Pattern: Linear') && words.includes('Potential Pattern: Circular') && !words.some((l) => /^(Now|Wish) Pattern:$/.test(l)));
 
 const source = (name: string) => readFileSync(new URL(`../src/app/components/${name}`, import.meta.url), 'utf8');
 const picker = source('WordPicker.tsx');

@@ -162,3 +162,7 @@ On the Add card:
 - "A drawing of your own"
 - "In your own words: {text}"
 - "Tapestry: {words}"
+
+In the report (review page, downloads and what may be brought to the coach), above the answers of a state that has no pattern words:
+- "Now Pattern:"
+- "Wish Pattern:"

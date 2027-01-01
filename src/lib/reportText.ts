@@ -6,6 +6,7 @@ import { surfaceLine } from './touchTextures.ts';
 import { getNoteNames, TONAL_SYSTEM_LABELS, type TonalSystem } from './audio.ts';
 import { describePalettePlainly } from './colorSchemes.ts';
 import { shapeById } from './gatewayShapes.ts';
+import { lensSimpleOn } from './lensState.ts';
 import { isAnswered } from './optionalSlider.ts';
 import { labelFor, type MapPin } from './bodyMapParts.ts';
 import { describeStrokes, type BrushStroke } from './bodyMapBrush.ts';
@@ -91,7 +92,8 @@ export const formatBodyMapLines = (bodyMapData: BodyMapLike): string[] => {
   return lines;
 };
 
-export const formatGatewayData = (gateway: Gateway, data: any): string[] => {
+// `simple` is for tests; by default the build switch VITE_LENS_SIMPLE decides.
+export const formatGatewayData = (gateway: Gateway, data: any, simple: boolean = lensSimpleOn()): string[] => {
   const info: string[] = [];
   
   switch (gateway) {
@@ -249,7 +251,12 @@ export const formatGatewayData = (gateway: Gateway, data: any): string[] => {
       if (typeof data.movementPathWords === 'string' && data.movementPathWords) info.push(`Path of movement: ${data.movementPathWords}`); // words only: the picture never goes into the text (or to the coach)
       break;
 
-    case 'insight':
+    case 'insight': {
+      // The simple Pattern lens asks for no pattern words, so a state with answers and none of them is named "Now" or "Wish" here.
+      const nameState = (from: number, heading: string, words: string) => {
+        if (simple && info.length > from && !info[from].startsWith(words)) info.splice(from, 0, heading);
+      };
+      const nowFrom = info.length;
       if (data.currentPatterns && Array.isArray(data.currentPatterns) && data.currentPatterns.length > 0) {
         info.push(`Present Pattern: ${data.currentPatterns.join(', ')}`);
       } else if (data.currentPattern) {
@@ -267,6 +274,8 @@ export const formatGatewayData = (gateway: Gateway, data: any): string[] => {
       if (data.currentDescription) info.push(`  Description: ${data.currentDescription}`);
       if (data.currentPatternDrawing) info.push(`  Drawing: captured`);
       info.push(...shapeLine('present', data.currentPatternShapes));
+      nameState(nowFrom, 'Now Pattern:', 'Present Pattern:');
+      const wishFrom = info.length;
 
       if (data.potentialPatterns && Array.isArray(data.potentialPatterns) && data.potentialPatterns.length > 0) {
         info.push(`Potential Pattern: ${data.potentialPatterns.join(', ')}`);
@@ -285,8 +294,10 @@ export const formatGatewayData = (gateway: Gateway, data: any): string[] => {
       if (data.potentialDescription) info.push(`  Description: ${data.potentialDescription}`);
       if (data.potentialPatternDrawing) info.push(`  Drawing: captured`);
       info.push(...shapeLine('wish', data.potentialPatternShapes));
+      nameState(wishFrom, 'Wish Pattern:', 'Potential Pattern:');
       if (typeof data.tapestryWords === 'string' && data.tapestryWords) info.push(`Tapestry: ${data.tapestryWords}`); // words only: the picture never goes into the text (or to the coach)
       break;
+    }
 
     // Nature and Story (the seventh and eighth lenses): words and the person's own sentences, nothing else (src/lib/lensWordCards.ts).
     case 'nature':
