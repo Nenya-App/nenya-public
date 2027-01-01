@@ -400,8 +400,31 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
     // The person says they are stuck for words: the feelings-and-needs list opens beside the box (for this visit only; the folded setting they chose is not changed).
     if (isStuck(text)) setWordsOpen(true);
 
+    // Identifiers are replaced here, on this device, before anything is sent.
+    const scrubbed = scrubPII(text);
+    const note = scrubbed.total
+      ? `Before sending, I replaced ${describeScrub(scrubbed.counts)} with placeholders. Names are not always caught, so please keep them out.`
+      : undefined;
+    const next: Msg[] = [...messages, { role: 'user', content: scrubbed.text, note }];
+
+    // A clear crisis statement never leaves this device: no request is made. This comes before every other screen.
+    // Checked against what the person has written so far, so the self-injury ladder (recurs, escalates) can see the conversation.
+    const local = checkConversation(next.filter((m) => m.role === 'user').map((m) => m.content));
+    if (local?.tier === 'stop') {
+      setMessages(next);
+      setFlag(local);
+      setFlaggedText(scrubbed.text);
+      setDraft('');
+      setStage('done');
+      return;
+    }
+
     // A message that tries to steer the coach is not sent. The draft stays so it can be reworded.
     if (looksLikeManipulation(text)) {
+      if (local) {
+        setFlag(local); // a softer flag still shows its notice
+        setFlaggedText(scrubbed.text);
+      }
       setBlocked(true);
       setBlockedCard(blockedCardFor(text)); // nothing is sent: only an answer that needs no fill-in is shown here
       return;
@@ -418,25 +441,6 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
     const problem = checkMessageForm(text, messages.some((m) => m.role === 'assistant'));
     if (problem && !checkConversation([...messages.filter((m) => m.role === 'user').map((m) => m.content), text])) {
       setFormProblem(problem);
-      return;
-    }
-
-    // Identifiers are replaced here, on this device, before anything is sent.
-    const scrubbed = scrubPII(text);
-    const note = scrubbed.total
-      ? `Before sending, I replaced ${describeScrub(scrubbed.counts)} with placeholders. Names are not always caught, so please keep them out.`
-      : undefined;
-    const next: Msg[] = [...messages, { role: 'user', content: scrubbed.text, note }];
-
-    // A clear crisis statement never leaves this device: no request is made.
-    // Checked against what the person has written so far, so the self-injury ladder (recurs, escalates) can see the conversation.
-    const local = checkConversation(next.filter((m) => m.role === 'user').map((m) => m.content));
-    if (local?.tier === 'stop') {
-      setMessages(next);
-      setFlag(local);
-      setFlaggedText(scrubbed.text);
-      setDraft('');
-      setStage('done');
       return;
     }
 
@@ -509,6 +513,10 @@ function CoachConversation({ colors, onBack, onActiveChange, onBreathe, onPartne
         return;
       }
       if (data.blocked) {
+        if (data.flag) {
+          setFlag(data.flag);
+          setFlaggedText(scrubbed.text);
+        }
         setBlocked(true);
         if (data.card && typeof data.answer === 'string') setBlockedCard({ answer: data.answer, card: data.card });
         return;

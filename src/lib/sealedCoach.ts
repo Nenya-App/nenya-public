@@ -132,9 +132,10 @@ export function prepareTurn(text: string, earlierUserTexts: string[] = []): Prep
   const t = text.trim();
   if (!t) return { ok: false, blocked: 'empty' };
   if (t.length > MAX_SEALED_USER_CHARS) return { ok: false, blocked: 'long' };
-  if (looksLikeManipulation(t)) return { ok: false, blocked: 'manipulation' };
+  // The crisis check comes first, so a message that also reads like instructions still gets the resources.
   const flag = checkConversation([...earlierUserTexts, t]);
   if (flag?.tier === 'stop') return { ok: false, blocked: 'crisis', flag };
+  if (looksLikeManipulation(t)) return { ok: false, blocked: 'manipulation', ...(flag ? { flag } : {}) };
   const scrub = scrubPII(t);
   // A wellbeing sign must not switch off a protection, and only these two labels travel: so it is sent as if unflagged.
   const care = flag?.tier === 'soften' && flag.category !== 'wellbeing';
