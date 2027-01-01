@@ -28,7 +28,7 @@ const post = (path: string, body: unknown, headers: Record<string, string> = {})
   new Request(`https://nenya.biz${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://nenya.biz', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
 
 let made = 0;
-const checkout = { create: async () => { made++; return { url: 'https://checkout.stripe.test/x' }; }, store };
+const checkout = { create: async () => { made++; return { client_secret: 'cs_test_1_secret_x' }; }, store };
 const session = { id: 'cs_test_abc', status: 'complete', payment_status: 'paid', currency: 'usd', amount_subtotal: 500, created: Math.floor(Date.now() / 1000), metadata: { product: 'voice', voice_ref: 'ref_9' }, payment_intent: { id: 'pi_9', latest_charge: { amount_refunded: 0, disputed: false, payment_method_details: { type: 'card', card: { country: 'US' } } } } };
 const stripe = () => ({ checkout: { sessions: { retrieve: async () => session as any } }, refunds: { create: async () => ({}) }, paymentIntents: { retrieve: async (id: string) => ({ metadata: id === 'pi_other' ? {} : { voice_ref: id.replace('pi_', 'ref_') } }) as any } });
 const HOOK = 'whsec_test_secret';
@@ -47,7 +47,7 @@ ok('a US visitor gets the checkout address', (await handleCheckout(post('/api/vo
 ok('outside the US and from another site are refused', (await handleCheckout(post('/api/voice-checkout', {}), { geo: { country: { code: 'CA' } } }, checkout)).status === 403 && (await handleCheckout(post('/api/voice-checkout', {}, { Origin: 'https://example.com' }), US, checkout)).status === 403 && made === 1);
 
 let liveParams: any;
-const capture = { create: async (params: any) => { liveParams = params; return { url: 'https://checkout.stripe.test/x' }; }, store };
+const capture = { create: async (params: any) => { liveParams = params; return { client_secret: 'cs_test_1_secret_x' }; }, store };
 Object.assign(process.env, { VOICE_SALES: 'live', STRIPE_SECRET_KEY: 'sk_live_x' });
 await handleCheckout(post('/api/voice-checkout', {}), US, capture);
 ok('a live sale asks for the terms box', liveParams?.consent_collection?.terms_of_service === 'required');
@@ -175,7 +175,7 @@ delete process.env.COACH_PROVIDER;
 
 // Selling the two tiers.
 const sold: any[] = [];
-const seller = { create: async (params: any) => { sold.push(params); return { url: 'https://checkout.stripe.test/x' }; }, store };
+const seller = { create: async (params: any) => { sold.push(params); return { client_secret: 'cs_test_1_secret_x' }; }, store };
 const buy = (body: unknown) => { sold.length = 0; return handleCheckout(post('/api/voice-checkout', body), US, seller); };
 const unit = () => sold[0].line_items[0].price_data.unit_amount;
 delete process.env.VOICE_TIERS;

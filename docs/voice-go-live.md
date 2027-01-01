@@ -30,6 +30,10 @@ Added 2026-12-30. Design: `superpowers/specs/2026-12-30-voice-tiers-design.md`. 
 5. **Before the merge to `main`, not before the switch:** check that both services allow their generated audio to be published as the samples. The recordings are in `public/`, so anyone can fetch them once `main` deploys, whatever the switches say; staging reached without a password raises the same question. **Venice voices (Kokoro, xAI):** on 2026-12-30 the owner read Venice's terms as allowing it; Venice has not answered in writing, and the terms apply each model maker's own terms too. Kokoro's licence (Apache 2.0) allows it. **Aura voices (Cloudflare):** Deepgram's terms of 2026-08-06 (read in part on 2026-12-30) let you use generated audio outside their services if it is not presented as human and is disclosed as AI-generated (section 3.5), which the picker does. The owner judged these fine to publish.
 6. **Before the switch:** try an Aura-2 and an xAI voice through the site.
 
+## The buying page, /voice (2027-01-01)
+- Set `VITE_STRIPE_PUBLISHABLE_KEY` in Netlify (Builds) **before** the release, or nothing can be bought.
+- Untested: one sandbox session with `ui_mode: embedded_page` under Managed Payments, and on a preview build that `/voice` gets the headers from `netlify/edge-functions/voice-headers.ts` and shows the form.
+
 ## Worth knowing
 - The Terms in force before the sale are saved as `legal/archive/terms-and-privacy-until-2026-12-30.md`. The sales text is dated December 30, 2026 (owner, 2026-12-29).
 - At most 50 checkouts are started a day, all visitors together (`VOICE_DAILY_CHECKOUTS` changes it).

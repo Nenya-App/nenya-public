@@ -88,7 +88,7 @@ ok('a Premium voice is named as Premium', names('workers-ai').includes('Athena, 
 const ui = src('src/coach/ReadAloud.tsx'), picker = src('src/coach/VoicePicker.tsx'), demo = src('src/coach/CoachDemo.tsx');
 ok('the picker and the slider exist only with the tiers switch', /VITE_VOICE_TIERS === 'on'/.test(ui) && /\{voice\.tiers && [^\n]*\n?[^\n]*<VoicePicker/.test(ui));
 ok('the chosen voice is sent, and the heard audio is kept by voice and text', /\.\.\.\(chosen \? \{ voice: chosen \} : \{\}\)/.test(ui) && /const key = `\$\{chosen \?\? ''\}\\n\$\{line\.text\}`/.test(ui));
-ok('each tier is bought by name', /body: JSON\.stringify\(\{ tier \}\)/.test(ui) && /buy\('basic'\)/.test(ui) && /buy\('premium'\)/.test(ui));
+ok('each tier is bought by name', /\/voice\?tier=basic/.test(ui) && /\/voice\?tier=premium/.test(ui) && /JSON\.stringify\(tier \? \{ tier \} : \{\}\)/.test(readFileSync(new URL('../src/voice/VoicePage.tsx', import.meta.url), 'utf8')));
 ok('each button says the price and what the tier includes', /Buy Basic, \{price\('basic'\)\}/.test(ui) && /Buy Premium, \{price\('premium'\)\}/.test(ui) && /100,000 characters/.test(ui) && /Premium voices and the /.test(ui));
 ok('the page says what is left on a code carries over', /Characters left on a code carry over/.test(ui));
 ok('the speed slider is labelled, runs from 0.7 to 1 and is hidden for an xAI voice', /model !== 'xai'/.test(ui) && /type="range"/.test(ui) && /min=\{0\.7\}/.test(ui) && /max=\{1\}/.test(ui) && /step=\{0\.05\}/.test(ui) && />Speed</.test(ui) && /useState\(1\)/.test(ui));

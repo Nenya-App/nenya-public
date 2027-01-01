@@ -290,25 +290,13 @@ function SpeedSlider({ voice }: { voice: ReadAloud }) {
 
 const price = (tier: Tier): string => `$${PRICE_CENTS[tier] / 100}`;
 
-/** Buying a pack and entering its code. Checkout opens in a new tab so the conversation stays. */
+/** Buying a pack and entering its code. The payment page, /voice, opens in a new tab so the conversation stays. */
 function VoiceCodeBox({ voice }: { voice: ReadAloud }) {
   const [typed, setTyped] = useState('');
-  const [failed, setFailed] = useState('');
   const inputId = useId();
-  const buy = async (tier?: Tier) => {
-    setFailed('');
-    const tab = window.open('', '_blank'); // opened from the press itself, or the browser blocks it
-    if (tab) tab.opener = null;
-    try {
-      const res = await fetch('/api/voice-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tier }) });
-      const out = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !out.url || !tab) throw new Error(out.error ?? 'checkout');
-      tab.location.href = out.url;
-    } catch (e) {
-      tab?.close();
-      setFailed((e as Error).message === 'region' ? 'The voice is only sold in the United States.' : (e as Error).message === 'full' ? 'Sales are full for today.' : 'The payment page could not be opened. Nothing was charged.');
-    }
-  };
+  const buy = (href: string, label: ReactNode) => (
+    <Button asChild size="sm" variant="outline"><a href={href} target="_blank" rel="noopener">{label}</a></Button>
+  );
   return (
     <div className="space-y-1 text-xs text-muted-foreground">
       {voice.tiers ? (
@@ -317,14 +305,14 @@ function VoiceCodeBox({ voice }: { voice: ReadAloud }) {
           <p>Basic: 100,000 characters, {voicesFor(voice.serviceId!, 'basic').length} Basic voices in this conversation.</p>
           <p>Premium: 100,000 characters, {voicesFor(voice.serviceId!, 'premium').length - voicesFor(voice.serviceId!, 'basic').length} Premium voices and the {voicesFor(voice.serviceId!, 'basic').length} Basic ones in this conversation.</p>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" size="sm" variant="outline" onClick={() => void buy('basic')}>Buy Basic, {price('basic')}</Button>
-            <Button type="button" size="sm" variant="outline" onClick={() => void buy('premium')}>Buy Premium, {price('premium')}</Button>
+            {buy('/voice?tier=basic', <>Buy Basic, {price('basic')}</>)}
+            {buy('/voice?tier=premium', <>Buy Premium, {price('premium')}</>)}
           </div>
         </>
       ) : (
         <>
           <p>100,000 characters cost $5 once, plus any tax, for people in the United States. Link, Stripe&rsquo;s payment service, is the seller.</p>
-          <Button type="button" size="sm" variant="outline" onClick={() => void buy()}>Buy voice characters</Button>
+          {buy('/voice', 'Buy voice characters')}
         </>
       )}
       <p><a className="underline" href="/coach#voice-refund" target="_blank" rel="noopener">Refunds: an unused pack, within 30 days</a></p>
@@ -335,7 +323,6 @@ function VoiceCodeBox({ voice }: { voice: ReadAloud }) {
       </form>
       {voice.hasCode && !voice.spent && <p role="status">{voice.tiers ? 'Code entered. It is kept only while this page is open, until you start a new conversation.' : 'Code entered. It is kept only while this page is open.'}</p>}
       {voice.spent && <p role="status">That code has no characters left, or is not recognised.</p>}
-      {failed && <p role="status">{failed}</p>}
     </div>
   );
 }

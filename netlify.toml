@@ -81,6 +81,13 @@
   status = 200
   force = true
 
+# /voice is the page that holds Stripe's payment form, rewritten the same way. Its headers come from the voice-headers function below. Not a rate-limit rule.
+[[redirects]]
+  from = "/voice"
+  to = "/voice/index.html"
+  status = 200
+  force = true
+
 # Rule 1: app entry point. Caps how many fresh app loads a single IP can
 # request per minute -- the main "someone is hammering the site" vector.
 [[redirects]]
@@ -241,3 +248,12 @@
 [[edge_functions]]
   path = "/"
   function = "form-guard"
+
+# The buying page's own security headers (netlify/edge-functions/voice-headers.ts): it loads Stripe, no other page does.
+[[edge_functions]]
+  path = "/voice"
+  function = "voice-headers"
+
+[[edge_functions]]
+  path = "/voice/*"
+  function = "voice-headers"

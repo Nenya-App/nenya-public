@@ -52,7 +52,9 @@ export function checkoutParams(origin: string, secret: string, now = Math.floor(
     metadata: { product: 'voice', ...kept },
     payment_intent_data: { metadata: { ...kept, voice_code_hash: codeFingerprint(code) } },
     expires_at: now + 31 * 60, // Stripe's shortest is 30 minutes
-    success_url: `${origin}/coach#voice={CHECKOUT_SESSION_ID}`,
+    // Stripe's form sits on our own page, /voice, and comes back to the code screen.
+    ui_mode: 'embedded_page',
+    return_url: `${origin}/coach#voice={CHECKOUT_SESSION_ID}`,
   };
 }
 
