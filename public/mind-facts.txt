@@ -43,7 +43,7 @@ Part Two: Privacy Policy
   Section 21: Contact
 
 ANSWERS
-There are 43 answers below. Each has a heading, a short answer, the full answer and where to read more.
+There are 44 answers below. Each has a heading, a short answer, the full answer and where to read more.
 
 ## What Nenya is
 
@@ -73,6 +73,24 @@ The Name & Philosophy page asks whether what you make works on the person using 
 The ring names (Nenya, Vilya, Narya) are Tolkien's. We use them as this project's shorthand, as inspiration, with no claim of any connection to his estate.
 
 Read more:
+- Our Name & Philosophy: https://nenya.biz/about/name-philosophy
+
+## Where to learn more about Tolkien
+
+Short answer: The Reading Tolkien page lists where to learn more: Tolkien's own books, books and journals by scholars, societies and forums, and podcasts, all made by people. Start with your library, a local bookstore or a friend's shelf, and ask your library about audiobooks read by human narrators. We would rather send you to work written and voiced by people than to an AI summary or an AI chat about Middle-earth. Nenya's coach is an AI and is not a source on Tolkien.
+
+Full answer:
+
+The Reading Tolkien page points to Tolkien's own books first, then scholarly books and biography, journals and articles, societies, forums and reference sites, and podcasts. Everything on it was written, edited or spoken by people.
+
+You do not need to buy anything new. Ask at a library, which can often borrow a book from another library and lends audiobooks for free with a library card, through Libby or hoopla. A local bookstore can usually order a title it does not have on the shelf, and a friend may have a copy to lend.
+
+We would rather send you to books, articles, forums and podcasts made by people than to an AI summary, an AI narrator or an AI chat about Middle-earth. Nenya's coach is an AI and is not a source on Tolkien, so it sends you to the page instead of answering from its own knowledge.
+
+Nenya is an independent project, and a listing on that page does not mean the author or site has anything to do with it. Where the name Nenya comes from is on the Our Name & Philosophy page.
+
+Read more:
+- Reading Tolkien: https://nenya.biz/about/reading-tolkien
 - Our Name & Philosophy: https://nenya.biz/about/name-philosophy
 
 ## Who runs Nenya, and how it is structured

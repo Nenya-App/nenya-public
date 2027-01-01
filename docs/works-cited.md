@@ -8,13 +8,13 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 
 ## Counts
 
-392 works.
+409 works.
 
-- archived copy (link): 102
+- archived copy (link): 114
 - waiting for a person's check: 1
 - live link used as a citation: 58
 - DOI only, no link: 184
-- no link and no DOI: 47
+- no link and no DOI: 52
 
 ## Works
 
@@ -168,6 +168,9 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 - Caliskan A, Bryson J, Narayanan A (2017). Semantics derived automatically from language corpora contain human-like biases. Science. doi:10.1126/science.aal4230
   - Cited by: PrivacyPromise
   - Status: DOI only, no link
+- Carpenter H, with Tolkien C, editors (1981). The Letters of J. R. R. Tolkien. George Allen & Unwin (United Kingdom); Houghton Mifflin (United States). A revised and expanded edition was published in 2023.
+  - Cited by: ReadingTolkien
+  - Status: no link and no DOI
 - Carroll J, Carrithers C (1984). Training wheels in a user interface. Communications of the ACM. doi:10.1145/358198.358218
   - Cited by: BioSocialDesign, HumanCenteredDesign
   - Status: archived copy (link): [live link](<https://doi.org/10.1145/358198.358218>), [archived copy](<https://web.archive.org/web/20231115065316/https://dl.acm.org/doi/pdf/10.1145/358198.358218>)
@@ -222,6 +225,9 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 - Corradi-Dell’Acqua C, Tusche A, Vuilleumier P, et al. (2016). Cross-modal representations of first-hand and vicarious pain, disgust and fairness in insular and cingulate cortex. Nature Communications.
   - Cited by: EvolvedLeadership
   - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20220303044145/https://www.nature.com/articles/ncomms10904.pdf>)
+- Council of Elrond. Home page; it has a Books forum.
+  - Cited by: ReadingTolkien
+  - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261108020049/https://councilofelrond.com/>)
 - Courtney R (2017). Breathing training for dysfunctional breathing in asthma: taking a multidimensional approach. ERJ Open Research.
   - Cited by: BreathingTool
   - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20260218030112/https://pmc.ncbi.nlm.nih.gov/articles/PMC5721258/>)
@@ -294,12 +300,18 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 - Doyal L, Gough I (1991). A Theory of Human Need. (book, Macmillan; no free copy, listed as a non-academic source).
   - Cited by: NVCMethod, PantheonOfNeeds
   - Status: no link and no DOI
+- Drout M, editor (2005). J. R. R. Tolkien Encyclopedia: Scholarship and Critical Assessment. Routledge.
+  - Cited by: ReadingTolkien
+  - Status: no link and no DOI
 - Dugard J, Reynolds J (2013). Apartheid, International Law, and the Occupied Palestinian Territory. European Journal of International Law. doi:10.1093/ejil/cht045
   - Cited by: WhereWeStand
   - Status: DOI only, no link
 - Eiband M, Khamis M, von Zezschwitz E, Hussmann H, Alt F (2017). Understanding Shoulder Surfing in the Wild. Proceedings of the 2017 CHI Conference on Human Factors in Computing Systems. doi:10.1145/3025453.3025636
   - Cited by: PrivacyPromise
   - Status: DOI only, no link
+- Eldamo: An Elvish Lexicon, kept by Paul Strack. A reference to Tolkien's invented languages.
+  - Cited by: ReadingTolkien
+  - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261116092042/https://www.eldamo.org/>)
 - Elisa Bassignana, Valerio Basile and Viviana Patti (2018). Hurtlex: A Multilingual Lexicon of Words to Hurt. CLiC-it 2018.
   - Cited by: ATTRIBUTIONS.md
   - Status: no link and no DOI
@@ -345,6 +357,9 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 - Fleming S, Dolan R (2012). The neural basis of metacognitive ability. Philosophical Transactions of the Royal Society B: Biological Sciences. doi:10.1098/rstb.2011.0417
   - Cited by: SixGateways
   - Status: DOI only, no link
+- Flieger V (1983). Splintered Light: Logos and Language in Tolkien's World. Wm. B. Eerdmans. Revised edition, Kent State University Press, 2002.
+  - Cited by: ReadingTolkien
+  - Status: no link and no DOI
 - Fonseka R, Minnis A, Gomez A (2015). Impact of Adverse Childhood Experiences on Intimate Partner Violence Perpetration among Sri Lankan Men. PLOS ONE.
   - Cited by: PantheonOfNeeds
   - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261003191936/https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0136321&type=printable>)
@@ -468,6 +483,9 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 - Holzman J, Bridgett D (2017). Heart rate variability indices as bio-markers of top-down self-regulatory mechanisms: A meta-analytic review. Neuroscience & Biobehavioral Reviews. doi:10.1016/j.neubiorev.2016.12.032
   - Cited by: EvolvedLeadership
   - Status: DOI only, no link
+- hoopla. How libraries lend audiobooks and e-books.
+  - Cited by: ReadingTolkien
+  - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261228233054/https://www.hoopladigital.com/>)
 - Hopper S, Murray S, Ferrara L, Singleton J (2019). Effectiveness of diaphragmatic breathing for reducing physiological and psychological stress in adults: a quantitative systematic review. JBI Database of Systematic Reviews and Implementation Reports. doi:10.11124/jbisrir-2017-003848
   - Cited by: BreathingTool
   - Status: DOI only, no link
@@ -570,6 +588,9 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 - Joseph D, Newman D (2010). Emotional intelligence: An integrative meta-analysis and cascading model. Journal of Applied Psychology. doi:10.1037/a0017286
   - Cited by: EvolvedLeadership
   - Status: DOI only, no link
+- Journal of Tolkien Research. Valparaiso University.
+  - Cited by: ReadingTolkien
+  - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261221124815/https://scholar.valpo.edu/journaloftolkienresearch/>)
 - Kalokerinos E, Erbas Y, Ceulemans E, Kuppens P (2019). Differentiate to Regulate: Low Negative Emotion Differentiation Is Associated With Ineffective Use but Not Selection of Emotion-Regulation Strategies. Psychological Science.
   - Cited by: NVCMethod
   - Status: no link and no DOI
@@ -675,6 +696,9 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 - Liao H, Su R, Ptashnik T, Nielsen J (2022). Feeling good, doing good, and getting ahead: A meta-analytic investigation of the outcomes of prosocial motivation at work. Psychological Bulletin.
   - Cited by: NVCMethod
   - Status: no link and no DOI
+- Libby, by OverDrive. How libraries lend audiobooks and e-books.
+  - Cited by: ReadingTolkien
+  - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261227154258/https://www.overdrive.com/apps/libby>)
 - Lieberman M, Eisenberger N, Crockett M, Tom S, Pfeifer J, Way B, et al. (2007). Putting Feelings Into Words. Psychological Science. doi:10.1111/j.1467-9280.2007.01916.x
   - Cited by: BioSocialDesign, EvolvedLeadership, NVCMethod (further reading), PowerOfColor, learning cards conn-03
   - Status: DOI only, no link
@@ -984,6 +1008,9 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 - Schwartzkopf C, Alves R, Lopes P, Braux J, Capucho F, Ribeiro C, et al. (2025). The role of training and education for enhancing empathy among healthcare students: a systematic review of randomised controlled trials. BMC Medical Education. doi:10.1186/s12909-025-07038-5
   - Cited by: NVCMethod
   - Status: DOI only, no link
+- Scull C, Hammond W (2006). The J. R. R. Tolkien Companion and Guide. HarperCollins.
+  - Cited by: ReadingTolkien
+  - Status: no link and no DOI
 - Seah T, Coifman K (2022). Emotion differentiation and behavioral dysregulation in clinical and nonclinical samples: A meta-analysis. Emotion. doi:10.1037/emo0000968
   - Cited by: NVCMethod (further reading)
   - Status: DOI only, no link
@@ -1005,6 +1032,9 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 - Sherman L, Strang H, Mayo-Wilson E, Woods D, Ariel B (2014). Are Restorative Justice Conferences Effective in Reducing Repeat Offending? Findings from a Campbell Systematic Review. Journal of Quantitative Criminology. doi:10.1007/s10940-014-9222-9
   - Cited by: PantheonOfNeeds
   - Status: DOI only, no link
+- Shippey T (1982). The Road to Middle-earth. George Allen & Unwin. Third edition, HarperCollins, 2005.
+  - Cited by: ReadingTolkien
+  - Status: no link and no DOI
 - Siddik M, Shehabi A, Marston L (2021). The environmental footprint of data centers in the United States. Environmental Research Letters.
   - Cited by: BioSocialDesign
   - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20260801222500/https://iopscience.iop.org/article/10.1088/1748-9326/abfba1/pdf>)
@@ -1074,6 +1104,21 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 - Thanissaro Bhikkhu (translator). Anapanasati Sutta: Mindfulness of Breathing (Majjhima Nikaya 118). Access to Insight. Page read 2026-11-24.
   - Cited by: BreathingTool
   - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261027152005/https://accesstoinsight.org/tipitaka/mn/mn.118.than.html>)
+- The Mythopoeic Society. Home page (it publishes the journal Mythlore).
+  - Cited by: ReadingTolkien
+  - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261208054330/https://www.mythsoc.org/>)
+- The Prancing Pony Podcast (Alan Sisto and Shawn E. Marchese). Listing at Apple Podcasts.
+  - Cited by: ReadingTolkien
+  - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261204101020/https://podcasts.apple.com/us/podcast/the-prancing-pony-podcast/id1082170831>)
+- The Tolkien Society (United Kingdom). Home page.
+  - Cited by: ReadingTolkien
+  - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261117132230/https://www.tolkiensociety.org/>)
+- The Tolkien Society. Publications (the journal Mallorn and the bulletin Amon Hen).
+  - Cited by: ReadingTolkien
+  - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261115214116/https://www.tolkiensociety.org/society/publications/>)
+- TheOneRing.net. Home page; its forums are run by volunteer moderators.
+  - Cited by: ReadingTolkien
+  - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261223083039/http://www.theonering.net/>)
 - Thierer A (2016). Permissionless Innovation: The Continuing Case for Comprehensive Technological Freedom (revised and expanded edition). Mercatus Center, George Mason University.
   - Cited by: PrivacyPromise
   - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20260421124410/https://www.mercatus.org/research/books/permissionless-innovation-continuing-case-comprehensive-technological-freedom>)
@@ -1086,6 +1131,12 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 - Todorov A, Said C, Engell A, Oosterhof N (2008). Understanding evaluation of faces on social dimensions. Trends in Cognitive Sciences. doi:10.1016/j.tics.2008.10.001
   - Cited by: PowerOfColor
   - Status: DOI only, no link
+- Tolkien Gateway. About. A collaborative wiki run by volunteers.
+  - Cited by: ReadingTolkien
+  - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261115231426/https://tolkiengateway.net/wiki/Tolkien_Gateway:About>)
+- Tolkien Studies: An Annual Scholarly Review. West Virginia University Press; journal page at Project MUSE.
+  - Cited by: ReadingTolkien
+  - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261116033908/https://muse.jhu.edu/journal/299>)
 - Torre J, Lieberman M (2018). Putting Feelings Into Words: Affect Labeling as Implicit Emotion Regulation. Emotion Review. doi:10.1177/1754073917742706
   - Cited by: BioSocialDesign, EvolvedLeadership, NVCMethod (further reading), PowerOfColor
   - Status: DOI only, no link
@@ -1324,6 +1375,7 @@ These are not citations. Helplines given only as phone numbers are not listed; t
 ### Other links on the site
 
 - <https://ambientcg.com> (TextureCredits)
+- <https://eldamo.org/> (ReadingTolkien)
 - <https://empathyfactor.com/> (NVCMethod)
 - <https://fundraising.fracturedatlas.org/nenya> (Structure, SupportThisWork, SupportUs)
 - <https://github.com/google/material-design-icons> (README.txt)
@@ -1331,19 +1383,30 @@ These are not citations. Helplines given only as phone numbers are not listed; t
 - <https://github.com/paul-rottger/hatecheck-data> (HowChecksWork)
 - <https://greenpt.com/privacy-policy> (coachService)
 - <https://greenpt.com/terms-of-service> (coachService)
+- <https://muse.jhu.edu/journal/299> (ReadingTolkien)
 - <https://nvcacademy.com> (NVCMethod)
+- <https://podcasts.apple.com/us/podcast/the-prancing-pony-podcast/id1082170831> (ReadingTolkien)
 - <https://polyhaven.com> (TextureCredits)
+- <https://scholar.valpo.edu/journaloftolkienresearch/> (ReadingTolkien)
 - <https://solresol.xyz> (SoundGatewayPage)
+- <https://tolkiengateway.net/> (ReadingTolkien)
 - <https://venice.ai/legal/privacy-policy> (coachService)
 - <https://venice.ai/legal/tos> (coachService)
 - <https://www.cloudflare.com/privacypolicy/> (coachService)
 - <https://www.cloudflare.com/service-specific-terms-developer-platform/> (coachService)
 - <https://www.cnvc.org> (NVCMethod)
 - <https://www.cnvc.org/store/feelings-and-needs-inventory> (feelingsNeeds, NVCMethod)
+- <https://www.councilofelrond.com/> (ReadingTolkien)
 - <https://www.fracturedatlas.org> (about-nenya.html, Structure, SupportThisWork, SupportUs)
+- <https://www.hoopladigital.com/> (ReadingTolkien)
 - <https://www.interaction-design.org/literature/topics/human-centered-design> (HumanCenteredDesign)
 - <https://www.mikikashtan.org> (NVCMethod)
+- <https://www.mythsoc.org/> (ReadingTolkien)
 - <https://www.netlify.com> (AppFooter)
+- <https://www.overdrive.com/apps/libby> (ReadingTolkien)
+- <https://www.theonering.net/> (ReadingTolkien)
+- <https://www.tolkiensociety.org/> (ReadingTolkien)
+- <https://www.tolkiensociety.org/society/publications/> (ReadingTolkien)
 - <https://www.yvetteerasmus.com> (NVCMethod)
 - findahelpline.com (support resources)
 - iasp.info/crisis-centres-helplines (support resources)
@@ -1395,10 +1458,22 @@ The touch surface pictures link to their originals one by one; they are listed i
 ### Missing year or author
 
 - Cleveland Clinic. Pursed-lip breathing (health library page). Page read 2026-11-22. (BreathingTool)
+- Council of Elrond. Home page; it has a Books forum. (ReadingTolkien)
+- Eldamo: An Elvish Lexicon, kept by Paul Strack. A reference to Tolkien's invented languages. (ReadingTolkien)
+- hoopla. How libraries lend audiobooks and e-books. (ReadingTolkien)
 - International Court of Justice, advisory opinion of 19 July 2024: Legal Consequences arising from the Policies and Practices of Israel in the Occupied Palestinian Territory, including East Jerusalem (WhereWeStand)
 - International Court of Justice, advisory opinion of 22 October 2025 (summary): Obligations of Israel in relation to the Presence and Activities of the United Nations, Other International Organizations and Third States in and in relation to the Occupied Palestinian Territory (WhereWeStand)
+- Journal of Tolkien Research. Valparaiso University. (ReadingTolkien)
+- Libby, by OverDrive. How libraries lend audiobooks and e-books. (ReadingTolkien)
 - Low, D. M., Rankin, O., Coppersmith, D. D. L., Bentley, K. H., Nock, M. K., & Ghosh, S. S. Using large language models to create lexicons for interpretable text models with high content validity: the Suicide Risk Lexicon. J Psychopathol Clin Sci (author manuscript). (ATTRIBUTIONS.md)
 - Thanissaro Bhikkhu (translator). Anapanasati Sutta: Mindfulness of Breathing (Majjhima Nikaya 118). Access to Insight. Page read 2026-11-24. (BreathingTool)
+- The Mythopoeic Society. Home page (it publishes the journal Mythlore). (ReadingTolkien)
+- The Prancing Pony Podcast (Alan Sisto and Shawn E. Marchese). Listing at Apple Podcasts. (ReadingTolkien)
+- The Tolkien Society (United Kingdom). Home page. (ReadingTolkien)
+- The Tolkien Society. Publications (the journal Mallorn and the bulletin Amon Hen). (ReadingTolkien)
+- TheOneRing.net. Home page; its forums are run by volunteer moderators. (ReadingTolkien)
+- Tolkien Gateway. About. A collaborative wiki run by volunteers. (ReadingTolkien)
+- Tolkien Studies: An Annual Scholarly Review. West Virginia University Press; journal page at Project MUSE. (ReadingTolkien)
 - US National Center for Complementary and Integrative Health (part of NIH). Relaxation Techniques: What You Need To Know. Page read 2026-11-22. (BreathingTool)
 - US National Eye Institute. Color blindness (page updated November 5, 2025; read 2026-11-22). (PowerOfColor)
 

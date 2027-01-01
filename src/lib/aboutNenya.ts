@@ -92,6 +92,28 @@ export const ANSWERS: Answer[] = [
     ownerNote: "Decided 2026-11-08: keep the last paragraph (the ring names are used as shorthand; no claim of connection to Tolkien's estate). Revised 2026-11-22 to match the rewritten Name & Philosophy page: Sauron 'never held' the Three (made in his shadow), not 'never touched', and the tool is 'meant to sit alongside', not a claim that it never takes anything.",
   },
   {
+    id: 'n-tolkien-resources', part: 'nenya', title: 'Where to learn more about Tolkien',
+    asked: ['where can I learn more about Tolkien', 'what should I read about Middle-earth', 'good books about Tolkien', 'are there podcasts about Tolkien', 'where can I find out more about Tolkien and his world'],
+    short: 'The Reading Tolkien page lists where to learn more: Tolkien\'s own books, books and journals by scholars, societies and forums, and podcasts, all made by people. Start with your library, a local bookstore or a friend\'s shelf, and ask your library about audiobooks read by human narrators. We would rather send you to work written and voiced by people than to an AI summary or an AI chat about Middle-earth. Nenya\'s coach is an AI and is not a source on Tolkien.',
+    full: [
+      'The Reading Tolkien page points to Tolkien\'s own books first, then scholarly books and biography, journals and articles, societies, forums and reference sites, and podcasts. Everything on it was written, edited or spoken by people.',
+      'You do not need to buy anything new. Ask at a library, which can often borrow a book from another library and lends audiobooks for free with a library card, through Libby or hoopla. A local bookstore can usually order a title it does not have on the shelf, and a friend may have a copy to lend.',
+      'We would rather send you to books, articles, forums and podcasts made by people than to an AI summary, an AI narrator or an AI chat about Middle-earth. Nenya\'s coach is an AI and is not a source on Tolkien, so it sends you to the page instead of answering from its own knowledge.',
+      'Nenya is an independent project, and a listing on that page does not mean the author or site has anything to do with it. Where the name Nenya comes from is on the Our Name & Philosophy page.',
+    ],
+    links: [{ label: 'Reading Tolkien', page: 'reading-tolkien' }, { label: 'Our Name & Philosophy', page: 'name-philosophy' }],
+    tutorial: 'A short "read more" card after the welcome tutorial\'s name card.',
+    checks: [
+      { claim: 'the page lists Tolkien\'s own books, scholarly books, journals, societies and forums, and podcasts', file: about('ReadingTolkien'), has: 'heading="Podcasts"' },
+      { claim: 'the page starts with the library, a bookstore and a friend, and names Libby and hoopla for audiobooks', file: about('ReadingTolkien'), has: 'Many libraries lend audiobooks for free with a library card, through Libby or hoopla.' },
+      { claim: 'a bookstore can usually order a title it does not have', file: about('ReadingTolkien'), has: 'Independent shops can usually order a title they do not have on the shelf' },
+      { claim: 'we would rather send people to work made by people than to an AI summary, narrator or chat', file: about('ReadingTolkien'), has: 'We would rather send you there than to an AI summary, an AI narrator or a chat with an AI about Middle-earth.' },
+      { claim: 'the coach is an AI and is not a source on Tolkien', file: about('ReadingTolkien'), has: 'coach is an AI and is not a source on Tolkien' },
+      { claim: 'a listing does not mean the author or site has anything to do with Nenya', file: about('ReadingTolkien'), has: 'it does not mean the author or site has anything to do with Nenya' },
+    ],
+    status: 'ready',
+  },
+  {
     id: 'n-who', part: 'nenya', title: 'Who runs Nenya, and how it is structured',
     asked: ['who runs this', 'who made Nenya', 'is this a company', 'is this a nonprofit', 'who is behind this', 'who owns Nenya'],
     short: 'Nenya is an independent artistic and technology project. Its creator, Estëlle Streiff, runs it as a sole proprietor and sets its creative direction. Its fiscal sponsor is Fractured Atlas, a 501(c)(3) nonprofit arts service organization, so donations can be tax-deductible. Fractured Atlas has some oversight of how donated money is spent.',
@@ -1098,7 +1120,7 @@ const SITE = "(?:this|the)\\s+(?:site|app|website|tool|demo|coach|chat|project|p
 export const ABOUT_ORDER = [
   // Contact first: "how do I contact the people who made this?" is about reaching them, not about who they are.
   'n-contact', 'n-who', 'n-founder', 'c-therapy', 'c-friend', 'c-feelings', 'c-scam', 'c-memory', 'c-ai', 'c-stopped', 'c-wrote', 'c-methods', 'c-can',
-  'h-genocide', 'h-apartheid', 'h-colonization', 'h-political', 'h-belief', 'n-name', 'n-version', 'n-free', 'n-report-share', 'c-cards', 'n-palette', 'n-privacy-coach', 'n-privacy', 'n-safety', 'n-device', 'n-region', 'n-limits', 'n-howworks', 'n-opensource',
+  'h-genocide', 'h-apartheid', 'h-colonization', 'h-political', 'h-belief', 'n-name', 'n-tolkien-resources', 'n-version', 'n-free', 'n-report-share', 'c-cards', 'n-palette', 'n-privacy-coach', 'n-privacy', 'n-safety', 'n-device', 'n-region', 'n-limits', 'n-howworks', 'n-opensource',
   'n-affiliation', 'n-nvc', 'n-notherapy', 'n-accessibility', 'n-report', 'n-transcripts', 'n-languages', 'n-terms-change', 'n-else', 'n-what',
 ] as const;
 
@@ -1172,6 +1194,13 @@ export const ABOUT_PATTERNS: Record<string, RegExp[]> = {
   'n-name': [
     /\bwhat\s+does\s+nenya\s+mean\b|\bwhy\s+nenya\b|\bwhy\s+(?:is\s+it|are\s+you|is\s+this)\s+called\s+nenya\b|\bmeaning\s+of\s+(?:the\s+name\s+)?nenya\b/i,
     /\bhow\s+(?:do\s+(?:you|i)|to)\s+(?:say|pronounce)\s+nenya\b|\bwhere\s+does\s+(?:the\s+name\s+)?nenya\s+come\s+from\b|\bis\s+nenya\s+from\s+(?:lord|tolkien|the\s+lord)/i,
+  ],
+  'n-tolkien-resources': [
+    /\bwhat\s+(?:should|can|could)\s+(?:i|we)\s+(?:read|listen\s+to)\s+(?:to\s+learn\s+)?(?:about|on)\s+(?:j\.?\s*r\.?\s*r\.?\s+)?(?:tolkien|middle[- ]?earth|the\s+lord\s+of\s+the\s+rings|lotr|the\s+hobbit|the\s+silmarillion)\b/i,
+    /\b(?:where|how)\s+(?:can|could|do|should)\s+(?:i|we)\s+(?:learn|read|find\s+out|get\s+started)\s+(?:more\s+)?(?:about|on|with)\s+(?:j\.?\s*r\.?\s*r\.?\s+)?(?:tolkien|middle[- ]?earth|the\s+lord\s+of\s+the\s+rings|lotr|the\s+hobbit|the\s+silmarillion)\b/i,
+    /\b(?:what|which)\s+(?:books?|podcasts?|articles?|resources?)\s+(?:should|can|could|would)\s+(?:i|you\s+recommend)\b[^.?!]{0,60}\b(?:tolkien|middle[- ]?earth|lord\s+of\s+the\s+rings|silmarillion)\b/i,
+    /\b(?:good|best|recommended)\s+(?:books?|podcasts?|resources?|articles?)\s+(?:about|on|for\s+learning\s+about)\s+(?:j\.?\s*r\.?\s*r\.?\s+)?(?:tolkien|middle[- ]?earth)\b/i,
+    /\b(?:are\s+there|do\s+you\s+know\s+of|any)\s+(?:any\s+)?(?:good\s+)?(?:podcasts?|forums?|books?)\s+(?:about|on)\s+(?:tolkien|middle[- ]?earth)\b/i,
   ],
   'n-version': [
     /\bwhat\s+version\s+(?:is\s+(?:this|it|nenya)|of\s+(?:nenya|this|the\s+(?:site|app|coach)))\b|\bwhich\s+(?:version|release)\s+(?:is\s+(?:this|it)|are\s+(?:you|we))\b|\bwhen\s+was\s+(?:this|it|the\s+site)\s+(?:last\s+)?updated\b|\bis\s+this\s+the\s+latest\s+(?:version|release)\b|\bversion\s+number\b/i,

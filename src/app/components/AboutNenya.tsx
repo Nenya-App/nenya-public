@@ -7,6 +7,7 @@ import Mellonamin from './about/Mellonamin';
 import EvolvedLeadership from './about/EvolvedLeadership';
 import BioSocialDesign from './about/BioSocialDesign';
 import NamePhilosophy from './about/NamePhilosophy';
+import ReadingTolkien from './about/ReadingTolkien';
 import PowerOfColor from './about/PowerOfColor';
 import SixGateways from './about/SixGateways';
 import BreathingTool from './about/BreathingTool';
@@ -37,6 +38,7 @@ type AboutSection =
   | 'evolved-leader'
   | 'bio-social-design'
   | 'name-philosophy' 
+  | 'reading-tolkien'
   | 'power-of-color'
   | 'six-gateways'
   | 'breathing-tool'
@@ -152,6 +154,9 @@ export default function AboutNenya({ onBack, onRestartDemo, initialSection, onOp
       )}
       {currentSection === 'name-philosophy' && (
         <NamePhilosophy onBack={handleBackToMenu} />
+      )}
+      {currentSection === 'reading-tolkien' && (
+        <ReadingTolkien onBack={handleBackToMenu} />
       )}
       {currentSection === 'power-of-color' && (
         <PowerOfColor onBack={handleBackToMenu} />
