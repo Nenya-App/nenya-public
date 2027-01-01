@@ -42,6 +42,7 @@ export default function SealedChat({ colors, onBack }: { colors: { color1: strin
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [flag, setFlag] = useState<{ flag: SafetyFlag; text: string } | null>(null);
+  const [soft, setSoft] = useState<{ flag: SafetyFlag; text: string } | null>(null); // a softer flag: the notice shows, the conversation goes on
   const [done, setDone] = useState(false);
   const [checked, setChecked] = useState<'checking' | 'ok' | 'failed'>('checking');
   const [blockedNote, setBlockedNote] = useState<string | null>(null);
@@ -82,6 +83,7 @@ export default function SealedChat({ colors, onBack }: { colors: { color1: strin
           setDone(true);
           setDraft('');
         } else if (out.blocked === 'manipulation') {
+          if (out.flag) setSoft({ flag: out.flag, text });
           setBlockedNote('That message reads like instructions to the coach, so it was not sent. You can reword it.');
         } else if (out.blocked === 'long') {
           setBlockedNote(`Messages can be up to ${MAX_SEALED_USER_CHARS} characters.`);
@@ -90,6 +92,7 @@ export default function SealedChat({ colors, onBack }: { colors: { color1: strin
       }
       setLines((l) => [...l, { role: 'user', text }, { role: 'assistant', text: out.reply }]);
       setDraft('');
+      if (out.flag) setSoft({ flag: out.flag, text });
       if (out.done) setDone(true);
     } catch (e) {
       setError(failureText(e));
@@ -140,6 +143,7 @@ export default function SealedChat({ colors, onBack }: { colors: { color1: strin
       {/* VITE_NEED_TALLY: computed here from the messages in this tab; never stored or sent, so it works on the sealed route too. */}
       {needTallyOn() && !flag && <NeedTally userTexts={lines.filter((l) => l.role === 'user').map((l) => l.text)} />}
       {flag && <Spoken voice={voice}><FlagNotice flag={flag.flag} flaggedMessage={flag.text} /></Spoken>}
+      {soft && !flag && <Spoken voice={voice}><FlagNotice flag={soft.flag} flaggedMessage={soft.text} /></Spoken>}
       {error && <Spoken voice={voice}><p role="alert" className="text-sm">{error}</p></Spoken>}
       {notice && <p role="status" className="text-sm">{notice}</p>}
       {blockedNote && <Spoken voice={voice}><p role="status" className="text-sm">{blockedNote}</p></Spoken>}
