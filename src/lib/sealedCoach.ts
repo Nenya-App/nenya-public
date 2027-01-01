@@ -122,7 +122,7 @@ export function checkReport(a: Record<string, unknown>, nonce: string): string {
 // ── The checks that run on this device ──────────────────────────────────────
 
 export type Prepared =
-  | { ok: true; text: string; softened: boolean; hostile: Hostility | ''; scrubbed: number }
+  | { ok: true; text: string; softened: boolean; hostile: Hostility | ''; scrubbed: number; flag?: SafetyFlag }
   | { ok: false; blocked: 'manipulation' | 'crisis' | 'empty' | 'long'; flag?: SafetyFlag };
 
 export const MAX_SEALED_USER_CHARS = 500;
@@ -132,13 +132,14 @@ export function prepareTurn(text: string, earlierUserTexts: string[] = []): Prep
   const t = text.trim();
   if (!t) return { ok: false, blocked: 'empty' };
   if (t.length > MAX_SEALED_USER_CHARS) return { ok: false, blocked: 'long' };
-  if (looksLikeManipulation(t)) return { ok: false, blocked: 'manipulation' };
+  // The crisis check comes first, so a message that also reads like instructions still gets the resources.
   const flag = checkConversation([...earlierUserTexts, t]);
   if (flag?.tier === 'stop') return { ok: false, blocked: 'crisis', flag };
+  if (looksLikeManipulation(t)) return { ok: false, blocked: 'manipulation', ...(flag ? { flag } : {}) };
   const scrub = scrubPII(t);
   // A wellbeing sign must not switch off a protection, and only these two labels travel: so it is sent as if unflagged.
   const care = flag?.tier === 'soften' && flag.category !== 'wellbeing';
-  return { ok: true, text: neutralize(scrub.text), softened: !!care, hostile: care ? '' : detectHostility(t) ?? '', scrubbed: scrub.total };
+  return { ok: true, text: neutralize(scrub.text), softened: !!care, hostile: care ? '' : detectHostility(t) ?? '', scrubbed: scrub.total, ...(flag ? { flag } : {}) };
 }
 
 /** The reply guards the relay would have run, run here instead. */
@@ -165,6 +166,8 @@ export interface SealedTurn {
   reply: string;
   turn: number;
   done: boolean;
+  /** A softer flag the device's check raised on this message, for the page's notice. It never leaves the device. */
+  flag?: SafetyFlag;
 }
 
 export interface SealedCoachOptions {
@@ -271,7 +274,7 @@ export class SealedCoach {
     this.userCipher.push(mine);
     this.history.push({ role: 'user', content: prep.text }, { role: 'assistant', content: reply });
     this.ticket = typeof j.ticket === 'string' ? j.ticket : undefined;
-    return { reply, turn: Number(j.turn) || this.userCipher.length, done: j.done === true };
+    return { reply, turn: Number(j.turn) || this.userCipher.length, done: j.done === true, ...(prep.flag ? { flag: prep.flag } : {}) };
   }
 
   /** Forget everything (the conversation lived only here). */

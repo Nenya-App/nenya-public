@@ -5,7 +5,7 @@ import { capDay, type CounterStore } from './dailyCap.ts';
 import { TOPICS } from './moduleDescriptions.ts';
 
 /** Why a coach turn was refused. A code, never message text. */
-export const BLOCK_REASONS = ['manipulation', 'context', 'crisis', 'cap', 'ip', 'form.short', 'form.unclear', 'region', 'state'] as const;
+export const BLOCK_REASONS = ['manipulation', 'context', 'crisis', 'cap', 'ip', 'form.short', 'form.unclear', 'region', 'state', 'age', 'language', 'language-screen', 'language-screen.self-harm', 'language-screen.danger'] as const;
 
 export const FIXED_EVENTS = [
   'coach.turn.sent', // a well-formed message reached the function
@@ -33,6 +33,18 @@ export const FIXED_EVENTS = [
   'coach.offer.coded-term',
   'coach.offer.harassing-insult',
   'coach.offer.ai-insult',
+  'coach.offer.agreed', // a person said yes to an offered card
+  // Which service a visitor chose, the end-of-conversation summary, and the writing aid's draft: counts only.
+  'coach.picker.venice',
+  'coach.picker.workers-ai',
+  'coach.picker.greenpt',
+  'coach.summary.requested',
+  'coach.summary.served',
+  'coach.summary.failed',
+  'coach.summary.refused.flagged',
+  'coach.summary.refused.cap',
+  'coach.aid.draft',
+  'coach.aid.refused',
   // The coach's own stance, counted: a plain statement added to a reply (COACH_VALUES), the steering note given while a conversation carries contempt for a group or a call to harm one, and stacked questions.
   'coach.values.challenge',
   'coach.challenge.note.contempt',

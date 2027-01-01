@@ -76,6 +76,17 @@ const v = seenByVenice[seenByVenice.length - 1];
 ok("Venice's API layer received only ciphertext, with our system instruction first", v.body.messages.every((m: any) => /^[0-9a-f]+$/.test(m.content)) && v.body.messages[0].role === 'system' && /exchange 5 of 5/.test(decryptFrom(enclave, v.body.messages[0].content)));
 ok('the reply was encrypted to the browser’s one-time key, a new one each turn', new Set(seenByVenice.map((x) => x.headers['X-Venice-TEE-Client-Pub-Key'])).size === 5);
 
+// A softer flag shows its notice in sealed mode too.
+__clearAttestationMemory();
+const softCoach = new SealedCoach({ session: SESSION, fetchImpl: viaRelay as typeof fetch, checkHardware: false });
+const softTurn: any = await softCoach.send("I'm killing myself at work with these deadlines.");
+ok('a sealed turn with a softer flag is answered and hands the page the flag', !!softTurn.reply && softTurn.flag?.tier === 'soften');
+const plainCoach = new SealedCoach({ session: SESSION, fetchImpl: viaRelay as typeof fetch, checkHardware: false });
+const plainTurn: any = await plainCoach.send('the deadlines moved to next week');
+ok('an ordinary sealed conversation hands the page no flag', !!plainTurn.reply && plainTurn.flag === undefined);
+const sealedPage = (await import('node:fs')).readFileSync(new URL('../src/coach/SealedChat.tsx', import.meta.url), 'utf8');
+ok('the sealed page shows the notice for a softer flag, sent or blocked', /setSoft\(\{ flag: out\.flag, text \}\)/.test(sealedPage) && /<FlagNotice flag=\{soft\.flag\}/.test(sealedPage));
+
 // The relay's own rules still hold.
 const post = (body: any) => handler(new Request('https://nenya.biz/api/coach', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://nenya.biz' }, body: JSON.stringify({ session: SESSION, ...body }) }));
 const one = [{ role: 'user', content: await sealFor(enclavePub, 'hi') }];

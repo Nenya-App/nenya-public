@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { KidCoreProvider, KidSessionProvider, KidAgeGate, KidAgeGatePass, KidAgeGatePending, KidAgeGateFail, KidAgeGateProhibited, KidAgeGateError } from '@k-id/core-react';
-import { afterReply, type AgeReply, type AgeStep } from '../lib/ageFlow';
+import { afterReply, pollStep, type AgeReply, type AgeStep } from '../lib/ageFlow';
 import { AGE_CHECK_ERROR, AGE_CHECK_FAILED, AGE_CHECK_PROHIBITED, AGE_CHECK_WAITING } from '../lib/ageCheckCopy';
 
 // k-ID's age gate, and nothing else of it: this file is loaded only after the visitor presses "Start the adult check" (src/coach/AgeGate.tsx), so none of
@@ -39,9 +39,12 @@ export default function KidFlow({ publishableKey, baseUrl, onPass, onLeave }: { 
   // While k-ID waits on the visitor's own check, ask our server (which asks k-ID) every few seconds until it settles. k-ID's box stays on the page.
   useEffect(() => {
     if (!ticket) return;
+    let failures = 0;
     const timer = setInterval(async () => {
       const r = await ask({ ticket });
-      if (r.status === 'pending') return;
+      const next = pollStep(failures, r);
+      failures = next.failures;
+      if (!next.stop) return;
       clearInterval(timer);
       settle(r);
     }, POLL_MS);

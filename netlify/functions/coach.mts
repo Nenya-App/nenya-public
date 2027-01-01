@@ -1235,6 +1235,16 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   }
   tally('coach.turn.sent');
 
+  // Stop-tier flags never reach the AI: the page shows resources and the conversation ends. This comes before every other screen,
+  // so a message that also reads like instructions still gets the resources.
+  // The check sees what the person has written in the whole conversation (the server is sent all of it each time, so nothing is stored):
+  // the self-injury ladder depends on whether it recurs or escalates.
+  let flag = checkConversation(messages.filter((m) => m.role === 'user').map((m) => m.content));
+  if (flag?.tier === 'stop') {
+    tally('coach.turn.blocked.crisis');
+    return json(200, { done: true, flag });
+  }
+
   // Attempts to steer the coach never reach the AI. The conversation is not
   // advanced: no ticket, no turn used, and the visitor can rephrase.
   if (messages.some((m) => m.role === 'user' && looksLikeManipulation(m.content))) {
@@ -1242,7 +1252,7 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
     // The owner's decision of 2026-11-22: a blocked message that is also a question the site answers gets the notice AND the card (src/lib/blockedCard.ts). Nothing else changes: it is not sent on, no turn is used.
     const alsoAsked = process.env.COACH_ABOUT_ANSWERS !== 'off' ? blockedCardFor(messages[messages.length - 1].content, { model: coachModel(process.env, provider), provider, label: buildId(), terms: serverTermsDate(process.env), commit: BUILD_INFO.commit }) : null;
     if (alsoAsked) tally(`coach.turn.blocked.manipulation.card.${alsoAsked.card.id}`);
-    return json(200, { blocked: 'manipulation', ...(alsoAsked ? { card: alsoAsked.card, answer: alsoAsked.answer } : {}) });
+    return json(200, { blocked: 'manipulation', ...(flag ? { flag } : {}), ...(alsoAsked ? { card: alsoAsked.card, answer: alsoAsked.answer } : {}) });
   }
 
   // A shared reflection is screened like a message. If it reads like instructions,
@@ -1250,15 +1260,6 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   if (context && looksLikeManipulation(context)) {
     tally('coach.turn.blocked.context');
     return json(200, { blocked: 'context' });
-  }
-
-  // Stop-tier flags never reach the AI: the page shows resources and the conversation ends.
-  // The check sees what the person has written in the whole conversation (the server is sent all of it each time, so nothing is stored):
-  // the self-injury ladder depends on whether it recurs or escalates.
-  let flag = checkConversation(messages.filter((m) => m.role === 'user').map((m) => m.content));
-  if (flag?.tier === 'stop') {
-    tally('coach.turn.blocked.crisis');
-    return json(200, { done: true, flag });
   }
 
   // A message with no words to read (too short, or a slip of the keys) is not sent on and uses no turn: the page asks the person to say it again. Only when no safety flag applies, so a crisis
@@ -1355,6 +1356,8 @@ async function handle(req: Request, netlify: { ip?: string; geo?: HostGeo } | un
   const aidDraft = (body as { aid?: unknown }).aid === 'draft';
   if (aidDraft) {
     if (process.env.COACH_WRITING_AID !== 'b' && coachShape(process.env) !== 'helper') return fail(400, 'aid');
+    // Never as the last exchange: it would end the conversation with the draft unsendable.
+    if (turn >= MAX_TURNS) return fail(400, 'turns');
     if (flag || signFlag || ctxFlag || softened || hostile || careSign) {
       tally('coach.aid.refused');
       return json(200, { refused: 'care', ...(flag ?? signFlag ?? ctxFlag ? { flag: flag ?? signFlag ?? ctxFlag } : {}) });

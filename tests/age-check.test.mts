@@ -36,8 +36,22 @@ ok('a ticket reads back with its request number, and expires in two hours', read
 ok('a ticket is not a pass and a pass is not a ticket', !readValue(ticket, 'pass', SECRET, NOW) && !readValue(pass, 'ticket', SECRET, NOW));
 ok('a ticket with no request number is refused', !readValue(signValue('ticket', SECRET, NOW, 60_000), 'ticket', SECRET, NOW));
 ok('the cookie is read out of a Cookie header among others', cookieValue(`a=1; nenya_age=${pass}; b=2`) === pass && cookieValue('a=1') === null && cookieValue(null) === null && cookieValue('xnenya_age=1') === null);
-ok('the cookie is HttpOnly, Secure, Strict, sent only to /api/, and lasts 30 days', (() => { const c = passCookie('v'); return /HttpOnly/.test(c) && /Secure/.test(c) && /SameSite=Strict/.test(c) && /Path=\/api\//.test(c) && /Max-Age=2592000/.test(c); })());
+ok('the cookie is Secure, Strict, sent only to /api/, lasts 30 days, and the device can erase it (not HttpOnly)', (() => { const c = passCookie('v'); return !/HttpOnly/.test(c) && /Secure/.test(c) && /SameSite=Strict/.test(c) && /Path=\/api\//.test(c) && /Max-Age=2592000/.test(c); })());
+{
+  const written: string[] = [];
+  const g = globalThis as any;
+  g.document = { set cookie(v: string) { written.push(v); } };
+  g.localStorage = { length: 0, key: () => null, removeItem: () => {} };
+  const { wipeDevice } = await import('../src/lib/deviceMemory.ts');
+  wipeDevice({ keepOwner: true });
+  wipeDevice({ keepOwner: false });
+  ok('Forget me and Emergency Exit expire the pass cookie on the device, on the same path', written.length === 2 && written.every((c) => c.startsWith('nenya_age=;') && /Max-Age=0/.test(c) && /Path=\/api\//.test(c) && !/HttpOnly/.test(c)));
+  delete g.document;
+  delete g.localStorage;
+}
 ok('a request carrying a good cookie has a valid pass, one without does not', hasValidPass(new Request('https://nenya.biz/api/coach', { headers: { cookie: `nenya_age=${pass}` } }), SECRET, NOW) && !hasValidPass(new Request('https://nenya.biz/api/coach'), SECRET, NOW));
+
+ok('a secret with a trailing newline in the settings still verifies what it signed', hasValidPass(new Request('https://nenya.biz/api/coach', { headers: { cookie: `nenya_age=${pass}` } }), SECRET + '\n', NOW) && !!readValue(pass, 'pass', ` ${SECRET} `, NOW));
 
 // ── ages ───────────────────────────────────────────────────────────────────────────────────────
 ok('the coach floor is 18', COACH_MIN_AGE === 18);
@@ -201,7 +215,9 @@ ok('the words do not promise that Nenya never sees the answer or the birth date'
   const src = read('src/lib/legalDocument.ts');
   ok('the Terms describe the adult check only in a build with it on (Sections 15 and 16), naming k-ID, reCAPTCHA, the cookie, its 30 days, what the server keeps, and that a check is no guarantee', /AGE_CHECK \? \[\{ heading: 'Adult check'/.test(src) && /nenya_age/.test(src) && /k-id\.com\/privacy-policy/.test(src) && /reCAPTCHA/.test(src) && /expires after 30 days/.test(src) && /keep none of it: not the token, your email, your photo, your ID, your birth date or your age/.test(src) && /not a guarantee/.test(src));
   const about = read('src/lib/aboutNenya.ts');
-  ok('the About page\'s cookie answer says the same in a build with the check on', /AGE_CHECK \? 'Nenya sets no tracking cookies/.test(about) && /nenya_age/.test(about));
+  const facts = read('public/mind-facts.txt');
+  ok('the About answer and the public facts file are true with the check on or off: no tracking cookies, and the one cookie comes only after the adult check', !/sets no cookies/.test(facts) && /sets no tracking cookies/.test(facts) && /where the coach asks for one/.test(facts) && /nenya_age/.test(facts));
+  ok('no text says the page cannot read the cookie', !/cannot be read by the page/.test(src + about + facts));
 }
 {
   const { describeFailure } = await import('../src/lib/coachErrors.ts');
