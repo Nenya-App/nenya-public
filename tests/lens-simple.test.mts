@@ -29,3 +29,11 @@ const source = (name: string) => readFileSync(new URL(`../src/app/components/${n
 const picker = source('WordPicker.tsx');
 const info = source('TermInfo.tsx');
 ok('the word list can show each description in the open, tied to its checkbox', /showDescriptions/.test(picker) && /aria-describedby/.test(picker) && /export function termDescription/.test(info));
+
+const shell = source('ThreeCardLens.tsx');
+const grid = source('DrawingChoices.tsx');
+ok('three cards with a counter, focus on the heading, and add or put down', /LensCardNav index=\{index\} total=\{3\}/.test(shell) && /heading\.current\?\.focus\(\)/.test(shell) && /<AddToReport/.test(shell));
+ok('the cards are Now and Wish, with the opening line on the first only and a count on the last', /'Now'/.test(shell) && /'Wish'/.test(shell) && /index === 0 && <p[^>]*>\{opening\}/.test(shell) && /Card \{index \+ 1\} of 3/.test(shell));
+ok('the Wish card starts fresh, not with what was open on Now', /<div key=\{index\}[^>]*>\{card\.body\}/.test(shell));
+ok('drawings are checkboxes with the name and example in view', /type="checkbox"/.test(grid) && /<fieldset/.test(grid) && /\{c\.example\}/.test(grid) && /min-h-11/.test(grid) && /prefers-reduced-motion|SHAPE_ANIM_CSS/.test(grid) && /aria-pressed=\{paused\}/.test(grid));
+ok('each checkbox is named by its word and described by its example; the picture is hidden from screen readers', /aria-labelledby=\{`\$\{id\}-name`\}/.test(grid) && /aria-describedby=\{`\$\{id\}-about`\}/.test(grid) && /<span aria-hidden /.test(grid) && /--len/.test(grid) && /animatedArt\(/.test(grid));
