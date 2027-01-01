@@ -1,4 +1,4 @@
-// Starts a voice-pack purchase on Stripe's page (docs/superpowers/specs/2026-12-29-paid-ai-voice-design.md). Off unless VOICE_SALES is set.
+// Starts a voice-pack purchase for Stripe's form on /voice (docs/superpowers/specs/2026-12-29-paid-ai-voice-design.md). Off unless VOICE_SALES is set.
 // With VOICE_TIERS on, the page says which tier (docs/superpowers/specs/2026-12-30-voice-tiers-design.md); no tier means Basic.
 // At most a set number of checkouts a day, for everyone together; only plain daily numbers are kept here, and nothing about the visitor is stored or logged.
 // Stripe's Link is the seller and collects the buyer's details on its own page.
@@ -14,7 +14,7 @@ import type { Tier } from '../../src/lib/voiceCatalog.ts';
 const ROUTE = '/api/voice-checkout';
 const json = (status: number, body: object): Response => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
-interface Deps { create: (params: Stripe.Checkout.SessionCreateParams) => Promise<{ url: string | null }>; store: CounterStore }
+interface Deps { create: (params: Stripe.Checkout.SessionCreateParams) => Promise<{ client_secret: string | null }>; store: CounterStore }
 const DEFAULT_DAILY_CHECKOUTS = 50;
 
 export async function handleCheckout(req: Request, netlify: { geo?: HostGeo } | undefined, deps: Deps): Promise<Response> {
@@ -48,7 +48,7 @@ export async function handleCheckout(req: Request, netlify: { geo?: HostGeo } | 
   }
   try {
     const session = await deps.create(checkoutParams(from.origin, process.env.VOICE_CODE_SECRET!, undefined, undefined, salesMode(process.env) === 'live', tier));
-    return session.url ? json(200, { url: session.url }) : json(502, { error: 'checkout' });
+    return session.client_secret ? json(200, { clientSecret: session.client_secret }) : json(502, { error: 'checkout' });
   } catch (e) {
     console.error(`voice-checkout: ${(e as { type?: string }).type ?? 'failed'}`);
     return json(502, { error: 'checkout' });

@@ -3,7 +3,7 @@
 import { randomBytes } from 'node:crypto';
 import type Stripe from 'stripe';
 import { COACH_COUNTRIES } from './coachRegion.ts';
-import { PACK_CHARS, balanceOf, codeFor, grant } from './voiceBalance.ts';
+import { PACK_CHARS, balanceOf, codeFingerprint, codeFor, grant } from './voiceBalance.ts';
 import type { CounterStore } from './dailyCap.ts';
 import { PRICE_CENTS, type Tier } from './voiceCatalog.ts';
 
@@ -17,8 +17,8 @@ const INCLUDES: Record<Tier, string> = {
   basic: 'Basic includes the Basic voices of each AI service.',
   premium: 'Premium includes the Premium voices and the Basic voices of each AI service.',
 };
-/** The site's cream and gold (in the sandbox the Pay button stayed Link's green, though Stripe accepts the gold). Stripe has none of the site's fonts; Inter is the nearest to Manrope. Never the buyer's session colors: nothing about them goes to Stripe. */
-const BRANDING: Stripe.Checkout.SessionCreateParams.BrandingSettings = { background_color: '#F5F1ED', button_color: '#DDB88C', font_family: 'inter', border_style: 'rounded' };
+/** The site's dark background and its gold (in the sandbox the Pay button stayed Link's green, though Stripe accepts the gold). Stripe has none of the site's fonts; Inter is the nearest to Manrope. Never the buyer's session colors: nothing about them goes to Stripe. */
+const BRANDING: Stripe.Checkout.SessionCreateParams.BrandingSettings = { background_color: '#1A1512', button_color: '#D4AF87', font_family: 'inter', border_style: 'rounded' };
 
 export type SalesMode = 'off' | 'test' | 'live';
 
@@ -36,7 +36,8 @@ export function salesMode(env: Record<string, string | undefined>): SalesMode {
 export function checkoutParams(origin: string, secret: string, now = Math.floor(Date.now() / 1000), ref = randomBytes(16).toString('hex'), live = false, tier: Tier | null = null): Stripe.Checkout.SessionCreateParams {
   const bought: Tier = tier ?? 'basic';
   const title = tier === null ? 'Nenya AI voice' : `Nenya AI voice ${tier === 'premium' ? 'Premium' : 'Basic'}`;
-  const name = `${title}, ${PACK_CHARS.toLocaleString('en-US')} characters. Code ${codeFor(secret, ref, bought)} (US cards only)`;
+  const code = codeFor(secret, ref, bought);
+  const name = `${title}, ${PACK_CHARS.toLocaleString('en-US')} characters. Code ${code} (US cards only)`;
   const description = tier === null ? DESCRIPTION : `${DESCRIPTION} ${INCLUDES[tier]}`;
   const kept: Record<string, string> = tier === null ? { voice_ref: ref } : { voice_ref: ref, voice_tier: tier };
   return {
@@ -49,9 +50,11 @@ export function checkoutParams(origin: string, secret: string, now = Math.floor(
     ...(live ? { consent_collection: { terms_of_service: 'required' as const } } : {}),
     line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: PRICE_CENTS[bought], tax_behavior: 'exclusive', product_data: { name, description, tax_code: TAX_CODE } } }],
     metadata: { product: 'voice', ...kept },
-    payment_intent_data: { metadata: kept },
+    payment_intent_data: { metadata: { ...kept, voice_code_hash: codeFingerprint(code) } },
     expires_at: now + 31 * 60, // Stripe's shortest is 30 minutes
-    success_url: `${origin}/coach#voice={CHECKOUT_SESSION_ID}`,
+    // Stripe's form sits on our own page, /voice, and comes back to the code screen.
+    ui_mode: 'embedded_page',
+    return_url: `${origin}/coach#voice={CHECKOUT_SESSION_ID}`,
   };
 }
 
