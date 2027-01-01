@@ -18,6 +18,9 @@ export type LensId = (typeof LENS_ORDER)[number];
 export const natureLensOn = (): boolean => import.meta.env?.VITE_LENS_NATURE === 'on' && lensTrayOn();
 export const storyLensOn = (): boolean => import.meta.env?.VITE_LENS_STORY === 'on' && lensTrayOn();
 
+// The simpler lenses (docs/superpowers/specs/2027-01-01-lens-simplify-design.md): an experiment, off by default, and it needs the tray. `env` is for tests.
+export const lensSimpleOn = (env: Record<string, unknown> | undefined = import.meta.env): boolean => env?.VITE_LENS_SIMPLE === 'on' && env?.VITE_LENS_TRAY === 'on';
+
 /** The lenses a visitor can open now, in tray order. Nature and Story need the tray as well as their own switch (the older choose-several flow never lists them). `env` is for tests. */
 export function activeLenses(env: Record<string, unknown> | undefined = import.meta.env): LensId[] {
   const tray = env?.VITE_LENS_TRAY === 'on';
