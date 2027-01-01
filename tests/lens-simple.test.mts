@@ -1,4 +1,5 @@
 // The simpler lenses: the VITE_LENS_SIMPLE switch (src/lib/lensState.ts, lensSimpleOn; off by default, nothing without the tray) and Pattern's drawings and saved data (src/lib/lensSimple.ts). Keeps nothing.
+import { readFileSync } from 'node:fs';
 import { lensSimpleOn } from '../src/lib/lensState.ts';
 import { buildPatternData, PATTERN_MAIN } from '../src/lib/lensSimple.ts';
 import { TAPESTRY_PATTERNS, TAPESTRY_SHAPES } from '../src/lib/lensActivities.ts';
@@ -23,3 +24,8 @@ ok('chosen values are saved under the names the report reads, zero included', JS
   full.currentPatternShapes, full.currentClarity, full.currentDepth, full.currentPerspectives, full.currentDescription, full.currentPatternDrawing,
   full.potentialPatternShapes, full.potentialClarity, full.potentialDepth, full.potentialPerspectives, full.potentialDescription, full.potentialPatternDrawing,
 ]) === JSON.stringify([['p-web'], 0, 2, ['a'], 'now', 'data:now', ['p-spiral'], 3, 0, ['b'], 'wish', 'data:wish']));
+
+const source = (name: string) => readFileSync(new URL(`../src/app/components/${name}`, import.meta.url), 'utf8');
+const picker = source('WordPicker.tsx');
+const info = source('TermInfo.tsx');
+ok('the word list can show each description in the open, tied to its checkbox', /showDescriptions/.test(picker) && /aria-describedby/.test(picker) && /export function termDescription/.test(info));

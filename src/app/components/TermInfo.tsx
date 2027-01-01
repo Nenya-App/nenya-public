@@ -504,23 +504,26 @@ function VisualDemo({ term, category }: { term: string; category: string }) {
   return null;
 }
 
+/** A word's description, for the info dialog and for lists that show it in the open. Undefined when the word has none. */
+export function termDescription(category: SenseCategory, term: string): string | undefined {
+  // Words added to the lists later are described in src/lib/senseWords.ts, by category (so a word used in two lists can differ).
+  return senseDescription(category, term) || termEntry(category, term)?.description;
+}
+
+function termEntry(category: SenseCategory, term: string): { description: string; visual?: 'animation' | 'image' | 'demo' } | undefined {
+  // Get data from the correct source based on category
+  if (category === 'lightQuality') return lightQualityData[term];
+  if (category === 'rhythm') return rhythmData[term];
+  return categoryOverrides[category]?.[term] ?? termData[term];
+}
+
 export function TermInfo({ term, category }: TermInfoProps) {
   const [open, setOpen] = useState(false);
+  const description = termDescription(category, term);
+  // A word described in src/lib/senseWords.ts has no visual example here.
+  const visual = senseDescription(category, term) ? undefined : termEntry(category, term)?.visual;
 
-  // Get data from the correct source based on category
-  let data;
-  if (category === 'lightQuality') {
-    data = lightQualityData[term];
-  } else if (category === 'rhythm') {
-    data = rhythmData[term];
-  } else {
-    data = categoryOverrides[category]?.[term] ?? termData[term];
-  }
-  // Words added to the lists later are described in src/lib/senseWords.ts, by category (so a word used in two lists can differ).
-  const written = senseDescription(category, term);
-  if (written) data = { description: written };
-
-  if (!data) return null;
+  if (!description) return null;
 
   const learnMoreUrl = LEARN_MORE_LINKS[category]?.[term];
 
@@ -549,12 +552,12 @@ export function TermInfo({ term, category }: TermInfoProps) {
             <div>
               <h4 className="text-sm font-medium mb-2">Description</h4>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                {data.description}
+                {description}
               </p>
             </div>
 
             {/* Visual Demo - only for Sight gateway light qualities */}
-            {category === 'lightQuality' && data.visual && (
+            {category === 'lightQuality' && visual && (
               <div>
                 <h4 className="text-sm font-medium mb-3">Visual Example</h4>
                 <VisualDemo term={term} category={category} />
