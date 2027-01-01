@@ -8,7 +8,7 @@ Each is written into the text below.
 
 | # | Question | Decided |
 | --- | --- | --- |
-| A | When do you refund? | Nothing used: on request within 30 days. Otherwise only if the voice does not work, or the law requires. |
+| A | When do you refund? | Nothing used: within 30 days, on the site (`/coach#voice-refund`), by email or through Link. Otherwise only if the voice does not work, or the law requires. Not for what a reply says, or how a voice reads it (owner, 2027-01-01). |
 | B | Does a code expire? | No. |
 | C | If Nenya stops offering the voice? | 30 days' notice in these Terms, then unused packs are refunded where Link still allows it. |
 | D | Someone loses the code and the invoice? | Write from the email they paid with; you look up the purchase in Stripe and send the code. |

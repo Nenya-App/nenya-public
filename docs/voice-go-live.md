@@ -34,5 +34,6 @@ Added 2026-12-30. Design: `superpowers/specs/2026-12-30-voice-tiers-design.md`. 
 - The Terms in force before the sale are saved as `legal/archive/terms-and-privacy-until-2026-12-30.md`. The sales text is dated December 30, 2026 (owner, 2026-12-29).
 - At most 50 checkouts are started a day, all visitors together (`VOICE_DAILY_CHECKOUTS` changes it).
 - Tax category: the owner chose on 2026-12-29 to keep `txcd_10000000` (General electronically supplied services). The account's preset differs; the code sends its own with each checkout.
-- Refund requests are set to "Refund without emailing me": Link refunds eligible requests by itself.
+- Link's refund setting was "Refund without emailing me" (Link refunds eligible requests by itself, without seeing whether the code was used). The owner decided on 2027-01-01 that refunds need approval: change it in the Dashboard under Managed Payments settings. Stripe's docs say it may still refund in some cases.
+- A buyer can refund an unused pack within 30 days at `/coach#voice-refund` (`netlify/functions/voice-refund.mts`). It needs the key to read PaymentIntents and write Refunds. It finds only packs bought after it went live (the payment then carries `voice_code_hash`); older ones are refunded by hand. Untested against Stripe.
 - The agreement box has not been seen on a payment page. The sandbox cannot show it (no Terms address). If Stripe refuses it, "Buy voice characters" fails; step 7 finds that.

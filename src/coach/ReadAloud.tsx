@@ -327,6 +327,7 @@ function VoiceCodeBox({ voice }: { voice: ReadAloud }) {
           <Button type="button" size="sm" variant="outline" onClick={() => void buy()}>Buy voice characters</Button>
         </>
       )}
+      <p><a className="underline" href="/coach#voice-refund" target="_blank" rel="noopener">Refunds: an unused pack, within 30 days</a></p>
       <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); voice.useCode(typed); }}>
         <label htmlFor={inputId}>Voice code</label>
         <input id={inputId} className="rounded-md border border-border bg-background px-2 py-1 font-mono" autoComplete="off" spellCheck={false} value={typed} onChange={(e) => setTyped(e.target.value)} />
