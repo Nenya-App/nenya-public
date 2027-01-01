@@ -134,14 +134,15 @@ export function WordPicker({ category, selected, onToggle, idPrefix, other, onAd
                   const about = showDescriptions ? termDescription(category, w.term) : undefined;
                   if (showDescriptions) {
                     return (
-                      <li key={w.term} className="flex items-start gap-2 py-1">
-                        <Checkbox id={id} className="mt-3.5" checked={selected.includes(w.term)} onCheckedChange={() => onToggle(w.term)} aria-describedby={about ? `${id}-about` : undefined} />
-                        <div className="flex-1">
-                          <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center text-sm">
+                      <li key={w.term} className="py-1">
+                        {/* The box and its word share a centred row: on touch screens globals.css makes the box 44px. */}
+                        <div className="flex items-center gap-2">
+                          <Checkbox id={id} checked={selected.includes(w.term)} onCheckedChange={() => onToggle(w.term)} aria-describedby={about ? `${id}-about` : undefined} />
+                          <label htmlFor={id} className="flex min-h-11 flex-1 cursor-pointer items-center text-sm">
                             {w.term}
                           </label>
-                          {about && <p id={`${id}-about`} className="text-xs text-muted-foreground">{about}</p>}
                         </div>
+                        {about && <p id={`${id}-about`} className="pl-6 text-xs text-muted-foreground [@media(hover:none)_and_(pointer:coarse)]:pl-13">{about}</p>}
                       </li>
                     );
                   }
