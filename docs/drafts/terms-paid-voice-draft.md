@@ -3,6 +3,8 @@
 Status (2026-12-29): **in `src/lib/legalDocument.ts` behind `VITE_VOICE_SALES=on`** (the owner asked for it to be added), dated December 30, 2026 in that build; not live anywhere. Model-drafted; no lawyer has reviewed it. Where this page and the code differ, the code is right.
 Facts are from the code on this branch, a Stripe sandbox, and Stripe's "How Managed Payments works" page, read 2026-12-29.
 
+The owner approved the refund wording now in `src/lib/legalDocument.ts` ("What you pay for", "Refunds" and the fingerprint sentence under Privacy) on 2027-01-01. It replaces the Refunds paragraph further down this page.
+
 ## Choices the owner accepted (2026-12-29)
 Each is written into the text below.
 
