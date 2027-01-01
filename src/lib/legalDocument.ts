@@ -34,25 +34,12 @@ export const LEGAL_TITLE = 'Terms of Use & Privacy Policy';
 
 /** The effective date for a given set of switches. A function declaration, so it can be used above and by src/lib/termsDate.ts. */
 export function termsDateFor(on: { picker: boolean; workersAi: boolean; cells: boolean; greenpt?: boolean; healthConsent?: boolean; ageCheck?: boolean; voiceSales?: boolean; voiceTiers?: boolean; rephrase?: boolean; select?: boolean; harmCheck?: boolean; writingAid?: boolean; stretchCards?: boolean }): string {
-  // December 31, 2026 too for rephrasing in a cell, the selection model and the harm check (owner, 2026-12-30: one date for the release, no further out than needed).
-  if ((on.rephrase && on.cells) || on.select || on.harmCheck || on.writingAid || on.stretchCards) return 'December 31, 2026';
-  // December 31, 2026, in a build that sells the two voice tiers (VITE_VOICE_SALES=on and VITE_VOICE_TIERS=on): a second price, a choice of voice, xAI named as a maker of one, so everyone is asked to
-  // agree again. The same date as the health consent box below: they go out in one release (owner, 2026-12-30: no dates further out than needed). If that release slips, change it to the go-live day. A switch turned on later (GreenPT) needs a later one, or people will not be asked again.
-  if (on.voiceTiers && on.voiceSales) return 'December 31, 2026';
-  // December 29, 2026, whatever the switches (owner, 2026-12-29): the text prepared for the live site. It holds the December 27 change (the coach demo is for people 18 and older only, and says it uses AI and is not a person), which reached staging but never the live site, plus Section 9 naming every offered service and, in a build with VITE_DECOYS=on, the decoy paragraph in Section 13. The date moves and everyone is asked to agree again. The live text it replaces (December 21) is archived in docs/legal/archive/terms-and-privacy-until-2026-12-29.md.
-  // Before this: December 27 (staging only), December 21 (Section 15 corrections), December 18 (vehicle warning; never reached the live site), December 15 (messages in other languages), picker December 14, Workers AI December 8, cells November 28, otherwise November 27.
-  // The switch dates stay later than the base date: GreenPT December 30, health consent December 31.
-  // The adult check (VITE_AGE_CHECK=on with the server's AGE_CHECK=on; docs/age-check.md) does not move the date: it goes live with the December 29, 2026 release (owner, 2026-12-29),
-  // so that date's text holds its paragraphs in a build with the switch on.
-  // December 31, 2026, in a build with the separate consent box for health information (VITE_HEALTH_CONSENT=on; docs/coach-health-consent-design.md): everyone is asked to agree again.
-  if (on.healthConsent) return 'December 31, 2026';
-  // December 30, 2026, in a build that sells the AI voice (VITE_VOICE_SALES=on; docs/drafts/terms-paid-voice-draft.md; owner, 2026-12-29): a purchase, and a new company that receives buyers' details, so everyone is
-  // asked to agree again. GreenPT's switch date is the same day and is not offered today: give it a later one before it is turned on, or people will not be asked again.
-  if (on.voiceSales) return 'December 30, 2026';
-  // December 30, 2026, in a build that offers GreenPT as a third service (owner, 2026-12-16; VITE_COACH_GREENPT=on with the picker): GreenPT is a new company that receives people's words, so everyone is asked to agree again. Without it the date is the base date.
-  if (on.greenpt && on.picker) return 'December 30, 2026';
+  // January 1, 2027, whatever the switches (owner, 2027-01-01): the adult check's cookie can now be erased by "Forget me" and Emergency Exit, so Section 16's wording changed and everyone is asked to
+  // agree again. One date for every build: the live site already showed December 31 (health consent), so a lower base date would not have reached it. The text it replaces is archived in
+  // docs/legal/archive/terms-and-privacy-until-2027-01-01.md. A switch turned on after this release, whose wording people have not yet agreed to, needs a later date of its own here.
+  // Earlier dates and their reasons are in docs/legal/README.md.
   void on;
-  return 'December 29, 2026';
+  return 'January 1, 2027';
 }
 // The November 20, 2026 revision (docs/drafts/terms-screening-classifier-draft.md): the small hate-speech classifier, described in Sections 3, 13 and 15. Its sentences appear only in a build with
 // VITE_SCREEN_MODEL=on, turned on together with COACH_SCREEN on the live site, so these Terms are true whichever switches are live. With it off the text is the November 19 text, and so is the date;
@@ -106,7 +93,7 @@ const HARM_CHECK = import.meta.env?.VITE_COACH_HARM_CHECK === 'on';
 const DRAFTED = import.meta.env?.VITE_WRITING_AID === 'b';
 const STRETCH_CARDS = import.meta.env?.VITE_COACH_STRETCH_CARDS === 'on';
 const SERVICES_OR = GREENPT ? 'Venice AI, Cloudflare’s Workers AI or GreenPT' : 'Venice AI or Cloudflare’s Workers AI';
-// The date is December 15, 2026 in every build (see termsDateFor above): the text about messages in other languages is unconditional. The functions work out the same date (src/lib/termsDate.ts).
+// One date in every build (see termsDateFor above). The functions work out the same date (src/lib/termsDate.ts).
 export const LEGAL_EFFECTIVE_DATE = termsDateFor({ picker: PICKER, workersAi: WORKERS_AI, cells: CELLS, greenpt: GREENPT, healthConsent: HEALTH_CONSENT, ageCheck: AGE_CHECK, voiceSales: VOICE_SALES, voiceTiers: VOICE_TIERS, rephrase: REPHRASE, select: SELECT, harmCheck: HARM_CHECK, writingAid: DRAFTED, stretchCards: STRETCH_CARDS });
 // November 28, 2026 (owner approved the sentence): Section 15 says breathing and look choices can be sent with a shared report, shown only in a build with VITE_BREATHING_SHARE=on, which today is
 // the dev preview alone. The date is not moved by the switch (the function that signs agreements cannot see page switches). BEFORE it is turned on for the live site, move the effective date for

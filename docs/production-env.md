@@ -1,5 +1,7 @@
 # Production environment variables
 
+**Terms date (2027-01-01):** every build is dated January 1, 2027, whatever the switches. Where a row below says a switch moves the Terms date, that no longer happens; before turning on a switch whose wording visitors have not agreed to, give it a later date in `termsDateFor` (`src/lib/legalDocument.ts`).
+
 Every variable the site's functions read, for the **production** site (nenya.biz). Names only: values never go in the repo or in chat. A test (`tests/docs-drift.test.mts`) fails if the code reads a variable this page does not name, so add new ones here in the same change.
 Set them in Netlify: the production site → Site configuration → Environment variables. Redeploy after each change; a `VITE_` variable needs "Clear cache and deploy site".
 
