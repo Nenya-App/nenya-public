@@ -8,3 +8,11 @@ export function afterReply(r: AgeReply): AgeStep {
   if (r.status === 'pass') return { phase: 'gate', ticket: null, passed: true };
   return { phase: r.status === 'fail' ? 'failed' : 'error', ticket: null, passed: false };
 }
+
+/** A dropped connection or a busy server should not throw away a check the visitor is part-way through. */
+export const POLL_FAILURE_LIMIT = 3;
+/** While waiting on k-ID: how many requests in a row have failed, and whether to stop asking. */
+export function pollStep(failures: number, r: AgeReply): { failures: number; stop: boolean } {
+  if (r.status === 'error') return { failures: failures + 1, stop: failures + 1 >= POLL_FAILURE_LIMIT };
+  return { failures: 0, stop: r.status !== 'pending' };
+}

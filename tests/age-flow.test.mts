@@ -20,4 +20,14 @@ const flow = read('src/coach/KidFlow.tsx');
 ok('the page uses that rule and has no screen of its own that replaces the box while waiting', /afterReply\(/.test(flow) && !/'waiting'/.test(flow));
 const gate = read('src/coach/AgeGate.tsx');
 ok('the check\'s screen scrolls inside its space, so what follows it is not drawn over the box', /<main className="[^"]*\bh-full\b[^"]*\boverflow-y-auto\b[^"]*"[^>]*data-age-gate/.test(gate));
+
+// ── polling through a passing fault ──
+{
+  const { pollStep, POLL_FAILURE_LIMIT } = await import('../src/lib/ageFlow.ts');
+  const err = { status: 'error' } as const;
+  ok('one or two failed requests keep the check waiting', POLL_FAILURE_LIMIT === 3 && pollStep(0, err).stop === false && pollStep(1, err).stop === false && pollStep(1, err).failures === 2);
+  ok('the third failure in a row ends it', pollStep(2, err).stop === true);
+  ok('a good reply resets the count', pollStep(2, { status: 'pending', ticket: 't' }).failures === 0 && pollStep(2, { status: 'pending', ticket: 't' }).stop === false);
+  ok('a pass or a fail ends the waiting at once', pollStep(0, { status: 'pass' }).stop === true && pollStep(0, { status: 'fail' }).stop === true);
+}
 process.exit(failed ? 1 : 0);
