@@ -1,6 +1,6 @@
 # Terms of Use & Privacy Policy: archived version
 
-**Status:** in effect on nenya.biz until the next release's text replaces it (the two voice tiers, and any of health consent, partner cells with rephrasing, the selection model and the harm check switched on with it). The name of this file holds the date, December 31, 2026: rename it if the go-live day is another.
+**Status:** in effect on nenya.biz until the next release's text replaces it (the two voice tiers, and any of health consent, partner cells with rephrasing, the selection model and the harm check switched on with it). The name of this file holds the date, January 1, 2027: rename it if the go-live day is another.
 **Effective:** December 30, 2026.
 **Source:** `src/lib/legalDocument.ts` as of `69a9d99` (the same file as on origin/main), rendered with the switches of the December 30 archive plus `VITE_VOICE_SALES=on`. Its passages were compared with the scripts served by nenya.biz on 2026-12-30: the paid-voice passages were all found; the passages not found as written are ones the built page puts together from parts (the service names and the word "lens").
 

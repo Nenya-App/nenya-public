@@ -27,7 +27,7 @@ const all = await render({ VITE_COACH_PICKER: 'on', VITE_COACH_GREENPT: 'on', VI
 ok('sales off: nothing about buying a voice, and the date is unchanged', !/paid AI voice|NVA|Link, Stripe|Buying the voice/.test(off.text) && off.date === 'December 29, 2026' && /Nenya is free and provided/.test(off.text) && /We collect no contact details/.test(off.text));
 const later = await render({ VITE_COACH_PICKER: 'on', VITE_HEALTH_CONSENT: 'on', VITE_VOICE_SALES: 'on' });
 ok('sales on: the date moves to December 30, 2026', on.date === 'December 30, 2026');
-ok('a later switch date still wins over the sales date, so people are asked again', later.date === 'December 31, 2026' && all.date === 'December 31, 2026');
+ok('a later switch date still wins over the sales date, so people are asked again', later.date === 'January 1, 2027' && all.date === 'January 1, 2027');
 ok('the server works out the same date', serverTermsDate({ VITE_VOICE_SALES: 'on' }) === 'December 30, 2026' && serverTermsDate({}) === 'December 29, 2026');
 ok('the offer: price, size, once, adults, US, Link as seller', [/USD \$5/, /100,000 characters/, /not a subscription/, /18 or older/, /United States or its territories/, /merchant of record/, /https:\/\/link\.com\/terms/].every((r) => r.test(on.text)));
 ok('the choices the owner accepted: 30 days unused, no expiry, 30 days notice, lost code, any refund ends the code', [/within 30 days of buying if you have used none of your characters/, /not for the replies themselves/, /coach#voice-refund/, /does not expire/, /at least 30 days ahead/, /from the email you paid with/, /even of part of the amount, ends the code/].every((r) => r.test(on.text)));
@@ -43,11 +43,11 @@ const tiers = await render({ VITE_COACH_PICKER: 'on', VITE_VOICE_SALES: 'on', VI
 const tiersAlone = await render({ VITE_COACH_PICKER: 'on', VITE_VOICE_TIERS: 'on' });
 const tiersLater = await render({ VITE_COACH_PICKER: 'on', VITE_HEALTH_CONSENT: 'on', VITE_VOICE_SALES: 'on', VITE_VOICE_TIERS: 'on' });
 const off2 = await render({ VITE_COACH_PICKER: 'on', VITE_VOICE_SALES: 'on', VITE_VOICE_TIERS: 'off' });
-ok('tiers off: the sales text and date are unchanged, and tiers without sales change nothing', off2.text === on.text && off2.date === 'December 30, 2026' && tiersAlone.text === off.text && tiersAlone.date === off.date && !/Premium|NVP|December 31, 2026/.test(on.text));
-ok('tiers on: the date is December 31, 2026, ahead of any other switch date', tiers.date === 'December 31, 2026' && tiersLater.date === 'December 31, 2026');
-ok('the server works out the same tiers date', serverTermsDate({ VITE_VOICE_TIERS: 'on', VITE_VOICE_SALES: 'on' }) === 'December 31, 2026' && serverTermsDate({ VITE_VOICE_TIERS: 'on' }) === 'December 29, 2026');
+ok('tiers off: the sales text and date are unchanged, and tiers without sales change nothing', off2.text === on.text && off2.date === 'December 30, 2026' && tiersAlone.text === off.text && tiersAlone.date === off.date && !/Premium|NVP|January 1, 2027/.test(on.text));
+ok('tiers on: the date is January 1, 2027, ahead of any other switch date', tiers.date === 'January 1, 2027' && tiersLater.date === 'January 1, 2027');
+ok('the server works out the same tiers date', serverTermsDate({ VITE_VOICE_TIERS: 'on', VITE_VOICE_SALES: 'on' }) === 'January 1, 2027' && serverTermsDate({ VITE_VOICE_TIERS: 'on' }) === 'December 29, 2026');
 ok('both packs: prices, size, once', [/Basic, USD \$5/, /Premium, USD \$8/, /100,000 characters/, /not a subscription/].every((r) => r.test(tiers.text)) && !/for USD \$5 once/.test(tiers.text));
-ok('both code types, and older codes are Basic', /NVA-/.test(tiers.text) && /NVP-/.test(tiers.text) && /bought before December 31, 2026 is a Basic code/.test(tiers.text));
+ok('both code types, and older codes are Basic', /NVA-/.test(tiers.text) && /NVP-/.test(tiers.text) && /bought before January 1, 2027 is a Basic code/.test(tiers.text));
 const count = (provider: string, tier: 'basic' | 'premium') => voicesFor(provider, tier).length;
 const basicV = count('venice', 'basic'), basicW = count('workers-ai', 'basic');
 ok('what Premium includes, with counts that match the voice list', tiers.text.includes(`Basic includes the Basic voices: ${basicV} in a Venice AI conversation and ${basicW} in a Cloudflare one.`) && tiers.text.includes(`Premium includes those and the Premium voices: ${count('venice', 'premium') - basicV} more on Venice AI and ${count('workers-ai', 'premium') - basicW} more on Cloudflare.`));

@@ -34,18 +34,18 @@ export const LEGAL_TITLE = 'Terms of Use & Privacy Policy';
 
 /** The effective date for a given set of switches. A function declaration, so it can be used above and by src/lib/termsDate.ts. */
 export function termsDateFor(on: { picker: boolean; workersAi: boolean; cells: boolean; greenpt?: boolean; healthConsent?: boolean; ageCheck?: boolean; voiceSales?: boolean; voiceTiers?: boolean; rephrase?: boolean; select?: boolean; harmCheck?: boolean; writingAid?: boolean; stretchCards?: boolean }): string {
-  // December 31, 2026 too for rephrasing in a cell, the selection model and the harm check (owner, 2026-12-30: one date for the release, no further out than needed).
-  if ((on.rephrase && on.cells) || on.select || on.harmCheck || on.writingAid || on.stretchCards) return 'December 31, 2026';
-  // December 31, 2026, in a build that sells the two voice tiers (VITE_VOICE_SALES=on and VITE_VOICE_TIERS=on): a second price, a choice of voice, xAI named as a maker of one, so everyone is asked to
+  // January 1, 2027 too for rephrasing in a cell, the selection model and the harm check (owner, 2026-12-30: one date for the release, no further out than needed).
+  if ((on.rephrase && on.cells) || on.select || on.harmCheck || on.writingAid || on.stretchCards) return 'January 1, 2027';
+  // January 1, 2027, in a build that sells the two voice tiers (VITE_VOICE_SALES=on and VITE_VOICE_TIERS=on): a second price, a choice of voice, xAI named as a maker of one, so everyone is asked to
   // agree again. The same date as the health consent box below: they go out in one release (owner, 2026-12-30: no dates further out than needed). If that release slips, change it to the go-live day. A switch turned on later (GreenPT) needs a later one, or people will not be asked again.
-  if (on.voiceTiers && on.voiceSales) return 'December 31, 2026';
+  if (on.voiceTiers && on.voiceSales) return 'January 1, 2027';
   // December 29, 2026, whatever the switches (owner, 2026-12-29): the text prepared for the live site. It holds the December 27 change (the coach demo is for people 18 and older only, and says it uses AI and is not a person), which reached staging but never the live site, plus Section 9 naming every offered service and, in a build with VITE_DECOYS=on, the decoy paragraph in Section 13. The date moves and everyone is asked to agree again. The live text it replaces (December 21) is archived in docs/legal/archive/terms-and-privacy-until-2026-12-29.md.
   // Before this: December 27 (staging only), December 21 (Section 15 corrections), December 18 (vehicle warning; never reached the live site), December 15 (messages in other languages), picker December 14, Workers AI December 8, cells November 28, otherwise November 27.
-  // The switch dates stay later than the base date: GreenPT December 30, health consent December 31.
+  // The switch dates stay later than the base date: GreenPT December 30, health consent January 1, 2027.
   // The adult check (VITE_AGE_CHECK=on with the server's AGE_CHECK=on; docs/age-check.md) does not move the date: it goes live with the December 29, 2026 release (owner, 2026-12-29),
   // so that date's text holds its paragraphs in a build with the switch on.
-  // December 31, 2026, in a build with the separate consent box for health information (VITE_HEALTH_CONSENT=on; docs/coach-health-consent-design.md): everyone is asked to agree again.
-  if (on.healthConsent) return 'December 31, 2026';
+  // January 1, 2027, in a build with the separate consent box for health information (VITE_HEALTH_CONSENT=on; docs/coach-health-consent-design.md): everyone is asked to agree again.
+  if (on.healthConsent) return 'January 1, 2027';
   // December 30, 2026, in a build that sells the AI voice (VITE_VOICE_SALES=on; docs/drafts/terms-paid-voice-draft.md; owner, 2026-12-29): a purchase, and a new company that receives buyers' details, so everyone is
   // asked to agree again. GreenPT's switch date is the same day and is not offered today: give it a later one before it is turned on, or people will not be asked again.
   if (on.voiceSales) return 'December 30, 2026';
@@ -182,7 +182,7 @@ export const LEGAL_PARTS: LegalPart[] = [
         ...(VOICE_SALES ? { subsections: [{ heading: 'The paid AI voice', paragraphs: [
           ...(VOICE_TIERS ? [
             'What you buy. A pack of 100,000 characters of an AI voice that reads the coach’s replies aloud, paid once, plus any sales tax. There are two packs: Basic, USD $5, and Premium, USD $8. It is not a subscription. The coach and your device’s own voice stay free. Spaces and punctuation count, and the coach’s greeting and closing lines are read in the same voice and count too. Hearing the same reply again in the same conversation, in the same voice, is not charged again; the first time you hear it in another voice it is made again and charged.',
-            'The voices. Basic includes the Basic voices: 20 in a Venice AI conversation and 6 in a Cloudflare one. Premium includes those and the Premium voices: 24 more on Venice AI and 27 more on Cloudflare. A code works in a conversation on either service, with that service’s voices, and both draw on the same characters. A Basic code begins NVA- and a Premium code begins NVP-. A code bought before December 31, 2026 is a Basic code.',
+            'The voices. Basic includes the Basic voices: 20 in a Venice AI conversation and 6 in a Cloudflare one. Premium includes those and the Premium voices: 24 more on Venice AI and 27 more on Cloudflare. A code works in a conversation on either service, with that service’s voices, and both draw on the same characters. A Basic code begins NVA- and a Premium code begins NVP-. A code bought before January 1, 2027 is a Basic code.',
             'Choosing and hearing voices. You choose the voice in the coach, and you can change the voice during a conversation; the change applies from the next thing read. Each voice has a sample, a recording stored on our site: playing one sends nothing to an AI service and uses none of your characters. A reply can sound different from the sample. For every voice except Venice AI’s Premium voices, a Speed control slows playback in your browser.',
           ] : [
             'What you buy. 100,000 characters of an AI voice that reads the coach’s replies aloud, for USD $5 once, plus any sales tax. It is not a subscription. The coach and your device’s own voice stay free. Spaces and punctuation count, and the coach’s greeting and closing lines are read in the same voice and count too. Hearing the same reply again on the same open page is not charged again.',
