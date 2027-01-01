@@ -116,6 +116,7 @@ Switches with no scope document of their own (see production-env.md and coach-fe
 
 | Doc | What it is | Status note |
 |---|---|---|
+| [superpowers/specs/2027-01-01-lens-simplify-design.md](superpowers/specs/2027-01-01-lens-simplify-design.md) | Simpler lenses: three cards each, with every choice explained ([wireframe](superpowers/specs/2027-01-01-lens-simplify-wireframe.html)) | Approved 2027-01-01. Pattern and the tapestry are built behind `VITE_LENS_SIMPLE`, not on the live site, not checked in a browser; the other seven lenses are not built. |
 | [simple-mode-scope.md](simple-mode-scope.md) | Three animation levels (Full, Simple, Minimal) for older or busy devices | New 2026-11-25. Scope only, nothing built. Owner decisions recorded: lighter levels are offered, never switched on alone; Minimal is flat shapes and is built first. |
 | [smithy-guides-scope.md](smithy-guides-scope.md) | A plain-language "make your own" guide series, shown as its own About section | Built 2026-11-25. |
 | [smithy-guides-plan.md](smithy-guides-plan.md) | The build plan for those guides, in six tasks | Carried out 2026-11-25. |
@@ -148,6 +149,8 @@ Some documents are only partly replaced. Section 5 of triggers-and-escalation-ch
 | [accessibility-audit-2026-11-14.md](accessibility-audit-2026-11-14.md) | Source-reading audit against WCAG 2.2 AAA | 2026-11-14. No screen-reader or keyboard pass yet. |
 | [crisis-resources-check.md](crisis-resources-check.md) | Each support line checked against its own organization's page | Checked 2026-11-14. **Check again before every release.** |
 | [triggers-and-escalation-checkin.md](triggers-and-escalation-checkin.md) | Check-in on the triggers list and the escalation protocol | 2026-11-10. Its table is out of date: the mass-violence stance is now built behind `COACH_VALUES`. |
+| [lens-card-inventory.md](lens-card-inventory.md) | Card-by-card facts for each lens, behind the simpler-lens design | 2027-01-01 |
+| [superpowers/plans/2027-01-01-lens-simplify-pattern.md](superpowers/plans/2027-01-01-lens-simplify-pattern.md) | Task plan for the three-card Pattern lens and the tapestry | 2027-01-01 |
 | [legal/archive/](legal/README.md) | Every earlier Terms text | Named by the date each one stopped being in effect |
 
 ## Drafts (not applied unless marked)

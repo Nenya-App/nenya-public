@@ -2,7 +2,7 @@ import { useId, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { Checkbox } from './ui/checkbox';
 import { Input } from './ui/input';
-import { TermInfo } from './TermInfo';
+import { TermInfo, termDescription } from './TermInfo';
 import { OnlineLookup } from './WordHelp';
 import { Button } from './ui/button';
 import { cleanLookupWord, localNearWords } from '../../lib/wordHelp';
@@ -20,12 +20,14 @@ interface WordPickerProps {
   other?: { value: string; onChange: (value: string) => void; placeholder?: string };
   /** Where "Add" sends a word that is not on the lists: the page's text box (a description). Without it, Add goes to `other`. With either, the bar is also the place to look a word up. */
   onAddText?: (text: string) => void;
+  /** Shows each word's description under it, in one column, in place of the info button. */
+  showDescriptions?: boolean;
 }
 
 // One picker for every word list in the gateways: the words in labelled groups that open and close, a box to find a word, the words already chosen
 // listed at the top (each can be taken off from there), and a place for a word of the person's own. Plain checkboxes and native disclosure
 // elements, so the keyboard and screen readers work without extra code; nothing here depends on a pointer, a color or a scroll box.
-export function WordPicker({ category, selected, onToggle, idPrefix, other, onAddText }: WordPickerProps) {
+export function WordPicker({ category, selected, onToggle, idPrefix, other, onAddText, showDescriptions = false }: WordPickerProps) {
   const groups = SENSE_WORDS[category];
   const [query, setQuery] = useState('');
   const findId = useId();
@@ -126,9 +128,24 @@ export function WordPicker({ category, selected, onToggle, idPrefix, other, onAd
                   {chosenHere > 0 ? `, ${chosenHere} chosen` : ''}
                 </span>
               </summary>
-              <ul className="grid gap-x-4 px-3 pb-3 sm:grid-cols-2">
+              <ul className={showDescriptions ? 'grid px-3 pb-3' : 'grid gap-x-4 px-3 pb-3 sm:grid-cols-2'}>
                 {g.words.map((w) => {
                   const id = `${idPrefix}-${w.term.replace(/[^a-z0-9]+/gi, '-')}`;
+                  const about = showDescriptions ? termDescription(category, w.term) : undefined;
+                  if (showDescriptions) {
+                    return (
+                      <li key={w.term} className="py-1">
+                        {/* The box and its word share a centred row: on touch screens globals.css makes the box 44px. */}
+                        <div className="flex items-center gap-2">
+                          <Checkbox id={id} checked={selected.includes(w.term)} onCheckedChange={() => onToggle(w.term)} aria-describedby={about ? `${id}-about` : undefined} />
+                          <label htmlFor={id} className="flex min-h-11 flex-1 cursor-pointer items-center text-sm">
+                            {w.term}
+                          </label>
+                        </div>
+                        {about && <p id={`${id}-about`} className="pl-6 text-xs text-muted-foreground [@media(hover:none)_and_(pointer:coarse)]:pl-13">{about}</p>}
+                      </li>
+                    );
+                  }
                   return (
                     <li key={w.term} className="flex min-h-10 items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
