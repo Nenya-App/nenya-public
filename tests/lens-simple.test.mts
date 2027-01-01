@@ -37,3 +37,18 @@ ok('the cards are Now and Wish, with the opening line on the first only and a co
 ok('the Wish card starts fresh, not with what was open on Now', /<div key=\{index\}[^>]*>\{card\.body\}/.test(shell));
 ok('drawings are checkboxes with the name and example in view', /type="checkbox"/.test(grid) && /<fieldset/.test(grid) && /\{c\.example\}/.test(grid) && /min-h-11/.test(grid) && /prefers-reduced-motion|SHAPE_ANIM_CSS/.test(grid) && /aria-pressed=\{paused\}/.test(grid));
 ok('each checkbox is named by its word and described by its example; the picture is hidden from screen readers', /aria-labelledby=\{`\$\{id\}-name`\}/.test(grid) && /aria-describedby=\{`\$\{id\}-about`\}/.test(grid) && /<span aria-hidden /.test(grid) && /--len/.test(grid) && /animatedArt\(/.test(grid));
+
+// The Pattern lens in three cards (SimplePatternLens.tsx), and the page that hands over to it.
+const page = source('pages/InsightGatewayPage.tsx');
+const lens = source('SimplePatternLens.tsx');
+ok('the Pattern page hands over to the simple lens only with the switch, with no intro cards or body map there', /lensSimpleOn\(\) \? \(\s*<SimplePatternLens/.test(page));
+ok('the drawing pad is given what is on it now, so Back keeps it', /initialDataUrl=\{now\.drawing\}/.test(lens) && /initialDataUrl=\{wish\.drawing\}/.test(lens));
+ok('both drawing grids share one list and one warning', /warnFewerOnce\('insight'\)/.test(lens) && /<FewerWarning/.test(lens));
+ok('the description follows the chosen drawings', /useAutoDescription\([^)]*shapeLabels/.test(lens));
+ok('no body map, no pattern word list', !/BodyMap/.test(lens) && !/category="pattern"/.test(lens));
+ok('the questions and the opening line are the owner\'s', ['What shape does your thinking have?', 'What shape would you like it to have?', 'Pick any that are close, or none. Imagining works.'].every((t) => lens.includes(t)));
+ok('More holds all 24 drawings, both sliders with an example at each end, described perspective words, the pad and own words', /label="More"/.test(lens) && /shapesFor\('pattern'\)/.test(lens) && ['Foggy: a misted window', 'Crystal clear: clean glass', 'Surface: the first thing that comes to mind', 'Profound: turned over many times', 'In your own words'].every((t) => lens.includes(t)) && /showDescriptions/.test(lens) && /<DrawingCanvas/.test(lens));
+ok('the tapestry is offered on Now only, with its switch, and saved layers are kept without it', (lens.match(/<TapestryActivity/g) ?? []).length === 1 && /lensTapestryOn\(\) && <TapestryActivity/.test(lens) && /cleanLayers\(initial\?\.tapestryLayers\)/.test(lens) && /buildPatternData\([^;]*layers, initial\)/.test(lens));
+ok('the preview uses the chosen drawing and no pattern word', /<LensPreview kind="pattern"[^>]*word=\{null\}[^>]*shapeId=\{side\.shapes\[0\] \?\? null\}/.test(lens));
+ok('Edit restores every choice', ['PatternShapes', 'Clarity', 'Depth', 'Perspectives', 'Description', 'PatternDrawing'].every((k) => lens.includes('initial?.[`${prefix}' + k + '`]')));
+ok('the last card says what was chosen, or that nothing was', /Nothing chosen/.test(lens) && /tapestryWords\(layers\)/.test(lens));
