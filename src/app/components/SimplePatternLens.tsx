@@ -10,7 +10,7 @@ import { useAutoDescription } from './useAutoDescription';
 import { SnappingSlider } from './ui/snapping-slider';
 import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
-import { buildPatternData, PATTERN_MAIN, type PatternState, type SimpleChoice } from '../../lib/lensSimple';
+import { buildPatternData, ownDescription, PATTERN_MAIN, type PatternState, type SimpleChoice } from '../../lib/lensSimple';
 import { shapeById, shapesFor } from '../../lib/gatewayShapes';
 import { sliderFrom, sliderValue } from '../../lib/optionalSlider';
 import { needsFewerWarning, warnFewerOnce } from '../../lib/lensState';
@@ -41,7 +41,7 @@ function useSide(prefix: 'current' | 'potential', initial: any) {
   const [drawing, setDrawing] = useState<string | null>(initial?.[`${prefix}PatternDrawing`] ?? null);
   const shapeLabels = shapes.map((id) => shapeById(id)?.label ?? '');
   // The box follows the chosen drawings and perspective words until the person writes in it.
-  const desc = useAutoDescription(initial?.[`${prefix}Description`] ?? '', [...shapeLabels, ...perspectives]);
+  const desc = useAutoDescription(ownDescription(initial, prefix), [...shapeLabels, ...perspectives]);
   // True once the box holds more than the choices themselves: typed, or a word added with Add.
   const ownWords = desc.edited || desc.value !== composeDescription([...shapeLabels, ...perspectives]);
   const state: PatternState = { shapes, clarity: sliderValue(clarity), depth: sliderValue(depth), perspectives, description: desc.value, drawing };
@@ -51,6 +51,8 @@ type Side = ReturnType<typeof useSide>;
 type Place = 'main' | 'all' | 'words';
 
 export function SimplePatternLens({ initial, added, colors, onAdd, onPutDown }: Props) {
+  // What the lens opened with. Removing the lens from the report empties `initial`, and the words only the old page asks for must still be there to add again.
+  const [saved] = useState(initial);
   const now = useSide('current', initial);
   const wish = useSide('potential', initial);
   // Saved layers are held even with the tapestry switch off, so editing here does not drop them.
@@ -104,7 +106,7 @@ export function SimplePatternLens({ initial, added, colors, onAdd, onPutDown }: 
 
   // What was chosen, in words. The pattern words the old page asked for are listed too, since they stay in the report.
   const chosen = (side: Side): string[] => {
-    const earlier = [...(initial?.[`${side.prefix}Patterns`] ?? []), initial?.[`${side.prefix}PatternOther`], initial?.[`${side.prefix}PerspectiveOther`]].filter(Boolean);
+    const earlier = [...(saved?.[`${side.prefix}Patterns`] ?? []), saved?.[`${side.prefix}PatternOther`], saved?.[`${side.prefix}PerspectiveOther`]].filter(Boolean);
     const { clarity, depth, drawing, description } = side.state;
     const level = (v: number) => Math.max(0, Math.min(4, Math.round(v / 25)));
     return [
@@ -136,7 +138,7 @@ export function SimplePatternLens({ initial, added, colors, onAdd, onPutDown }: 
       wish={{ question: 'What shape would you like it to have?', body: body(wish, <DrawingCanvas strokeColor={colors?.color2} initialDataUrl={wish.drawing} onChange={wish.setDrawing} placeholder="What shape would you rather your thinking take?" />) }}
       summary={summary}
       added={added}
-      onAdd={() => onAdd(buildPatternData(now.state, wish.state, layers, initial))}
+      onAdd={() => onAdd(buildPatternData(now.state, wish.state, layers, saved))}
       onPutDown={onPutDown}
     />
   );

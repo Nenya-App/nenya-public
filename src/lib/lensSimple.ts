@@ -1,6 +1,8 @@
 // The simpler lenses (VITE_LENS_SIMPLE): Pattern's eight main drawings, and the shape its answers are saved in, the same keys the old page writes
 // (InsightGatewayPage handleNext) so reports and reopening read both. Pure functions and data only; keeps nothing itself.
 import { tapestryWords } from './lensActivities.ts';
+import { composeDescription } from './describeChoices.ts';
+import { shapeById } from './gatewayShapes.ts';
 
 export interface SimpleChoice { id: string; label: string; example: string }
 
@@ -27,6 +29,17 @@ const stateData = (prefix: 'current' | 'potential', s: PatternState) => ({
   [`${prefix}Description`]: s.description || null,
   [`${prefix}PatternDrawing`]: s.drawing || null,
 });
+
+/** The saved description, if it is the person's own. One that only repeats the saved choices was filled in automatically (by the old page from its pattern and perspective words, by this
+ *  lens from the drawings and perspective words), so it gives '' and the box follows the choices again. */
+export function ownDescription(initial: unknown, prefix: 'current' | 'potential'): string {
+  const old = (initial ?? {}) as Record<string, unknown>;
+  const saved = String(old[`${prefix}Description`] ?? '');
+  const words = (key: string): string[] => (old[`${prefix}${key}`] as string[] | null | undefined) ?? [];
+  const drawings = words('PatternShapes').map((id) => shapeById(id)?.label ?? '');
+  const filled = [drawings, words('Patterns')].map((first) => composeDescription([...first, ...words('Perspectives')]));
+  return filled.includes(saved) ? '' : saved;
+}
 
 /** What the Pattern lens saves. The words only the old page asks for are carried over from `initial`, so editing here does not drop them. */
 export function buildPatternData(now: PatternState, wish: PatternState, layers: string[], initial: unknown): Record<string, unknown> {
