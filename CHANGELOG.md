@@ -311,3 +311,9 @@ Dated 2026-11-13. About 110 commits. **Switched off until the owner turns them o
 
 ### Tools and docs
 - `scripts/` for the evaluation, the model export, the Wiktionary pull, logo regeneration and uploads; `docs/dev-test-script.md` for a staging test round; scope and decision records for each of the above.
+
+## Unreleased (after 1.2.0)
+
+- **Simpler Pattern lens, behind `VITE_LENS_SIMPLE`** (needs the tray; on for dev builds and local development, not set in production): three cards, Now, Wish and Add, with a line of explanation or an example for each choice. Not checked in a browser. The other seven lenses are unchanged. Design: `docs/superpowers/specs/2027-01-01-lens-simplify-design.md`.
+- **Tapestry, same switch:** each layer is its word's own drawing, see-through and smaller than the one under it, on screen and in the PDF thumbnail. Saved tapestry data is unchanged.
+- **Records, no change:** the answers are saved under the keys the old Pattern page writes, with no new key, and nothing new is sent or counted, so `docs/device-memory.md`, `docs/data-register.md` and the lens sentences of the Terms are unchanged.
