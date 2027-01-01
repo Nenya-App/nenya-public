@@ -77,6 +77,7 @@ decision is set in `maintenance-plan.md`.
 | `COACH_TURNSTILE` (`shadow`, then `on`) | Humanity check on the first message | Terms change | `production-env.md` |
 | `VOICE_TIERS` (`on`), with `VITE_VOICE_TIERS` (`on`) | The paid voice in two tiers, Basic and Premium, with a choice of voice. Needs voice sales (`VOICE_SALES`, `VITE_VOICE_SALES`) | Owner approval of the Terms wording and date; a try on staging | `superpowers/specs/2026-12-30-voice-tiers-design.md`, `voice-go-live.md` |
 | `COACH_SEALED` (`on`) | Sealed mode: the browser encrypts for the enclave, and the relay cannot read | Terms draft, hardware evidence in the browser | `ghost-footprint-stack.md`, `drafts/terms-sealed-and-partner-draft.md` |
+| `VITE_LENS_SIMPLE` (`on`), with `VITE_LENS_TRAY` (`on`) | The simpler lenses, Pattern first: three cards with explained choices (build-time, not the coach itself). On for dev builds only; not set in production | Waiting on the owner's look | `superpowers/specs/2027-01-01-lens-simplify-design.md` |
 | `CELL_ENABLED` (`true`) | Partner practice (`/cell`), not the coach itself | Terms draft, minimum age, report handling | `ghost-footprint-stack.md` |
 | `PALETTE_ENABLED` (`true`) | "Ask The Color API" in Sight, not the coach | Owner decision | `color-tools-scope.md` |
 | `VITE_START_CHOOSER`, `VITE_GATEWAYS_SIMPLE`, `VITE_SOUND_CHORDS`, `VITE_SAVE_REFLECTION`, `VITE_NAME_MARK`, `VITE_COACH_STANCES` | New screens in the core tool (build-time) | Owner approval on staging | `start-chooser-scope.md`, `save-and-return-scope.md` and others |

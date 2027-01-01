@@ -44,7 +44,8 @@ both('the site-written list has the transcript sentence and the need-focus sente
 // The button sentence depends on the switch.
 ok('the summary-button sentence is absent with the switch off', !/A summary you ask for with the button/.test(OFF) && !/after a summary you ask for/.test(OFF));
 ok('the summary-button sentence is present with the switch on', /A summary you ask for with the button works the same way/.test(ALL) && /after a summary you ask for/.test(ALL));
-neither('the false counts of summaries asked for, written or refused are gone', /how many summaries are asked for/);
+// Removed on November 22 because nothing was counted; the summary counts are recorded since January 1, 2027 (tests/counters-coach-names.test.mts), so the Terms name them again, only with the button on.
+ok('the summary counts are named only with the summary switch on', !/how many summaries are asked for/.test(OFF) && /how many summaries are asked for, made or refused/.test(ALL));
 
 // Finding 3: the palette and word look-up codes are deleted within two days (the cleanup job does it: tests/connection-limit.test.mts).
 both('The Color API: a count under a one-way daily code, deleted within two days, and a plain daily total', /we keep only a count under a one-way daily code, deleted within two days, and a plain daily total of uses/);

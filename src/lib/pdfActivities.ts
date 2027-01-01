@@ -1,7 +1,8 @@
 // Small pictures of the two lens activities for the PDF report (docs/wireframes/lens/pattern-tapestry.html and movement-path.html; owner, 2026-11-18: the report text carries words only,
-// the PDF may also show a thumbnail, and the coach reads words only). Drawn with the PDF's own line and rectangle calls, so no image is made and nothing is fetched. The words are in the
+// the PDF may also show a thumbnail, and the coach reads words only). Drawn with the PDF's own line and rectangle calls, or,
+// for the tapestry with VITE_LENS_SIMPLE, with pictures of the words' drawings that the report hands in. Nothing is fetched or kept. The words are in the
 // report beside the picture; the picture is a recognisable sketch, never a measurement.
-import { cleanLayers, cleanPoints, pathLook, type PathPoint } from './lensActivities.ts';
+import { cleanLayers, cleanPoints, pathLook, TAPESTRY_SHAPES, type PathPoint } from './lensActivities.ts';
 
 /** The few jsPDF calls used here (so a test can stand in for the document). */
 export interface PdfPen {
@@ -15,14 +16,24 @@ export interface PdfPen {
   rect(x: number, y: number, w: number, h: number, style?: string): unknown;
   setGState?(g: unknown): unknown;
   GState?: new (o: { opacity: number }) => unknown;
+  addImage?(data: string, format: string, x: number, y: number, w: number, h: number): unknown;
 }
 
 const INK: [number, number, number] = [60, 52, 46], GOLD: [number, number, number] = [201, 168, 138];
 
-/** The tapestry: the base as the outer rounded square, each layer inside the one before it, a little smaller and a little darker. At most six layers are drawn. */
-export function drawTapestryThumb(doc: PdfPen, layers: unknown, x: number, y: number, size = 28): number {
+/** The tapestry: the base as the outer rounded square, each layer inside the one before it, a little smaller and a little darker. At most six layers are drawn.
+ * With `pngs` (see-through pictures, by shape id), each layer is its word's drawing instead, centred, with nothing filled behind it; if any is missing, the squares are drawn. */
+export function drawTapestryThumb(doc: PdfPen, layers: unknown, x: number, y: number, size = 28, pngs?: ReadonlyMap<string, string>): number {
   const ls = cleanLayers(layers).slice(0, 6);
   if (ls.length === 0) return 0;
+  const pictures = ls.map((l) => pngs?.get(TAPESTRY_SHAPES[l]));
+  if (pictures.every((p): p is string => !!p)) {
+    pictures.forEach((png, i) => {
+      const s = size * Math.max(0.22, 1 - i * 0.16);
+      doc.addImage?.(png, 'PNG', x + (size - s) / 2, y + (size - s) / 2, s, s);
+    });
+    return size;
+  }
   const step = size / (2 * (ls.length + 1));
   ls.forEach((_, i) => {
     const inset = i * step, s = size - 2 * inset;
