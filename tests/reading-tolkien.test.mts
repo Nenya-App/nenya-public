@@ -12,7 +12,7 @@ const page = src('src/app/components/about/ReadingTolkien.tsx');
 
 ok('the page has an address and a title', ABOUT_IDS.includes('reading-tolkien') && ABOUT_TITLES['reading-tolkien'] === 'Reading Tolkien');
 ok('it is in the About menu, in the section about Nenya, and opens from the About page', /'reading-tolkien'/.test(src('src/app/components/about/AboutMenu.tsx')) && /id: 'reading-tolkien'/.test(src('src/app/components/about/AboutMenu.tsx')) && /<ReadingTolkien onBack=/.test(src('src/app/components/AboutNenya.tsx')));
-ok('it is in the sitemap', src('public/sitemap.xml').includes('https://nenya.biz/about/reading-tolkien'));
+ok('it is in the sitemap', src('public/sitemap.xml').includes('<loc>https://nenya.biz/about/reading-tolkien</loc>'));
 
 // The answer.
 const a = ANSWERS.find((x) => x.id === 'n-tolkien-resources');
