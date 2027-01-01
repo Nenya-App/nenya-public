@@ -57,7 +57,7 @@ import { askSelect } from '../../src/lib/selectClient.ts';
 import type { Band } from '../../src/lib/screenModel.ts';
 import { getMatcher } from '../../src/lib/lexiconStore.ts';
 import { match as lexiconMatch } from '../../src/lib/lexicon.ts';
-import { echoedNames, NAME_NOTE, NAME_RULE, withoutNames } from '../../src/lib/nameGuard.ts';
+import { echoedNames, NAME_NOTE, NAME_RULE, PROPER_NOUN_RULE, properNounsOn, withoutNames } from '../../src/lib/nameGuard.ts';
 import { serverTermsDate } from '../../src/lib/termsDate.ts';
 import { askHarm, harmCheckOn } from '../../src/lib/harmCheck.ts';
 import { scrubPII } from '../../src/lib/piiScrub.ts';
@@ -695,6 +695,7 @@ function systemInstruction(turn: number, softened: boolean, notes: string, direc
     parts.splice(0, parts.length, V21_OPENING(!!notes, v22), V21_DISTRESS, V21_ABOUT_YOU, V21_PACING(turn), V21_STYLE, core, V21_REPEAT, V21_ROLE, V21_ROLEPLAY, INFRA_RULE, V21_MEMORY_EXCEPTION, NAME_RULE);
   }
   if (!softened && !hostile) parts.push(WORDS_POINTER); // the page's feelings-and-needs list (src/lib/practiceArc.ts)
+  if (properNounsOn()) parts.push(PROPER_NOUN_RULE); // COACH_PROPER_NOUNS=on (2027-01-01): the reading voice mispronounces names; off leaves every held wording as it was
   if (valuesOn() && !softened) parts.push(VALUES_RULE); // mass violence and its history, belief, survivors (src/lib/valuesRule.ts); not while the care note governs
   if (v2) parts.splice(1, 0, V2_ABOUT_YOU, V2_DISTRESS);
   const methodNotes = notes ? `Method notes you may reason with (background for you, not to be quoted):\n${notes}` : '';
