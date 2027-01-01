@@ -18,11 +18,11 @@ ok('with the summary switch off, the Terms do not mention the summary button or 
   && /If any message was flagged by the checks, or your last message was critical of the coach or abusive toward it, no summary is written\./.test(text)
   && /When a message of yours names four or more needs, our server adds one plain sentence after the reply recommending that you choose one to three to focus on/.test(text)
   && /At the end of a conversation our server adds one sentence of its own about the transcript you can download/.test(text));
-ok('the summary-button sentences are in the source, behind the switch, in the approved wording; the false "how many summaries" counts are gone', /const SUMMARY = import\.meta\.env\?\.VITE_SUMMARY_REQUEST === 'on';/.test(src) && [
+ok('the summary-button sentences are in the source, behind the switch, in the approved wording; the summary counts, recorded since January 1, 2027, are named behind the switch', /const SUMMARY = import\.meta\.env\?\.VITE_SUMMARY_REQUEST === 'on';/.test(src) && [
   'A summary you ask for with the button works the same way: the conversation goes to Venice AI once more, and Venice AI writes the summary. We do not store it.',
   'If any message in the conversation was flagged by these checks, no summary is written: the page shows a short sentence of ours and the same pointers to people.',
   ' (or after a summary you ask for)',
   'If you asked for a summary, a signed copy includes it, marked as the AI’s reading and not a record; our server includes it only if it can prove it wrote that text for that conversation. A signed copy without a summary is unchanged.',
   'A request for a summary counts as one message in that daily total. A request stopped by a limit is not passed to ', // then Venice AI, or the AI service with VITE_COACH_PROVIDER=workers-ai (tests/terms-workers-ai-2026-12-08.test.mts)
   ', and a summary of it if you ask for one',
-].every((t) => src.includes(t.replace(/'/g, "\\'"))) && !src.includes('how many summaries are asked for'));
+].every((t) => src.includes(t.replace(/'/g, "\\'"))) && src.includes("${SUMMARY ? ', how many summaries are asked for, made or refused' : ''}"));
