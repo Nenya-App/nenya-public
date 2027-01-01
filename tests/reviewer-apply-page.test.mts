@@ -28,5 +28,5 @@ ok('the panel calls only the owner-only function', /\/api\/witnessed-review/.tes
 ok('the Terms describe applications only with the switch on, and say what is kept, for how long, and that no message is sent', /REVIEWER_APPLY \? \[/.test(terms) && /Ask for a Reviewer Code/.test(terms) && /30 days after it arrived/.test(terms) && /The site sends no message about it/.test(terms) && /not the address they connected from/.test(terms));
 ok('the Terms switch needs the reviewer switch too', /REVIEWER_APPLY = COACH_REVIEW && import\.meta\.env\?\.VITE_REVIEWER_APPLY === 'on'/.test(terms));
 const { termsDateFor } = await import('../src/lib/legalDocument.ts');
-ok('applications do not move the Terms date', termsDateFor({ picker: false, workersAi: false, cells: false }) === 'December 29, 2026');
+ok('applications do not move the Terms date', termsDateFor({ picker: false, workersAi: false, cells: false }) === 'January 1, 2027');
 ok('revoking a code also clears it from the screen if it is still shown', /setShown\(\(cur\) => \(cur && cur\.label === c\.label \? null : cur\)\)/.test(panel));

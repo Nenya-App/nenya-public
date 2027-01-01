@@ -6,6 +6,7 @@ import { eventKey } from '../src/lib/counters.ts';
 import { ok } from './helpers.mts';
 import { PACK_CHARS, balanceOf, codeFor, grant } from '../src/lib/voiceBalance.ts';
 import { voiceProof } from '../src/lib/voiceProof.ts';
+import { directed } from '../src/lib/voiceDelivery.ts';
 import { handleCheckout } from '../netlify/functions/voice-checkout.mts';
 import { handleClaim } from '../netlify/functions/voice-claim.mts';
 import { handleWebhook } from '../netlify/functions/voice-webhook.mts';
@@ -27,7 +28,7 @@ const post = (path: string, body: unknown, headers: Record<string, string> = {})
   new Request(`https://nenya.biz${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://nenya.biz', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
 
 let made = 0;
-const checkout = { create: async () => { made++; return { url: 'https://checkout.stripe.test/x' }; }, store };
+const checkout = { create: async () => { made++; return { client_secret: 'cs_test_1_secret_x' }; }, store };
 const session = { id: 'cs_test_abc', status: 'complete', payment_status: 'paid', currency: 'usd', amount_subtotal: 500, created: Math.floor(Date.now() / 1000), metadata: { product: 'voice', voice_ref: 'ref_9' }, payment_intent: { id: 'pi_9', latest_charge: { amount_refunded: 0, disputed: false, payment_method_details: { type: 'card', card: { country: 'US' } } } } };
 const stripe = () => ({ checkout: { sessions: { retrieve: async () => session as any } }, refunds: { create: async () => ({}) }, paymentIntents: { retrieve: async (id: string) => ({ metadata: id === 'pi_other' ? {} : { voice_ref: id.replace('pi_', 'ref_') } }) as any } });
 const HOOK = 'whsec_test_secret';
@@ -46,7 +47,7 @@ ok('a US visitor gets the checkout address', (await handleCheckout(post('/api/vo
 ok('outside the US and from another site are refused', (await handleCheckout(post('/api/voice-checkout', {}), { geo: { country: { code: 'CA' } } }, checkout)).status === 403 && (await handleCheckout(post('/api/voice-checkout', {}, { Origin: 'https://example.com' }), US, checkout)).status === 403 && made === 1);
 
 let liveParams: any;
-const capture = { create: async (params: any) => { liveParams = params; return { url: 'https://checkout.stripe.test/x' }; }, store };
+const capture = { create: async (params: any) => { liveParams = params; return { client_secret: 'cs_test_1_secret_x' }; }, store };
 Object.assign(process.env, { VOICE_SALES: 'live', STRIPE_SECRET_KEY: 'sk_live_x' });
 await handleCheckout(post('/api/voice-checkout', {}), US, capture);
 ok('a live sale asks for the terms box', liveParams?.consent_collection?.terms_of_service === 'required');
@@ -120,3 +121,87 @@ const askedBefore = asked.length;
 ok('a real code counts nothing and is not sent to the decoys', (await probe(real)).status === 200 && (await counted('voice.code.unknown')) === unknownBefore + 2 && asked.length === askedBefore);
 delete process.env.DECOY_URL;
 delete process.env.DECOY_SECRET;
+
+// Speaking in the chosen voice.
+ok('soft, with a pause between paragraphs', directed('One.\n\nTwo.') === '<soft>One. [pause] Two.</soft>');
+ok('tags already in the text are removed', directed('a [laugh] <whisper>b</whisper>') === '<soft>a b</soft>');
+ok('a tag hidden inside a tag is removed too', directed('a [la[x]ugh] <<x>whisper>b') === '<soft>a b</soft>');
+ok('other brackets stay', directed('(a) [1] [two words] 3 < 4 > 2') === '<soft>(a) [1] [two words] 3 < 4 > 2</soft>');
+
+const sent: { url: string; body: any }[] = [];
+const capturing = { fetch: async (url: string, init: RequestInit) => { sent.push({ url, body: JSON.parse(String(init.body)) }); return audio(); }, store, voice: store };
+audio = () => new Response(new Uint8Array([1]), { status: 200, headers: { 'Content-Type': 'audio/mpeg' } });
+const say = (words: string, extra: object, provider: 'venice' | 'workers-ai' = 'venice') => {
+  sent.length = 0;
+  return handleSpeak(post('/api/speak', { text: words, proof: voiceProof('ticket', provider, words), ...extra }), US, capturing);
+};
+const premium = codeFor('code-secret', 'ref_premium', 'premium');
+const basic = codeFor('code-secret', 'ref_basic');
+await grant(store, premium);
+await grant(store, basic);
+delete process.env.VOICE_TIERS;
+delete process.env.COACH_VOICE_VENICE;
+delete process.env.COACH_VOICE_CLOUDFLARE;
+const two = 'You are [laugh] here.\n\nWhat next?';
+const left = async (c: string) => (await balanceOf(store, c))!;
+
+ok('a premium code speaks an xAI voice softly, and is charged the reply only', (await say(two, { code: premium, voice: 'xai:eve' })).status === 200
+  && sent[0].body.model === 'tts-xai-v1' && sent[0].body.voice === 'eve' && sent[0].body.input === '<soft>You are here. [pause] What next?</soft>' && (await left(premium)) === PACK_CHARS - two.length);
+let had = await left(basic);
+let v = await say(text, { code: basic, voice: 'xai:eve' });
+ok('a basic code cannot use a premium voice, and nothing is spent or sent', v.status === 403 && (await v.json()).error === 'voice' && sent.length === 0 && (await left(basic)) === had);
+had = await left(premium);
+ok('a voice that is not on the list is refused', (await say(text, { code: premium, voice: 'xai:nobody' })).status === 403 && (await say(text, { code: premium, voice: 7 })).status === 403 && sent.length === 0 && (await left(premium)) === had);
+ok('a basic code speaks a Kokoro voice without tags', (await say(two, { code: basic, voice: 'kokoro:af_heart' })).status === 200 && sent[0].body.model === 'tts-kokoro' && sent[0].body.voice === 'af_heart' && sent[0].body.input === two);
+ok('no voice and tiers off sends the same request as before', (await say(text, { code: basic })).status === 200 && sent[0].url === 'https://api.venice.ai/api/v1/audio/speech'
+  && JSON.stringify(sent[0].body) === JSON.stringify({ model: 'tts-kokoro', voice: 'af_sky', input: text, response_format: 'mp3' }));
+ok('a premium code with no voice and tiers off gets today\u2019s voice', (await say(text, { code: premium })).status === 200 && sent[0].body.model === 'tts-kokoro');
+process.env.VOICE_TIERS = 'on';
+ok('tiers on, no voice: each tier gets its default', (await say(text, { code: premium })).status === 200 && sent[0].body.voice === 'eve' && sent[0].body.model === 'tts-xai-v1'
+  && (await say(text, { code: basic })).status === 200 && sent[0].body.voice === 'af_sky');
+process.env.COACH_AI_VOICE = 'on';
+ok('the unpaid test voice ignores the chosen voice', (await say(text, { voice: 'xai:eve' })).status === 200 && sent[0].body.model === 'tts-kokoro' && sent[0].body.voice === 'af_sky');
+delete process.env.COACH_AI_VOICE;
+delete process.env.VOICE_TIERS;
+
+Object.assign(process.env, { COACH_PROVIDER: 'workers-ai', CF_AI_TOKEN: 'cf', CF_AI_ACCOUNT_ID: 'a'.repeat(32) });
+had = await left(premium);
+ok('a Venice voice in a Cloudflare conversation is refused, and nothing is spent', (await say(text, { code: premium, voice: 'xai:eve' }, 'workers-ai')).status === 403 && sent.length === 0 && (await left(premium)) === had);
+ok('an Aura-2 voice goes to Aura-2 without tags', (await say(two, { code: premium, voice: 'aura-2:thalia' }, 'workers-ai')).status === 200
+  && sent[0].url === `https://api.cloudflare.com/client/v4/accounts/${'a'.repeat(32)}/ai/run/@cf/deepgram/aura-2-en` && sent[0].body.speaker === 'thalia' && sent[0].body.text === two);
+ok('an Aura-1 voice goes to Aura-1', (await say(text, { code: basic, voice: 'aura-1:athena' }, 'workers-ai')).status === 200 && sent[0].url.endsWith('/@cf/deepgram/aura-1') && sent[0].body.speaker === 'athena');
+ok('Cloudflare with no voice and tiers off is as before', (await say(text, { code: basic }, 'workers-ai')).status === 200 && sent[0].url.endsWith('/@cf/deepgram/aura-1') && JSON.stringify(sent[0].body) === JSON.stringify({ text, speaker: 'asteria', encoding: 'mp3' }));
+delete process.env.COACH_PROVIDER;
+
+// Selling the two tiers.
+const sold: any[] = [];
+const seller = { create: async (params: any) => { sold.push(params); return { client_secret: 'cs_test_1_secret_x' }; }, store };
+const buy = (body: unknown) => { sold.length = 0; return handleCheckout(post('/api/voice-checkout', body), US, seller); };
+const unit = () => sold[0].line_items[0].price_data.unit_amount;
+delete process.env.VOICE_TIERS;
+total('2000-01-01:0');
+// A page with the tiers on, in front of a server with them off: Premium must not be sold as a Basic pack.
+const offTotal = data.get('voice-checkouts')!.data;
+const premiumOff = await buy({ tier: 'premium' });
+ok('tiers off: asking for Premium gets 409, and nothing is counted or sent to Stripe', premiumOff.status === 409 && (await premiumOff.json()).error === 'tier' && sold.length === 0 && data.get('voice-checkouts')!.data === offTotal);
+const todays: number[] = [];
+for (const body of [{}, { tier: 'basic' }, { tier: 'gold' }, 'not json', 'null', '']) todays.push((await buy(body)).status === 200 && unit() === 500 && !('voice_tier' in sold[0].metadata) ? 200 : 0);
+ok('tiers off: an absent tier or an unreadable body still buys today\u2019s pack', todays.every((s) => s === 200), todays.join());
+process.env.VOICE_TIERS = 'on';
+ok('tiers on: premium is $8 and basic $5', (await buy({ tier: 'premium' })).status === 200 && unit() === 800 && sold[0].metadata.voice_tier === 'premium' && (await buy({ tier: 'basic' })).status === 200 && unit() === 500 && sold[0].metadata.voice_tier === 'basic');
+ok('tiers on: no tier means basic', (await buy({})).status === 200 && unit() === 500 && sold[0].metadata.voice_tier === 'basic');
+const totalBefore = data.get('voice-checkouts')!.data;
+const refused: number[] = [];
+for (const body of [{ tier: 'gold' }, { tier: null }, { tier: 800 }, 'not json', 'null']) refused.push((await buy(body)).status === 400 && sold.length === 0 ? 400 : 0);
+ok('tiers on: an unknown tier or unreadable body gets 400, and nothing is counted or sent to Stripe', refused.every((s) => s === 400) && data.get('voice-checkouts')!.data === totalBefore, refused.join());
+delete process.env.VOICE_TIERS;
+
+// A refund voids the code of the tier that was bought.
+const boughtPremium = codeFor('code-secret', 'ref_11', 'premium');
+const otherTier = codeFor('code-secret', 'ref_11');
+await grant(store, boughtPremium);
+await grant(store, otherTier);
+const premiumStripe = () => ({ ...stripe(), paymentIntents: { retrieve: async () => ({ metadata: { voice_ref: 'ref_11', voice_tier: 'premium' } }) as any } });
+const refund = JSON.stringify({ id: 'evt_2', object: 'event', type: 'charge.refunded', data: { object: { payment_intent: 'pi_11' } } });
+const refundRes = await handleWebhook(post('/api/voice-webhook', refund, { 'stripe-signature': signer.webhooks.generateTestHeaderString({ payload: refund, secret: HOOK }) }), { ...hookDeps, stripe: premiumStripe });
+ok('a refunded premium pack voids the NVP code, not the NVA one', refundRes.status === 200 && (await balanceOf(store, boughtPremium)) === 0 && (await balanceOf(store, otherTier)) === PACK_CHARS);

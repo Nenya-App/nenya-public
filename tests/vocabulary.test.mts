@@ -20,7 +20,7 @@ for (const f of walk('src')) {
   readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
     if (/^\s*(\/\/|\/\*|\*|\{\/\*)/.test(line)) return;
     for (const m of line.matchAll(lit)) {
-      const body = m[0].slice(1, -1).replace(/L\((?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")\)/g, '').replace(/\$\{[^}]*\}/g, '');
+      const body = m[0].slice(1, -1).replace(/L\((?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")\)/g, '').replace(/\$\{[^}]*\}/g, '').replace(/Tolkien Gateway/g, '');
       if (!/(^|[^\w-])[Gg]ateways?([^\w-]|$)/.test(body) || !/\s/.test(body) && !/^[A-Z]/.test(body)) continue;
       if (/^[a-z0-9-]+$/.test(body)) continue;
       const before = line.slice(0, m.index);

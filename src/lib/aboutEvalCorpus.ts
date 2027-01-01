@@ -13,6 +13,7 @@
 
 export const POSITIVES: Record<string, string[]> = {
   'n-what': ['what is this', 'what even is nenya', 'wait what is this site', 'can you tell me what this website is for', 'what does this app do', 'what is nenya exactly', 'whats this about', 'what is this place', 'explain what nenya is'],
+  'n-tolkien-resources': ['where can i learn more about tolkien', 'where can i learn more about middle-earth', 'what should i read about middle-earth', 'where can i learn more about the lord of the rings', 'what books should i read to understand the silmarillion', 'are there good podcasts about tolkien', 'what are the best books on tolkien', 'good books about tolkien', 'how do i get started with the hobbit'],
   'n-name': ['why is it called nenya', 'what does nenya mean', 'how do you pronounce nenya', 'where does the name nenya come from', 'is nenya a word', 'what is the meaning of nenya', 'whats the story behind the name nenya', 'why nenya'],
   'n-who': ['who created nenya', 'who runs this', 'who is behind this site', 'who made nenya', 'is this a company', 'who owns this', 'who are you guys', 'who is running nenya', 'is there a team behind this', 'who is responsible for this site', 'who built this thing'],
   'n-founder': ['who is the founder', 'who designed this', 'is there one person behind this', 'who is the person who started this', 'who came up with nenya', 'who is the designer of this site'],

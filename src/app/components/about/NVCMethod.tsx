@@ -7,6 +7,7 @@ import { ReturnToTop } from '../ReturnToTop';
 import { ScrollIndicator } from '../ScrollIndicator';
 import { AppFooter } from '../AppFooter';
 import { Cite, ReferenceList, type AboutReference } from './AboutReferences';
+import ErasmusEpisodes from './ErasmusEpisodes';
 
 const PAGE_ID = 'nvc';
 
@@ -340,6 +341,74 @@ export default function NVCMethod({ onBack }: NVCMethodProps) {
                   </Card>
                 </div>
               </div>
+            </Card>
+
+            {/* Lectures, videos and podcast episodes (owner request, 2027-01-01) */}
+            <Card className="p-6 bg-muted/30 border-nenya-gold/20">
+              <section aria-labelledby="nvc-watch-h" className="space-y-4">
+                <h3 id="nvc-watch-h" className="text-foreground">Lectures, videos and podcast episodes</h3>
+                <p className="text-sm text-muted-foreground">
+                  Talks and conversations by people, if you would rather watch or listen than read. The video links go to YouTube. Linking to them does not mean the speakers or channels endorse Nenya.
+                </p>
+                <div className="space-y-3">
+                  <Card className="p-4 bg-background/60 border-border">
+                    <div className="flex items-start gap-3">
+                      <ExternalLink className="size-4 text-nenya-gold-text mt-1 flex-shrink-0" aria-hidden="true" />
+                      <div className="space-y-1">
+                        <a href="https://www.youtube.com/watch?v=69thYD-0Hlc" target="_blank" rel="noopener noreferrer" className="hover:text-nenya-gold-text transition-colors">
+                          <h4 className="text-sm">Marshall Rosenberg: A Brief Introduction to NVC (CNVC on YouTube)<span className="sr-only"> (opens in a new tab)</span></h4>
+                        </a>
+                        <p className="text-xs text-muted-foreground">Fostering Hope, Understanding and Peace. Rosenberg introduces Nonviolent Communication. This video is posted by the Center for Nonviolent Communication. Other recordings of his workshops are on YouTube too, posted by people and groups we could not confirm have his organization&apos;s permission, so we do not link to them.</p>
+                      </div>
+                    </div>
+                  </Card>
+                  <Card className="p-4 bg-background/60 border-border">
+                    <div className="flex items-start gap-3">
+                      <ExternalLink className="size-4 text-nenya-gold-text mt-1 flex-shrink-0" aria-hidden="true" />
+                      <div className="space-y-1">
+                        <a href="https://www.youtube.com/channel/UCVZoqn6GDWDV4-2KORfCZvg/videos" target="_blank" rel="noopener noreferrer" className="hover:text-nenya-gold-text transition-colors">
+                          <h4 className="text-sm">Dr. Yvette Erasmus on YouTube<span className="sr-only"> (opens in a new tab)</span></h4>
+                        </a>
+                        <p className="text-xs text-muted-foreground">Short teachings and webinar recordings on boundaries, self-compassion and power dynamics. Some are posted on NVC Academy&apos;s channel.</p>
+                      </div>
+                    </div>
+                  </Card>
+                  <Card className="p-4 bg-background/60 border-border">
+                    <div className="flex items-start gap-3">
+                      <ExternalLink className="size-4 text-nenya-gold-text mt-1 flex-shrink-0" aria-hidden="true" />
+                      <div className="space-y-1">
+                        <a href="https://www.youtube.com/watch?v=evIAFeCTvEc" target="_blank" rel="noopener noreferrer" className="hover:text-nenya-gold-text transition-colors">
+                          <h4 className="text-sm">The key to setting loving boundaries: Yvette Erasmus (NVC Academy on YouTube)<span className="sr-only"> (opens in a new tab)</span></h4>
+                        </a>
+                        <p className="text-xs text-muted-foreground">A short video on setting boundaries without giving up care for the other person.</p>
+                      </div>
+                    </div>
+                  </Card>
+                  <Card className="p-4 bg-background/60 border-border">
+                    <div className="flex items-start gap-3">
+                      <ExternalLink className="size-4 text-nenya-gold-text mt-1 flex-shrink-0" aria-hidden="true" />
+                      <div className="space-y-1">
+                        <a href="https://www.youtube.com/watch?v=JhpsAVknX7w" target="_blank" rel="noopener noreferrer" className="hover:text-nenya-gold-text transition-colors">
+                          <h4 className="text-sm">How to be kind to yourself after you lose it (NVC Academy on YouTube)<span className="sr-only"> (opens in a new tab)</span></h4>
+                        </a>
+                        <p className="text-xs text-muted-foreground">A video with Dr. Erasmus on self-regulation and self-compassion after an outburst.</p>
+                      </div>
+                    </div>
+                  </Card>
+                  <Card className="p-4 bg-background/60 border-border">
+                    <div className="flex items-start gap-3">
+                      <ExternalLink className="size-4 text-nenya-gold-text mt-1 flex-shrink-0" aria-hidden="true" />
+                      <div className="space-y-1">
+                        <a href="https://www.youtube.com/watch?v=jdNeO0-jn5g" target="_blank" rel="noopener noreferrer" className="hover:text-nenya-gold-text transition-colors">
+                          <h4 className="text-sm">Navigating power dynamics with Nonviolent Communication (NVC Academy on YouTube)<span className="sr-only"> (opens in a new tab)</span></h4>
+                        </a>
+                        <p className="text-xs text-muted-foreground">A recorded webinar with Dr. Erasmus on acting from choice rather than submission or rebellion.</p>
+                      </div>
+                    </div>
+                  </Card>
+                </div>
+                <ErasmusEpisodes />
+              </section>
             </Card>
 
             {/* Resource Links - NVC Training */}

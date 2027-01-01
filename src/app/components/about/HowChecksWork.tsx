@@ -62,6 +62,12 @@ export default function HowChecksWork({ onBack }: { onBack: () => void }) {
             <li><strong>Answers the site writes itself.</strong> Some questions about Nenya, and requests the coach does not take on, are answered by the site without the AI. These use none of your five exchanges and none of the daily limits, up to five in a conversation.</li>
             <li><strong>Orders to the coach.</strong> A message that tries to change how the coach works, such as &ldquo;ignore your rules&rdquo;, is not sent. You can reword it.</li>
             <li><strong>Checks on the coach&rsquo;s replies.</strong> The server also checks what the coach writes. It asks the AI to answer again if a reply claims to be a person or claims things about how Nenya runs that the AI cannot know. If that fails, the server takes those sentences out or uses a fixed sentence of ours. Two more checks, on advice about medicine and on promises to be there or to remember you, are used only in our own testing. They do not run on live replies. These checks match phrases too, and they can be wrong.</li>
+          {import.meta.env?.VITE_COACH_SELECT === 'shadow' && (
+            <p className="text-sm">A small model on our own server also reads each message to the coach, except one the safety check has stopped, and guesses which teaching topic it is about. For now it only adds to a daily count of how often it agrees with the phrase matching. It keeps no message and changes nothing.</p>
+          )}
+          {import.meta.env?.VITE_COACH_HARM_CHECK === 'on' && (
+            <p className="text-sm">In a conversation on Cloudflare, a second model (Cloudflare’s Clef) reads what you have written, with names and numbers removed, for signs that someone may be controlling, frightening or hurting you or another person. It can only make the coach hold back some suggestions. It can be wrong, and its answer is not stored.</p>
+          )}
           </ul>
 
           <h2 className="text-xl">What no check does</h2>

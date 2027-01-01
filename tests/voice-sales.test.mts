@@ -103,10 +103,10 @@ ok('sales are off unless switched on', salesMode({}) === 'off' && salesMode({ VO
 ok('test mode needs a key and a code secret, and refuses a live key', salesMode({ VOICE_SALES: 'test', STRIPE_SECRET_KEY: 'sk_test_x', VOICE_CODE_SECRET: 's' }) === 'test' && salesMode({ VOICE_SALES: 'test', STRIPE_SECRET_KEY: 'sk_live_x', VOICE_CODE_SECRET: 's' }) === 'off' && salesMode({ VOICE_SALES: 'test', STRIPE_SECRET_KEY: 'rk_live_x', VOICE_CODE_SECRET: 's' }) === 'off' && salesMode({ VOICE_SALES: 'test', STRIPE_SECRET_KEY: 'sk_test_x' }) === 'off');
 
 const p = checkoutParams('https://nenya.biz', 'code-secret', NOW, 'ref_1') as any;
-ok('the session is a $5 Managed Payments sale returning in the fragment, with nothing Managed Payments refuses', p.mode === 'payment' && p.managed_payments.enabled === true && p.line_items[0].price_data.unit_amount === 500 && p.line_items[0].price_data.currency === 'usd' && p.line_items[0].price_data.tax_behavior === 'exclusive' && p.metadata.product === 'voice' && p.success_url === 'https://nenya.biz/coach#voice={CHECKOUT_SESSION_ID}' && !('payment_method_types' in p) && !('capture_method' in p.payment_intent_data) && !('adaptive_pricing' in p));
+ok('the session is a $5 Managed Payments sale returning in the fragment, with nothing Managed Payments refuses', p.mode === 'payment' && p.managed_payments.enabled === true && p.line_items[0].price_data.unit_amount === 500 && p.line_items[0].price_data.currency === 'usd' && p.line_items[0].price_data.tax_behavior === 'exclusive' && p.metadata.product === 'voice' && p.return_url === 'https://nenya.biz/coach#voice={CHECKOUT_SESSION_ID}' && !('payment_method_types' in p) && !('capture_method' in p.payment_intent_data) && !('adaptive_pricing' in p));
 ok('buyers can enter a discount code, in the sandbox and live alike', p.allow_promotion_codes === true && checkoutParams('https://nenya.biz', 'a'.repeat(32), undefined, undefined, true).allow_promotion_codes === true);
 ok('the code is on the item line, so Stripe\'s invoice carries it, and the payment remembers which code it was', p.line_items[0].price_data.product_data.name === `Nenya AI voice, 100,000 characters. Code ${code} (US cards only)` && p.metadata.voice_ref === 'ref_1' && p.payment_intent_data.metadata.voice_ref === 'ref_1');
-ok('the payment page is asked for the site\'s cream, gold and nearest font, the same for every buyer', JSON.stringify(p.branding_settings) === JSON.stringify({ background_color: '#F5F1ED', button_color: '#DDB88C', font_family: 'inter', border_style: 'rounded' }));
+ok('the payment page is asked for the site\'s dark background, gold and nearest font, the same for every buyer', JSON.stringify(p.branding_settings) === JSON.stringify({ background_color: '#1A1512', button_color: '#D4AF87', font_family: 'inter', border_style: 'rounded' }));
 const about = p.line_items[0].price_data.product_data.description ?? '';
 ok('the description says how to use it, that unlike the free voice it sends the words away, and where it does not work', ['nenya.biz/coach', 'free', 'sends the words', 'sealed chat', 'GreenPT'].every((s) => about.includes(s)));
 ok('it opens with the words leaving for an AI service, since Stripe cuts the description off after about two lines', about.startsWith('The AI voice sends the words being read to an AI service'));
@@ -118,3 +118,37 @@ ok('each checkout gets its own code', two[0].metadata.voice_ref !== two[1].metad
 const coach = readFileSync(new URL('../src/coach/ReadAloud.tsx', import.meta.url), 'utf8').replaceAll('&rsquo;', '’');
 const labels = ['Read replies aloud', 'AI voice (paid)', 'Voice code', 'Use code', 'Read this aloud'];
 ok('the buyer\'s instructions use the coach\'s own labels', labels.every((l) => coach.includes(l) && USE_STEPS.join(' ').includes(`“${l}”`)));
+
+// The two tiers. A null tier means tiers are off: exactly what is sold today.
+const at = (tier: 'basic' | 'premium' | null, live = false) => checkoutParams('https://nenya.biz', 'code-secret', NOW, 'ref_1', live, tier) as any;
+const item = (params: any) => params.line_items[0].price_data;
+const premiumCode = codeFor('code-secret', 'ref_1', 'premium');
+const prem = at('premium');
+ok('a premium checkout is $8, says Premium, and carries the premium code', item(prem).unit_amount === 800 && item(prem).product_data.name === `Nenya AI voice Premium, 100,000 characters. Code ${premiumCode} (US cards only)` && premiumCode.startsWith('NVP-'), item(prem).product_data.name);
+ok('the session and the payment remember it was premium', prem.metadata.voice_tier === 'premium' && prem.metadata.voice_ref === 'ref_1' && prem.payment_intent_data.metadata.voice_tier === 'premium' && prem.payment_intent_data.metadata.voice_ref === 'ref_1');
+const bas = at('basic');
+ok('a basic checkout is $5, says Basic, and is remembered as basic', item(bas).unit_amount === 500 && item(bas).product_data.name === `Nenya AI voice Basic, 100,000 characters. Code ${code} (US cards only)` && bas.metadata.voice_tier === 'basic' && bas.payment_intent_data.metadata.voice_tier === 'basic', item(bas).product_data.name);
+ok('with tiers off the checkout is exactly today\u2019s', JSON.stringify(at(null)) === JSON.stringify(p) && !('voice_tier' in p.metadata) && !('voice_tier' in p.payment_intent_data.metadata) && item(p).product_data.description === about);
+ok('each tier\u2019s description adds what it includes to today\u2019s words', item(bas).product_data.description === `${about} Basic includes the Basic voices of each AI service.` && item(prem).product_data.description === `${about} Premium includes the Premium voices and the Basic voices of each AI service.`);
+ok('a tiered checkout has nothing Managed Payments refuses', [bas, at('premium', true)].every((q) => ['custom_text', 'invoice_creation', 'payment_method_types', 'automatic_tax', 'adaptive_pricing'].every((k) => !(k in q)) && !('statement_descriptor' in q.payment_intent_data) && !('receipt_email' in q.payment_intent_data)));
+
+const tiered = (voice_tier: string, amount_subtotal: number) => fake({ session: { amount_subtotal, metadata: { product: 'voice', voice_ref: 'ref_1', voice_tier } } });
+{
+  const store = memory();
+  const r = await settle('cs_test_1', deps(tiered('premium', 800).stripe, store));
+  ok('a paid premium session gets the premium code', r.status === 'granted' && r.code === premiumCode && r.shown && (await balanceOf(store, premiumCode)) === PACK_CHARS && (await balanceOf(store, code)) === null);
+}
+{
+  const r = await settle('cs_test_1', deps(tiered('basic', 500).stripe));
+  ok('a paid basic session gets the basic code', r.status === 'granted' && r.code === code);
+}
+for (const [name, tier, amount] of [['premium at the basic price', 'premium', 500], ['basic at the premium price', 'basic', 800], ['an unknown tier', 'gold', 500]] as const) {
+  const { stripe, refunds } = tiered(tier, amount);
+  const store = memory();
+  ok(`${name} gets nothing and is left alone`, (await settle('cs_test_1', deps(stripe, store))).status === 'refused' && store.data.size === 0 && refunds.length === 0);
+}
+{
+  const store = memory();
+  const r = await settle('cs_test_1', deps(fake().stripe, store));
+  ok('a session begun before tiers, with no voice_tier, still settles as basic', r.status === 'granted' && r.code === code);
+}

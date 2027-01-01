@@ -18,7 +18,8 @@ import { WordPicker } from '../WordPicker';
 import { LensPreview } from '../LensPreview';
 import { useAutoDescription } from '../useAutoDescription';
 import { PutThisDown, FewerNote, FewerWarning, AddToReport, LensCardNav } from '../LensCardParts';
-import { lensTrayOn, needsFewerWarning, warnFewerOnce } from '../../../lib/lensState';
+import { lensTrayOn, lensSimpleOn, needsFewerWarning, warnFewerOnce } from '../../../lib/lensState';
+import { SimplePatternLens } from '../SimplePatternLens';
 import { lensTapestryOn, cleanLayers, tapestryWords } from '../../../lib/lensActivities';
 import { TapestryActivity } from '../LensActivities';
 import { ShapePicker, MAX_SHAPES } from '../ShapePicker';
@@ -205,7 +206,10 @@ export default function InsightGatewayPage({ onComplete, onBack, currentIndex, t
 
       {/* Main Content */}
       <div ref={scrollContainerRef} className="flex-1 overflow-auto scroll-container">
-        {step === 'instructions' ? (
+        {/* The simpler Pattern lens: three cards (src/app/components/SimplePatternLens.tsx), in place of everything below. */}
+        {lensSimpleOn() ? (
+          <SimplePatternLens initial={init} added={!!init} colors={userColors} onAdd={onComplete} onPutDown={onBack} />
+        ) : step === 'instructions' ? (
           /* Instruction Cards */
           <div className="h-full flex items-center justify-center px-4 sm:px-6 py-8">
             <div className="max-w-2xl w-full">

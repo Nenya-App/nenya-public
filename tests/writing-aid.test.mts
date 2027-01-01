@@ -65,6 +65,22 @@ const empty = await post(rough, { aid: 'draft' });
 ok('an empty answer is a plain failure, not a blank draft', empty.status === 502);
 modelSays = 'ok';
 
+// The fifth exchange is never a draft: it would end the conversation with the draft unsendable.
+modelSays = 'I hear that.';
+const history: any[] = [];
+let held: string | undefined;
+for (let t = 1; t <= 4; t++) {
+  history.push({ role: 'user', content: `the dishes again, day ${t} of this week` });
+  const r = await post(history, {}, held);
+  history.push({ role: 'assistant', content: r.body.reply });
+  held = r.body.ticket;
+}
+history.push({ role: 'user', content: 'help me say it to my roommate' });
+const fifth = await post(history, { aid: 'draft' }, held);
+ok('a draft asked for as the fifth exchange is refused, and the model is not called', fifth.status === 400 && fifth.body.error === 'turns' && calls.length === 0);
+ok('the fifth exchange can still be sent as a message', (await post(history, {}, held)).status === 200);
+ok('the page turns the draft button off when one exchange is left', /charged >= MAX_TURNS - 1\} onClick=\{\(\) => void send\(softenChoice, false, true\)\}/.test(demo));
+
 // The page: the button, the words beside it, and the switch.
 ok('the page shows the draft button only for version B, saying it uses one of the five exchanges and that the words are an AI\'s suggestion', /aidMode === 'b'/.test(demo) && /Draft one sentence/.test(demo) && /uses one of your \{MAX_TURNS\} exchanges/.test(demo) && /written by an AI/.test(demo));
 ok('the page sends aid: "draft" only from that button', (demo.match(/aid: 'draft'/g) ?? []).length === 1);

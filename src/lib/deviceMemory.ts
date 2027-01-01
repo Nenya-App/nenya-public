@@ -1,3 +1,4 @@
+import { clearedCookie } from './ageCookie.ts';
 import { DEFAULT_TEXT_SIZE, TEXT_SIZES } from './textSize.ts';
 import { isAllowedTechnique } from './breathCustom.ts';
 import { DEFAULT_ARRANGEMENT } from './breathArrangements.ts';
@@ -457,6 +458,11 @@ export function wipeDevice({ keepOwner }: { keepOwner: boolean }) {
     }
   } catch {
     // Nothing reachable to erase.
+  }
+  try {
+    if (typeof document !== 'undefined') document.cookie = clearedCookie; // the coach's adult pass (src/lib/ageCookie.ts)
+  } catch {
+    /* cookies blocked: nothing was kept */
   }
   clearChosen();
   clearKeptPalettes();

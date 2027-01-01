@@ -9,6 +9,7 @@ export const ABOUT_TITLES: Record<string, string> = {
   'evolved-leader': 'Evolved Leadership',
   'bio-social-design': 'Connection, Spending and the Planet',
   'name-philosophy': 'Our Name & Philosophy',
+  'reading-tolkien': 'Reading Tolkien',
   'power-of-color': 'Color and Feeling',
   'six-gateways': 'The Six Lenses',
   'breathing-tool': 'About the Breathing Tool',

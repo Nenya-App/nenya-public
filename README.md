@@ -102,6 +102,8 @@ How much of Nenya was itself written by AI, and which models, is stated in [`AI-
 
 An AI voice for the coach's replies is built but off by default: [`netlify/functions/speak.mts`](./netlify/functions/speak.mts) (`/api/speak`, switched by `COACH_AI_VOICE`; see [docs/coach-voice-scope.md](./docs/coach-voice-scope.md)). A sandbox build of selling it is off unless `VOICE_SALES` is set: `voice-checkout.mts`, `voice-claim.mts` and `voice-webhook.mts` ([design](./docs/superpowers/specs/2026-12-29-paid-ai-voice-design.md)).
 
+A buyer can refund an unused voice pack within 30 days at `/coach#voice-refund` ([`netlify/functions/voice-refund.mts`](./netlify/functions/voice-refund.mts)), which finds the payment in Stripe by a one-way fingerprint of the code.
+
   The demo also includes, all as small shared code in `src/lib`:
   - **Identifier scrubbing** ([`piiScrub.ts`](./src/lib/piiScrub.ts)): common
     identifiers are replaced with placeholders on the visitor's device, and again on

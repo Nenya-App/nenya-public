@@ -16,8 +16,6 @@
 // passed on, or kept. Where the About pages and the Terms disagree, the Terms are followed and the disagreement is listed in DISCREPANCIES.
 
 import { VOICE_NOTE } from './paidVoiceNote.ts';
-/** The coach asks for a k-ID adult check (VITE_AGE_CHECK=on; docs/age-check.md): the one cookie Nenya sets is then described here as the Terms (Section 16) describe it. */
-const AGE_CHECK = import.meta.env?.VITE_AGE_CHECK === 'on';
 export type Part = 'nenya' | 'coach';
 export type Status = 'ready' | 'owner' | 'pending';
 
@@ -90,6 +88,28 @@ export const ANSWERS: Answer[] = [
     ],
     status: 'ready',
     ownerNote: "Decided 2026-11-08: keep the last paragraph (the ring names are used as shorthand; no claim of connection to Tolkien's estate). Revised 2026-11-22 to match the rewritten Name & Philosophy page: Sauron 'never held' the Three (made in his shadow), not 'never touched', and the tool is 'meant to sit alongside', not a claim that it never takes anything.",
+  },
+  {
+    id: 'n-tolkien-resources', part: 'nenya', title: 'Where to learn more about Tolkien',
+    asked: ['where can I learn more about Tolkien', 'what should I read about Middle-earth', 'good books about Tolkien', 'are there podcasts about Tolkien', 'where can I find out more about Tolkien and his world'],
+    short: 'The Reading Tolkien page lists where to learn more: Tolkien\'s own books, books and journals by scholars, societies and forums, and podcasts, all made by people. Start with your library, a local bookstore or a friend\'s shelf, and ask your library about audiobooks read by human narrators. We would rather send you to work written and voiced by people than to an AI summary or an AI chat about Middle-earth. Nenya\'s coach is an AI and is not a source on Tolkien.',
+    full: [
+      'The Reading Tolkien page points to Tolkien\'s own books first, then scholarly books and biography, journals and articles, societies, forums and reference sites, and podcasts. Everything on it was written, edited or spoken by people.',
+      'You do not need to buy anything new. Ask at a library, which can often borrow a book from another library and lends audiobooks for free with a library card, through Libby or hoopla. A local bookstore can usually order a title it does not have on the shelf, and a friend may have a copy to lend.',
+      'We would rather send you to books, articles, forums and podcasts made by people than to an AI summary, an AI narrator or an AI chat about Middle-earth. Nenya\'s coach is an AI and is not a source on Tolkien, so it sends you to the page instead of answering from its own knowledge.',
+      'Nenya is an independent project, and a listing on that page does not mean the author or site has anything to do with it. Where the name Nenya comes from is on the Our Name & Philosophy page.',
+    ],
+    links: [{ label: 'Reading Tolkien', page: 'reading-tolkien' }, { label: 'Our Name & Philosophy', page: 'name-philosophy' }],
+    tutorial: 'A short "read more" card after the welcome tutorial\'s name card.',
+    checks: [
+      { claim: 'the page lists Tolkien\'s own books, scholarly books, journals, societies and forums, and podcasts', file: about('ReadingTolkien'), has: 'heading="Podcasts"' },
+      { claim: 'the page starts with the library, a bookstore and a friend, and names Libby and hoopla for audiobooks', file: about('ReadingTolkien'), has: 'Many libraries lend audiobooks for free with a library card, through Libby or hoopla.' },
+      { claim: 'a bookstore can usually order a title it does not have', file: about('ReadingTolkien'), has: 'Independent shops can usually order a title they do not have on the shelf' },
+      { claim: 'we would rather send people to work made by people than to an AI summary, narrator or chat', file: about('ReadingTolkien'), has: 'We would rather send you there than to an AI summary, an AI narrator or a chat with an AI about Middle-earth.' },
+      { claim: 'the coach is an AI and is not a source on Tolkien', file: about('ReadingTolkien'), has: 'coach is an AI and is not a source on Tolkien' },
+      { claim: 'a listing does not mean the author or site has anything to do with Nenya', file: about('ReadingTolkien'), has: 'it does not mean the author or site has anything to do with Nenya' },
+    ],
+    status: 'ready',
   },
   {
     id: 'n-who', part: 'nenya', title: 'Who runs Nenya, and how it is structured',
@@ -340,9 +360,9 @@ export const ANSWERS: Answer[] = [
   {
     id: 'n-device', part: 'nenya', title: 'What Nenya keeps on my device, and how to erase it',
     asked: ['do you use cookies', 'what is saved on my device', 'how do I delete my data', 'what does forget me do', 'what is emergency exit'],
-    short: (AGE_CHECK ? 'Nenya sets no tracking cookies. Its one cookie comes only after you pass the coach\'s adult check: a small note, nenya_age, that says the check was passed, holds no name or email, goes only to the coach and lasts 30 days. ' : 'Nenya sets no cookies. ') + 'By default it keeps only two small things on your device between visits: a timestamp, saved after a coach conversation ends so the free demo can rest, and a note of whether you left the coach page\'s word lists open or folded. If you turn on "Remember my settings on this device" it also keeps your display choices. "Forget me" erases what Nenya saved on your device, and Emergency Exit erases all of it and leaves the page.',
+    short: 'Nenya sets no tracking cookies; its one cookie follows the coach\'s adult check, where asked. ' + 'By default it keeps only two small things on your device between visits: a timestamp, saved after a coach conversation ends so the free demo can rest, and a note of whether you left the coach page\'s word lists open or folded. If you turn on "Remember my settings on this device" it also keeps your display choices. "Forget me" erases what Nenya saved on your device, and Emergency Exit erases all of it and leaves the page.',
     full: [
-      (AGE_CHECK ? 'Nenya sets no tracking cookies. The coach\'s adult check (Terms, Section 15) leaves one small cookie, nenya_age, after you pass it. It says only that the check was passed, holds no name, email or birth date, is sent only to the coach, cannot be read by the page\'s own scripts and expires after 30 days. k-ID and Google may set their own cookies while you do the check, and we neither read nor control them. ' : 'Nenya sets no cookies. ') + 'A few kinds of things can be saved in your browser\'s local storage. They stay on your device and are never sent to us. The one thing that is not ours is the check for automated traffic before your first coach message: Cloudflare\'s check may store data for itself inside its own frame, and we receive none of it.',
+      'Nenya sets no tracking cookies. Its one cookie comes only after passing the coach\'s adult check (Terms, Section 15), where the coach asks for one. That small cookie, nenya_age, says only that the check was passed, holds no name, email or birth date, is sent only to the coach and expires after 30 days. While you do the check, k-ID and Google may set their own cookies, which we neither read nor control. ' + 'A few kinds of things can be saved in your browser\'s local storage. They stay on your device and are never sent to us. The one thing that is not ours is the check for automated traffic before your first coach message: Cloudflare\'s check may store data for itself inside its own frame, and we receive none of it.',
       'Two are saved by default. One is a timestamp, saved automatically after a coach conversation ends. It lets the free demo rest for six hours before opening again. The other is a note, "yes" or "no", of whether you left the coach page\'s word lists open or folded. A third kind is saved only if you turn on "Remember my settings on this device": your theme, text size, animation and breathing choices, and the date of the terms you agreed to, so you are not asked at every visit. If you choose "Save and return later", the lenses you added to your report, your body-map placements and your interface colors are also kept, locked with your passcode, and can be opened for 24 hours at most; the page deletes them the next time the site loads after that.',
       'Turning that switch off erases what it saved. "Forget me", in the settings menu and at the bottom of every page, erases what Nenya saved on your device, apart from the short codes the open tab keeps of what it sent (up to 20, never the text), which go when the tab closes. The Emergency Exit button erases all of it and leaves the page at once, and leaves a one-word flag in that tab so that Back does not return you to Nenya; the flag goes when the tab closes. Emergency Exit takes you to the Google home page, which can see that you came from nenya.biz, though not which page you were on. Neither can reset the coach demo\'s daily limit, because that is counted on our server, not on your device.',
       'We never save what you write, draw, or answer, apart from "Save and return later", which you choose yourself. On a shared or watched device, leave the Remember switch off and use Forget me or Emergency Exit when you finish.',
@@ -1098,7 +1118,7 @@ const SITE = "(?:this|the)\\s+(?:site|app|website|tool|demo|coach|chat|project|p
 export const ABOUT_ORDER = [
   // Contact first: "how do I contact the people who made this?" is about reaching them, not about who they are.
   'n-contact', 'n-who', 'n-founder', 'c-therapy', 'c-friend', 'c-feelings', 'c-scam', 'c-memory', 'c-ai', 'c-stopped', 'c-wrote', 'c-methods', 'c-can',
-  'h-genocide', 'h-apartheid', 'h-colonization', 'h-political', 'h-belief', 'n-name', 'n-version', 'n-free', 'n-report-share', 'c-cards', 'n-palette', 'n-privacy-coach', 'n-privacy', 'n-safety', 'n-device', 'n-region', 'n-limits', 'n-howworks', 'n-opensource',
+  'h-genocide', 'h-apartheid', 'h-colonization', 'h-political', 'h-belief', 'n-name', 'n-tolkien-resources', 'n-version', 'n-free', 'n-report-share', 'c-cards', 'n-palette', 'n-privacy-coach', 'n-privacy', 'n-safety', 'n-device', 'n-region', 'n-limits', 'n-howworks', 'n-opensource',
   'n-affiliation', 'n-nvc', 'n-notherapy', 'n-accessibility', 'n-report', 'n-transcripts', 'n-languages', 'n-terms-change', 'n-else', 'n-what',
 ] as const;
 
@@ -1172,6 +1192,13 @@ export const ABOUT_PATTERNS: Record<string, RegExp[]> = {
   'n-name': [
     /\bwhat\s+does\s+nenya\s+mean\b|\bwhy\s+nenya\b|\bwhy\s+(?:is\s+it|are\s+you|is\s+this)\s+called\s+nenya\b|\bmeaning\s+of\s+(?:the\s+name\s+)?nenya\b/i,
     /\bhow\s+(?:do\s+(?:you|i)|to)\s+(?:say|pronounce)\s+nenya\b|\bwhere\s+does\s+(?:the\s+name\s+)?nenya\s+come\s+from\b|\bis\s+nenya\s+from\s+(?:lord|tolkien|the\s+lord)/i,
+  ],
+  'n-tolkien-resources': [
+    /\bwhat\s+(?:should|can|could)\s+(?:i|we)\s+(?:read|listen\s+to)\s+(?:to\s+learn\s+)?(?:about|on)\s+(?:j\.?\s*r\.?\s*r\.?\s+)?(?:tolkien|middle[- ]?earth|the\s+lord\s+of\s+the\s+rings|lotr|the\s+hobbit|the\s+silmarillion)\b/i,
+    /\b(?:where|how)\s+(?:can|could|do|should)\s+(?:i|we)\s+(?:learn|read|find\s+out|get\s+started)\s+(?:more\s+)?(?:about|on|with)\s+(?:j\.?\s*r\.?\s*r\.?\s+)?(?:tolkien|middle[- ]?earth|the\s+lord\s+of\s+the\s+rings|lotr|the\s+hobbit|the\s+silmarillion)\b/i,
+    /\b(?:what|which)\s+(?:books?|podcasts?|articles?|resources?)\s+(?:should|can|could|would)\s+(?:i|you\s+recommend)\b[^.?!]{0,60}\b(?:tolkien|middle[- ]?earth|lord\s+of\s+the\s+rings|silmarillion)\b/i,
+    /\b(?:good|best|recommended)\s+(?:books?|podcasts?|resources?|articles?)\s+(?:about|on|for\s+learning\s+about)\s+(?:j\.?\s*r\.?\s*r\.?\s+)?(?:tolkien|middle[- ]?earth)\b/i,
+    /\b(?:are\s+there|do\s+you\s+know\s+of|any)\s+(?:any\s+)?(?:good\s+)?(?:podcasts?|forums?|books?)\s+(?:about|on)\s+(?:tolkien|middle[- ]?earth)\b/i,
   ],
   'n-version': [
     /\bwhat\s+version\s+(?:is\s+(?:this|it|nenya)|of\s+(?:nenya|this|the\s+(?:site|app|coach)))\b|\bwhich\s+(?:version|release)\s+(?:is\s+(?:this|it)|are\s+(?:you|we))\b|\bwhen\s+was\s+(?:this|it|the\s+site)\s+(?:last\s+)?updated\b|\bis\s+this\s+the\s+latest\s+(?:version|release)\b|\bversion\s+number\b/i,

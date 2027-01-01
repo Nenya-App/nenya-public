@@ -14,6 +14,8 @@ import { balanceOf, giveBack, normalizeCode, spend } from '../../src/lib/voiceBa
 import { addCount } from '../../src/lib/counters.ts';
 import { noticeDecoyCode } from '../../src/lib/decoyCheck.ts';
 import { salesMode } from '../../src/lib/voiceSales.ts';
+import { defaultVoice, tierOfCode, voicesFor, type PaidVoice } from '../../src/lib/voiceCatalog.ts';
+import { directed } from '../../src/lib/voiceDelivery.ts';
 
 const ROUTE = '/api/speak';
 const KEY = 'voice-chars';
@@ -49,17 +51,18 @@ async function take(store: CounterStore, provider: CoachProvider, n: number, pai
   }
 }
 
-function request(provider: CoachProvider, text: string): { url: string; init: RequestInit } | null {
+/** Without a chosen voice, the site's one voice for the service. */
+function request(provider: CoachProvider, text: string, chosen?: PaidVoice): { url: string; init: RequestInit } | null {
   if (provider === 'greenpt') return null; // GreenPT lists no speech model: a GreenPT conversation has the device voice only
   const post = (key: string | undefined, body: unknown): RequestInit => ({ method: 'POST', signal: AbortSignal.timeout(TIMEOUT_MS), headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` }, body: JSON.stringify(body) });
   if (provider === 'venice') {
     const key = process.env.VENICE_API_KEY;
-    return key ? { url: 'https://api.venice.ai/api/v1/audio/speech', init: post(key, { model: 'tts-kokoro', voice: process.env.COACH_VOICE_VENICE || 'af_sky', input: text, response_format: 'mp3' }) } : null;
+    return key ? { url: 'https://api.venice.ai/api/v1/audio/speech', init: post(key, { model: chosen?.model === 'xai' ? 'tts-xai-v1' : 'tts-kokoro', voice: chosen?.voice ?? (process.env.COACH_VOICE_VENICE || 'af_sky'), input: chosen?.model === 'xai' ? directed(text) : text, response_format: 'mp3' }) } : null;
   }
   const key = process.env.CF_AI_TOKEN;
   const account = process.env.CF_AI_ACCOUNT_ID ?? '';
   return key && /^[0-9a-f]{32}$/i.test(account)
-    ? { url: `https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/@cf/deepgram/aura-1`, init: post(key, { text, speaker: process.env.COACH_VOICE_CLOUDFLARE || 'asteria', encoding: 'mp3' }) }
+    ? { url: `https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/@cf/deepgram/${chosen?.model === 'aura-2' ? 'aura-2-en' : 'aura-1'}`, init: post(key, { text, speaker: chosen?.voice ?? (process.env.COACH_VOICE_CLOUDFLARE || 'asteria'), encoding: 'mp3' }) }
     : null;
 }
 
@@ -77,7 +80,7 @@ export async function handleSpeak(req: Request, netlify: { geo?: HostGeo } | und
   if (!(req.headers.get('content-type') || '').includes('application/json')) return json(415, 'type');
   const raw = await req.text();
   if (raw.length > 8000) return json(413, 'size');
-  let body: { text?: unknown; proof?: unknown; provider?: unknown; code?: unknown };
+  let body: { text?: unknown; proof?: unknown; provider?: unknown; code?: unknown; voice?: unknown };
   try { body = JSON.parse(raw); } catch { return json(400, 'json'); }
   const { text } = body;
   const paid = body.code !== undefined;
@@ -92,7 +95,13 @@ export async function handleSpeak(req: Request, netlify: { geo?: HostGeo } | und
   if (!secret) return json(500, 'config');
   if (!SITE_TEXTS.includes(text) && !checkVoiceProof(secret, provider, text, body.proof)) return json(403, 'proof');
   if (provider === 'greenpt') return json(400, 'no-voice'); // after the proof check; nothing is sent anywhere
-  const call = request(provider, forSpeech(text)); // after the proof check, which is against the text as shown
+  // A buyer's choice of voice, checked before anything is spent. The free test voice has no choice.
+  let chosen: PaidVoice | undefined;
+  if (code && body.voice !== undefined) {
+    chosen = voicesFor(provider, tierOfCode(code)).find((v) => v.id === body.voice);
+    if (!chosen) return json(403, 'voice');
+  } else if (code && process.env.VOICE_TIERS === 'on') chosen = defaultVoice(provider, tierOfCode(code));
+  const call = request(provider, forSpeech(text), chosen); // after the proof check, which is against the text as shown
   if (!call) return json(500, 'config');
   // The buyer's balance first, so a request with an empty code cannot use up the day's limit.
   if (code && !(await spend(deps.voice!, code, text.length).catch(() => false))) {

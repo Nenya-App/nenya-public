@@ -11,11 +11,11 @@ import type { BodyMapData } from '../app/components/BodyMapAvatar';
 import { getNoteNames, TonalSystem } from './audio';
 import { drawPathThumb, drawTapestryThumb } from './pdfActivities';
 import { swatchBlock } from './pdfLayout';
-import { cleanLayers, cleanPoints } from './lensActivities';
+import { cleanLayers, cleanPoints, TAPESTRY_SHAPES } from './lensActivities';
 
 import { L } from './vocabulary.ts';
 import { CHOICES_HEADING } from './reportText.ts';
-import { lensCountWord } from './lensState.ts';
+import { lensCountWord, lensSimpleOn } from './lensState.ts';
 import {
   COLORS,
   loadFonts,
@@ -284,6 +284,18 @@ export async function downloadNenyaPdfReport(
     }
   }
 
+  // The tapestry's layers as see-through pictures of their words' drawings (VITE_LENS_SIMPLE). They lie over one another, so they are apart from the ones above.
+  const tapestryPngs = new Map<string, string>();
+  if (lensSimpleOn()) {
+    for (const gd of gatewayData) {
+      for (const layer of gd.gateway === 'insight' ? cleanLayers(gd.data?.tapestryLayers) : []) {
+        const sh = shapeById(TAPESTRY_SHAPES[layer]);
+        if (!sh || tapestryPngs.has(sh.id)) continue;
+        try { tapestryPngs.set(sh.id, await shapeToPng(sh, 240, true)); } catch { /* the squares are drawn instead */ }
+      }
+    }
+  }
+
   gatewayData.forEach((gd) => {
     const dataLines = formatGatewayData(gd.gateway, gd.data);
     const hasColorSwatches = gd.gateway === 'sight' && !!gd.data?.color1 && !!gd.data?.color2;
@@ -387,7 +399,7 @@ export async function downloadNenyaPdfReport(
       if (y + 32 > pageHeight - 26) {
         y = newContentPage();
       }
-      if (tapestry.length) drawTapestryThumb(doc as any, tapestry, margin + 4, y, 28);
+      if (tapestry.length) drawTapestryThumb(doc as any, tapestry, margin + 4, y, 28, tapestryPngs);
       if (path.length >= 2) drawPathThumb(doc as any, path, margin + 4, y, 28, Array.isArray(gd.data?.currentQualities) ? gd.data.currentQualities : []);
       y += 32;
     }

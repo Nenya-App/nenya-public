@@ -42,6 +42,8 @@ export default defineConfig({
         findLine: path.resolve(__dirname, 'find-a-line/index.html'),
         // /reminders: a calendar file of the visitor's own reminders, made on the device (VITE_REMINDERS; not linked yet).
         reminders: path.resolve(__dirname, 'reminders/index.html'),
+        // /voice: paying for the AI voice in Stripe's form (VITE_VOICE_SALES; the only page that loads Stripe).
+        voice: path.resolve(__dirname, 'voice/index.html'),
         myTranscript: path.resolve(__dirname, 'my-transcript/index.html'),
         // /bench: a design page for tuning the logo's gem and orbits side by side (not linked anywhere, not indexed).
         bench: path.resolve(__dirname, 'bench/index.html'),

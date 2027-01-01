@@ -24,6 +24,7 @@ const PAGES: Entry[] = [
   { html: 'verify/index.html', main: 'src/verify/main.tsx', footer: ['src/verify/VerifyPage.tsx'], visitor: true },
   { html: 'find-a-line/index.html', main: 'src/findline/main.tsx', footer: ['src/findline/FindLinePage.tsx'], visitor: true },
   { html: 'reminders/index.html', main: 'src/reminders/main.tsx', footer: ['src/reminders/RemindersPage.tsx'], visitor: true },
+  { html: 'voice/index.html', main: 'src/voice/main.tsx', footer: ['src/voice/VoicePage.tsx'], visitor: true },
   { html: 'my-transcript/index.html', main: 'src/mytranscript/main.tsx', footer: ['src/mytranscript/MyTranscriptPage.tsx'], visitor: true },
   { html: 'cell/index.html', main: 'src/cell/main.tsx', footer: ['src/cell/CellPage.tsx'], visitor: true },
   { html: 'admin/index.html', main: 'src/admin/main.tsx', footer: null, visitor: false, reason: 'the owner\'s private numbers page: behind a sign-in, not linked from anywhere, and it keeps nothing on the device for Forget me to erase' },
@@ -69,6 +70,7 @@ ok('every page the build makes is in the table', [...vite.matchAll(/path\.resolv
 // 3. Every About page and every screen of the app carries a footer, unless it is a part of another page.
 const PART_OF_ANOTHER = new Map<string, string>([
   ['AboutReferences.tsx', 'a list of references that other About pages put in their own footer-carrying page; not a page'],
+  ['ErasmusEpisodes.tsx', 'the podcast topic browser that the Our Approach page (NVCMethod) shows inside its own footer-carrying page; not a page'],
 ]);
 for (const dir of ['src/app/components/about', 'src/app/components/pages']) {
   for (const f of readdirSync(join(root, dir)).filter((n) => n.endsWith('.tsx'))) {

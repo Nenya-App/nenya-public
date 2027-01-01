@@ -21,10 +21,14 @@
   VITE_LENS_PATH = "on"
   VITE_LENS_NATURE = "on"
   VITE_LENS_STORY = "on"
+  VITE_LENS_SIMPLE = "on"
   VITE_SUMMARY_REQUEST = "on"
   VITE_WORD_HELP = "on"
   VITE_BREATHING_SHARE = "on"
   VITE_PAGE_VOICE = "on"
+  # The two voice tiers. A build setting only: the functions need VOICE_TIERS and VITE_VOICE_TIERS in the site's own settings (docs/voice-go-live.md). Without VOICE_TIERS there,
+  # the Premium button's checkout is refused.
+  VITE_VOICE_TIERS = "on"
 
 # Builds of main (nenya.biz): k-ID's live publishable key and address for the coach's adult check. Both are safe to ship. They do nothing until
 # VITE_AGE_CHECK=on (docs/age-check.md). The live secret key is set only in the site's settings, never here. Staging and dev keep their test pair.
@@ -75,6 +79,13 @@
 [[redirects]]
   from = "/reminders"
   to = "/reminders/index.html"
+  status = 200
+  force = true
+
+# /voice is the page that holds Stripe's payment form, rewritten the same way. Its headers come from the voice-headers function below. Not a rate-limit rule.
+[[redirects]]
+  from = "/voice"
+  to = "/voice/index.html"
   status = 200
   force = true
 
@@ -166,7 +177,7 @@
     # manifest-src 'self'
     #   Web app manifest served from same origin.
     #
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://kai-api.k-id.com https://kai-api.test.k-id.com https://www.google.com/recaptcha/; frame-src https://challenges.cloudflare.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; frame-ancestors 'none'; worker-src 'none'; form-action 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://kai-api.k-id.com https://kai-api.test.k-id.com https://www.google.com/recaptcha/; frame-src https://challenges.cloudflare.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; frame-ancestors 'none'; worker-src 'none'; form-action 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'"
 
     # ── CSP violation reporting ───────────────────────────────────────────────
     # Violations log automatically once the Netlify CSP extension is enabled
@@ -238,3 +249,12 @@
 [[edge_functions]]
   path = "/"
   function = "form-guard"
+
+# The buying page's own security headers (netlify/edge-functions/voice-headers.ts): it loads Stripe, no other page does.
+[[edge_functions]]
+  path = "/voice"
+  function = "voice-headers"
+
+[[edge_functions]]
+  path = "/voice/*"
+  function = "voice-headers"

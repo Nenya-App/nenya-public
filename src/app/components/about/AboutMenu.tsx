@@ -1,4 +1,4 @@
-import { ArrowLeft, Sparkles, Palette, MessageSquare, Shield, Building2, FileText, Users, Network, Play, Heart, Scroll, Eye, Crown, User, MessageCircle, Mail, Wind, Globe, Hammer } from 'lucide-react';
+import { ArrowLeft, Sparkles, Palette, MessageSquare, Shield, Building2, FileText, Users, Network, Play, Heart, Scroll, Eye, Crown, User, MessageCircle, Mail, Wind, Globe, Hammer, BookOpen } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import nenyaLogo from '../../../assets/nenya-logo.webp';
@@ -13,7 +13,7 @@ interface AboutMenuProps {
 
 /** The About page's sections, in order, and which entries each holds. */
 export const ABOUT_SECTIONS: { key: string; title: string; blurb: string; ids: string[] }[] = [
-  { key: 'nenya', title: 'About Nenya', blurb: 'What Nenya is, where the name comes from, and who makes it.', ids: ['mellonamin', 'name-philosophy', 'about-founder', 'structure', 'support-us', 'contact-us'] },
+  { key: 'nenya', title: 'About Nenya', blurb: 'What Nenya is, where the name comes from, and who makes it.', ids: ['mellonamin', 'name-philosophy', 'reading-tolkien', 'about-founder', 'structure', 'support-us', 'contact-us'] },
   { key: 'how', title: 'How It Works', blurb: 'The practice itself: breathing, the six lenses, color, needs and the approach behind them.', ids: ['breathing-tool', 'six-gateways', 'power-of-color', 'pantheon-of-needs', 'nvc-method'] },
   { key: 'ideas', title: 'Ideas Behind It', blurb: 'The research and thinking that shaped the design.', ids: ['bio-social-design', 'evolved-leader'] },
   { key: 'coach', title: 'The Coach and What Is Planned', blurb: 'The optional AI coach demo, how it is checked, and what we hope to build next.', ids: ['about-coach', 'ai-explained', 'reviewer-code', 'how-checks-work', 'ai-safety-notice', 'coach-region', 'venice-chat', 'witnessed', 'pii-scrubbing', 'partner-practice'] },
@@ -58,6 +58,12 @@ export default function AboutMenu({ onBack, onRestartDemo, onNavigateToSection }
       title: 'Our Name & Philosophy',
       description: 'Where the name "Nenya" comes from, and the question we took from it',
       icon: Sparkles,
+    },
+    {
+      id: 'reading-tolkien',
+      title: 'Reading Tolkien',
+      description: 'Books, articles, forums and podcasts made by people, for learning more about Tolkien and his world',
+      icon: BookOpen,
     },
     {
       id: 'power-of-color',

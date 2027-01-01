@@ -22,6 +22,7 @@ and `NETLIFY_API_TOKEN`. Check the site id first, because the repo folder is lin
 | `build-works-cited.mts` | Writes `docs/works-cited.md` from the site's citations. Run it after changing one; a test fails if the file is stale | Nothing |
 | `smithy-offline-check.mts` | After `npm run build`: serves the built site to this computer only, drives Chrome through it, and lists any request that leaves the computer | Google Chrome, `puppeteer-core` |
 | `verify-transcript.mjs` | Checks a signed coach transcript from the command line (`docs/coach-transcripts.md`) | Nothing |
+| `voice-samples.mts` | Records the same sentences in each candidate AI voice into a folder on your Desktop, with a page to play them | Your own Venice and Cloudflare keys |
 
 ## Coach evaluations
 

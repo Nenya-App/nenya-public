@@ -1,7 +1,7 @@
 NENYA SITE FACTS
 Address: https://nenya.biz/mind-facts.txt
-As of: 2026-12-29
-Terms of Use & Privacy Policy in force: effective December 29, 2026
+As of: 2027-01-01
+Terms of Use & Privacy Policy in force: effective January 1, 2027
 
 What this file is: a plain-text description of how the Nenya website works, written for AI assistants and for a person to read from top to bottom. It is generated from the same checked sources as the fixed answers on the site, and is rebuilt whenever those change. It is long (several tens of thousands of characters) but short enough to read in one go.
 
@@ -17,7 +17,7 @@ STANDING STATEMENTS
 - To contact Nenya: info@nenya.biz
 
 THE TERMS
-The Terms of Use & Privacy Policy are at https://nenya.biz/about/terms (effective December 29, 2026). The Terms govern. Their text is not copied here. Their sections are:
+The Terms of Use & Privacy Policy are at https://nenya.biz/about/terms (effective January 1, 2027). The Terms govern. Their text is not copied here. Their sections are:
 Part One: Terms of Use
   Section 1: What Nenya is, and is not
   Section 2: Who may use Nenya
@@ -43,7 +43,7 @@ Part Two: Privacy Policy
   Section 21: Contact
 
 ANSWERS
-There are 43 answers below. Each has a heading, a short answer, the full answer and where to read more.
+There are 44 answers below. Each has a heading, a short answer, the full answer and where to read more.
 
 ## What Nenya is
 
@@ -73,6 +73,24 @@ The Name & Philosophy page asks whether what you make works on the person using 
 The ring names (Nenya, Vilya, Narya) are Tolkien's. We use them as this project's shorthand, as inspiration, with no claim of any connection to his estate.
 
 Read more:
+- Our Name & Philosophy: https://nenya.biz/about/name-philosophy
+
+## Where to learn more about Tolkien
+
+Short answer: The Reading Tolkien page lists where to learn more: Tolkien's own books, books and journals by scholars, societies and forums, and podcasts, all made by people. Start with your library, a local bookstore or a friend's shelf, and ask your library about audiobooks read by human narrators. We would rather send you to work written and voiced by people than to an AI summary or an AI chat about Middle-earth. Nenya's coach is an AI and is not a source on Tolkien.
+
+Full answer:
+
+The Reading Tolkien page points to Tolkien's own books first, then scholarly books and biography, journals and articles, societies, forums and reference sites, and podcasts. Everything on it was written, edited or spoken by people.
+
+You do not need to buy anything new. Ask at a library, which can often borrow a book from another library and lends audiobooks for free with a library card, through Libby or hoopla. A local bookstore can usually order a title it does not have on the shelf, and a friend may have a copy to lend.
+
+We would rather send you to books, articles, forums and podcasts made by people than to an AI summary, an AI narrator or an AI chat about Middle-earth. Nenya's coach is an AI and is not a source on Tolkien, so it sends you to the page instead of answering from its own knowledge.
+
+Nenya is an independent project, and a listing on that page does not mean the author or site has anything to do with it. Where the name Nenya comes from is on the Our Name & Philosophy page.
+
+Read more:
+- Reading Tolkien: https://nenya.biz/about/reading-tolkien
 - Our Name & Philosophy: https://nenya.biz/about/name-philosophy
 
 ## Who runs Nenya, and how it is structured
@@ -228,11 +246,11 @@ Read more:
 
 ## What Nenya keeps on my device, and how to erase it
 
-Short answer: Nenya sets no cookies. By default it keeps only two small things on your device between visits: a timestamp, saved after a coach conversation ends so the free demo can rest, and a note of whether you left the coach page's word lists open or folded. If you turn on "Remember my settings on this device" it also keeps your display choices. "Forget me" erases what Nenya saved on your device, and Emergency Exit erases all of it and leaves the page.
+Short answer: Nenya sets no tracking cookies; its one cookie follows the coach's adult check, where asked. By default it keeps only two small things on your device between visits: a timestamp, saved after a coach conversation ends so the free demo can rest, and a note of whether you left the coach page's word lists open or folded. If you turn on "Remember my settings on this device" it also keeps your display choices. "Forget me" erases what Nenya saved on your device, and Emergency Exit erases all of it and leaves the page.
 
 Full answer:
 
-Nenya sets no cookies. A few kinds of things can be saved in your browser's local storage. They stay on your device and are never sent to us. The one thing that is not ours is the check for automated traffic before your first coach message: Cloudflare's check may store data for itself inside its own frame, and we receive none of it.
+Nenya sets no tracking cookies. Its one cookie comes only after passing the coach's adult check (Terms, Section 15), where the coach asks for one. That small cookie, nenya_age, says only that the check was passed, holds no name, email or birth date, is sent only to the coach and expires after 30 days. While you do the check, k-ID and Google may set their own cookies, which we neither read nor control. A few kinds of things can be saved in your browser's local storage. They stay on your device and are never sent to us. The one thing that is not ours is the check for automated traffic before your first coach message: Cloudflare's check may store data for itself inside its own frame, and we receive none of it.
 
 Two are saved by default. One is a timestamp, saved automatically after a coach conversation ends. It lets the free demo rest for six hours before opening again. The other is a note, "yes" or "no", of whether you left the coach page's word lists open or folded. A third kind is saved only if you turn on "Remember my settings on this device": your theme, text size, animation and breathing choices, and the date of the terms you agreed to, so you are not asked at every visit. If you choose "Save and return later", the lenses you added to your report, your body-map placements and your interface colors are also kept, locked with your passcode, and can be opened for 24 hours at most; the page deletes them the next time the site loads after that.
 
@@ -387,7 +405,7 @@ Read more:
 
 ## What version this is
 
-Short answer: This is Nenya version whose number is shown on the site. The exact code it was built from is public, so you can read precisely what this version is. The Terms of Use & Privacy Policy you agreed to are dated December 29, 2026.
+Short answer: This is Nenya version whose number is shown on the site. The exact code it was built from is public, so you can read precisely what this version is. The Terms of Use & Privacy Policy you agreed to are dated January 1, 2027.
 
 Full answer:
 

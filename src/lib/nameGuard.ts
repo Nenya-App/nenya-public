@@ -6,6 +6,13 @@
 export const NAME_RULE =
   "Never use or repeat any person's name, even if one gets through in a message: refer to people by their role or a pronoun (your sister, your boss, they). Never ask for anyone's name, the person's own included.";
 
+// Added 2027-01-01 (owner): replies are read aloud by a voice that often mispronounces proper nouns, so the coach avoids them where an ordinary word will do.
+export const PROPER_NOUN_RULE =
+  "Avoid proper nouns in your replies, because a voice that reads them aloud often mispronounces them: say a kind of place, thing or group in ordinary words instead of naming a particular one (a city, a company, a book, a film, a brand, a public figure). If the person asks about something that depends on such names, such as where Nenya's name, methods or sources come from, tell them in a sentence that the site's own pages cover it, in writing that a screen reader can read to them, and point them there instead of naming the names. The exceptions are Nenya itself and crisis resources (988, findahelpline.com), which you may name when the person needs them.";
+
+/** COACH_PROPER_NOUNS=on adds the rule above. Off by default, so the held wordings of every version stay exactly as they were. */
+export const properNounsOn = (value: string | undefined = process.env.COACH_PROPER_NOUNS): boolean => value === 'on';
+
 export const NAME_NOTE =
   "Your last reply repeated a name or a capitalised word the person wrote. Answer again without it: refer to people by their role or a pronoun, and do not repeat names.";
 

@@ -27,8 +27,8 @@ export async function handleWebhook(req: Request, deps: Deps): Promise<Response>
       const intent = event.data.object.payment_intent;
       const id = typeof intent === 'string' ? intent : intent?.id;
       // The payment holds the reference its code came from; anything without one is not a voice pack.
-      const ref = id ? (await deps.stripe().paymentIntents.retrieve(id)).metadata?.voice_ref : undefined;
-      if (ref) await voidCode(deps.store(), codeFor(secret, ref));
+      const kept = id ? (await deps.stripe().paymentIntents.retrieve(id)).metadata : undefined;
+      if (kept?.voice_ref) await voidCode(deps.store(), codeFor(secret, kept.voice_ref, kept.voice_tier === 'premium' ? 'premium' : 'basic'));
     }
     return reply(200);
   } catch (e) {
