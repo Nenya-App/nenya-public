@@ -32,6 +32,9 @@ const REFS: AboutReference[] = [
   { n: 15, text: 'Flieger V (1983). Splintered Light: Logos and Language in Tolkien\'s World. Wm. B. Eerdmans. Revised edition, Kent State University Press, 2002.' },
   { n: 16, text: 'Scull C, Hammond W (2006). The J. R. R. Tolkien Companion and Guide. HarperCollins.' },
   { n: 17, text: 'Drout M, editor (2005). J. R. R. Tolkien Encyclopedia: Scholarship and Critical Assessment. Routledge.' },
+  { n: 18, text: 'University of Oxford Podcasts. "Tolkien in Oxford", BBC 1968: a discussion of the 1968 BBC documentary.', href: 'https://web.archive.org/web/20261116060911/https://podcasts.ox.ac.uk/tolkien-oxford-bbc-1968', linkLabel: 'Podcast page' },
+  { n: 19, text: 'The Tolkien Society. Videos, including recordings from its annual seminars.', href: 'https://web.archive.org/web/20260313021909/https://www.tolkiensociety.org/category/videos/', linkLabel: 'Videos page' },
+  { n: 20, text: 'Mythgard Institute (Signum University). Home page; it offers free lectures on Tolkien and other fantasy.', href: 'https://web.archive.org/web/20261117033840/https://mythgard.org/', linkLabel: 'Institute page' },
 ];
 
 function Item({ title, href, note, cite }: { title: string; href?: string; note: React.ReactNode; cite?: number[] }) {
@@ -152,6 +155,12 @@ export default function ReadingTolkien({ onBack }: { onBack: () => void }) {
           <Item title="Council of Elrond, Books forum" href="https://www.councilofelrond.com/" note="A forum for talking about Tolkien&rsquo;s writings." cite={[9]} />
           <Item title="Tolkien Gateway" href="https://tolkiengateway.net/" note="A wiki written by volunteers, open to anyone to edit. Check what it says against the books." cite={[6]} />
           <Item title="Eldamo" href="https://eldamo.org/" note="A reference to Tolkien&rsquo;s invented languages, kept by one person and still marked as a draft." cite={[7]} />
+        </Group>
+
+        <Group id="tolkien-lectures-h" heading="Lectures and talks" intro="Recordings of people teaching and talking about Tolkien. Many are free.">
+          <Item title="The Tolkien Society videos" href="https://www.tolkiensociety.org/category/videos/" note="Recordings from the Society&rsquo;s annual seminars, where researchers and readers give short papers on a theme." cite={[19]} />
+          <Item title="Mythgard Institute free lectures" href="https://mythgard.org/" note="Weekly public lectures on The Lord of the Rings and other works, given by a teacher of Tolkien and medieval literature." cite={[20]} />
+          <Item title="Tolkien in Oxford (BBC, 1968): a discussion" href="https://podcasts.ox.ac.uk/tolkien-oxford-bbc-1968" note="A University of Oxford podcast about the 1968 BBC documentary in which Tolkien is interviewed in Oxford. The full documentary is held by the BBC Archive." cite={[18]} />
         </Group>
 
         <Group id="tolkien-podcasts-h" heading="Podcasts" intro="Talk by people who know the books. You can also search for these names in your podcast app.">

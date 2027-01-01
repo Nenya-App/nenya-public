@@ -8,9 +8,9 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 
 ## Counts
 
-409 works.
+412 works.
 
-- archived copy (link): 114
+- archived copy (link): 117
 - waiting for a person's check: 1
 - live link used as a citation: 58
 - DOI only, no link: 184
@@ -804,6 +804,9 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 - Moses A (2025). Introduction: Gaza and the Problems of Genocide Studies. Journal of Genocide Research. doi:10.1080/14623528.2025.2558401
   - Cited by: WhereWeStand
   - Status: DOI only, no link
+- Mythgard Institute (Signum University). Home page; it offers free lectures on Tolkien and other fantasy.
+  - Cited by: ReadingTolkien
+  - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261117033840/https://mythgard.org/>)
 - Mytton D (2021). Data centre water consumption. npj Clean Water.
   - Cited by: BioSocialDesign
   - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20260721064015/https://www.nature.com/articles/s41545-021-00101-w.pdf>)
@@ -1116,6 +1119,9 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 - The Tolkien Society. Publications (the journal Mallorn and the bulletin Amon Hen).
   - Cited by: ReadingTolkien
   - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261115214116/https://www.tolkiensociety.org/society/publications/>)
+- The Tolkien Society. Videos, including recordings from its annual seminars.
+  - Cited by: ReadingTolkien
+  - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20260313021909/https://www.tolkiensociety.org/category/videos/>)
 - TheOneRing.net. Home page; its forums are run by volunteer moderators.
   - Cited by: ReadingTolkien
   - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261223083039/http://www.theonering.net/>)
@@ -1149,6 +1155,9 @@ Web sources are meant to be cited as web.archive.org copies; live service links 
 - UN Independent International Commission of Inquiry on the Occupied Palestinian Territory, including East Jerusalem, and Israel (2025). Legal analysis of the conduct of Israel in Gaza pursuant to the Convention on the Prevention and Punishment of the Crime of Genocide (A/HRC/60/CRP.3, 16 September 2025). UN Human Rights Council conference room paper.
   - Cited by: WhereWeStand
   - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261115162032/https://www.ohchr.org/sites/default/files/documents/hrbodies/hrcouncil/sessions-regular/session60/advance-version/a-hrc-60-crp-3.pdf>)
+- University of Oxford Podcasts. "Tolkien in Oxford", BBC 1968: a discussion of the 1968 BBC documentary.
+  - Cited by: ReadingTolkien
+  - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261116060911/https://podcasts.ox.ac.uk/tolkien-oxford-bbc-1968>)
 - US Department of the Interior (2024). Federal Indian Boarding School Initiative Investigative Report, Volumes I (May 2022) and II (July 2024). Bureau of Indian Affairs.
   - Cited by: WhereWeStand
   - Status: archived copy (link): [archived copy](<https://web.archive.org/web/20261107164523/https://www.bia.gov/service/federal-indian-boarding-school-initiative>)
@@ -1384,8 +1393,10 @@ These are not citations. Helplines given only as phone numbers are not listed; t
 - <https://greenpt.com/privacy-policy> (coachService)
 - <https://greenpt.com/terms-of-service> (coachService)
 - <https://muse.jhu.edu/journal/299> (ReadingTolkien)
+- <https://mythgard.org/> (ReadingTolkien)
 - <https://nvcacademy.com> (NVCMethod)
 - <https://podcasts.apple.com/us/podcast/the-prancing-pony-podcast/id1082170831> (ReadingTolkien)
+- <https://podcasts.ox.ac.uk/tolkien-oxford-bbc-1968> (ReadingTolkien)
 - <https://polyhaven.com> (TextureCredits)
 - <https://scholar.valpo.edu/journaloftolkienresearch/> (ReadingTolkien)
 - <https://solresol.xyz> (SoundGatewayPage)
@@ -1406,7 +1417,13 @@ These are not citations. Helplines given only as phone numbers are not listed; t
 - <https://www.overdrive.com/apps/libby> (ReadingTolkien)
 - <https://www.theonering.net/> (ReadingTolkien)
 - <https://www.tolkiensociety.org/> (ReadingTolkien)
+- <https://www.tolkiensociety.org/category/videos/> (ReadingTolkien)
 - <https://www.tolkiensociety.org/society/publications/> (ReadingTolkien)
+- <https://www.youtube.com/channel/UCVZoqn6GDWDV4-2KORfCZvg/videos> (NVCMethod)
+- <https://www.youtube.com/watch?v=69thYD-0Hlc> (NVCMethod)
+- <https://www.youtube.com/watch?v=evIAFeCTvEc> (NVCMethod)
+- <https://www.youtube.com/watch?v=jdNeO0-jn5g> (NVCMethod)
+- <https://www.youtube.com/watch?v=JhpsAVknX7w> (NVCMethod)
 - <https://www.yvetteerasmus.com> (NVCMethod)
 - findahelpline.com (support resources)
 - iasp.info/crisis-centres-helplines (support resources)
@@ -1466,14 +1483,17 @@ The touch surface pictures link to their originals one by one; they are listed i
 - Journal of Tolkien Research. Valparaiso University. (ReadingTolkien)
 - Libby, by OverDrive. How libraries lend audiobooks and e-books. (ReadingTolkien)
 - Low, D. M., Rankin, O., Coppersmith, D. D. L., Bentley, K. H., Nock, M. K., & Ghosh, S. S. Using large language models to create lexicons for interpretable text models with high content validity: the Suicide Risk Lexicon. J Psychopathol Clin Sci (author manuscript). (ATTRIBUTIONS.md)
+- Mythgard Institute (Signum University). Home page; it offers free lectures on Tolkien and other fantasy. (ReadingTolkien)
 - Thanissaro Bhikkhu (translator). Anapanasati Sutta: Mindfulness of Breathing (Majjhima Nikaya 118). Access to Insight. Page read 2026-11-24. (BreathingTool)
 - The Mythopoeic Society. Home page (it publishes the journal Mythlore). (ReadingTolkien)
 - The Prancing Pony Podcast (Alan Sisto and Shawn E. Marchese). Listing at Apple Podcasts. (ReadingTolkien)
 - The Tolkien Society (United Kingdom). Home page. (ReadingTolkien)
 - The Tolkien Society. Publications (the journal Mallorn and the bulletin Amon Hen). (ReadingTolkien)
+- The Tolkien Society. Videos, including recordings from its annual seminars. (ReadingTolkien)
 - TheOneRing.net. Home page; its forums are run by volunteer moderators. (ReadingTolkien)
 - Tolkien Gateway. About. A collaborative wiki run by volunteers. (ReadingTolkien)
 - Tolkien Studies: An Annual Scholarly Review. West Virginia University Press; journal page at Project MUSE. (ReadingTolkien)
+- University of Oxford Podcasts. "Tolkien in Oxford", BBC 1968: a discussion of the 1968 BBC documentary. (ReadingTolkien)
 - US National Center for Complementary and Integrative Health (part of NIH). Relaxation Techniques: What You Need To Know. Page read 2026-11-22. (BreathingTool)
 - US National Eye Institute. Color blindness (page updated November 5, 2025; read 2026-11-22). (PowerOfColor)
 

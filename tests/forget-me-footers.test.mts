@@ -69,6 +69,7 @@ ok('every page the build makes is in the table', [...vite.matchAll(/path\.resolv
 // 3. Every About page and every screen of the app carries a footer, unless it is a part of another page.
 const PART_OF_ANOTHER = new Map<string, string>([
   ['AboutReferences.tsx', 'a list of references that other About pages put in their own footer-carrying page; not a page'],
+  ['ErasmusEpisodes.tsx', 'the podcast topic browser that the Our Approach page (NVCMethod) shows inside its own footer-carrying page; not a page'],
 ]);
 for (const dir of ['src/app/components/about', 'src/app/components/pages']) {
   for (const f of readdirSync(join(root, dir)).filter((n) => n.endsWith('.tsx'))) {

@@ -39,5 +39,17 @@ ok('every web source in the reference list is an archive.org copy', webRefs.leng
 const numbers = [...refsBlock.matchAll(/\{ n: (\d+),/g)].map((m) => Number(m[1]));
 const cited = [...page.matchAll(/cite=\{\[([\d, ]+)\]\}/g)].flatMap((m) => m[1].split(',').map((x) => Number(x.trim())));
 ok('every citation number on the page has a reference, and every reference is cited somewhere or is a book', cited.length > 10 && cited.every((n) => numbers.includes(n)), cited.filter((n) => !numbers.includes(n)).join());
-ok('the books are listed by edition, with no link', numbers.length === 17 && ![...refsBlock.matchAll(/\{ n: 1[3-7],[^}]*href/g)].length);
+ok('the books are listed by edition, with no link', numbers.length === 20 && ![...refsBlock.matchAll(/\{ n: 1[3-7],[^}]*href/g)].length);
 ok('no page text on this page promises a benefit or calls anything the best', !/\b(?:best|cure|guarantee)\b/i.test(page.replace(/tests?/g, '')));
+
+// Lectures and the episode index (owner request, 2027-01-01).
+import { EPISODES, TOPICS } from '../src/lib/erasmusEpisodes.ts';
+ok('the lectures group is on the page and cites archive copies', /id="tolkien-lectures-h"/.test(page) && /cite=\{\[19\]\}/.test(page));
+ok('the episode index has 100+ episodes, each with a title, a date and an https link on the host, and topic numbers that exist', EPISODES.length >= 100 && EPISODES.every((e) => e.title.length > 3 && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && e.url.startsWith('https://www.buzzsprout.com/811229/episodes/') && !e.url.endsWith('.mp3') && e.topics.length <= 3 && e.topics.every((t) => t >= 0 && t < TOPICS.length)));
+ok('every topic has at least five episodes, and episode numbers are not repeated', TOPICS.every((_, i) => EPISODES.filter((e) => e.topics.includes(i)).length >= 5) && new Set(EPISODES.filter((e) => e.n !== null).map((e) => e.n)).size === EPISODES.filter((e) => e.n !== null).length);
+const epSrc = src('src/lib/erasmusEpisodes.ts');
+ok('the index says it is built from public titles and notes, with no transcript text, and stores no show-notes text', /ONLY from what the podcast publishes openly/.test(epSrc) && !('description' in (EPISODES[0] as object)) && !/transcript text is quoted/.test(epSrc.replace(/no transcript-derived text is quoted/, '')));
+const nvc = src('src/app/components/about/NVCMethod.tsx');
+ok('the NVC page has the lectures card, the episode browser, and only the CNVC-posted Rosenberg video', /nvc-watch-h/.test(nvc) && /<ErasmusEpisodes \/>/.test(nvc) && nvc.includes('watch?v=69thYD-0Hlc') && !/nWb2B2uPfMo|jxH_X_6Hhjs|Vme9wfXl4FA/.test(nvc));
+const yt = [...nvc.matchAll(/youtube\.com\/(?:watch\?v=|channel\/)([\w-]+)/g)].map((m) => m[1]);
+ok('every YouTube link on the NVC page is https', yt.length >= 4 && !/http:\/\/(www\.)?youtube/.test(nvc));
