@@ -31,6 +31,7 @@ export function signValue(kind: Kind, secret: string, now: number, ttlMs: number
 
 /** The payload if the value is genuine, of the stated kind and not expired; otherwise null. */
 export function readValue(value: string | null | undefined, kind: Kind, secret: string | undefined, now: number): Payload | null {
+  secret = secret?.trim(); // signing trims it (src/lib/kidCheck.ts), so verifying must too
   if (!value || !secret || secret.length < 16) return null;
   const parts = value.split('.');
   if (parts.length !== 2 || parts[0].length > 600) return null;

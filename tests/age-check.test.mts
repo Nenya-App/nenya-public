@@ -51,6 +51,8 @@ ok('the cookie is Secure, Strict, sent only to /api/, lasts 30 days, and the dev
 }
 ok('a request carrying a good cookie has a valid pass, one without does not', hasValidPass(new Request('https://nenya.biz/api/coach', { headers: { cookie: `nenya_age=${pass}` } }), SECRET, NOW) && !hasValidPass(new Request('https://nenya.biz/api/coach'), SECRET, NOW));
 
+ok('a secret with a trailing newline in the settings still verifies what it signed', hasValidPass(new Request('https://nenya.biz/api/coach', { headers: { cookie: `nenya_age=${pass}` } }), SECRET + '\n', NOW) && !!readValue(pass, 'pass', ` ${SECRET} `, NOW));
+
 // ── ages ───────────────────────────────────────────────────────────────────────────────────────
 ok('the coach floor is 18', COACH_MIN_AGE === 18);
 ok('a verified birth date gives the age today, counting birthdays', ageNow({ verifiedDob: '2000-01-05' }, NOW) === 27 && ageNow({ verifiedDob: '2000-01-06' }, NOW) === 26 && ageNow({ verifiedDob: '2009-01-05' }, NOW) === 18);
