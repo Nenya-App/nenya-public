@@ -15,7 +15,7 @@ the breathing tool and everything else never ask: the check is only on the conve
 4. When k-ID has a result, the SDK's `onClaim` gives the page a one-time claim token. The page posts it to `POST /api/age-pass`.
 5. `age-pass.mts` exchanges the token with k-ID (`/client/claim`, secret key as bearer), then reads the session (`/session/get`) and requires a checked age
    (`ageVerification`) of at least 18 now (`src/lib/kidCheck.ts`, `src/lib/agePass.ts`). The page's own claims are never believed, and a bare `ageStatus` does not count.
-6. On success the server sets the pass cookie `nenya_age`: signed (HMAC-SHA256 with `AGE_PASS_SECRET`), HttpOnly, Secure, SameSite=Strict, `Path=/api/`, 30 days,
+6. On success the server sets the pass cookie `nenya_age`: signed (HMAC-SHA256 with `AGE_PASS_SECRET`), Secure, SameSite=Strict, `Path=/api/`, 30 days (not HttpOnly, so Forget me and Emergency Exit can erase it on the device without sending anything),
    no identity inside (a kind, an expiry, a random value). `coach.mts` refuses any message without it (`403 {error:'age'}`), before the body is read. The owner's token passes, for testing.
 7. If k-ID is still waiting on the visitor, the server returns a signed **ticket** holding the k-ID request number (2 hours). The page presents it every 5 seconds; the server
    asks k-ID (`/challenge/get-status`) until it passes or fails. The page never sends a request number of its own.

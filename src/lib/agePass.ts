@@ -1,12 +1,14 @@
 // The coach's adult pass: what the server keeps after k-ID has checked that a visitor is an adult (docs/age-check.md).
 //
 // Nenya has no accounts, so the pass is a small signed cookie and carries no identity: an expiry and a random value, nothing else. It is
-// HttpOnly (the page's own scripts cannot read it), Secure, SameSite=Strict, and sent only to /api/. The server alone makes and checks it.
+// Secure, SameSite=Strict, and sent only to /api/. It is not HttpOnly, so "Forget me" and Emergency Exit can erase it on the device without
+// sending anything. The server alone makes and checks it.
 // A second kind of signed value, the "ticket", is the page's receipt while k-ID is still waiting on the visitor's own check; it holds the
 // k-ID request number so the server can ask k-ID again without trusting a number the page makes up.
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { AGE_COOKIE, clearedCookie } from './ageCookie.ts';
 
-export const AGE_COOKIE = 'nenya_age';
+export { AGE_COOKIE, clearedCookie };
 export const PASS_DAYS = 30;
 export const TICKET_MINUTES = 120;
 /** Nenya's own floor for the coach, whatever age k-ID's check reports for the place the visitor is in. */
@@ -66,10 +68,8 @@ export function cookieValue(header: string | null | undefined, name = AGE_COOKIE
 export const hasValidPass = (req: Request, secret: string | undefined, now = Date.now()): boolean => !!readValue(cookieValue(req.headers.get('cookie')), 'pass', secret, now);
 
 export function passCookie(value: string): string {
-  return `${AGE_COOKIE}=${value}; Max-Age=${PASS_DAYS * 86_400}; Path=/api/; HttpOnly; Secure; SameSite=Strict`;
+  return `${AGE_COOKIE}=${value}; Max-Age=${PASS_DAYS * 86_400}; Path=/api/; Secure; SameSite=Strict`;
 }
-
-export const clearedCookie = `${AGE_COOKIE}=; Max-Age=0; Path=/api/; HttpOnly; Secure; SameSite=Strict`;
 
 /** The age k-ID's check reports now: the verified birth date if there is one, otherwise the age at the check plus the whole years since. */
 export function ageNow(v: { verifiedAge?: unknown; verifiedAt?: unknown; verifiedDob?: unknown } | null | undefined, now = Date.now()): number | null {
