@@ -17,8 +17,8 @@ const INCLUDES: Record<Tier, string> = {
   basic: 'Basic includes the Basic voices of each AI service.',
   premium: 'Premium includes the Premium voices and the Basic voices of each AI service.',
 };
-/** The site's cream and gold (in the sandbox the Pay button stayed Link's green, though Stripe accepts the gold). Stripe has none of the site's fonts; Inter is the nearest to Manrope. Never the buyer's session colors: nothing about them goes to Stripe. */
-const BRANDING: Stripe.Checkout.SessionCreateParams.BrandingSettings = { background_color: '#F5F1ED', button_color: '#DDB88C', font_family: 'inter', border_style: 'rounded' };
+/** The site's dark background and its gold (in the sandbox the Pay button stayed Link's green, though Stripe accepts the gold). Stripe has none of the site's fonts; Inter is the nearest to Manrope. Never the buyer's session colors: nothing about them goes to Stripe. */
+const BRANDING: Stripe.Checkout.SessionCreateParams.BrandingSettings = { background_color: '#1A1512', button_color: '#D4AF87', font_family: 'inter', border_style: 'rounded' };
 
 export type SalesMode = 'off' | 'test' | 'live';
 
